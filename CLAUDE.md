@@ -52,14 +52,19 @@ Godot game project. This file orients any agent (or future-you) working here.
 ## Product and planning big efforts
 
 - `docs/knowledge/product.md` holds who the game is for, its three pillars (theorycrafting, grind
-  and gear, story and lore), the current goal and what is not a priority. Ask the **product**
-  agent whether a request is worth it before designing it; update the file when the owner
+  and gear, story and lore), the current goal and what is not a priority. Judge whether a request is worth it against it
+  before designing (the product check of `project-kit:feature`); update the file when the owner
   decides something about goals or priorities.
 - Work too big or too foggy for one session is charted with `/project-kit:wayfinder` (the
   `project-kit` plugin, declared in `.claude/settings.json`): a map issue labelled
   `wayfinder:map` with decision tickets as sub-issues (`wayfinder:research|prototype|grilling|task`),
   one ticket per session. The owner's GitHub Project shows them as a board (it auto-adds issues
-  labelled `wayfinder`). Open questions go to the owner in rounds with `project-kit:grilling`.
+  labelled `wayfinder`). Inside a map, decision tickets put their questions to the owner in rounds
+  with `project-kit:grilling`.
+- Ask the owner only what would lead to materially different work or is hard to undo, with a
+  recommended answer. Decide the rest and say what you assumed. Facts are looked up, never asked.
+  A full interview (`project-kit:grilling`) is for when the owner asks for one. Explain in Spanish;
+  say what something means, not just its name.
 - The labels are created by `.github/workflows/labels.yml`; add new ones there.
 
 ## Git rules
@@ -129,12 +134,12 @@ There is **no upfront GDD**. Design specs get written down incrementally:
 - When a mechanic/system is **decided** (even before code exists) or **implemented**, write it up in `docs/design/<topic>.md`.
 - Keep each doc scoped to one system (combat, inventory, movement, enemy AI, itemization, etc.), not one giant doc.
 - Include: what it is, why it was designed that way, alternatives considered/rejected, open questions.
-- The **game-designer** agent (below) is responsible for drafting/updating these when consulted on a design question with a concrete outcome. The **godot-expert** agent should flag when an implementation detail constitutes a design decision worth documenting.
+- Whoever reaches a concrete design outcome writes it up, following `docs/knowledge/design-method.md`; an implementation detail that turns out to be a design decision is flagged to the owner and documented the same way.
 
 ## Devlog policy
 
 - After a session with notable progress (a working feature, a hard bug solved, a design pivot), append a short raw entry to `docs/devlog/journal.md`: date, what changed, why, screenshot references if relevant.
-- Periodically (when asked, or when the journal has enough material), the **game-dev-blogger** agent compiles journal entries into a polished post under `docs/devlog/posts/`, technical but friendly, explaining decisions and trade-offs, embedding screenshots from `docs/devlog/screenshots/`.
+- Periodically (when asked, or when the journal has enough material), the `/devlog` skill compiles journal entries into a polished post under `docs/devlog/posts/`, technical but friendly, explaining decisions and trade-offs, embedding screenshots from `docs/devlog/screenshots/`.
 - Screenshots: capture via the headless/editor run tooling below, save into `docs/devlog/screenshots/`, reference with relative markdown image links.
 
 ## Running the game headless
@@ -147,24 +152,26 @@ Use [scripts/run_headless.sh](scripts/run_headless.sh) so agents can launch/test
 
 It auto-detects the Mono/.NET Godot binary (checks `$GODOT_BIN`, `godot4`/`godot` on PATH, then `~/Applications/Godot_mono.app`), sets `DOTNET_ROOT`/`PATH` to the correct `~/.dotnet` SDK (see Toolchain above), and runs `--headless --path .` against the project. Use `--quit-after <N>` style args or a dedicated headless test scene/autoload for automated checks. Remember: exit code 1 on quit is normal here, not a failure.
 
-## Agents
+## Who to ask
 
-| Agent | Use for |
+The main session does the work itself, so that whoever plans a change also carries it out.
+Delegate to a subagent when it pays for the context it has to rebuild: independent work in
+parallel, a search or a log whose output you won't need again, or a review by someone who did not
+write the change.
+
+| Agent | Use it for |
 |---|---|
-| [game-dev-blogger](.claude/agents/game-dev-blogger.md) | Writing devlog posts from `docs/devlog/journal.md`, technical-but-friendly tone, screenshots, decision rationale |
-| [game-designer](.claude/agents/game-designer.md) | Design/mechanics questions, genre research, balancing advice — general game design expertise, not Godot-specific |
-| [godot-expert](.claude/agents/godot-expert.md) | Writing/reviewing GDScript or C#, scene setup, engine architecture, performance, headless testing |
-| [performance-expert](.claude/agents/performance-expert.md) | Frame drops, spikes, CPU/GPU budgets; measures before/after (`docs/design/performance.md`) |
-| [multiplayer-expert](.claude/agents/multiplayer-expert.md) | Online co-op (host-authoritative, ENet, up to 4 players): replication, lobby, party rules (`docs/design/multiplayer.md`) |
-| [security-expert](.claude/agents/security-expert.md) | Security reviews: co-op networking (RPCs, UPnP, join codes, rate limits), untrusted data (network payloads, saves), DoS, privacy; threat model + attack tests |
-| [ui-ux-expert](.claude/agents/ui-ux-expert.md) | Menus, HUD, flows and feedback/error states: reviews from real captures, redesigns and implements fixes (`docs/design/menus.md`) |
-| [economy-designer](.claude/agents/economy-designer.md) | Gold, orbs, dust, shards, drop rates, vendor/crafting/skill costs, Rift rewards: sink/faucet maps, inflation, pacing, measured with the bot |
-| [systems-designer](.claude/agents/systems-designer.md) | The maths of a mechanic: formulas, scaling curves, stacking, interactions, difficulty curves — against `balance-testing.md`'s targets |
-| [product](.claude/agents/product.md) | Is a request worth it, does it already exist, what can be reused, what is the quick win — judged against `docs/knowledge/product.md`. Read-only; from the project-kit catalog (update with `project-kit:sync-agents`) |
-| [researcher](.claude/agents/researcher.md) | Facts a decision waits on, from the code, the design docs and the web, with sources. Read-only; from the project-kit catalog |
-| [accessibility-specialist](.claude/agents/accessibility-specialist.md) | Remapping, text scaling, colour-blind safety (rarity, telegraphs), motion/flash options; audits captures, implements in Settings |
+| [researcher](.claude/agents/researcher.md) | Searches wide enough to flood the conversation, independent questions in parallel, wayfinder research tickets: facts from the code, the design docs and the web, with sources. Read-only; project-kit catalog |
+| [verifier](.claude/agents/verifier.md) | The Verify step of `project-kit:feature`: checks a change against its spec criterion by criterion, with the tests and captures. Runs commands, never edits; project-kit catalog |
+| [security-expert](.claude/agents/security-expert.md) | An independent security review: co-op networking (RPCs, UPnP, join codes, rate limits), untrusted data (network payloads, saves), DoS, privacy; threat model + attack tests |
 
-Project skills besides `create-pr` and `graphify`: `/balance-check`, `/test-flakiness`, `/soak-test`, `/patch-notes`, `/reverse-document`, `/content-audit`. Design-doc templates for economy and difficulty work: `docs/design/templates/`. Several agents/skills are adapted from Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`).
+Area rules load by themselves when their files are opened: `.claude/rules/godot-csharp.md`
+(C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests) and
+`.claude/rules/ui.md` (UI, menus, HUD, accessibility). The method for design, balance and economy
+work is `docs/knowledge/design-method.md`; performance work follows `docs/design/performance.md`
+-> "How performance work is done here".
+
+Project skills besides `create-pr` and `graphify`: `/balance-check`, `/test-flakiness`, `/soak-test`, `/patch-notes`, `/reverse-document`, `/content-audit`, `/devlog`. Design-doc templates for economy and difficulty work: `docs/design/templates/`. Several skills and knowledge files are adapted from Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`).
 
 ## Knowledge graph (graphify)
 

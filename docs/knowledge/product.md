@@ -1,6 +1,6 @@
 # Knowledge: product (users, goals and priorities)
 
-What the `product` agent needs to judge whether a request is worth it. Each bullet states one fact
+What is needed to judge whether a request is worth it (the product check of `project-kit:feature`). Each bullet states one fact
 and says where it comes from. Update a fact in place when it changes; don't append contradictions.
 
 Sources: *owner decision on YYYY-MM-DD* · *measured on YYYY-MM-DD* · *user feedback on YYYY-MM-DD*
@@ -52,3 +52,11 @@ Sources: *owner decision on YYYY-MM-DD* · *measured on YYYY-MM-DD* · *user fee
   check that its license allows commercial use of what it generates and note it in
   `docs/design/art-pipeline.md`; some popular models are non-commercial. (*owner decision on
   2026-11-20*; licenses are volatile, re-check before relying on them)
+
+## How a request is judged here
+- Design lives in `docs/design/` (one doc per system, written once a system is decided or built);
+  check there and in `docs/backlog.md` before saying something does not exist.
+- Player feedback is in GitHub issues labelled `feedback-jugador`, with `prioridad:` and
+  `impacto:` labels; a request that answers open feedback is worth more.
+- Everything that changes gameplay must keep online co-op working (see `docs/design/multiplayer.md`),
+  but co-op alone adds no value to a request.

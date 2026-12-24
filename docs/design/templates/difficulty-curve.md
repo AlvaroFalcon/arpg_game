@@ -2,7 +2,7 @@
 
 > Template for a difficulty doc (or a section of `endgame.md` / `run.md`). Adapted from
 > Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`). Delete the `>` guidance when
-> filling it in. Owner: systems-designer with game-designer.
+> filling it in. Method: `docs/knowledge/design-method.md`.
 
 **Status:** draft | decided | implemented — **Date:** YYYY-MM-DD
 

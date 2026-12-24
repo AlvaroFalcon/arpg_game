@@ -50,7 +50,7 @@ touched, tests added.
 ## 4. Deliver
 
 Show it in chat. With the owner's ok, save to `docs/devlog/patch-notes/<version>.md`; it can
-then feed the release body or a devlog post (game-dev-blogger). Never push to `main` or create
+then feed the release body or a devlog post (`/devlog`). Never push to `main` or create
 tags to publish them.
 
 Adapted from Claude Code Game Studios' patch-notes/changelog skills (MIT, `.claude/THIRD_PARTY.md`).

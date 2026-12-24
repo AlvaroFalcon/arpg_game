@@ -71,6 +71,6 @@ Verdict: BALANCED | ISSUES FOUND | NOT ASSESSED — NO DATA
 ## Proposed changes (constant: old → new, what it moves, regression guard)
 ```
 
-Proposals go to the owner; decided changes are applied by systems-designer/economy-designer
+Proposals go to the owner; decided changes are applied (method: `docs/knowledge/design-method.md`)
 and recorded in `balance-testing.md`. Adapted from Claude Code Game Studios (MIT,
 `.claude/THIRD_PARTY.md`).

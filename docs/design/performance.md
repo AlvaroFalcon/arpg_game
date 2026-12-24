@@ -5,6 +5,26 @@ we measured, what caused them, what we changed, and the budgets we keep. Every
 number here comes from a benchmark you can re-run. Add to it when a new problem
 gets measured.
 
+## How performance work is done here
+
+1. **Measure first, never optimise from a guess.** A repeatable scenario (a test scene, a scripted
+   capture, `scripts/perf_bench.sh`, or the autoplay bot, whose runs log `frameMs avg/p95/max`)
+   and a baseline: average, p95/p99 and worst frame, plus counts (nodes, draw calls, live enemies,
+   particles, physics bodies). Spikes matter more than averages.
+2. **Attribute the cost**, CPU vs GPU. CPU: per-frame `_Process`/`_PhysicsProcess` work,
+   allocations and GC (LINQ, closures, boxing, string formatting in hot paths), node churn, tree
+   searches, physics queries, signal storms. GPU: overdraw, shadow casters, lights, particles,
+   draw calls. Tools: `Performance.GetMonitor`, temporary `Stopwatch` probes. Headless runs never
+   create the 3D stage: GPU questions need an Xvfb + lavapipe capture, whose timings are only
+   good for relative comparisons.
+3. **Cheapest effective lever first:** spread work over frames (per-frame budgets and queues),
+   pool frequently spawned nodes, cap simultaneous effects, batch (MultiMesh, fewer materials),
+   drop allocations in hot paths, cheaper physics; only then the server APIs or threads.
+4. **Prove it** with the same scenario: a before/after table, and the suites still green. If a fix
+   trades looks or gameplay for speed (capping explosions changes chain reactions), say what the
+   player loses and let the owner decide.
+5. **Write it down** in this doc: scenario, numbers, cause, fix, what was rejected, budgets.
+
 ## Mass deaths ("matar muchos enemigos que explotan")
 
 Owner report (2026-10-15): *"al matar muchos enemigos a la vez que explotan, da

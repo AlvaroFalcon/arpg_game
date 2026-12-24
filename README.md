@@ -19,7 +19,7 @@ The world is **simulated in 2D and drawn as voxels**. Every gameplay node is 2D.
 - [Architecture in five ideas](#architecture-in-five-ideas)
 - [Documentation](#documentation)
 - [Releases](#releases)
-- [Working with agents](#working-with-agents)
+- [Working with Claude Code](#working-with-claude-code)
 
 ---
 
@@ -110,7 +110,8 @@ tools/art/               EasyPixel art pipeline (TypeScript): sprites, heroes, v
 tools/launcher/          Windows launcher and updater (.NET Framework 4.8, separate project)
 docs/design/             one design doc per system, written once a system is decided or built
 docs/devlog/             journal.md (raw notes), screenshots/, and the first posts
-.claude/agents/          specialised agents (designer, Godot expert, multiplayer, performance, security, UI/UX, blogger)
+.claude/agents/          researcher, verifier, security reviewer
+.claude/rules/           rules per area (Godot C#, multiplayer, UI)
 ```
 
 For the full annotated map, with a mind map of how the folders and systems relate, see **[`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md)**.
@@ -140,16 +141,12 @@ Every push to `main` publishes a version through `.github/workflows/release.yml`
 godot --headless --path . --export-release "Windows Desktop" build/windows/ArpgGame.exe
 ```
 
-## Working with agents
+## Working with Claude Code
 
-The repo is set up to be developed with Claude Code. Specialised agents in [`.claude/agents/`](.claude/agents/) cover:
-- game design
-- Godot and C#
-- multiplayer
-- performance
-- security
-- UI/UX
-- the devlog
-- product (is a request worth it?) and research, from the [project-kit](https://github.com/AlvaroFalcon/af-ai) plugin, which also plans big efforts as maps of GitHub issues (`wayfinder`)
+The repo is set up to be developed with Claude Code and the [project-kit](https://github.com/AlvaroFalcon/af-ai) plugin, which takes features from spec to verification (`feature`) and plans big efforts as maps of GitHub issues (`wayfinder`). One main session does the work; what it needs per area loads by itself:
+- rules per area in [`.claude/rules/`](.claude/rules/): Godot C# and scenes, multiplayer, UI and accessibility
+- knowledge in [`docs/knowledge/`](docs/knowledge/) (product, design method) and [`docs/design/`](docs/design/)
+- three agents in [`.claude/agents/`](.claude/agents/): a researcher, a verifier and a security reviewer
+- project skills in [`.claude/skills/`](.claude/skills/) (balance checks, flaky tests, soak tests, patch notes, devlog, PRs…)
 
-[`CLAUDE.md`](CLAUDE.md) tells each agent when to use which tool and how to verify work: build, then run the headless tests and judge them by their `RESULT:` line.
+[`CLAUDE.md`](CLAUDE.md) says when to use which tool and how to verify work: build, then run the headless tests and judge them by their `RESULT:` line.

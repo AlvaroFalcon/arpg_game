@@ -886,3 +886,14 @@ gear if the owner wants it there too. HUD-editor id `loot_feed`.
   are in the character panel, C), and the reality's info (name, tier, monster level,
   portals, cleared, time, modifiers) shows only while the Tab map is open, over it.
   The notifications moved up to the top left.
+
+## Accessibility: what exists (checked 2026-12-24)
+
+- Options live in `scripts/Core/GameSettings.cs` (user://settings.cfg) and `scripts/UI/SettingsPanel.cs`
+  (three tabs): volumes, window mode, VSync, screen shake, damage-number mode, overhead bars,
+  auto-cast/aim, FPS. There is **no key remapping, no text scaling and no colour-blind mode yet**.
+- Colours that carry meaning: `scripts/UI/UiTheme.cs`, `scripts/Items/Rarity.cs`, `DisplayStyle.cs`,
+  `GroundLabel.cs` and the loot filter rules (`FilterRule.cs`, `BuiltInDefaultRules.cs`); telegraphs
+  in `docs/design/bosses.md` and `enemies.md`.
+- References for a review: the Game Accessibility Guidelines (basic/intermediate) and the Xbox
+  Accessibility Guidelines. The rules for changes are in `.claude/rules/ui.md`.

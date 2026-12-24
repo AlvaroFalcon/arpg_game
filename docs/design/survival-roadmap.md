@@ -463,7 +463,7 @@ reward changes what a future Rift can offer.
 **Goal:** variety. This was already an open question in run.md; Hell Clock's reviews show
 what repetition costs.
 
-**Outline (its own design pass first, with the game-designer agent):**
+**Outline (its own design pass first, method in `docs/knowledge/design-method.md`):**
 - A second arena with its own tileset, through the EasyPixel pipeline (`tools/art`,
   voxels for the HD-2D view).
 - Content: three or four new enemies (or recoloured variants with one new behaviour
