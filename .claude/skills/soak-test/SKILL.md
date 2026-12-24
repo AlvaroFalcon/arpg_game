@@ -45,7 +45,7 @@ Compare the first 10 % of samples with the last 10 %:
 - a failure that only appears after N repetitions → **state accumulation** (log N).
 
 Verdict: `STABLE` / `LEAK SUSPECTED` / `DRIFT` / `NOT ASSESSED — <why>` (e.g. the run died early).
-Report numbers, a small table of first-vs-last, and the suspect with file:line. Hand fixes to
-performance-expert / godot-expert; append a journal entry when something was found.
+Report numbers, a small table of first-vs-last, and the suspect with file:line. Fixes follow the
+method in `docs/design/performance.md`; append a journal entry when something was found.
 
 Adapted from Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`).

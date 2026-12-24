@@ -3,7 +3,7 @@
 > Template for `docs/design/economy.md` (or one section of it per currency). Adapted from
 > Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`). Delete the guidance lines (`>`)
 > when filling it in. Every number has a source: `file:line`, a bot run (command + date), or
-> **modelled** (formula only). Owner: economy-designer.
+> **modelled** (formula only). Method: `docs/knowledge/design-method.md`.
 
 **Status:** draft | decided | implemented — **Date:** YYYY-MM-DD
 

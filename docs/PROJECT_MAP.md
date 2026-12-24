@@ -234,7 +234,8 @@ arpg_game/
 │   ├── devlog/                 journal.md (raw notes), screenshots/, posts/ (the first six posts)
 │   └── PROJECT_MAP.md          this file
 │
-├── .claude/agents/             designer, godot-expert, multiplayer, performance, security, ui-ux, blogger
+├── .claude/agents/             researcher, verifier, security-expert
+├── .claude/rules/              path-scoped rules: Godot C#, multiplayer, UI
 └── .github/workflows/          release.yml (publishes on every push to main), labels.yml
 ```
 
