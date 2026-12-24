@@ -17,7 +17,7 @@ Opens a PR from the current branch into `main` with the project's description fo
    (a merge, never a rebase or force-push). Resolve conflicts; regenerate generated
    files with their tooling.
 3. **Prove it.** Build and run the suites the change touches (`scripts/run_all_tests.sh
-   [filter]`, the .NET 8 recipe in CLAUDE.md in cloud sessions). Record which suites
+   [filter]`, the .NET 8 recipe in `docs/knowledge/toolchain.md` in cloud sessions). Record which suites
    passed and any known flake you re-ran — this goes into the description, honestly.
 4. **Push the branch.** `git push -u origin <branch>`.
 5. **Read what the PR contains.** `git log --oneline origin/main..HEAD` and

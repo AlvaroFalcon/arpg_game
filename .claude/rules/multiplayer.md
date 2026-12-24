@@ -10,7 +10,7 @@ paths:
 # Online co-op
 
 Before changing these files, read `docs/design/multiplayer.md` (the owner's decisions,
-architecture, party rules, security, testing) and the co-op notes in `CLAUDE.md` -> "Scripts".
+architecture, party rules, security, testing) and the co-op tests and bench in `docs/knowledge/tools.md`.
 
 - Host-authoritative: the host simulates everything (director, monsters, damage, deaths, drops,
   experience). Clients send inputs and receive state and events; nothing simulated on a client

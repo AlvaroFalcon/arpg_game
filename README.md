@@ -147,6 +147,6 @@ The repo is set up to be developed with Claude Code and the [project-kit](https:
 - rules per area in [`.claude/rules/`](.claude/rules/): Godot C# and scenes, multiplayer, UI and accessibility
 - knowledge in [`docs/knowledge/`](docs/knowledge/) (product, design method) and [`docs/design/`](docs/design/)
 - three agents in [`.claude/agents/`](.claude/agents/): a researcher, a verifier and a security reviewer
-- project skills in [`.claude/skills/`](.claude/skills/) (balance checks, flaky tests, soak tests, patch notes, devlog, PRs…)
+- project skills in [`.claude/skills/`](.claude/skills/): `create-pr`, `graphify`, `balance-check`, `test-flakiness`, `soak-test`, `patch-notes`, `reverse-document`, `content-audit` and `devlog`
 
-[`CLAUDE.md`](CLAUDE.md) says when to use which tool and how to verify work: build, then run the headless tests and judge them by their `RESULT:` line.
+`scripts/check_all.sh` runs the checks CI runs (docs links and the C# build). [`CLAUDE.md`](CLAUDE.md) says when to use which tool and how to verify work: build, then run the headless tests and judge them by their `RESULT:` line.

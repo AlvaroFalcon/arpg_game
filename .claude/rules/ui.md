@@ -12,7 +12,7 @@ Before changing these files, read `docs/design/menus.md` (flows, HUD from the ow
 controls, settings).
 
 - **Run and observe:** a change on screen is captured windowed (`RunCapture --only=<area>`, Xvfb
-  recipe in `CLAUDE.md`) and the PNG is read before it is done; clipped text, overlaps, missing
+  recipe in `docs/knowledge/toolchain.md`) and the PNG is read before it is done; clipped text, overlaps, missing
   elements and wrong colours are defects. Before/after captures for a PR go in
   `docs/devlog/screenshots/`.
 - Every action gets visible feedback within 100 ms; anything slower shows progress, what is
