@@ -22,7 +22,7 @@ read them before building or running anything.
   measurement calls for it (`docs/design/performance.md`).
 - Structured scene edits go through the `mcp__godot__*` tools when available; hand-edit `.tscn`
   only for a small, precise diff. A scene re-saved by a non-mono Godot loses its
-  `script = ExtResource(...)` lines (`CLAUDE.md` -> "Toolchain").
+  `script = ExtResource(...)` lines (`docs/knowledge/toolchain.md`).
 - Verify by running: build with `dotnet build ArpgGame.csproj`, then the suite or scene headless,
   judged by its `RESULT:` line. Bug fixes carry a regression check seen failing first
   (`CLAUDE.md` -> "Working rules").

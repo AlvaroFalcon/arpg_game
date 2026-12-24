@@ -47,7 +47,7 @@ Not researched: <related questions you saw but left alone>
 
 <!-- Guidance specific to this project. upgrade keeps this section when it updates the rest. -->
 - The engine is Godot 4.1.1 mono with C#: a fact about Godot 3, GDScript-only APIs or another 4.x
-  version is not a fact about this project until checked. See `CLAUDE.md` -> "Toolchain" for
+  version is not a fact about this project until checked. See `docs/knowledge/toolchain.md` for
   the known quirks before researching an engine problem.
 - For cross-cutting code questions read `graphify-out/GRAPH_REPORT.md` first (the architecture
   overview); the graph can lag behind the code, so trust the source when they disagree.

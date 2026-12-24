@@ -14,7 +14,7 @@ crashing with `Handle is not initialized` on the .NET 8 runtime.
 
 - Default: `./scripts/flaky_stats.sh --runs=5 [filter]` — runs `run_all_tests.sh` five times,
   each into its own log dir, then prints the table. In cloud sessions wrap it in the .NET 8
-  recipe from CLAUDE.md (move `global.json` aside, **put it back**). The full suite takes long:
+  recipe from `docs/knowledge/toolchain.md` (move `global.json` aside, **put it back**). The full suite takes long:
   with no filter, ask before going past 3 runs; prefer filtering to the suspect suites.
 - Saved logs: `./scripts/flaky_stats.sh DIR1 DIR2 …` (one dir per run, `<Suite>.log` files).
 - Run in its own shell call, never chained with `"$GODOT_BIN" --headless` (the runner kills it).
