@@ -31,3 +31,5 @@ graphify-out/cache/stat-index.json
 graphify-out/cache/last_query_stamp
 graphify-out/.graphify_*
 !graphify-out/.graphify_labels.json
+# graphify's optional Obsidian export (`graphify --obsidian`), regenerated on demand
+graphify-out/obsidian

@@ -1,0 +1,25 @@
+# Runs scripts/check_all.sh on every pull request and push to main: the docs checker
+# (scripts/check_docs.py) and the C# build. The headless Godot suites are not run here.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Docs and build checks
+        run: scripts/check_all.sh
