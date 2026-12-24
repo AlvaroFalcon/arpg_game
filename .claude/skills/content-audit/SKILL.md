@@ -38,6 +38,6 @@ you searched.
 
 Counts per status, then the table, then the three lists that matter to the owner: what is
 planned and not started, what is half-done, and which docs are stale (offer `/reverse-document`
-for those). Chat by default; save to `docs/design/content-audit-YYYY-MM-DD.md` only if asked.
+for those). Chat by default; save to `docs/design/content-audit-<date>.md` only if asked.
 
 Adapted from Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`).

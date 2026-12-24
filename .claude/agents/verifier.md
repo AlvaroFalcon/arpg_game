@@ -45,7 +45,7 @@ leave out style and improvements nobody asked for.
 ## Project notes
 
 <!-- Guidance specific to this project. upgrade keeps this section when it updates the rest. -->
-- There is no `scripts/check_all.sh` yet: the checks are `dotnet build ArpgGame.csproj` and
+- `scripts/check_all.sh` runs the docs checker and the C# build; the Godot suites run with
   `scripts/run_all_tests.sh [filter]` (see `CLAUDE.md` -> "Scripts", and "Toolchain" for the
   Linux/.NET 8 recipe in cloud sessions). Judge every suite by its `RESULT: PASS` line, never by
   the exit code or the absence of FAIL lines.

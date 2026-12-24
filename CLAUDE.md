@@ -152,6 +152,18 @@ Use [scripts/run_headless.sh](scripts/run_headless.sh) so agents can launch/test
 
 It auto-detects the Mono/.NET Godot binary (checks `$GODOT_BIN`, `godot4`/`godot` on PATH, then `~/Applications/Godot_mono.app`), sets `DOTNET_ROOT`/`PATH` to the correct `~/.dotnet` SDK (see Toolchain above), and runs `--headless --path .` against the project. Use `--quit-after <N>` style args or a dedicated headless test scene/autoload for automated checks. Remember: exit code 1 on quit is normal here, not a failure.
 
+## Where knowledge lives
+
+| Topic | File |
+|---|---|
+| Who the game is for, pillars, goals, priorities | `docs/knowledge/product.md` |
+| How design, balance and economy work is done | `docs/knowledge/design-method.md` |
+| Each system's design (one doc per system) | `docs/design/` (see "Design docs per system" above) |
+
+Each area with its own constraints also has a rule, `.claude/rules/<area>.md`, which loads by
+itself when you open its files. `scripts/check_all.sh` runs every check CI runs (the docs checker
+`scripts/check_docs.py` and the C# build); run it before a PR.
+
 ## Who to ask
 
 The main session does the work itself, so that whoever plans a change also carries it out.
@@ -161,9 +173,9 @@ write the change.
 
 | Agent | Use it for |
 |---|---|
-| [researcher](.claude/agents/researcher.md) | Searches wide enough to flood the conversation, independent questions in parallel, wayfinder research tickets: facts from the code, the design docs and the web, with sources. Read-only; project-kit catalog |
-| [verifier](.claude/agents/verifier.md) | The Verify step of `project-kit:feature`: checks a change against its spec criterion by criterion, with the tests and captures. Runs commands, never edits; project-kit catalog |
-| [security-expert](.claude/agents/security-expert.md) | An independent security review: co-op networking (RPCs, UPnP, join codes, rate limits), untrusted data (network payloads, saves), DoS, privacy; threat model + attack tests |
+| `researcher` | Searches wide enough to flood the conversation, independent questions in parallel, wayfinder research tickets: facts from the code, the design docs and the web, with sources. Read-only; project-kit catalog |
+| `verifier` | The Verify step of `project-kit:feature`: checks a change against its spec criterion by criterion, with the tests and captures. Runs commands, never edits; project-kit catalog |
+| `security-expert` | An independent security review: co-op networking (RPCs, UPnP, join codes, rate limits), untrusted data (network payloads, saves), DoS, privacy; threat model + attack tests |
 
 Area rules load by themselves when their files are opened: `.claude/rules/godot-csharp.md`
 (C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests) and
@@ -171,7 +183,22 @@ Area rules load by themselves when their files are opened: `.claude/rules/godot-
 work is `docs/knowledge/design-method.md`; performance work follows `docs/design/performance.md`
 -> "How performance work is done here".
 
-Project skills besides `create-pr` and `graphify`: `/balance-check`, `/test-flakiness`, `/soak-test`, `/patch-notes`, `/reverse-document`, `/content-audit`, `/devlog`. Design-doc templates for economy and difficulty work: `docs/design/templates/`. Several skills and knowledge files are adapted from Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`).
+## Skills for repetitive work
+
+| Skill | Use it for |
+|---|---|
+| `create-pr` | Opening a PR with the project's description format (never pushes to `main`) |
+| `graphify` | Building and querying the knowledge graph (see "Knowledge graph" below) |
+| `balance-check` | Balance against `docs/design/balance-testing.md`'s targets: outliers, degenerate combos, economy |
+| `test-flakiness` | Telling flaky suites from broken ones (`scripts/flaky_stats.sh`) |
+| `soak-test` | Long bot runs watching for leaks, frame-time drift and state that breaks after N repetitions |
+| `patch-notes` | Player-facing patch notes from git history, in Spanish |
+| `reverse-document` | A missing or outdated design doc, drafted from the code |
+| `content-audit` | What the design docs say exists vs what the code implements |
+| `devlog` | Journal entries and devlog posts |
+
+Design-doc templates for economy and difficulty work: `docs/design/templates/`. Several skills and
+knowledge files are adapted from Claude Code Game Studios (MIT, `.claude/THIRD_PARTY.md`).
 
 ## Knowledge graph (graphify)
 

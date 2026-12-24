@@ -28,7 +28,7 @@ Read `docs/design/balance-testing.md` ("Targets" and the latest "First run"/resu
 DPS ÷ `ExpectedDps(level)` per gear profile, gear factor ≥ 4×, tree factor 1.3–1.8×, gem level
 factor, ±25 % of the group median (single-target and area groups separate), pair interaction
 ≤ 1.6×, the gearless tier-20 rule. Also `scripts/World/MonsterScaling.cs` (`ExpectedDpsTable`,
-`TtkNormal`/`TtkRare`, rarity life). For economy: `docs/design/economy.md` if it exists, else
+`TtkNormal`/`TtkRare`, rarity life). For economy: `docs/design/economy.md` (planned) if it exists, else
 `crafting.md`/`items.md` — with no stated target, a value is listed as `no target — not judged`.
 
 ## 3. Data
