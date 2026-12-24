@@ -52,8 +52,8 @@ Godot game project. This file orients any agent (or future-you) working here.
 ## Product and planning big efforts
 
 - `docs/knowledge/product.md` holds who the game is for, its three pillars (theorycrafting, grind
-  and gear, story and lore), the current goal and what is not a priority. Ask the **product**
-  agent whether a request is worth it before designing it; update the file when the owner
+  and gear, story and lore), the current goal and what is not a priority. Judge whether a request is worth it against it
+  before designing (the product check of `project-kit:feature`); update the file when the owner
   decides something about goals or priorities.
 - Work too big or too foggy for one session is charted with `/project-kit:wayfinder` (the
   `project-kit` plugin, declared in `.claude/settings.json`): a map issue labelled
@@ -160,7 +160,6 @@ It auto-detects the Mono/.NET Godot binary (checks `$GODOT_BIN`, `godot4`/`godot
 | [ui-ux-expert](.claude/agents/ui-ux-expert.md) | Menus, HUD, flows and feedback/error states: reviews from real captures, redesigns and implements fixes (`docs/design/menus.md`) |
 | [economy-designer](.claude/agents/economy-designer.md) | Gold, orbs, dust, shards, drop rates, vendor/crafting/skill costs, Rift rewards: sink/faucet maps, inflation, pacing, measured with the bot |
 | [systems-designer](.claude/agents/systems-designer.md) | The maths of a mechanic: formulas, scaling curves, stacking, interactions, difficulty curves — against `balance-testing.md`'s targets |
-| [product](.claude/agents/product.md) | Is a request worth it, does it already exist, what can be reused, what is the quick win — judged against `docs/knowledge/product.md`. Read-only; from the project-kit catalog (update with `project-kit:sync-agents`) |
 | [researcher](.claude/agents/researcher.md) | Facts a decision waits on, from the code, the design docs and the web, with sources. Read-only; from the project-kit catalog |
 | [accessibility-specialist](.claude/agents/accessibility-specialist.md) | Remapping, text scaling, colour-blind safety (rarity, telegraphs), motion/flash options; audits captures, implements in Settings |
 
