@@ -1,6 +1,6 @@
 ---
 name: security-expert
-description: Use for security reviews of this game — online co-op networking (ENet host/client, RPCs, UPnP port mapping, join codes, rate limits), parsing of untrusted data (save files, network payloads, JSON), denial-of-service and resource exhaustion, privacy (IP exposure), update/launcher distribution and secrets in the repo. Threat-models first, then audits code and tests attacks; works with the godot-expert agent on engine-specific behaviour. Reports findings by severity with concrete exploit scenarios and fixes.
+description: Use for security reviews of this game — online co-op networking (ENet host/client, RPCs, UPnP port mapping, join codes, rate limits), parsing of untrusted data (save files, network payloads, JSON), denial-of-service and resource exhaustion, privacy (IP exposure), update/launcher distribution and secrets in the repo. Threat-models first, then audits code and tests attacks. Reports findings by severity with concrete exploit scenarios and fixes.
 tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, mcp__context7__resolve-library-id, mcp__context7__query-docs
 model: opus
 ---
