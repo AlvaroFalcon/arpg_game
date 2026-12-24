@@ -6,9 +6,8 @@ https://github.com/Donchitos/Claude-Code-Game-Studios, used under the MIT Licens
 
 | Our file | Adapted from |
 |---|---|
-| `.claude/agents/economy-designer.md` | `.claude/agents/economy-designer.md` |
-| `.claude/agents/systems-designer.md` | `.claude/agents/systems-designer.md` |
-| `.claude/agents/accessibility-specialist.md` | `.claude/agents/accessibility-specialist.md` |
+| `docs/knowledge/design-method.md` ("Numbers", "Economy") | `.claude/agents/systems-designer.md`, `.claude/agents/economy-designer.md` |
+| `.claude/rules/ui.md` (accessibility bullet) | `.claude/agents/accessibility-specialist.md` |
 | `.claude/skills/balance-check/` | `.claude/skills/balance-check/` |
 | `.claude/skills/test-flakiness/`, `scripts/flaky_stats.sh` | `.claude/skills/test-flakiness/`, `.claude/scripts/flaky-stats.sh` |
 | `.claude/skills/soak-test/` | `.claude/skills/soak-test/` |
