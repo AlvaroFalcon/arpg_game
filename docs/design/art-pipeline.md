@@ -1,7 +1,9 @@
 # Art pipeline (EasyPixel)
 
 Status: **implemented**. Owner brief: *"menus, levels, characters/enemies/bosses and
-skills can be designed with our tool EasyPixel."*
+skills can be designed with our tool EasyPixel."* Since 2026-12-27 new art follows
+["Sculpted sprites"](#sculpted-sprites--one-style-for-all-the-art-decided-2026-12-27) below; what
+is not migrated yet still comes from EasyPixel.
 
 ## What it is
 
@@ -275,7 +277,8 @@ Ashen Depths spot (`RunCapture --only=look -- --look=voxel|2d|billboard`):
    `tools/comfyui/spritegen.py` (ComfyUI) or cleaned in Aseprite is what the
    player sees, frame for frame.
 
-**Art sources from now on.** Figures and effects: PNG sheets from
+**Art sources (2026-10-29; replaced on 2026-12-27 by "Sculpted sprites", ComfyUI is
+now for ideas only).** Figures and effects: PNG sheets from
 `tools/comfyui` (concept → Qwen Image Edit 2511 + svntax's 32×48 combat LoRA →
 hand cleanup in Aseprite → `spritegen.py pack-sheet`), 32×48 per frame for
 player characters. Floors, liquids and projectiles: `spritegen.py tile` /
@@ -287,12 +290,14 @@ the terrain from the tilesets.
 **How it works [IMPLEMENTED 2026-10-29].** A figure is shown flat when it has **no
 voxel model**: `VoxelStage.Track` gives any character, monster or boss sprite (a
 `CharacterBody2D`'s sprite from `assets/sprites/player|enemies|bosses`) without a
-`.glb` a `VoxelActor` with `Flat` set, which draws a `Sprite3D` of the current 2D
+`.glb`, whether it is in the scene from the start or appears later, a `VoxelActor` with `Flat` set, which draws a `Sprite3D` of the current 2D
 frame (engine billboard, nearest filtering, shaded, alpha-cut so it casts a shadow,
 flipped with `FlipH`, feet 0.15 m up so they clear the floor slabs). Projectiles and
 downed co-op players lie on the ground. Migrating a figure is therefore: its new sheet
-into `assets/sprites/...`, its `.glb` deleted, and its name added to `HAND_MADE` in
-`tools/art/sprites/anime.ts` so the art build neither repaints nor re-voxelises it.
+into `assets/sprites/...`, its `.glb` deleted, and the art build told to neither repaint nor
+re-voxelise it: sculpted figures are left out by themselves (`built` in
+`tools/art/sprites/index.ts`), a hand-made player class goes in `HAND_MADE`
+(`tools/art/sprites/anime.ts`).
 The overhead bars lift above a flat figure's head. `VoxelActor.ForceFlat` and
 `RunCapture --only=look` remain for comparisons.
 
@@ -340,6 +345,51 @@ Ashen floor tiles in `sprites/tiles.ts` and the 4-frame fireball in
 `sprites/projectiles.ts` now come from `tools/comfyui/env/approved/`, so the
 EasyPixel document, the Godot export and the voxel export (floor slabs, the
 fireball's model) all follow the approved art, and a rebuild reproduces it.
+
+## Sculpted sprites — one style for all the art **[DECIDED 2026-12-27]**
+
+Owner: *all our art homogeneous, pretty and detailed, about like the new Arcanist; the only spend is
+the Claude subscription.* The research, the routes tried and the licences are in
+[`art-research.md`](art-research.md). Claude can't generate images, so it draws with code: a figure is
+**modelled in 3D from simple shapes and turned into pixels**, and small features (faces, ribs) are
+**drawn by hand over it**, one drawing per direction. One model gives every view and frame, and the
+light, outline and palette are the same for every figure.
+
+**Style contract.** One art pixel is ×1 for everything (the Arcanist's size; no `scale` on the scene's
+sprite). Colours come from one palette of 5-tone ramps, `tools/art/sculpt/palette.json`. Light from the
+upper left, one outline colour, no half-transparent pixels. Humanoids keep the Arcanist's proportions
+(about 48 px tall, a head of a third or more).
+
+| Kind of art | How | State |
+|---|---|---|
+| Monsters, bosses, classes, props | `tools/art/sculpt/`, one module per figure | Skeleton **[IMPLEMENTED 2026-12-27]**, waiting for the owner's review in the game |
+| Icons, items, portraits | Drawn in 2D with the same palette | Not started |
+| Floors | 2D, 32×32 instead of 16×16 | Not started |
+
+**Adding or changing a figure.** Write `tools/art/sculpt/figures/<name>.py` (`skeleton.py` is the
+example), then:
+
+```bash
+python3 tools/art/sculpt/build.py <name> --preview /tmp/art   # writes the game files, a sheet beside the Arcanist and a GIF
+```
+
+It writes the PNG, `.tres` and `.tscn` into `assets/sprites/`. For a figure that replaces an old one, also
+delete its `.glb` (and `.import`) and its `assets/art_src/**.epx.json`, and in its scene remove the sprite's
+`scale` and set `position = (0, -6)` like the player's. Re-import, then look at it with
+`RunCapture -- --only=monsters --monster=<Scene>` (standing, walking in from eight sides, rare, dying).
+Never edit the PNG: `build.py --check`, part of `scripts/check_all.sh`, fails when a sprite is not what its
+source gave, uses a colour outside the palette, has half-transparent pixels or is cut off by its frame.
+
+**Animations.** `idle` and `move`, each with `_side` (facing right, mirrored for left) and `_up`. A monster
+whose sheet has them faces the way it walks, or its target while it stands (`Enemy.ShowView`); the views
+hold 14° past the diagonal because chasers weave, and a frozen monster keeps its pose. Monsters with the
+old one-view sheets still just mirror. Attack poses are not drawn yet.
+
+**Deaths.** The `Monster` burst preset is 26 cubes of 3.5 art pixels: at ×1 the earlier 1.5 went unnoticed
+next to a voxel monster's crumble.
+
+**Open questions.** Boss frame size at ×1 (the Colossus is about 112×98 px on screen today), and whether the
+Arcanist's colours snap to the palette or the palette adopts all 34.
 
 ## Alternatives considered
 

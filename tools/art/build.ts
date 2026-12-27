@@ -6,7 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { buildDocument, emit, encodePng, type SpriteSpec } from './lib';
 import { compositeFrame } from './vendor/easypixel/packages/core/src/index';
-import { all } from './sprites/index';
+import { built } from './sprites/index';
 
 function contactSheet(specs: SpriteSpec[], scale = 4, pad = 4): Buffer {
   const docs = specs.map(buildDocument);
@@ -42,7 +42,7 @@ function contactSheet(specs: SpriteSpec[], scale = 4, pad = 4): Buffer {
 const args = process.argv.slice(2);
 const previewAt = args.indexOf('--preview');
 const only = args.find((a) => !a.startsWith('--') && (previewAt < 0 || a !== args[previewAt + 1]));
-const specs = only ? all.filter((s) => only.split(',').some((o) => s.name.includes(o))) : all;
+const specs = only ? built.filter((s) => only.split(',').some((o) => s.name.includes(o))) : built;
 
 if (previewAt >= 0) {
   writeFileSync(args[previewAt + 1], contactSheet(specs));

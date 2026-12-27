@@ -37,6 +37,12 @@ skip_unless() {
 }
 
 check "docs + knowledge links" python3 scripts/check_docs.py
+if python3 -c "import numpy, PIL" 2>/dev/null; then
+  check "sculpted art" python3 tools/art/sculpt/build.py --check
+else
+  names+=("sculpted art")
+  results+=("SKIPPED (pip install numpy pillow)")
+fi
 skip_unless dotnet "C# build" dotnet build ArpgGame.csproj -nologo -v q
 # The headless Godot suites need Godot and minutes per suite: run them with
 # scripts/run_all_tests.sh [filter] (CLAUDE.md -> "Scripts"); CI does not run them yet.

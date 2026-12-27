@@ -1,0 +1,19 @@
+{
+  "_": "Master palette (docs/design/art-pipeline.md -> 'Style contract'). Ramps go dark -> light. Taken from the Arcanist's sheet, plus the materials it lacks. Change a tone here and rebuild: every sculpted sprite follows.",
+  "outline": "130b0d",
+  "ramps": {
+    "bone":    ["3a2a2c", "6b564d", "9c836b", "c9b38f", "ead9b6"],
+    "iron":    ["1d1d28", "2f3648", "525d72", "8792a0", "c9d2d3"],
+    "rust":    ["2a1a1c", "4f3530", "7a5a4c", "a8968a", "dcd6c8"],
+    "gold":    ["45281b", "8d683e", "b17441", "c49459", "efd08a"],
+    "red":     ["2b0d12", "49130b", "6e261c", "8a3324", "a84a34"],
+    "leather": ["1e1111", "3a1f16", "603725", "8d5a38", "b98650"],
+    "wood":    ["251411", "45281b", "6f4c33", "96683f", "bb894e"],
+    "navy":    ["1d1d28", "1f2842", "25314e", "34466a", "50688f"],
+    "skin":    ["6e3f35", "ae877a", "d4a18f", "eac0b1", "f3d5c9"],
+    "stone":   ["1c171c", "393338", "57504f", "7d746b", "a79c8c"],
+    "ember":   ["8a2410", "d0451a", "f58a2a", "ffc95a", "fff3b8"],
+    "spirit":  ["2a7f93", "4fc3cf", "7fe9ea", "c8fbf2", "ffffff"],
+    "void":    ["130b0d", "130b0d", "130b0d", "1c171c", "1c171c"]
+  }
+}

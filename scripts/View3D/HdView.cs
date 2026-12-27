@@ -66,9 +66,8 @@ public partial class HdView : Node
                     continue;
                 }
 
-                if (sprite.SpriteFrames is not null && VoxelLibrary.ModelPathFor(sprite.SpriteFrames) is { } path && VoxelLibrary.Load(path) is not null)
+                if (sprite.SpriteFrames is not null && _stage.Track(sprite))
                 {
-                    _stage.Track(sprite);
                     _pending.RemoveAt(i);
                 }
             }

@@ -1,10 +1,10 @@
 # Art research: how to make all the art match the new Arcanist
 
-Status: **proposal, waiting for the owner's decision** (2026-12-27). Nothing in the game changed. If it is
-accepted, it replaces "Art sources from now on" in [`art-pipeline.md`](art-pipeline.md) and the
-2026-11-20 decision to move to ComfyUI in [`../knowledge/product.md`](../knowledge/product.md).
+Status: **adopted by the owner on 2026-12-27**. How it works now is in [`art-pipeline.md`](art-pipeline.md) ->
+"Sculpted sprites"; this file keeps the research behind it. The skeleton is in the game; the owner reviews it
+there before anything else is migrated.
 
-Owner brief: *how people make 2D game art now, whether Claude Opus 5.6 is better for it, and what
+Owner brief: *how people make 2D game art now, whether the newest Claude is better for it, and what
 strategy makes all our art homogeneous. Only spend: the Claude subscription. Pretty and detailed, about
 like the new Arcanist.*
 
@@ -36,7 +36,7 @@ like the new Arcanist.*
 
 ## What we tried
 
-`docs/prototypes/art-bench/`: Claude Opus 5.6, numpy and Pillow only, no image model, no GPU. The palette is
+`docs/prototypes/art-bench/`: Claude, numpy and Pillow only, no image model, no GPU. The palette is
 built from the Arcanist's ramps plus the ones it lacks (bone, iron, stone, ember, hair).
 
 ![Today, the test and the Arcanist](../prototypes/art-bench/comparison.png)
@@ -47,10 +47,10 @@ built from the Arcanist's ramps plus the ones it lacks (bone, iron, stone, ember
 | Modelled in 3D by code, turned into pixels | Three views and the walk come from one model; light, outline and palette are always the same; non-humanoids | Small faces are mush |
 | **3D body + hand-drawn face** | Both | The face needs one drawing per direction |
 
-Limits: four subjects (skeleton, warrior, colossus, chest), 1 to 3 rounds each. Not seen inside the game yet. Attack animations, portraits, icons
+Limits: four subjects (skeleton, warrior, colossus, chest), 1 to 3 rounds each. Attack animations, portraits, icons
 and tiles were not tried. No comparison with other Claude models: community posts show no controlled one either.
 
-## Proposed strategy
+## The strategy
 
 1. **One style contract**, short and checkable: one art pixel is the same size everywhere (×1, the Arcanist's);
    one master palette of ramps with 5 tones; light from the upper left; one dark outline colour; the

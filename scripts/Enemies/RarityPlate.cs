@@ -43,11 +43,19 @@ public partial class RarityPlate : Node2D
         Color c = MonsterRarities.Color(_enemy.Rarity);
         float r = 16f * _enemy.Scale.X;
         float pulse = _enemy.Rarity == MonsterRarity.Unique ? 0.5f + 0.5f * Mathf.Sin((float)Time.GetTicksMsec() * 0.006f) : 0.6f;
-        DrawSetTransform(new Vector2(0f, 6f * _enemy.Scale.Y), 0f, new Vector2(1f, 0.5f));
+        // Under the feet: voxel models lean over the ground, flat figures stand upright just above it.
+        float feet = _enemy.Sprite?.HasMeta(View3D.VoxelActor.FlatMeta) == true ? -5f : 6f;
+        DrawSetTransform(new Vector2(0f, feet * _enemy.Scale.Y), 0f, new Vector2(1f, 0.5f));
         DrawCircle(Vector2.Zero, r + 4f, c with { A = 0.18f + 0.12f * pulse });
         DrawArc(Vector2.Zero, r + 4f, 0f, Mathf.Tau, 32, c with { A = 0.85f }, 2.5f);
         DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
+
+    /// <summary>How tall a flat figure stands on screen (it faces the camera, feet on the monster's
+    /// origin), so the header clears its head; 0 for voxel models and plain 2D.</summary>
+    private float FlatHeight() =>
+        _enemy.Sprite is { } sprite && sprite.HasMeta(View3D.VoxelActor.FlatMeta) && View3D.DeathBurst.FrameOf(sprite) is { } frame
+            ? frame.GetHeight() * Mathf.Abs(sprite.GlobalScale.Y) : 0f;
 
     private sealed partial class Header : Node2D
     {
@@ -58,7 +66,7 @@ public partial class RarityPlate : Node2D
             Enemy e = Plate._enemy;
             Color c = MonsterRarities.Color(e.Rarity);
             Font font = ThemeDB.FallbackFont;
-            float top = -26f * e.Scale.Y - 8f;
+            float top = Mathf.Min(-26f * e.Scale.Y - 8f, -Plate.FlatHeight() - 2f);
             const float barW = 54f;
             bool showName = e.Rarity >= MonsterRarity.Rare;
 

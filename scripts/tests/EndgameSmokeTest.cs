@@ -98,6 +98,7 @@ public partial class EndgameSmokeTest : Node2D
         await RealityChecks();
         await IdleSlideChecks();
         await VoxelFrameChecks();
+        await MonsterFacingChecks();
         await TutorialChecks();
         await CraftingChecks();
         await IssueFeedbackChecks();
@@ -1304,6 +1305,106 @@ public partial class EndgameSmokeTest : Node2D
             + $"a new Slime 6 px into the rock settles to {settled:0.0} px; pushed in again while asleep: dormant={stillDormant}, {asleep:0.0} px in; woken: {awake:0.0} px; "
             + $"frozen Slime knocked back: frozen={frozen.Ailments.IsFrozen}, moved {frozen.GlobalPosition.DistanceTo(before):0} px");
         reality.QueueFree();
+        await Frames(2);
+    }
+
+    // --- four-direction monsters (docs/design/art-pipeline.md -> "Sculpted sprites") --------
+
+    private async Task MonsterFacingChecks()
+    {
+        // A replica only shows the velocity it is given, so the view can be driven by hand.
+        async Task<Enemy> Puppet(string type)
+        {
+            var enemy = GD.Load<PackedScene>($"res://scenes/enemies/{type}.tscn").Instantiate<Enemy>();
+            enemy.IsReplica = true;
+            enemy.Position = new Vector2(-9000f, 0f);
+            AddChild(enemy);
+            await Frames(2);
+            return enemy;
+        }
+
+        static string View(Enemy e) => $"{e.Sprite!.Animation}{(e.Sprite.FlipH ? " mirrored" : "")}";
+
+        Enemy skeleton = await Puppet("Skeleton");
+        var wrong = new List<string>();
+        foreach ((Vector2 walk, string expected) in new[]
+                 {
+                     (Vector2.Right, "move_side"), (Vector2.Left, "move_side mirrored"), (Vector2.Up, "move_up"), (Vector2.Down, "move"),
+                     (Vector2.Left, "move_side mirrored"), (Vector2.Zero, "idle_side mirrored"), (Vector2.Up, "move_up"), (Vector2.Zero, "idle_up"),
+                 })
+        {
+            skeleton.Velocity = walk * 90f;
+            await Frames(30);
+            if (View(skeleton) != expected)
+            {
+                wrong.Add($"walking {walk}: '{View(skeleton)}', expected '{expected}'");
+            }
+        }
+
+        Check("MONSTER-FACES-FOUR-WAYS", wrong.Count == 0, wrong.Count == 0 ? "side, mirrored side, back, front and standing" : string.Join("; ", wrong));
+
+        // Frozen, it keeps the pose it had, and moves again once thawed.
+        skeleton.Velocity = Vector2.Right * 90f;
+        await Frames(30);
+        skeleton.Ailments!.ApplyFreeze();
+        skeleton.Velocity = Vector2.Up * 90f;
+        await Frames(10);
+        bool held = skeleton.Ailments.IsFrozen && View(skeleton) == "move_side" && skeleton.Sprite!.SpeedScale == 0f;
+        for (int i = 0; i < 600 && skeleton.Ailments.IsFrozen; i++)
+        {
+            await Frames(1);
+        }
+
+        await Frames(30);
+        Check("FROZEN-MONSTER-HOLDS-ITS-POSE", held && View(skeleton) == "move_up" && skeleton.Sprite!.SpeedScale == 1f, $"held={held}, thawed: '{View(skeleton)}'");
+
+        // The skeleton weaves as it walks: on a diagonal the view must not flicker.
+        int changes = 0;
+        string last = "";
+        for (int i = 0; i < 240; i++)
+        {
+            float t = i / 60f;
+            skeleton.Velocity = (new Vector2(1f, 1f).Normalized() + new Vector2(-1f, 1f).Normalized() * Mathf.Sin(t * 4f) * 0.25f).Normalized() * 90f;
+            await Frames(1);
+            string view = View(skeleton);
+            changes += last.Length > 0 && view != last ? 1 : 0;
+            last = view;
+        }
+
+        Check("MONSTER-FACING-STEADY-ON-DIAGONALS", changes <= 1 && last.StartsWith("move"), $"{changes} view changes in 4 s of weaving down a diagonal, ending on '{last}'");
+        skeleton.QueueFree();
+
+        // Monsters whose sheet has no side view still just mirror.
+        Enemy slime = await Puppet("Slime");
+        string before = slime.Sprite!.Animation;
+        slime.Velocity = new Vector2(-90f, -200f);
+        await Frames(30);
+        Check("ONE-VIEW-MONSTERS-MIRROR", slime.Sprite.FlipH && slime.Sprite.Animation == before, $"slime: '{View(slime)}'");
+        slime.QueueFree();
+        await Frames(2);
+
+        // A figure that appears once the 3D view is up joins it, with a voxel model (slime)
+        // or without one (skeleton): otherwise it is drawn over the world, unlit, and dies without a burst.
+        View3D.HdView.ForceInHeadless = true;
+        var hd = new View3D.HdView();
+        AddChild(hd);
+        await Frames(6);
+        bool staged = GetChildren().OfType<View3D.VoxelStage>().Any();
+        Enemy flat = await Puppet("Skeleton");
+        Enemy voxel = await Puppet("Slime");
+        await Frames(6);
+        bool flatIn = flat.Sprite!.HasMeta("voxel_actor") && flat.Sprite.HasMeta(View3D.VoxelActor.FlatMeta);
+        bool voxelIn = voxel.Sprite!.HasMeta("voxel_actor") && !voxel.Sprite.HasMeta(View3D.VoxelActor.FlatMeta);
+        Check("SPAWNED-FIGURES-JOIN-THE-3D-VIEW", staged && flatIn && voxelIn, $"stage={staged}, skeleton (flat) in={flatIn}, slime (voxels) in={voxelIn}");
+        flat.QueueFree();
+        voxel.QueueFree();
+        hd.QueueFree();
+        foreach (View3D.VoxelStage stage in GetChildren().OfType<View3D.VoxelStage>())
+        {
+            stage.QueueFree();
+        }
+
+        View3D.HdView.ForceInHeadless = false;
         await Frames(2);
     }
 

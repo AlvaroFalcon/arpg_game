@@ -743,21 +743,28 @@ public partial class VoxelStage : Node3D
 
     // --- actors ------------------------------------------------------------------------
 
-    /// <summary>Mirrors a 2D sprite with a voxel actor, if it has a voxel model.</summary>
-    public void Track(AnimatedSprite2D sprite)
+    /// <summary>Mirrors a 2D sprite with a voxel actor, if it has a voxel model or is a flat
+    /// figure. True when the sprite is in the 3D view (now or already).</summary>
+    public bool Track(AnimatedSprite2D sprite)
     {
+        if (sprite.HasMeta("voxel_actor"))
+        {
+            return true;
+        }
+
         bool voxel = VoxelLibrary.ModelPathFor(sprite.SpriteFrames) is { } path && VoxelLibrary.Load(path) is not null;
         // Figures without a voxel model (art migrated to flat sprites) are shown flat;
         // anything else without one stays 2D-only, as before.
         bool flat = !voxel && IsFigure(sprite);
-        if ((!voxel && !flat) || sprite.HasMeta("voxel_actor"))
+        if (!voxel && !flat)
         {
-            return;
+            return false;
         }
 
         var actor = new VoxelActor { Sprite = sprite, Stage = this, Flat = flat };
         sprite.SetMeta("voxel_actor", true);
         World.AddChild(actor);
+        return true;
     }
 
     /// <summary>A character, monster or boss sprite (docs/design/art-pipeline.md ->

@@ -494,20 +494,9 @@ public partial class Player : CharacterBody2D
             return;
         }
 
-        float ax = Mathf.Abs(toward.X);
-        float ay = Mathf.Abs(toward.Y);
-        bool side = _facing == "_side" ? ax * 1.3f >= ay : ax > ay * 1.3f;
         bool directional = _sprite.SpriteFrames?.HasAnimation("idle_side") == true;
-        if (!directional || side)
-        {
-            _facing = directional ? "_side" : "";
-            _sprite.FlipH = toward.X < 0f;
-        }
-        else
-        {
-            _facing = toward.Y < 0f ? "_up" : "";
-            _sprite.FlipH = false;
-        }
+        _facing = directional ? Core.Facing.For(_facing, toward) : Core.Facing.Front;
+        _sprite.FlipH = (!directional || _facing == Core.Facing.Side) && toward.X < 0f;
     }
 
     /// <summary>A skill was cast: play the attack animation once, from its first frame

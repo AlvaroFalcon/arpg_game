@@ -25,7 +25,7 @@ import {
   type VoxelMesh,
   type VoxelModel,
 } from './vendor/easypixel/packages/core/src/index';
-import { all } from './sprites/index';
+import { built } from './sprites/index';
 import { tiles } from './sprites/tiles';
 
 const VOXEL_SIZE = 1 / 16; // one art pixel = 1/16 m; a 16 px tile = 1 m
@@ -272,7 +272,7 @@ function exportTileset(spec: SpriteSpec): void {
 const filter = process.argv.slice(2).find((a) => !a.startsWith('--'));
 const want = (name: string) => !filter || filter.split(',').some((f) => name.includes(f));
 
-for (const spec of all) {
+for (const spec of built) {
   if (!want(spec.name)) continue;
   if (spec.tileset) {
     exportTileset(spec);

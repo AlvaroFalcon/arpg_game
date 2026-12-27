@@ -880,3 +880,12 @@ The full suite before the PR failed `RiftLoopTest`'s `BANISH-NEVER-RETURNS` with
 A tester's feedback (issue #53, split into 17 issues) said that when the boss leaves the screen you lose it. A boss that is alive and off screen now shows as a badge with the boss star at the edge of the screen, with an arrow pointing to it; it goes away as soon as the boss is visible again. The component (`OffscreenIndicator`) is generic, maps the target through the camera's canvas transform and keeps clear of the boss bar and the vitals. It runs in realities during the fight and in the Rift for the Herald and the Colossus. `EndgameSmokeTest` moves the boss far to the right and back to check it, and `RunCapture --only=bossarrow` takes the pictures.
 
 ![The boss off to the right](screenshots/boss-arrow-right.png)
+
+## 2026-12-27: a skeleton that matches the Arcanist
+
+The new Arcanist made everything around it look like another game: its pixels are half the size of the monsters', and none of its 34 colours appear in them. The owner asked for one style for all the art, with no spend beyond the Claude subscription. Claude can't generate images, so the figure is written as code: simple 3D shapes (a skull, a helm, a cloak with a torn hem) turned into pixels with one light, one outline and one palette, and the face drawn by hand on top, once per direction. One model gives the front, side and back and the whole walk. The Crypt Skeleton is the first one in the game, 40×48 instead of 12×15, and it now turns to face where it walks.
+
+Putting it in the game found two bugs. Flat figures that appear after a scene has started never joined the 3D view: they were drawn on top of it, unlit, with no shadow, and died without a burst. Nobody had seen it because the only flat figure was the player, who is there from the start. And a chaser weaves as it walks, so on a diagonal the skeleton flickered between front and side six times in four seconds; the views now hold a little past the diagonal. Both have a check in `EndgameSmokeTest` that failed first.
+
+![Skeletons around the Arcanist](screenshots/skeleton-sculpted.png)
+![Every frame, beside the Arcanist](screenshots/skeleton-sculpted-sheet.png)
