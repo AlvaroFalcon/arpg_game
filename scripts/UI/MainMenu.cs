@@ -43,7 +43,7 @@ public partial class MainMenu : Node2D
 		var layer = new CanvasLayer { Layer = 5 };
 		AddChild(layer);
 		_menuRoot = UiTheme.FullRect(layer);
-		var shade = new ColorRect { Color = new Color(0.03f, 0.02f, 0.05f, 0.55f), MouseFilter = Control.MouseFilterEnum.Ignore };
+		var shade = new ColorRect { Color = new Color(0.03f, 0.02f, 0.05f, 0.3f), MouseFilter = Control.MouseFilterEnum.Ignore };
 		_menuRoot.AddChild(shade);
 		shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
@@ -69,7 +69,7 @@ public partial class MainMenu : Node2D
 				16, UiTheme.TextDim, HorizontalAlignment.Center));
 		}
 
-		Label version = UiTheme.Label("Godot 4 · C# · art made with EasyPixel", 14, UiTheme.TextDim, HorizontalAlignment.Right);
+		Label version = UiTheme.Label("Godot 4 · C# · art sculpted in code", 14, UiTheme.TextDim, HorizontalAlignment.Right);
 		_menuRoot.AddChild(version);
 		version.SetAnchorsPreset(Control.LayoutPreset.BottomRight, true);
 		version.OffsetLeft = -420f;

@@ -66,7 +66,7 @@ public partial class Nereth : BossEnemy
     private async Task TidalLanes()
     {
         Announce("Tidal Lanes");
-        Sprite?.Play("windup");
+        Pose("windup");
         int waves = Phase >= 2 ? 3 : 2;
         for (int w = 0; w < waves; w++)
         {
@@ -91,7 +91,7 @@ public partial class Nereth : BossEnemy
             if (!await Wait(1.35f * Cadence)) return;
         }
 
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.3f * Cadence;
     }
 
@@ -112,7 +112,7 @@ public partial class Nereth : BossEnemy
     private async Task OrbSpiral()
     {
         Announce("Orb Spiral");
-        Sprite?.Play("windup");
+        Pose("windup");
         int arms = Phase >= 2 ? 4 : 3;
         float angle = Rng.Randf() * Mathf.Tau;
         float spin = Rng.Randf() < 0.5f ? 0.32f : -0.32f;
@@ -127,7 +127,7 @@ public partial class Nereth : BossEnemy
             if (!await Wait(0.16f)) return;
         }
 
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.3f * Cadence;
     }
 
@@ -135,7 +135,7 @@ public partial class Nereth : BossEnemy
     {
         Announce("Mirror Images");
         CallOut("WATCH THE REFLECTIONS", Water);
-        Sprite?.Play("windup");
+        Pose("windup");
         Vector2 player = TargetPosition;
         Vector2 toBoss = GlobalPosition - player;
         var sources = new List<Vector2> { GlobalPosition, player - toBoss, player + new Vector2(-toBoss.Y, toBoss.X) };
@@ -156,7 +156,7 @@ public partial class Nereth : BossEnemy
 
         if (!await Wait(1.4f * Cadence)) { FreeAll(ghosts); return; }
         FreeAll(ghosts);
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.4f * Cadence;
     }
 
@@ -191,7 +191,7 @@ public partial class Nereth : BossEnemy
         Announce("Rising Tide");
         CallOut("FIND THE LIGHT!", new Color(1f, 0.9f, 0.5f));
         Core.Sfx.Play(this, "boss_warn");
-        Sprite?.Play("windup");
+        Pose("windup");
         const float safeRadius = 70f;
         const float delay = 2.4f;
         var safe = new Vector2[3];
@@ -224,7 +224,7 @@ public partial class Nereth : BossEnemy
 
         Core.CameraShake.Request(this, 6f);
         if (!await Wait(0.6f)) return;
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.6f * Cadence;
     }
 }

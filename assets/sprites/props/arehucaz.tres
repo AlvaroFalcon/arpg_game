@@ -4,15 +4,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 34, 44)
+region = Rect2(0, 0, 78, 98)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(34, 0, 34, 44)
+region = Rect2(78, 0, 78, 98)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f2"]
 atlas = ExtResource("1_sheet")
-region = Rect2(68, 0, 34, 44)
+region = Rect2(156, 0, 78, 98)
 
 [resource]
 animations = [{
@@ -28,5 +28,5 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle",
-"speed": 3.846
+"speed": 2.0
 }]

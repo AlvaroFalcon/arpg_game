@@ -16,8 +16,8 @@ namespace ArpgGame.Run;
 [GlobalClass]
 public partial class Arena : Node2D
 {
-    public const int TilePx = 16;
-    public const float TileScale = 2f;
+    /// <summary>A tile of the tileset, drawn at x1: one metre.</summary>
+    public const float TileWorld = 32f;
 
     [Export]
     public int WidthTiles = 80;
@@ -37,8 +37,6 @@ public partial class Arena : Node2D
     private static readonly Vector2I WallTile = new(2, 1);
     private static readonly Vector2I RuneTile = new(3, 1);
 
-    public float TileWorld => TilePx * TileScale;
-
     /// <summary>The walkable rectangle, in world space.</summary>
     public Rect2 Bounds => new(GlobalPosition + Vector2.One * TileWorld, new Vector2((WidthTiles - 2) * TileWorld, (HeightTiles - 2) * TileWorld));
 
@@ -47,7 +45,7 @@ public partial class Arena : Node2D
     public override void _Ready()
     {
         var tileSet = GD.Load<TileSet>("res://assets/tiles/ashen_arena_tileset.tres");
-        var map = new TileMap { TileSet = tileSet, Scale = Vector2.One * TileScale, ZIndex = -20, Name = "Tiles" };
+        var map = new TileMap { TileSet = tileSet, ZIndex = -20, Name = "Tiles" };
         AddChild(map);
 
         var rng = new RandomNumberGenerator { Seed = (ulong)Seed };

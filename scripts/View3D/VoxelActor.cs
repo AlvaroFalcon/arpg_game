@@ -72,6 +72,7 @@ public partial class VoxelActor : Node3D
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
                 PixelSize = 1f / 16f,
                 DoubleSided = true,
+                Layers = VoxelStage.FigureLayer,
             };
             AddChild(_paper);
             _mesh.Visible = false;

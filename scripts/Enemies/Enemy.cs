@@ -655,14 +655,20 @@ public partial class Enemy : CharacterBody2D
     // each with a "_side" and an "_up" view. The names are kept: this runs every tick for every monster.
     private static readonly (StringName Front, StringName Side, StringName Back) MoveViews = ("move", "move_side", "move_up");
     private static readonly (StringName Front, StringName Side, StringName Back) IdleViews = ("idle", "idle_side", "idle_up");
-    private bool? _directional;
     private string _facing = Core.Facing.Front;
     private Vector2 _heading;
     private float _stillTime;
     private bool _poseHeld;
     private StringName? _shownView;
+    private (StringName Front, StringName Side, StringName Back)? _pose;
 
-    /// <summary>Shows the view a four-direction monster faces: the way it walks (its own steps, not
+    /// <summary>Holds an attack's pose ("windup", "primed") in whichever direction the monster
+    /// faces, until <see cref="EndPose"/>.</summary>
+    public void Pose(string name) => _pose = (name, name + Core.Facing.Side, name + Core.Facing.Back);
+
+    public void EndPose() => _pose = null;
+
+    /// <summary>Shows the view for the way the monster faces: the way it walks (its own steps, not
     /// a knockback), or its target while it stands. Frozen, it keeps the pose it had.</summary>
     private void ShowView(AnimatedSprite2D sprite, float delta)
     {
@@ -692,7 +698,7 @@ public partial class Enemy : CharacterBody2D
             sprite.FlipH = _facing == Core.Facing.Side && _heading.X < 0f;
         }
 
-        var views = _stillTime > 0.12f ? IdleViews : MoveViews;
+        var views = _pose ?? (_stillTime > 0.12f ? IdleViews : MoveViews);
         StringName view = _facing == Core.Facing.Side ? views.Side : _facing == Core.Facing.Back ? views.Back : views.Front;
         if (view != _shownView)
         {
@@ -708,15 +714,7 @@ public partial class Enemy : CharacterBody2D
             return;
         }
 
-        _directional ??= Sprite.SpriteFrames is { } sheet && sheet.HasAnimation(MoveViews.Side) && sheet.HasAnimation(IdleViews.Side);
-        if (_directional == true)
-        {
-            ShowView(Sprite, delta);
-        }
-        else if (Mathf.Abs(Velocity.X) > 2f)
-        {
-            Sprite.FlipH = Velocity.X < 0f;
-        }
+        ShowView(Sprite, delta);
 
         if (_flashTimer > 0f)
         {

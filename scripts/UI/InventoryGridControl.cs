@@ -290,7 +290,7 @@ public partial class InventoryGridControl : Control
                 // (docs/design/items.md -> "Item art").
                 Color fill = RarityFill(item.Rarity);
                 DrawRect(rect, new Color(fill.R * 0.35f, fill.G * 0.35f, fill.B * 0.35f, 0.9f));
-                // Exactly 2x: the art is 16 px per cell, cells are 32 px.
+                // Exactly x1: the art is 32 px per cell, like the cells.
                 ItemArt.DrawFitted(this, icon, new Rect2(origin.X * CellPx, origin.Y * CellPx, item.Base.Width * CellPx, item.Base.Height * CellPx));
                 if (Tint?.Invoke(item) is { } over)
                 {

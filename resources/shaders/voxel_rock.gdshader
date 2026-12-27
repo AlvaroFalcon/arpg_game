@@ -1,16 +1,13 @@
 // Cave rock (docs/design/art-pipeline.md -> "Cave walls"): the colour comes from
-// world space, so one continuous wall mesh shows no seam per tile. Sampled on a
-// grid of `voxel` metres to keep the pixel/voxel look of the rest of the scene:
-// blotches of three tones from the theme's wall palette, darker sides with
-// horizontal strata, a lighter top. Dithers away in front of the player
-// like voxel_wall.gdshader (same test, same uniforms driven by VoxelStage).
+// world space, so one continuous wall mesh shows no seam per tile. Drawn like the floors:
+// on the art's pixel grid (32 per metre), in the five tones of the theme's wall, as boulders
+// with a dark joint, a lit edge up and to the left and a shaded one down and to the right.
+// The top is a tone darker than the floor, so the open ground stands out. Dithers away in
+// front of the player like voxel_wall.gdshader (same test, same uniforms driven by VoxelStage).
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 
-uniform vec4 albedo : source_color = vec4(0.45, 0.4, 0.38, 1.0);
-uniform vec4 albedo_dark : source_color = vec4(0.25, 0.22, 0.21, 1.0);
-uniform vec4 albedo_light : source_color = vec4(0.6, 0.55, 0.5, 1.0);
-uniform float voxel = 0.125;
+uniform vec4 ramp[5] : source_color;
 global uniform vec3 player_pos;
 uniform vec2 fade_radii = vec2(1.1, 1.5);
 uniform float chest_height = 0.75;
@@ -22,19 +19,32 @@ float hash(vec3 p) {
 	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
 }
 
-float value_noise(vec3 p) {
-	vec3 i = floor(p);
-	vec3 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	float n000 = hash(i);
-	float n100 = hash(i + vec3(1, 0, 0));
-	float n010 = hash(i + vec3(0, 1, 0));
-	float n110 = hash(i + vec3(1, 1, 0));
-	float n001 = hash(i + vec3(0, 0, 1));
-	float n101 = hash(i + vec3(1, 0, 1));
-	float n011 = hash(i + vec3(0, 1, 1));
-	float n111 = hash(i + vec3(1, 1, 1));
-	return mix(mix(mix(n000, n100, f.x), mix(n010, n110, f.x), f.y), mix(mix(n001, n101, f.x), mix(n011, n111, f.x), f.y), f.z);
+const float PIXELS = 32.0;
+
+vec2 hash2(vec2 p) {
+	return vec2(hash(vec3(p, 1.0)), hash(vec3(p, 7.0)));
+}
+
+// Boulders: how far this point is from the joint around its own (x), and a number of its own (y).
+vec2 boulder(vec2 p) {
+	vec2 cell = floor(p);
+	float near = 9.0;
+	float next = 9.0;
+	float id = 0.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 c = cell + vec2(float(x), float(y));
+			float d = distance(p, c + 0.15 + 0.7 * hash2(c));
+			if (d < near) {
+				next = near;
+				near = d;
+				id = hash(vec3(c, 3.0));
+			} else if (d < next) {
+				next = d;
+			}
+		}
+	}
+	return vec2(next - near, id);
 }
 
 void vertex() {
@@ -43,25 +53,27 @@ void vertex() {
 }
 
 void fragment() {
-	// Snap to the voxel grid (nudged inwards so faces on a grid line don't flicker).
-	vec3 q = floor((world_pos - world_normal * 0.01) / voxel) * voxel;
-	float blotch = value_noise(q * 2.6) * 0.6 + value_noise(q * 7.0) * 0.4;
-	vec3 colour = blotch < 0.36 ? mix(albedo_dark.rgb, albedo.rgb, 0.45) : (blotch > 0.64 ? albedo_light.rgb : albedo.rgb);
-	colour *= 0.94 + 0.12 * hash(q);
-
-	if (world_normal.y < 0.6) {
-		// Sides: a shade darker, with wavy horizontal strata.
-		colour *= 0.82;
-		float strata = fract((q.y + 0.25 * value_noise(q * 1.3)) / (voxel * 4.0));
-		if (strata < 0.25) {
-			colour = mix(colour, albedo_dark.rgb, 0.35);
-		}
-	} else {
-		// Tops: the rock's rim catching the light.
-		colour = mix(colour, albedo_light.rgb, 0.2);
+	// Snap to the pixel grid (nudged inwards so faces on a grid line don't flicker).
+	vec3 q = (floor((world_pos - world_normal * 0.01) * PIXELS) + 0.5) / PIXELS;
+	bool top = world_normal.y > 0.6;
+	// On a side the boulders are stacked: wider than tall. (x + z) follows any wall around its corners.
+	vec2 face = top ? q.xz : vec2(q.x + q.z, -q.y * 1.5);
+	float size = top ? 1.15 : 1.5;
+	float joint = 0.055;
+	vec2 here = boulder(face * size);
+	float tone = top ? 1.0 : 2.0;
+	tone += here.y > 0.66 ? 1.0 : 0.0;
+	vec2 lit = vec2(2.0 / PIXELS) * size;
+	if (here.x < joint) {
+		tone = 0.0;
+	} else if (boulder(face * size - lit).x < joint) {
+		tone += 1.0;
+	} else if (boulder(face * size + lit).x < joint) {
+		tone -= 1.0;
 	}
-
-	ALBEDO = colour;
+	float speck = hash(q * PIXELS);
+	tone += speck > 0.975 ? 1.0 : (speck < 0.025 ? -1.0 : 0.0);
+	ALBEDO = ramp[int(clamp(tone, 0.0, 4.0))].rgb;
 	ROUGHNESS = 1.0;
 
 	vec3 player_view = (VIEW_MATRIX * vec4(player_pos + vec3(0.0, chest_height, 0.0), 1.0)).xyz;

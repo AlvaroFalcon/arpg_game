@@ -4,7 +4,7 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_f0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 10, 10)
+region = Rect2(0, 0, 22, 22)
 
 [resource]
 animations = [{

@@ -296,7 +296,7 @@ public static class LayoutBuilder
     /// <summary>Builds tiles and collision under <paramref name="parent"/>. Returns the gate body.</summary>
     public static StaticBody2D BuildScene(Node2D parent, RasterLayout layout, RealityTheme theme, RandomNumberGenerator rng)
     {
-        var map = new TileMap { TileSet = GD.Load<TileSet>(theme.TilesetPath), Scale = Vector2.One * 2f, ZIndex = -20, Name = "Tiles" };
+        var map = new TileMap { TileSet = GD.Load<TileSet>(theme.TilesetPath), ZIndex = -20, Name = "Tiles" };
         parent.AddChild(map);
         for (int x = 0; x < layout.Width; x++)
         {

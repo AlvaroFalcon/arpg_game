@@ -247,11 +247,15 @@ public static class UiTheme
         return box;
     }
 
+    /// <summary>Crisp pixels, or smooth when the art is larger than its place: dropping pixels would garble it.</summary>
+    private static CanvasItem.TextureFilterEnum PixelFilter(Texture2D? texture, float size) =>
+        texture is not null && Mathf.Max(texture.GetWidth(), texture.GetHeight()) > size ? CanvasItem.TextureFilterEnum.Linear : CanvasItem.TextureFilterEnum.Nearest;
+
     /// <summary>A pixel-art icon (orbs, dust, items) kept crisp at <paramref name="size"/>.</summary>
     public static TextureRect PixelIcon(Texture2D? texture, float size) => new()
     {
         Texture = texture,
-        TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+        TextureFilter = PixelFilter(texture, size),
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
         CustomMinimumSize = new Vector2(size, size),
@@ -284,12 +288,12 @@ public static class UiTheme
             CustomMinimumSize = new Vector2(size, size),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            TextureFilter = PixelFilter(texture, size),
         };
     }
 
     /// <summary>
-    /// A character's bust (assets/portraits, drawn by tools/art/sprites/anime.ts)
+    /// A character's bust (assets/portraits, built by tools/art/sculpt from the class's own model)
     /// in a gold frame; falls back to the idle frame of the class sprite.
     /// </summary>
     public static Control Portrait(string sprite, float size)

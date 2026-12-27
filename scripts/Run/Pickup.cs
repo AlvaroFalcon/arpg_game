@@ -87,28 +87,20 @@ public partial class Pickup : Node2D
 
     private float _cosmeticLinger = -1f;
 
-    private static readonly SpriteFrames? SmallFrames = Load("xp_small");
-    private static readonly SpriteFrames? MediumFrames = Load("xp_medium");
-    private static readonly SpriteFrames? LargeFrames = Load("xp_large");
-    private static readonly SpriteFrames? LifeFrames = Load("life_orb");
-    private static readonly Dictionary<string, SpriteFrames?> ShardFrames = new();
+    private static readonly Dictionary<string, SpriteFrames?> Loaded = new();
 
-    private static SpriteFrames? ShardFramesFor(int tier)
+    /// <summary>The art of a pickup (assets/sprites/pickups, built by tools/art/sculpt/figures/effects.py).</summary>
+    private static SpriteFrames? Load(string name)
     {
-        string name = World.RealityTiers.ShardSprite(tier);
-        if (!ShardFrames.TryGetValue(name, out SpriteFrames? frames))
+        if (!Loaded.TryGetValue(name, out SpriteFrames? frames))
         {
-            frames = Load(name);
-            ShardFrames[name] = frames;
+            string path = $"res://assets/sprites/pickups/{name}.tres";
+            frames = ResourceLoader.Exists(path) ? GD.Load<SpriteFrames>(path) : null;
+            Loaded[name] = frames;
         }
 
         return frames;
     }
-
-    private static SpriteFrames? Load(string name) =>
-        ResourceLoader.Exists($"res://assets/sprites/pickups/{name}.tres")
-            ? GD.Load<SpriteFrames>($"res://assets/sprites/pickups/{name}.tres")
-            : null;
 
     private AnimatedSprite2D _sprite = null!;
     private bool _attracted;
@@ -127,7 +119,7 @@ public partial class Pickup : Node2D
     {
         AddToGroup(RunState.PickupGroup);
         TextureFilter = TextureFilterEnum.Nearest;
-        _sprite = new AnimatedSprite2D { Scale = new Vector2(2f, 2f), TextureFilter = TextureFilterEnum.Nearest };
+        _sprite = new AnimatedSprite2D { TextureFilter = TextureFilterEnum.Nearest };
         AddChild(_sprite);
         RefreshVisual();
     }
@@ -141,16 +133,20 @@ public partial class Pickup : Node2D
 
     private void RefreshVisual()
     {
-        SpriteFrames? frames = Kind switch
+        string? art = Kind switch
         {
-            PickupKind.Life => LifeFrames,
-            PickupKind.Gold => null,
-            PickupKind.Gem => null,
-            PickupKind.Currency => null,
-            PickupKind.Nuke or PickupKind.Magnet or PickupKind.Jewel or PickupKind.Chest => null,
-            PickupKind.Shard => ShardFramesFor(Mathf.RoundToInt(Value)),
-            _ => Value >= 20f ? LargeFrames : Value >= 4f ? MediumFrames : SmallFrames,
+            PickupKind.Life => "life_orb",
+            PickupKind.Gold => "gold",
+            PickupKind.Gem => GemSupport ? "gem_support" : "gem_skill",
+            PickupKind.Currency => null, // its own icon, drawn below
+            PickupKind.Nuke => "nuke",
+            PickupKind.Magnet => "magnet",
+            PickupKind.Jewel => "jewel",
+            PickupKind.Chest => Value >= 5f ? "chest_gold" : Value >= 3f ? "chest_silver" : "chest_bronze",
+            PickupKind.Shard => World.RealityTiers.ShardSprite(Mathf.RoundToInt(Value)),
+            _ => Value >= 20f ? "xp_large" : Value >= 4f ? "xp_medium" : "xp_small",
         };
+        SpriteFrames? frames = art is null ? null : Load(art);
         _sprite.SpriteFrames = frames;
         _sprite.Visible = frames is not null;
         if (frames is not null)
@@ -173,153 +169,61 @@ public partial class Pickup : Node2D
             DrawRect(new Rect2(-1f, -90f, 2f, 90f), beam with { A = 0.35f });
         }
 
-        if (Kind is PickupKind.Nuke or PickupKind.Magnet)
+        switch (Kind)
         {
-            DrawPowerUp(Kind == PickupKind.Nuke);
-            return;
-        }
-
-        if (Kind == PickupKind.Jewel)
-        {
-            DrawJewel(this, Vector2.Zero, 1f, _bob, beam: true);
-            return;
-        }
-
-        if (Kind == PickupKind.Chest)
-        {
-            DrawChest(this, Vector2.Zero, Mathf.RoundToInt(Value), _bob);
-            return;
-        }
-
-        if (Kind == PickupKind.Currency)
-        {
-            Color c = Items.Crafting.Find(CurrencyKey)?.Color ?? Colors.White;
-            if (Items.ItemArt.ForCurrency(CurrencyKey) is { } art)
-            {
+            case PickupKind.Nuke:
+                DrawHalo(new Color(1f, 0.32f, 0.2f));
+                break;
+            case PickupKind.Magnet:
+                DrawHalo(new Color(0.45f, 0.75f, 1f));
+                break;
+            case PickupKind.Chest:
+                Color metal = Value >= 5f ? new Color(1f, 0.78f, 0.25f) : Value >= 3f ? new Color(0.78f, 0.84f, 0.92f) : new Color(0.78f, 0.5f, 0.28f);
+                DrawHalo(metal, 21f);
+                break;
+            case PickupKind.Jewel:
+                Color b = Color.FromHsv(Mathf.PosMod(_bob * 0.05f, 1f), 0.45f, 1f);
+                DrawRect(new Rect2(-3f, -100f, 6f, 100f), b with { A = 0.2f });
+                DrawRect(new Rect2(-1f, -100f, 2f, 100f), new Color(0.9f, 0.7f, 1f, 0.45f));
+                DrawCircle(new Vector2(0f, 9f), 8f, new Color(0f, 0f, 0f, 0.3f));
+                break;
+            case PickupKind.Currency:
                 if (Items.DropTables.OrbChance(CurrencyKey) < 0.1f)
                 {
+                    // Rarer orbs get a beam like shards and gems do.
+                    Color c = Items.Crafting.Find(CurrencyKey)?.Color ?? Colors.White;
                     DrawRect(new Rect2(-2f, -70f, 4f, 70f), c with { A = 0.2f });
                 }
 
                 DrawCircle(new Vector2(0f, 6f), 7f, new Color(0f, 0f, 0f, 0.3f));
-                DrawTextureRect(art, new Rect2(new Vector2(-12f, -14f), new Vector2(24f, 24f)), false);
-                return;
-            }
+                if ((Items.ItemArt.CurrencyOnGround(CurrencyKey) ?? Items.ItemArt.ForCurrency(CurrencyKey)) is { } art)
+                {
+                    DrawTexture(art, new Vector2(-art.GetWidth() / 2, 8 - art.GetHeight()));
+                }
 
-            // Rarer orbs get a beam like shards and gems do.
-            if (Items.DropTables.OrbChance(CurrencyKey) < 0.1f)
-            {
-                DrawRect(new Rect2(-2f, -70f, 4f, 70f), c with { A = 0.2f });
-            }
-
-            DrawCircle(Vector2.Zero, 7f, new Color(0.08f, 0.06f, 0.1f));
-            DrawCircle(Vector2.Zero, 5.5f, c);
-            DrawArc(Vector2.Zero, 7f, 0f, Mathf.Tau, 16, c.Lightened(0.4f), 1.2f, true);
-            DrawCircle(new Vector2(-2f, -2f), 1.8f, new Color(1f, 1f, 1f, 0.85f));
-            return;
+                break;
         }
-
-        if (Kind == PickupKind.Gem)
-        {
-            Color c = GemSupport ? new Color(0.35f, 0.9f, 0.45f) : new Color(1f, 0.5f, 0.25f);
-            Vector2[] d = { new(0, -9), new(7, 0), new(0, 9), new(-7, 0) };
-            DrawColoredPolygon(d, c);
-            DrawPolyline(new[] { d[0], d[1], d[2], d[3], d[0] }, Colors.White, 1.5f);
-            DrawCircle(new Vector2(-2f, -3f), 2f, new Color(1f, 1f, 1f, 0.8f));
-            return;
-        }
-
-        if (Kind != PickupKind.Gold)
-        {
-            return;
-        }
-
-        DrawCircle(Vector2.Zero, 6f, new Color(0.45f, 0.3f, 0.05f));
-        DrawCircle(Vector2.Zero, 5f, new Color(1f, 0.8f, 0.25f));
-        DrawCircle(new Vector2(-1.5f, -1.5f), 2f, new Color(1f, 0.95f, 0.7f));
     }
 
-    /// <summary>The two Rift power-ups: a beam, a halo that pulses (see
-    /// _Process) and a glyph — a burst for the Cataclysm, a horseshoe for the Lodestone.</summary>
-    private void DrawPowerUp(bool nuke)
+    /// <summary>What marks the Rift's finds (power-ups, chests) from across the room: a beam and a ring that pulses (see _Process).</summary>
+    private void DrawHalo(Color c, float radius = 16f)
     {
-        Color c = nuke ? new Color(1f, 0.32f, 0.2f) : new Color(0.45f, 0.75f, 1f);
         float pulse = 0.5f + 0.5f * Mathf.Sin(_bob * 2f);
-        DrawRect(new Rect2(-3f, -96f, 6f, 96f), c with { A = 0.16f });
-        DrawRect(new Rect2(-1f, -96f, 2f, 96f), c with { A = 0.4f });
-        DrawCircle(new Vector2(0f, 8f), 9f, new Color(0f, 0f, 0f, 0.3f));
-        DrawArc(Vector2.Zero, 15f + pulse * 3f, 0f, Mathf.Tau, 24, c with { A = 0.35f + pulse * 0.3f }, 2f, true);
-        DrawCircle(Vector2.Zero, 11f, new Color(0.07f, 0.05f, 0.09f));
-        DrawArc(Vector2.Zero, 11f, 0f, Mathf.Tau, 24, c, 1.5f, true);
-        if (nuke)
-        {
-            var star = new Vector2[16];
-            for (int i = 0; i < star.Length; i++)
-            {
-                float r = i % 2 == 0 ? 8.5f : 3.5f;
-                star[i] = Vector2.Up.Rotated(Mathf.Tau * i / star.Length) * r;
-            }
-
-            DrawColoredPolygon(star, new Color(1f, 0.6f, 0.2f));
-            DrawCircle(Vector2.Zero, 3f, new Color(1f, 0.95f, 0.7f));
-            return;
-        }
-
-        // Horseshoe: a thick arc with silver tips.
-        DrawArc(new Vector2(0f, 1f), 5.5f, 0f, Mathf.Pi, 16, new Color(0.9f, 0.2f, 0.2f), 4f, true);
-        DrawRect(new Rect2(-7.5f, -5f, 4f, 6f), new Color(0.9f, 0.2f, 0.2f));
-        DrawRect(new Rect2(3.5f, -5f, 4f, 6f), new Color(0.9f, 0.2f, 0.2f));
-        DrawRect(new Rect2(-7.5f, -8f, 4f, 3f), new Color(0.85f, 0.9f, 0.95f));
-        DrawRect(new Rect2(3.5f, -8f, 4f, 3f), new Color(0.85f, 0.9f, 0.95f));
+        DrawRect(new Rect2(-3f, -104f, 6f, 104f), c with { A = 0.16f });
+        DrawRect(new Rect2(-1f, -104f, 2f, 104f), c with { A = 0.4f });
+        DrawCircle(new Vector2(0f, 10f), radius * 0.6f, new Color(0f, 0f, 0f, 0.3f));
+        DrawArc(Vector2.Zero, radius + pulse * 3f, 0f, Mathf.Tau, 28, c with { A = 0.35f + pulse * 0.3f }, 2f, true);
     }
 
-    /// <summary>A Rift chest: bronze (1), silver (3) or gold (5), a lid, a lock, a beam (also drawn by the HUD).</summary>
-    public static void DrawChest(CanvasItem c, Vector2 at, int size, float phase)
+    /// <summary>A Mirror Jewel in the UI (the jewel tree, quest rewards), the same drawing as on the ground;
+    /// <paramref name="scale"/> 1 is its size there.</summary>
+    public static void DrawJewel(CanvasItem c, Vector2 at, float scale)
     {
-        Color body = size >= 5 ? new Color(1f, 0.78f, 0.25f) : size >= 3 ? new Color(0.78f, 0.84f, 0.92f) : new Color(0.78f, 0.5f, 0.28f);
-        float pulse = 0.5f + 0.5f * Mathf.Sin(phase * 2f);
-        c.DrawRect(new Rect2(at + new Vector2(-3f, -110f), new Vector2(6f, 110f)), body with { A = 0.14f + 0.08f * pulse });
-        c.DrawRect(new Rect2(at + new Vector2(-1f, -110f), new Vector2(2f, 110f)), body with { A = 0.4f });
-        c.DrawCircle(at + new Vector2(0f, 10f), 13f, new Color(0f, 0f, 0f, 0.3f));
-        var wood = new Color(0.32f, 0.18f, 0.1f);
-        c.DrawRect(new Rect2(at + new Vector2(-13f, -4f), new Vector2(26f, 14f)), wood);
-        c.DrawRect(new Rect2(at + new Vector2(-13f, -12f), new Vector2(26f, 9f)), wood.Lightened(0.15f));
-        c.DrawRect(new Rect2(at + new Vector2(-13f, -12f), new Vector2(26f, 22f)), body, false, 2f);
-        c.DrawRect(new Rect2(at + new Vector2(-13f, -4f), new Vector2(26f, 2f)), body);
-        c.DrawRect(new Rect2(at + new Vector2(-6f, -12f), new Vector2(2f, 22f)), body with { A = 0.8f });
-        c.DrawRect(new Rect2(at + new Vector2(4f, -12f), new Vector2(2f, 22f)), body with { A = 0.8f });
-        c.DrawRect(new Rect2(at + new Vector2(-3f, -6f), new Vector2(6f, 7f)), body.Lightened(0.3f));
-        c.DrawCircle(at + new Vector2(0f, -2f), 1.2f, wood);
-        c.DrawArc(at + new Vector2(0f, -1f), 19f + pulse * 3f, 0f, Mathf.Tau, 28, body with { A = 0.25f + 0.25f * pulse }, 1.5f, true);
-    }
-
-    /// <summary>A Mirror Jewel: a violet hexagonal cut stone with a prismatic glint
-    /// (also drawn by the jewel tree, so it lives here as a static).</summary>
-    public static void DrawJewel(CanvasItem c, Vector2 at, float scale, float phase, bool beam = false)
-    {
-        if (beam)
+        if (Load("jewel")?.GetFrameTexture("default", 0) is { } art)
         {
-            Color b = Color.FromHsv(Mathf.PosMod(phase * 0.05f, 1f), 0.45f, 1f);
-            c.DrawRect(new Rect2(at + new Vector2(-3f, -100f), new Vector2(6f, 100f)), b with { A = 0.2f });
-            c.DrawRect(new Rect2(at + new Vector2(-1f, -100f), new Vector2(2f, 100f)), new Color(0.9f, 0.7f, 1f, 0.45f));
-            c.DrawCircle(at + new Vector2(0f, 8f * scale), 8f * scale, new Color(0f, 0f, 0f, 0.3f));
+            Vector2 size = art.GetSize() * scale;
+            c.DrawTextureRect(art, new Rect2(at - size / 2f, size), false);
         }
-
-        var outer = new Vector2[6];
-        var inner = new Vector2[6];
-        for (int i = 0; i < 6; i++)
-        {
-            Vector2 d = Vector2.Up.Rotated(Mathf.Tau * i / 6f);
-            outer[i] = at + d * 9f * scale;
-            inner[i] = at + d * 5f * scale;
-        }
-
-        c.DrawColoredPolygon(outer, new Color(0.42f, 0.18f, 0.7f));
-        c.DrawColoredPolygon(new[] { outer[5], outer[0], outer[1], inner[1], inner[0], inner[5] }, new Color(0.78f, 0.55f, 1f));
-        c.DrawColoredPolygon(inner, new Color(0.6f, 0.35f, 0.95f));
-        c.DrawPolyline(new[] { outer[0], outer[1], outer[2], outer[3], outer[4], outer[5], outer[0] }, new Color(0.95f, 0.85f, 1f), 1.2f * scale, true);
-        float glint = 0.5f + 0.5f * Mathf.Sin(phase * 3f);
-        c.DrawCircle(at + new Vector2(-2.5f, -3.5f) * scale, 1.6f * scale, new Color(1f, 1f, 1f, 0.5f + 0.5f * glint));
     }
 
     public override void _Process(double delta)

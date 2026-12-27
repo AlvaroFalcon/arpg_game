@@ -29,7 +29,6 @@ public sealed class PropDef
 
     /// <summary>Sprite scene under assets/sprites (props/x, player/x), or "" for code-drawn.</summary>
     public string Sprite { get; init; } = "";
-    public float Scale { get; init; } = 2f;
 
     /// <summary>Gold in the decorator's shop (0 = not sold).</summary>
     public long Price { get; init; }
@@ -93,7 +92,7 @@ public static class HideoutCatalog
     public static readonly IReadOnlyList<PropDef> Props = new PropDef[]
     {
         // Stations.
-        new() { Id = "mirror", Name = "Mirror of Realities", Sprite = "props/mirror", Scale = 2.5f, Station = true, Radius = 18f, PickRadius = 40f,
+        new() { Id = "mirror", Name = "Mirror of Realities", Sprite = "props/mirror", Station = true, Radius = 18f, PickRadius = 40f,
             Verb = "Open realities", Blurb = "Spend Mirror Shards to step into an Altered Reality.", Accent = new Color(0.55f, 0.75f, 1f) },
         new() { Id = "merchant", Name = "Odran the Trader", Sprite = "props/market_stall", Station = true, PickRadius = 44f,
             Verb = "Trade", Blurb = "Sell gear, buy crafting shards and skill gems.", Accent = new Color(0.95f, 0.75f, 0.35f) },

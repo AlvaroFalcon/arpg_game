@@ -46,6 +46,7 @@ public partial class Totem : Area2D
     private float _timer = 0.25f;
     private float _flash;
     private float _hurt;
+    private AnimatedSprite2D _carving = null!;
 
     public override void _Ready()
     {
@@ -60,6 +61,10 @@ public partial class Totem : Area2D
         CollisionMask = 0;
         Monitoring = false;
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 14f }, Position = new Vector2(0f, -14f) });
+
+        _carving = World.PropArt.Standing("props/totem");
+        _carving.Position = new Vector2(0f, 6f);
+        AddChild(_carving);
 
         var bases = new StatBlock();
         bases.Entries.Add(new StatBlockEntry { Id = StatId.MaxLife, BaseValue = MaxLife });
@@ -82,6 +87,14 @@ public partial class Totem : Area2D
         _age += dt;
         _flash = Mathf.Max(0f, _flash - dt * 4f);
         _hurt = Mathf.Max(0f, _hurt - dt * 5f);
+        float bright = 1f + _hurt * 0.8f;
+        _carving.Modulate = new Color(bright, bright, bright, Mathf.Clamp((Lifetime - _age) / 0.5f, 0f, 1f));
+        string animation = _flash > 0f ? "cast" : "idle";
+        if (_carving.Animation != animation)
+        {
+            _carving.Play(animation);
+        }
+
         if (_age >= Lifetime || Health.IsDead || !IsInstanceValid(Owner) || Owner.GetParent() is not Node2D caster || (caster.GetNodeOrNull<Health>("Health")?.IsDead ?? false))
         {
             QueueFree();
@@ -114,14 +127,9 @@ public partial class Totem : Area2D
     public override void _Draw()
     {
         float fade = Mathf.Clamp((Lifetime - _age) / 0.5f, 0f, 1f);
-        var dark = new Color(0.16f, 0.11f, 0.08f, fade);
-        var wood = new Color(0.45f, 0.3f, 0.18f, fade);
         DrawCircle(new Vector2(0f, 4f), 13f, new Color(0f, 0f, 0f, 0.3f * fade));
-        DrawRect(new Rect2(-6f, -34f, 12f, 38f), dark);
-        DrawRect(new Rect2(-4.5f, -32.5f, 9f, 35f), wood.Lerp(new Color(1f, 1f, 1f, fade), _hurt * 0.7f));
-        DrawRect(new Rect2(-9f, -40f, 18f, 9f), dark);
-        DrawRect(new Rect2(-7.5f, -38.5f, 15f, 6f), Tint with { A = fade });
-        DrawCircle(new Vector2(0f, -35f), 4f + 3f * _flash, Tint with { A = (0.5f + 0.5f * _flash) * fade });
+        // The colour of the skill it casts, stronger as it casts.
+        DrawCircle(new Vector2(0f, -30f), 7f + 6f * _flash, Tint with { A = (0.12f + 0.4f * _flash) * fade });
         // Time left: a thin arc under the pole.
         float left = Mathf.Clamp(1f - _age / Mathf.Max(0.1f, Lifetime), 0f, 1f);
         DrawArc(new Vector2(0f, 4f), 15f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * left, 24, Tint with { A = 0.7f * fade }, 2f);
@@ -129,8 +137,8 @@ public partial class Totem : Area2D
         if (Health?.GetParent()?.GetNodeOrNull<ActorStats>("Stats")?.Life is { } life && life.Current < life.Max)
         {
             float f = Mathf.Clamp(life.Current / Mathf.Max(1f, life.Max), 0f, 1f);
-            DrawRect(new Rect2(-14f, -50f, 28f, 4f), new Color(0f, 0f, 0f, 0.6f * fade));
-            DrawRect(new Rect2(-14f, -50f, 28f * f, 4f), new Color(0.85f, 0.2f, 0.2f, fade));
+            DrawRect(new Rect2(-14f, -62f, 28f, 4f), new Color(0f, 0f, 0f, 0.6f * fade));
+            DrawRect(new Rect2(-14f, -62f, 28f * f, 4f), new Color(0.85f, 0.2f, 0.2f, fade));
         }
     }
 }

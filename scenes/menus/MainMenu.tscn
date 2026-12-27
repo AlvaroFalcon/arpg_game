@@ -21,48 +21,39 @@ WidthTiles = 40
 HeightTiles = 26
 
 [node name="Deco0" parent="." instance=ExtResource("3")]
-position = Vector2(640, 330)
-scale = Vector2(4.5, 4.5)
+position = Vector2(945, 492)
 
 [node name="Deco1" parent="." instance=ExtResource("4")]
-position = Vector2(330, 420)
-scale = Vector2(3, 3)
+position = Vector2(338, 486)
 
 [node name="Deco2" parent="." instance=ExtResource("5")]
-position = Vector2(640, 560)
-scale = Vector2(3, 3)
+position = Vector2(640, 748)
 
 [node name="Deco3" parent="." instance=ExtResource("6")]
-position = Vector2(470, 600)
-scale = Vector2(2, 2)
+position = Vector2(500, 704)
 
 [node name="Deco4" parent="." instance=ExtResource("6")]
-position = Vector2(820, 610)
-scale = Vector2(2, 2)
+position = Vector2(792, 716)
 flip_h = true
 
 [node name="Deco5" parent="." instance=ExtResource("7")]
-position = Vector2(900, 380)
-scale = Vector2(2, 2)
+position = Vector2(806, 398)
 flip_h = true
 
 [node name="Deco6" parent="." instance=ExtResource("7")]
-position = Vector2(420, 300)
-scale = Vector2(2, 2)
+position = Vector2(476, 404)
 
 [node name="Deco7" parent="." instance=ExtResource("8")]
-position = Vector2(960, 520)
-scale = Vector2(2, 2)
+position = Vector2(1012, 640)
 flip_h = true
 
 [node name="Deco8" parent="." instance=ExtResource("9")]
-position = Vector2(250, 580)
-scale = Vector2(2, 2)
+position = Vector2(268, 648)
 
 [node name="Deco9" parent="." instance=ExtResource("10")]
-position = Vector2(1030, 640)
-scale = Vector2(2, 2)
+position = Vector2(890, 772)
 flip_h = true
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(640, 416)
+zoom = Vector2(1.5, 1.5)

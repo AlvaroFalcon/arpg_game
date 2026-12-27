@@ -100,7 +100,7 @@ public partial class TownMap : Control
 
     private static readonly Dictionary<string, Texture2D?> Icons = new();
 
-    /// <summary>The station's map icon (tools/art/sprites/mapicons.ts), or null.</summary>
+    /// <summary>The station's map icon (tools/art/sculpt/figures/icons.py), or null.</summary>
     private static Texture2D? Icon(string id)
     {
         if (!Icons.TryGetValue(id, out Texture2D? tex))
@@ -232,7 +232,7 @@ public partial class TownMap : Control
             if (Icon(def.Id) is { } tex)
             {
                 float side = hover ? 32f : 28f;
-                DrawTextureRect(tex, new Rect2(at - Vector2.One * side / 2f, Vector2.One * side), false);
+                DrawTextureRect(Items.ItemArt.Fit(tex, (int)side) ?? tex, new Rect2(at - Vector2.One * side / 2f, Vector2.One * side), false);
             }
 
             // The name goes above the badge, or below when it would run into a

@@ -56,6 +56,6 @@ public static partial class QuestRewardRow
     /// <summary>The Mirror Jewel as drawn on the ground and in the jewel tree.</summary>
     private sealed partial class JewelIcon : Control
     {
-        public override void _Draw() => Run.Pickup.DrawJewel(this, Size / 2f, Mathf.Min(Size.X, Size.Y) / 20f, 0.8f);
+        public override void _Draw() => Run.Pickup.DrawJewel(this, Size / 2f, Mathf.Min(Size.X, Size.Y) / 24f);
     }
 }

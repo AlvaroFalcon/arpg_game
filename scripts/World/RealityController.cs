@@ -848,8 +848,7 @@ public partial class RealityController : Node2D, IPickupHandler
             Field.SetWalkable(c, !closed);
         }
 
-        _gateBars.Closed = closed;
-        _gateBars.QueueRedraw();
+        _gateBars.Set(closed);
     }
 
     // --- kills, drops, pickups -----------------------------------------------------
@@ -1252,7 +1251,7 @@ public partial class RealityController : Node2D, IPickupHandler
         _exitPortal.GlobalPosition = at;
         _exitPrompt = UiTheme.Label("[F] Return to the hideout", 16, UiTheme.Gold, HorizontalAlignment.Center);
         _exitPrompt.Size = new Vector2(260f, 22f);
-        _exitPrompt.Position = new Vector2(-130f, -78f);
+        _exitPrompt.Position = new Vector2(-130f, -88f);
         _exitPrompt.Visible = false;
         _exitPortal.AddChild(_exitPrompt);
     }
@@ -1658,29 +1657,27 @@ public partial class RealityController : Node2D, IPickupHandler
         }
     }
 
-    /// <summary>Bars drawn across the boss gate while it is closed.</summary>
+    /// <summary>The iron gate across the way to the boss, up while it is closed.</summary>
     private sealed partial class GateBars : Node2D
     {
         public List<Vector2I> Cells = new();
         public bool Closed;
 
-        public override void _Draw()
+        public override void _Ready()
         {
-            if (!Closed)
-            {
-                return;
-            }
-
+            Visible = Closed;
             foreach (Vector2I c in Cells)
             {
-                Vector2 p = RasterLayout.World(c) - Vector2.One * RasterLayout.CellPx / 2f;
-                DrawRect(new Rect2(p, Vector2.One * RasterLayout.CellPx), new Color(0.6f, 0.15f, 0.1f, 0.35f));
-                for (int i = 0; i < 4; i++)
-                {
-                    float x = p.X + 8f + i * 16f;
-                    DrawLine(new Vector2(x, p.Y), new Vector2(x, p.Y + RasterLayout.CellPx), new Color(1f, 0.45f, 0.2f, 0.9f), 3f);
-                }
+                AnimatedSprite2D bars = PropArt.Standing("props/gate");
+                bars.Position = RasterLayout.World(c) + new Vector2(0f, 10f);
+                AddChild(bars);
             }
+        }
+
+        public void Set(bool closed)
+        {
+            Closed = closed;
+            Visible = closed;
         }
     }
 }

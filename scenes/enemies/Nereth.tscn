@@ -30,8 +30,7 @@ OrbFrames = ExtResource("7")
 shape = SubResource("Shape")
 
 [node name="Sprite" parent="." instance=ExtResource("5")]
-position = Vector2(0, -20)
-scale = Vector2(3, 3)
+position = Vector2(0, -32)
 
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("2")

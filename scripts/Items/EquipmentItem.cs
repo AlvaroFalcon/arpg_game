@@ -191,7 +191,7 @@ public partial class EquipmentItem : Area2D, IDroppable
     /// "Item art"), lying a little tilted with a shadow, instead of a grey square.</summary>
     private void ShowIcon()
     {
-        if (Base is null || ItemArt.ForBase(Base.Id) is not { } icon || GetNodeOrNull<Polygon2D>("Visual") is not { } square)
+        if (Base is null || (ItemArt.OnGround(Base.Id) ?? ItemArt.ForBase(Base.Id)) is not { } icon || GetNodeOrNull<Polygon2D>("Visual") is not { } square)
         {
             return;
         }

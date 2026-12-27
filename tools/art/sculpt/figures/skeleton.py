@@ -1,12 +1,8 @@
 """Crypt skeleton: a fallen guard in a horned helm, with a torn red cloak, a chipped sword and a round shield."""
 import numpy as np
 
+from asset import FACING, Asset
 from sculpt import OUTLINE, RAMPS, Part, Stamp, V, above, box, capsule, carve, cloth, disc, ellipsoid, ring
-
-NAME, DIR = "skeleton", "enemies"
-SIZE, FOOT = (40, 48), 3
-# name, frames, frames per second
-ANIMATIONS = [("idle", 2, 1.6), ("move", 4, 7.0)]
 
 B, S = RAMPS["bone"], RAMPS["spirit"]
 LEGEND = {"K": OUTLINE, "a": B[0], "b": B[1], "c": B[2], "d": B[3], "e": B[4], "E": S[0], "F": S[2], "W": S[3]}
@@ -110,3 +106,6 @@ def frame(anim: str, i: int, yaw: int):
     stamps = {0: [Stamp(RIBS, LEGEND, (0, 20.4 + bob, 0), -4, -1, {"chest"}), Stamp(FACE, LEGEND, head, -7, 2, {"skull", "helm", "scarf", "chest"})],
               90: [Stamp(FACE_SIDE, LEGEND, head, 0, 1)]}.get(yaw, [])
     return parts, stamps
+
+
+ASSETS = [Asset("skeleton", "sprites/enemies", (40, 48), frame, anims=[("idle", 2, 1.6), ("move", 4, 7.0)], views=FACING)]

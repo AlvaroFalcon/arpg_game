@@ -99,7 +99,7 @@ public partial class JewelTreeView : Control
                 DrawCircle(p, r + 6f + pulse * 3f, new Color(0.6f, 0.45f, 1f, 0.15f));
                 DrawCircle(p, r, new Color(0.12f, 0.08f, 0.2f));
                 DrawArc(p, r, 0f, Mathf.Tau, 48, new Color(0.85f, 0.75f, 1f), 3f, true);
-                Run.Pickup.DrawJewel(this, p, r / 13f, _time);
+                Run.Pickup.DrawJewel(this, p, r / 14f);
                 continue;
             }
 
@@ -108,7 +108,7 @@ public partial class JewelTreeView : Control
             if (on)
             {
                 DrawCircle(p, r + 4f, branch with { A = 0.18f });
-                Run.Pickup.DrawJewel(this, p, r / 11f, _time + n.Position.X);
+                Run.Pickup.DrawJewel(this, p, r / 12f);
             }
 
             Color ring = on ? branch : can ? new Color(0.5f, 1f, 0.6f) : branch.Darkened(0.65f);
