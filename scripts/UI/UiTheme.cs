@@ -6,7 +6,7 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// The shared look of every menu and overlay — docs/design/menus.md -> "Look".
-/// Built in code (one place to tune) and matched to the EasyPixel palette: deep
+/// Built in code (one place to tune) and matched to the art's palette: deep
 /// violet panels, gold accents for anything selectable, ember orange for
 /// warnings. Screens are assembled from these helpers rather than hand-placed
 /// .tscn layouts so they stay consistent and survive resolution changes.

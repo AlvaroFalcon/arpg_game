@@ -25,7 +25,7 @@ namespace ArpgGameLauncher
     /// Pure System.Drawing (no WinForms) so it can be rendered off-screen for
     /// previews: everything is laid out on a fixed 960×540 logical canvas that
     /// the form scales to the monitor's DPI. The pixel-art key art
-    /// (tools/art/launcher.ts) is drawn ×2 with nearest-neighbour filtering;
+    /// (tools/art/sculpt/launcher.py) is drawn ×2 with nearest-neighbour filtering;
     /// the interface on top is smooth and modern (glass bar, gradient button,
     /// slim progress bar), with drifting embers and a breathing rift for life.
     /// </summary>
@@ -151,13 +151,13 @@ namespace ArpgGameLauncher
         private void PaintLife(Graphics g)
         {
             // The clash flares and the Arcanist's charging orb throbs (positions
-            // match tools/art/launcher.ts, ×2).
+            // match CLASH, ORB, TOME and CORE in tools/art/sculpt/launcher.py, ×2).
             float flare = 0.5f + 0.5f * (float)Math.Sin(_time * 3.1f);
             float charge = 0.5f + 0.5f * (float)Math.Sin(_time * 1.7f + 1f);
-            Pulse(g, new PointF(532, 232), 70, Color.FromArgb(255, 246, 220), (int)(28 + 50 * flare));
-            Pulse(g, new PointF(196, 154), 56, Color.FromArgb(122, 232, 255), (int)(30 + 60 * charge));
-            Pulse(g, new PointF(300, 246), 34, Color.FromArgb(122, 232, 255), (int)(20 + 40 * charge));
-            Pulse(g, new PointF(820, 228), 90, Color.FromArgb(255, 120, 50), (int)(18 + 30 * charge));
+            Pulse(g, new PointF(500, 344), 70, Color.FromArgb(255, 246, 220), (int)(28 + 50 * flare));
+            Pulse(g, new PointF(302, 218), 56, Color.FromArgb(122, 232, 255), (int)(30 + 60 * charge));
+            Pulse(g, new PointF(150, 292), 34, Color.FromArgb(150, 240, 110), (int)(20 + 40 * charge));
+            Pulse(g, new PointF(804, 254), 90, Color.FromArgb(255, 120, 50), (int)(18 + 30 * charge));
 
             // Embers and motes, pixel-sized like the art.
             foreach (Mote m in _motes)

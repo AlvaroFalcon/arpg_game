@@ -1,8 +1,8 @@
 # Art research: how to make all the art match the new Arcanist
 
 Status: **adopted by the owner on 2026-12-27**. How it works now is in [`art-pipeline.md`](art-pipeline.md) ->
-"Sculpted sprites"; this file keeps the research behind it. The skeleton is in the game; the owner reviews it
-there before anything else is migrated.
+"Sculpted sprites"; this file keeps the research behind it. The skeleton came first; the
+rest of the art followed the same day.
 
 Owner brief: *how people make 2D game art now, whether the newest Claude is better for it, and what
 strategy makes all our art homogeneous. Only spend: the Claude subscription. Pretty and detailed, about

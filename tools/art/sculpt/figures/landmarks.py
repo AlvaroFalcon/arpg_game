@@ -2,7 +2,7 @@
 import numpy as np
 
 from asset import Asset
-from sculpt import V, above, ball, box, capsule, carve, cylinder, ellipsoid, gem, meet, ring, slab, turned
+from sculpt import V, above, ball, box, capsule, carve, cylinder, ellipsoid, gem, meet, ring, rough, slab, turned
 from shapes import Parts, crystal
 
 
@@ -133,6 +133,39 @@ def gate(anim, i, yaw):
     return P, []
 
 
+# What gives light along a cavern's walls; its two frames are two different clusters (VoxelStage.AddCaveGlows).
+
+def embers(anim, i, yaw):
+    """Black rocks split by the fire under them."""
+    P = Parts()
+    hot = ("ember", lambda p: np.abs(np.sin(p[:, 0] * .5 + 1.4 * np.sin(p[:, 1] * .6 + i)) * np.cos(p[:, 1] * .45 + p[:, 2] * .3)) < .2)
+    for n, (x, z, r, h) in enumerate([[(-5, 0, 5.4, 6), (5, 2, 4.4, 4), (1, -4, 4.6, 8)], [(4, 0, 5.6, 7), (-5, 3, 4.4, 4), (-3, -4, 4.4, 9)]][i]):
+        P.add(rough(ellipsoid((x, h * .5, z), (r, h * .8, r)), .9, 2.4, n + i), "ash", f"rock{n}", .06, hot)
+    for x, y, r in [[(1, 9, 2.2), (-5, 7, 1.6), (6, 5, 1.3)], [(-3, 10, 2.2), (4, 8, 1.8), (-7, 5, 1.2)]][i]:
+        P.add(gem((x, y + r * 1.6, 1), r, r * 2.6, r * 1.6, 5, 20), "ember", "flame", .06)
+    return P, []
+
+
+def lanterns(anim, i, yaw):
+    """Mushrooms that glow like ghost-lights."""
+    P = Parts()
+    for n, (x, z, h, r) in enumerate([[(-1, -2, 14, 5.4), (-7, 2, 7, 3.6), (6, 3, 9, 4.0)], [(2, -2, 12, 5.0), (8, 2, 6, 3.2), (-6, 1, 15, 4.6)]][i]):
+        P.add(capsule((x * .8, 0, z), (x, h, z), 1.5, 1.1), "bone", f"stem{n}", -.04)
+        cap = above(ellipsoid((x, h, z), (r, r * .85, r)), h - .6)
+        P.add(cap, "leaf", f"cap{n}", .12, [("poison", lambda p, h=h: p[:, 1] < h + .9), ("sand", lambda p: np.sin(p[:, 0] * 1.5 + n) * np.sin(p[:, 1] * 1.6 + p[:, 2] * 1.3) > .72)])
+    return P, []
+
+
+def shards(anim, i, yaw):
+    """Crystals that broke through the rock."""
+    P = Parts()
+    for n, (x, z, r) in enumerate([(-6, 3, 3.6), (1, 4, 4.4), (7, 2, 3.4)]):
+        P.add(rough(ellipsoid((x + i, .6, z), (r, r * .7, r)), .6, 2.2, n + i), "stone", f"rubble{n}", .02)
+    for n, (x, z, dx, h, r) in enumerate([[(0, -2, 1, 17, 3.2), (-5, 1, -4, 11, 2.6), (5, 2, 5, 9, 2.4), (-1, 5, -1, 6, 1.9)], [(-3, -2, -2, 15, 3.0), (4, -1, 3, 18, 3.0), (7, 3, 4, 8, 2.1), (-6, 4, -4, 7, 2.0)]][i]):
+        crystal(P, (x, 0), (x + dx, h), r, "frost", f"shard{n}", -.06, z=z)
+    return P, []
+
+
 def landmark(name, size, depth, f, anims, foot=4, **kw):
     return Asset(name, "sprites/props", size, f, anims=anims, voxels=depth, foot=foot, **kw)
 
@@ -145,4 +178,5 @@ ASSETS = [
     landmark("totem", (32, 58), 20, totem, [("idle", 2, 2.0), ("cast", 1, 4.0, False)], 4),
     Asset("portal", "sprites/props", (72, 78), portal, anims=[("idle", 4, 8.0)], foot=3, pitch=0, outline=False),
     landmark("gate", (64, 60), 10, gate, [("idle", 2, 2.0)], 4, edges=True),
+    *(landmark(f"glow_{n}", (32, 30), 18, f, [("idle", 2, 1.0)], 6) for n, f in (("embers", embers), ("lanterns", lanterns), ("shards", shards))),
 ]

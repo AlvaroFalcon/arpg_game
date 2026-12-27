@@ -454,6 +454,15 @@ def sack(P):
     P.add(star((0, -4.6), 4, 2.8, 1, 0, 10), "gleam", "mark", .1)
 
 
+def swords(P):
+    """Escaldón trains skills: two crossed practice swords over a round shield."""
+    P.add(disc((0, 0, -3), 10.4, 1.4), "teal", "shield", .1)
+    P.add(hoop((0, 0, -2.4), 10.4, 1.2), "gold", "rim", -.04)
+    for k, s in enumerate((-1, 1)):
+        d, _ = blade(P, (-s * 5.4, -6.2), (s * 11.4, 11.8), 1.7, group=f"blade{k}", z=k * 1.8)
+        hilt(P, (-s * 5.6, -6.4), d, 3.6, 4.6, z=k * 1.8)
+
+
 def portal(P):
     P.add(hoop((0, 0, 0), 11.6, 2.3), "arcane", "rim", -.14)
     P.add(disc((0, 0, -1), 10.6, 1), "violet", "well", .0, ("arcane", lambda p: np.abs((np.hypot(p[:, 0], p[:, 1]) - 1.55 * np.arctan2(p[:, 0], p[:, 1])) % 4.87 - 2.4) < .7))
@@ -466,7 +475,7 @@ ASSETS = (
     + [Asset(n, "sprites/currency", (N, N), loose(f), foot=N / 2, pitch=8, frames=False) for n, f in CURRENCY.items()]
     + [Asset(n, "sprites/currency/ground", (20, 20), loose(f), foot=10, pitch=8, zoom=.6, frames=False) for n, f in CURRENCY.items()]
     + [Asset(f"map_{n}", "ui/mapicons", (N, N), loose(f), foot=N / 2, pitch=10, frames=False) for n, f in
-       {"altar": altar, "arehucaz": shard_mark, "forge": anvil, "merchant": sack, "portal": portal}.items()]
+       {"altar": altar, "arehucaz": shard_mark, "forge": anvil, "merchant": sack, "portal": portal, "escaldon": swords}.items()]
     + [Asset(f"map_{n}", "ui/mapicons", (N, N), draw=d, frames=False) for n, d in
        {"decorator": prop("props", "potted_plant", .82, 2), "mirror": prop("props", "mirror", .31, 2, 0), "stash": prop("props", "stash_chest", .62, 4)}.items()]
 )

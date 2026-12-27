@@ -674,10 +674,13 @@ public partial class RunCapture : Node
             demo.Hideout.GuideSeen = true;
         }
 
+        // `--layout=<id>`: only that cavern style.
+        string? onlyLayout = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--layout="))?["--layout=".Length..];
+
         // The hideout canal with the rounded shoreline.
         GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
         await Wait(1.0f);
-        if (GetTree().CurrentScene is Hideout hideout)
+        if (onlyLayout is null && GetTree().CurrentScene is Hideout hideout)
         {
             hideout.Player.GlobalPosition = World.HideoutTown.World(new Vector2I(10, 23));
             await Wait(1.2f);
@@ -691,7 +694,7 @@ public partial class RunCapture : Node
         await Snap("loading-screen.png");
         await Wait(1.5f);
 
-        foreach (LayoutDef def in LayoutCatalog.Layouts)
+        foreach (LayoutDef def in LayoutCatalog.Layouts.Where(l => onlyLayout is null || l.Id == onlyLayout))
         {
             ulong seed = 1;
             while (RealityLaunch.LayoutFor(seed) != def)
@@ -714,6 +717,15 @@ public partial class RunCapture : Node
             reality.Player.GetNode<PlayerSkillInput>("PlayerSkillInput").ForceAutoCast = true;
             await Wait(1.2f);
             await Snap($"cave-{name}-entrance.png");
+
+            // One of the clusters that light the walls.
+            if (GetTree().Root.FindChild("CaveGlow", true, false) is Node3D glow)
+            {
+                // Its local position: the 3D world is stretched in depth.
+                reality.Player.GlobalPosition = new Vector2(glow.Position.X, glow.Position.Z) * View3D.VoxelStage.PixelsPerMeter + new Vector2(0f, 48f);
+                await Wait(0.8f);
+                await Snap($"cave-{name}-glow.png");
+            }
 
             // Beside the liquid pool nearest to the middle of the map.
             Vector2I middle = new(reality.Raster.Width / 2, reality.Raster.Height / 2);

@@ -6,12 +6,12 @@ namespace ArpgGame.Run;
 
 /// <summary>
 /// The Ashen Arena — docs/design/run.md -> "The arena". Built at runtime from
-/// the EasyPixel tileset: an open stone floor (no obstacles: enemies chase in
+/// the arena's tileset: an open stone floor (no obstacles: enemies chase in
 /// straight lines, and being herded into a pillar by a swarm with no pathing
 /// reads as a bug), a brick wall rim, a lava moat outside it, and a rune
 /// circle at the centre where bosses appear.
 ///
-/// Tile atlas coordinates match tools/art/sprites/tiles.ts.
+/// Tile atlas coordinates match tools/art/sculpt/figures/tiles.py.
 /// </summary>
 [GlobalClass]
 public partial class Arena : Node2D

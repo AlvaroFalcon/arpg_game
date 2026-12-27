@@ -72,8 +72,8 @@ public static class VoxelLibrary
 
     /// <summary>
     /// The voxel mesh for the frame a 2D sprite is showing. Frames are matched
-    /// through the AtlasTexture region: its cell in the EasyPixel spritesheet is
-    /// the frame's index in the document, which is how the .glb names its nodes.
+    /// through the AtlasTexture region: its cell in the spritesheet is
+    /// the frame's index in the sheet, which is how the .glb names its nodes.
     /// </summary>
     public static Mesh? MeshFor(AnimatedSprite2D sprite) => MeshFor(sprite.SpriteFrames, sprite.Animation, sprite.Frame);
 

@@ -174,11 +174,11 @@ multipliers, 0 = avoided), the global hit/kill events, and per-frame effects;
 stat nodes are plain `StatModifier`s with the build as source, so a respec is
 "remove by source, re-apply".
 
-## Art (EasyPixel)
+## Art
 
-Sprites for the three classes and the eight ascendancies (tools/art/sprites/
-classes.ts) — palette and accessory variants (hood, horns, halo, mask) built with
-the `recolor`/`patch` helpers rather than eight unrelated sprites.
+Every class is a function over one shared body in `tools/art/sculpt/figures/classes.py`
+(hair, armour, weapon, extras), and its portrait is the same model seen close. All ten were
+redrawn on 2026-12-27, before the final list of six was decided.
 
 ## Decisions
 

@@ -57,123 +57,123 @@
   },
   "sprites/currency/artificer_seal": {
     "output": "eb48c477f8272861",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ascendant_orb": {
     "output": "fff931d71e7ee0b0",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ash_orb": {
     "output": "44fb58b0981b9897",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/azure_dust": {
     "output": "9f5905f1a145e166",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/crown_orb": {
     "output": "f725bda3335469d4",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/flux_shard": {
     "output": "a25f7fae49dd9c86",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/gilded_dust": {
     "output": "dc498e9bccde2346",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/gold": {
     "output": "7e5318bcb78f8e39",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/graft_shard": {
     "output": "50235653547eb5d6",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/grey_dust": {
     "output": "94afab5f70563ef2",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/artificer_seal": {
     "output": "a8ce0c6dea019670",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/ascendant_orb": {
     "output": "e68b109bed3ce91a",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/ash_orb": {
     "output": "767989e1967d0ee7",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/azure_dust": {
     "output": "e1a28431390d8d8d",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/crown_orb": {
     "output": "04989cf49b92e7bb",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/flux_shard": {
     "output": "c6bfe182d71fb790",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/gilded_dust": {
     "output": "d53be6e1268f1e85",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/gold": {
     "output": "001c91997721b828",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/graft_shard": {
     "output": "f353456b5bfe07b9",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/grey_dust": {
     "output": "e1eacdcbe5b73a78",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/kindling_shard": {
     "output": "2922b37e8639f627",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/prismatic_dust": {
     "output": "2828d7b3f7844f4f",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/sundering_orb": {
     "output": "83d6c21d01d897c0",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/tempest_orb": {
     "output": "0d27cbd10e14d721",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/ground/tuning_orb": {
     "output": "6a01a6dac9f4a2ce",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/kindling_shard": {
     "output": "51757e96c04a6eef",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/prismatic_dust": {
     "output": "7067f9f41c54b30e",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/sundering_orb": {
     "output": "18ede6cc725652fa",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/tempest_orb": {
     "output": "904d1edc775f2372",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/currency/tuning_orb": {
     "output": "911a930606a5d783",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/enemies/bat": {
     "output": "4ee23c305e830c83",
@@ -209,235 +209,235 @@
   },
   "sprites/icons/icon_blades": {
     "output": "01cdfcf8ca0c3d22",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_blink": {
     "output": "772c6caee4542275",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_bloodthirst": {
     "output": "6122dbc69e5c379a",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_cleave": {
     "output": "7345cbaf9a4f4040",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_combust": {
     "output": "d02957585305bfa4",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_corruption": {
     "output": "c9abd5db6ce107bf",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_curse_elements": {
     "output": "e1dbc68f037edd83",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_curse_time": {
     "output": "06641ff61fc0f8e4",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_dodge": {
     "output": "2165903290823a65",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_double_strike": {
     "output": "5c78f576f44df054",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_douse": {
     "output": "d79ad347c9ef0498",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_elemental_storm": {
     "output": "e02da75e19ae8747",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_elemental_ward": {
     "output": "334b0005ef90f5b8",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_exsanguinate": {
     "output": "a1c10df5ee7fdfad",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_fireball": {
     "output": "7d6c5db9cad112d9",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_frost_nova": {
     "output": "60356cac4e96fb7a",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_frost_shards": {
     "output": "e9ee297101c89c07",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_glacial_hammer": {
     "output": "7fd390d58c2f0811",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_ground_slam": {
     "output": "52a668484c53fd5f",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_immolation": {
     "output": "1ce148746dbd6cfe",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_keystone": {
     "output": "3f756e14a03aa035",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_meteor": {
     "output": "5faec2ebb27ceb8a",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_passive": {
     "output": "1ad2f4ad8bb703b9",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_precision": {
     "output": "a01b3d86ac753820",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_spark": {
     "output": "407739f722b08427",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_storm_strike": {
     "output": "04a3f598402e8db2",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_sunder": {
     "output": "ae0d0595402123ee",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_support": {
     "output": "3f2c1432761fc02c",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_throwing_knives": {
     "output": "d4d57af21d0d961f",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_titan": {
     "output": "083a7d61d6e63455",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_totem": {
     "output": "e455a7fd76ce146e",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/icons/icon_vitality": {
     "output": "9325a001e01e9eec",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "sprites/items/bone_dagger": {
     "output": "f7c6a61a6ea4c6c0",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/copper_amulet": {
     "output": "02a13274772bff38",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/copper_ring": {
     "output": "f22c29ac5e44c30c",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/bone_dagger": {
-    "output": "95da940ca19b0c97",
-    "source": "fc06f8cc7025f739"
+    "output": "c060a5f9f594e4bc",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/copper_amulet": {
-    "output": "719aa8b77a990915",
-    "source": "fc06f8cc7025f739"
+    "output": "dd4fae7818c860fd",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/copper_ring": {
-    "output": "2957a1c7b9aad431",
-    "source": "fc06f8cc7025f739"
+    "output": "292edbb35fdb710a",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/iron_axe": {
-    "output": "701bc3a4a70fa6a7",
-    "source": "fc06f8cc7025f739"
+    "output": "0c5b28ff22fcb384",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/iron_wand": {
-    "output": "efc84cb9f91dc004",
-    "source": "fc06f8cc7025f739"
+    "output": "418126b95b52624a",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/leather_cap": {
-    "output": "28c203ff8a06fd8d",
-    "source": "fc06f8cc7025f739"
+    "output": "12e7d2aabdd2371d",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/linen_trousers": {
-    "output": "cf3237513c4b8671",
-    "source": "fc06f8cc7025f739"
+    "output": "3dc81194f085c499",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/oak_buckler": {
-    "output": "1f78d41a4dbf70f5",
-    "source": "fc06f8cc7025f739"
+    "output": "ed798e3575d70662",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/rawhide_boots": {
-    "output": "348ceb16dc2689f3",
-    "source": "fc06f8cc7025f739"
+    "output": "842b90c510b1df4b",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/rawhide_gloves": {
-    "output": "69dd881c554d21fd",
-    "source": "fc06f8cc7025f739"
+    "output": "1623bea1b3962304",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/ringmail_vest": {
-    "output": "de38e7456cc87fc5",
-    "source": "fc06f8cc7025f739"
+    "output": "854690f055f60956",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/rope_belt": {
-    "output": "fef0b2d9fd3cc12b",
-    "source": "fc06f8cc7025f739"
+    "output": "74a13daed2435784",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ground/rusted_sword": {
-    "output": "a5753562a256a4f8",
-    "source": "fc06f8cc7025f739"
+    "output": "16d75e46b93abfba",
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/iron_axe": {
     "output": "d966349e9dd61e57",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/iron_wand": {
     "output": "1b6d5b4117c31976",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/leather_cap": {
     "output": "6d3cf2f8e22cf251",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/linen_trousers": {
     "output": "930b4475e2873e23",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/oak_buckler": {
     "output": "51b1c170d8fe2017",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/rawhide_boots": {
     "output": "145ac62231b73669",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/rawhide_gloves": {
     "output": "f96ed74bed0b1603",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/ringmail_vest": {
     "output": "a8ab53584db1f240",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/rope_belt": {
     "output": "53c3af68d27ef603",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/items/rusted_sword": {
     "output": "d8784665206727c6",
-    "source": "fc06f8cc7025f739"
+    "source": "a09784c58d3d3224"
   },
   "sprites/pickups/chest_bronze": {
     "output": "29d1cf0d5a538e12",
@@ -581,7 +581,7 @@
   },
   "sprites/props/altar": {
     "output": "4eaf62900a745ff8",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/arehucaz": {
     "output": "db4a931af9c9da3b",
@@ -621,7 +621,19 @@
   },
   "sprites/props/gate": {
     "output": "3997550be1618e7f",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
+  },
+  "sprites/props/glow_embers": {
+    "output": "7c298040e5c1ac45",
+    "source": "7df3d11cadf7d973"
+  },
+  "sprites/props/glow_lanterns": {
+    "output": "2a0d1fd1b527605d",
+    "source": "7df3d11cadf7d973"
+  },
+  "sprites/props/glow_shards": {
+    "output": "26a48a7cf0a788e7",
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/lamp_post": {
     "output": "bbebbcb0375fc7d2",
@@ -637,7 +649,7 @@
   },
   "sprites/props/portal": {
     "output": "fe638b66bfe65dc5",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/potted_plant": {
     "output": "d0fc87ee6ea94aa5",
@@ -645,19 +657,19 @@
   },
   "sprites/props/shrine_challenge": {
     "output": "5dc28a4654454d76",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/shrine_charge": {
     "output": "df3b8928f361524d",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/shrine_greed": {
     "output": "366f77aafd96bb44",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/shrine_magnet": {
     "output": "850b7c5e6d1c90aa",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/stash_chest": {
     "output": "1cd0ba44ee668730",
@@ -669,7 +681,7 @@
   },
   "sprites/props/totem": {
     "output": "cbe9a9a17d05eec1",
-    "source": "f501670d897fa84c"
+    "source": "7df3d11cadf7d973"
   },
   "sprites/props/training_dummy": {
     "output": "1c1c2cf94f050478",
@@ -709,50 +721,54 @@
   },
   "ui/cursors/cursor_arrow": {
     "output": "cd27696838952f15",
-    "source": "88d630b116e81d2e"
+    "source": "7d77b86193bfec68"
   },
   "ui/cursors/cursor_attack": {
     "output": "ee08b3fbe3f9aea4",
-    "source": "88d630b116e81d2e"
+    "source": "7d77b86193bfec68"
   },
   "ui/cursors/cursor_grab": {
     "output": "42c837784fd215c5",
-    "source": "88d630b116e81d2e"
+    "source": "7d77b86193bfec68"
   },
   "ui/cursors/cursor_hover": {
     "output": "86bd9355fd293331",
-    "source": "88d630b116e81d2e"
+    "source": "7d77b86193bfec68"
   },
   "ui/mapicons/map_altar": {
     "output": "327c65b2ab0b4d30",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_arehucaz": {
     "output": "9e1434b0b0f41d2b",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_decorator": {
     "output": "b14752f8a9ce0b53",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
+  },
+  "ui/mapicons/map_escaldon": {
+    "output": "1e0947d642c73159",
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_forge": {
     "output": "c5d1f7cea22572f0",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_merchant": {
     "output": "ff8c04659f51c6a7",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_mirror": {
     "output": "e07b122a2dc0c4e8",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_portal": {
     "output": "1e0eb66826a9ea60",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   },
   "ui/mapicons/map_stash": {
     "output": "d34f23ece9a9ee7d",
-    "source": "e6fd2449b2432505"
+    "source": "4ab9b50df4e78271"
   }
 }

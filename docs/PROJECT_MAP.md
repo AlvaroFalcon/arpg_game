@@ -223,10 +223,10 @@ arpg_game/
 │   ├── portraits/              illustrated class portraits
 │   ├── ui/                     cursors, map icons
 │   ├── voxels/                 voxel models for the HD-2D view
-│   └── art_src/                editable EasyPixel .epx.json sources of every sprite
+│   └── art_src/                sources of the retired EasyPixel pipeline
 │
 ├── tools/
-│   ├── art/                    EasyPixel art pipeline (TypeScript): sprites/, heroes, voxels, launcher art
+│   ├── art/                    sculpt/ builds all the art (Python); the TypeScript beside it is retired
 │   └── launcher/               Windows launcher and updater (.NET Framework 4.8, separate project)
 │
 ├── docs/
@@ -256,9 +256,9 @@ arpg_game/
 | Quests | `scripts/Quests/` (copy in `QuestCatalog.cs`), `scripts/UI/Quest*.cs` |
 | Saves | `scripts/Core/Profile*.cs` (`user://profile.json`) |
 | Co-op | `scripts/Net/` and [`design/multiplayer.md`](design/multiplayer.md) |
-| How it looks (voxels) | `scripts/View3D/`, `assets/voxels/`, `tools/art/voxels.ts` |
+| How it looks (voxels) | `scripts/View3D/`, `assets/voxels/`, `tools/art/sculpt/voxel.py` |
 | Menus, HUD and panels | `scripts/UI/` (theme in `UiTheme.cs`) |
-| Sprites and art | `tools/art/` (then re-export) — see [`design/art-pipeline.md`](design/art-pipeline.md) |
+| Sprites and art | `tools/art/sculpt/` (then re-import) — see [`design/art-pipeline.md`](design/art-pipeline.md) |
 | Tests | `scenes/tests/` + `scripts/tests/`, run with `scripts/run_all_tests.sh` |
 
 ## Conventions worth knowing

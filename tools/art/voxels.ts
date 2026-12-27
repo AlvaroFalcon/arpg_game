@@ -28,6 +28,8 @@ import {
 import { built } from './sprites/index';
 import { tiles } from './sprites/tiles';
 
+throw new Error('Retired on 2026-12-27: this would write the old art over the new. Use tools/art/sculpt/ (docs/design/art-pipeline.md).');
+
 const VOXEL_SIZE = 1 / 16; // one art pixel = 1/16 m; a 16 px tile = 1 m
 
 // ---------------------------------------------------------------------------

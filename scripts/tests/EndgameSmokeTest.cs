@@ -1694,8 +1694,8 @@ public partial class EndgameSmokeTest : Node2D
         var missing = ItemFactory.Bases.Where(b => ItemArt.ForBase(b.Id) is null).Select(b => b.Id)
             .Concat(Crafting.All.Where(c => ItemArt.ForCurrency(c.Id) is null).Select(c => c.Id)).ToList();
         bool sized = ItemFactory.Bases.All(b => ItemArt.ForBase(b.Id) is not { } t || (t.GetWidth() == b.Width * 32 && t.GetHeight() == b.Height * 32));
-        // The smaller drawing that lies on the floor, so that its pixels are the world's (art-pipeline.md -> "Style contract").
-        missing.AddRange(ItemFactory.Bases.Where(b => ItemArt.OnGround(b.Id) is not { } g || g.GetWidth() >= b.Width * 32).Select(b => $"{b.Id} (ground)"));
+        // The smaller drawing that lies on the floor (by area: it leans, so a sword is wider), so that its pixels are the world's (art-pipeline.md -> "Style contract").
+        missing.AddRange(ItemFactory.Bases.Where(b => ItemArt.OnGround(b.Id) is not { } g || g.GetWidth() * g.GetHeight() >= b.Width * b.Height * 32 * 32).Select(b => $"{b.Id} (ground)"));
         missing.AddRange(Crafting.All.Where(c => ItemArt.CurrencyOnGround(c.Id) is null).Select(c => $"{c.Id} (ground)"));
         Check("ITEM-ART", missing.Count == 0 && sized && ItemArt.ForCurrency("artificer_seal") is not null,
             missing.Count == 0 ? $"{ItemFactory.Bases.Count} item icons sized to their grid footprint, {Crafting.All.Count()} currency icons" : $"missing: {string.Join(", ", missing)}");

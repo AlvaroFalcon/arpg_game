@@ -889,3 +889,17 @@ Putting it in the game found two bugs. Flat figures that appear after a scene ha
 
 ![Skeletons around the Arcanist](screenshots/skeleton-sculpted.png)
 ![Every frame, beside the Arcanist](screenshots/skeleton-sculpted-sheet.png)
+
+## 2026-12-27 (later): all the art in one style
+
+The owner liked the skeleton and asked for everything else the same way, in the same change. So now every picture in the game comes out of one Python tool: 193 sprites, from the ten classes to the mouse pointer, sculpted from simple shapes, one art pixel in size, one palette, one light. The three bosses, eight monsters and the classes are flat figures that face four ways. The props keep their voxel models, but the model is the real shape of the thing and not its drawing puffed up. The altar, the shrines, the portal and the boss gate, which were circles and lines drawn by code, exist as objects now.
+
+Half of the work was in the engine, not in the drawings. The first town capture came out washed: the 3D light multiplied every colour by more than two, so the palette never reached the screen. The light was turned down until a colour shows about as it was drawn. Water, lava and cave rock were smooth shaders next to pixel art; they now compute at the centre of each art pixel and pick from six palette tones, eight steps a second. Items on the ground were turned 20° by the engine, which twists their pixels, so they are sculpted leaning instead. Deleting the figures' voxel models made the checkout 51 MB lighter.
+
+Not everything changed: slashes, explosions, auras and the red warnings on the ground are still drawn by code.
+
+![The town](screenshots/art-town.png)
+![The Drowned Grotto](screenshots/art-grotto.png)
+![The Bone Warrens](screenshots/art-warrens.png)
+![The main menu](screenshots/art-menu.png)
+![The launcher's cover, made from the same models](screenshots/art-launcher-cover.png)

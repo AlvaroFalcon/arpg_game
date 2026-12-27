@@ -5,8 +5,6 @@ from asset import Asset
 from sculpt import V, ball, box, capsule, ellipsoid, gem, slab, turned, union
 from shapes import Parts, blade, hilt
 
-TURN = -45  # weapons point to the upper left
-
 
 def arrow(ramp, gem_ramp, light):
     def f(anim, i, yaw):

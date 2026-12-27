@@ -89,7 +89,7 @@ public sealed class RasterLayout
 /// Rasterises a <see cref="LayoutDef"/> and builds it into the scene —
 /// docs/design/endgame.md -> "Layout". Rasterising is pure (testable without a
 /// scene); <see cref="BuildScene"/> turns the grid into a TileMap with the
-/// theme's EasyPixel tileset, wall collision, hazard collision on its own
+/// theme's tileset, wall collision, hazard collision on its own
 /// layer, and the boss gate (disabled until the fight starts).
 /// </summary>
 public static class LayoutBuilder

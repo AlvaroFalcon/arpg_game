@@ -188,7 +188,7 @@ public partial class EquipmentItem : Area2D, IDroppable
     }
 
     /// <summary>On the ground the item shows its inventory icon (docs/design/items.md ->
-    /// "Item art"), lying a little tilted with a shadow, instead of a grey square.</summary>
+    /// "Item art"): a smaller drawing, already tilted, with a shadow.</summary>
     private void ShowIcon()
     {
         if (Base is null || (ItemArt.OnGround(Base.Id) ?? ItemArt.ForBase(Base.Id)) is not { } icon || GetNodeOrNull<Polygon2D>("Visual") is not { } square)
@@ -206,7 +206,7 @@ public partial class EquipmentItem : Area2D, IDroppable
                 Polygon = Circle(9f, 4f),
                 Position = new Vector2(0f, icon.GetHeight() * 0.35f),
             });
-            AddChild(new Sprite2D { Name = "Icon", Texture = icon, TextureFilter = TextureFilterEnum.Nearest, RotationDegrees = -20f });
+            AddChild(new Sprite2D { Name = "Icon", Texture = icon, TextureFilter = TextureFilterEnum.Nearest });
         }
     }
 

@@ -95,8 +95,8 @@ One line each; flags, capture modes and procedures are in `docs/knowledge/tools.
 - `tools/skill-tree-editor/` (Escaldón's Workbench): a skill number changed in the game must reach
   its claude.ai page; the refresh procedure is in `docs/knowledge/tools.md`.
 - The hidden playground: Ctrl+Shift+P in the hideout or `-- --playground` (`docs/design/playground.md`).
-- `tools/art/`: the art. New sprites are sculpted with `tools/art/sculpt/build.py`; the rest is still the
-  EasyPixel pipeline (`docs/design/art-pipeline.md`). Re-import after art changes.
+- `tools/art/sculpt/build.py`: all the art, sculpted in code from one palette; never edit a PNG by hand
+  (`docs/design/art-pipeline.md`). Re-import after art changes. The TypeScript beside it is retired.
 
 ## Game structure
 

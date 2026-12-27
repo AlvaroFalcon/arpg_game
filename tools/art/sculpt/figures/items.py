@@ -1,4 +1,4 @@
-"""Equipment: inventory pictures at 32 px per cell, and the same models at half size for the ground (items/ground/)."""
+"""Equipment: inventory pictures at 32 px per cell, and the same models at half size, leaning, for the ground (items/ground/)."""
 import numpy as np
 
 from asset import Asset
@@ -153,15 +153,35 @@ CELLS = {bone_dagger: (1, 2), copper_amulet: (1, 1), copper_ring: (1, 1), iron_a
          oak_buckler: (2, 2), rawhide_boots: (2, 2), rawhide_gloves: (2, 2), ringmail_vest: (2, 3), rope_belt: (2, 1), rusted_sword: (1, 3)}
 
 
-def model(f):
+LEAN = 20  # degrees an item on the ground leans to the left; turning its sprite in the game would break its pixels
+
+
+def leaning(parts):
+    c, s = np.cos(np.radians(LEAN)), np.sin(np.radians(LEAN))
+    m = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+    lean = lambda f: f and (lambda p: f(p @ m))
+    for part in parts:
+        part.sdf, part.shade = lean(part.sdf), lean(part.shade)
+        veins = part.vein if isinstance(part.vein, list) else [part.vein] if part.vein else []
+        part.vein = [(ramp, lean(mask)) for ramp, mask in veins] or None
+    return parts
+
+
+def model(f, ground=False):
     def g(anim, i, yaw):
         P = Parts()
         f(P)
-        return P, []
+        return leaning(P) if ground else P, []
     return g
+
+
+def on_ground(w, h):
+    """The frame of an item of w x h cells once it leans, in even pixels."""
+    c, s = np.cos(np.radians(LEAN)), np.sin(np.radians(LEAN))
+    return tuple(2 * int(np.ceil((17 * a + 1) / 2)) for a in (w * c + h * s, h * c + w * s))
 
 
 ASSETS = []
 for f, (w, h) in CELLS.items():
     ASSETS += [Asset(f.__name__, "sprites/items", (32 * w, 32 * h), model(f), foot=16 * h, pitch=4, frames=False, zoom=.94),
-               Asset(f.__name__, "sprites/items/ground", (18 * w, 18 * h), model(f), foot=9 * h, pitch=4, frames=False, zoom=.52)]
+               Asset(f.__name__, "sprites/items/ground", (size := on_ground(w, h)), model(f, True), foot=size[1] / 2, pitch=4, frames=False, zoom=.52)]

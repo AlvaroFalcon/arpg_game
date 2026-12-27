@@ -17,7 +17,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Key art and icon from tools/art/launcher.ts, compiled into the exe. -->
+    <!-- Key art and icon from tools/art/sculpt/launcher.py, compiled into the exe. -->
     <EmbeddedResource Include="Assets\background.png" LogicalName="background.png" />
     <EmbeddedResource Include="Assets\icon.ico" LogicalName="icon.ico" />
   </ItemGroup>

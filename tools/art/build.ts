@@ -8,6 +8,8 @@ import { buildDocument, emit, encodePng, type SpriteSpec } from './lib';
 import { compositeFrame } from './vendor/easypixel/packages/core/src/index';
 import { built } from './sprites/index';
 
+throw new Error('Retired on 2026-12-27: this would write the old art over the new. Use tools/art/sculpt/ (docs/design/art-pipeline.md).');
+
 function contactSheet(specs: SpriteSpec[], scale = 4, pad = 4): Buffer {
   const docs = specs.map(buildDocument);
   const rowHeights = docs.map((d) => d.height * scale + pad);

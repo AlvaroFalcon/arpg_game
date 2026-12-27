@@ -18,6 +18,8 @@ import { compositeFrame } from './vendor/easypixel/packages/core/src/index';
 import { all } from './sprites/index';
 import { arcanistCast, bruteRear, rogueLeap, sageRead, warriorLunge, type Painted } from './heroes';
 
+throw new Error('Retired on 2026-12-27: this would write the old art over the new. Use tools/art/sculpt/ (docs/design/art-pipeline.md).');
+
 const W = 480;
 const H = 270;
 const HORIZON = 146;
