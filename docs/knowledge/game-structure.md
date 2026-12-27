@@ -21,8 +21,7 @@ project.godot
 scenes/            # .tscn, organized by feature/area
 scripts/           # .gd / .cs, mirrors scenes/ structure where sensible
 assets/            # art, audio, fonts (all of it built by tools/art/sculpt)
-assets/art_src/    # sources of the retired EasyPixel pipeline
-tools/art/         # sculpt/ builds all the art (Python); the TypeScript beside it is retired
+tools/art/         # sculpt/ builds all the art (Python)
 addons/            # third-party plugins
 docs/
   design/          # design decisions, written AFTER a system is decided/implemented (see below)

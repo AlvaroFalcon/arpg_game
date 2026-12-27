@@ -304,11 +304,10 @@ now).
 ## Before the sculpted art
 
 - **2026-10-12 to 2026-12-27: EasyPixel.** Sprites were written as rows of characters in TypeScript and
-  exported by [EasyPixel](https://github.com/AlvaroFalcon/EasyPixel)'s core (`tools/art/*.ts`,
-  `tools/art/sprites/`, sources in `assets/art_src/`). At 16×24 the characters were too small to read, so the
+  exported by [EasyPixel](https://github.com/AlvaroFalcon/EasyPixel)'s core (in `tools/art`). At 16×24 the characters were too small to read, so the
   classes were redone at 32×48 with a parametric painter, and the rest stayed at half that detail and scaled
-  ×2 to ×3.5: that mismatch is what the sculpted art fixes. The code is kept but **retired**: its builders
-  refuse to run, because they would write the old art over the new.
+  ×2 to ×3.5: that mismatch is what the sculpted art fixes. Its code and sources were **deleted on 2026-12-27**;
+  they are in git's history, last in commit `0b763b2`.
 - **2026-10-29: ComfyUI** (`tools/comfyui/`), local image models on the owner's PC, gave the Arcanist's concept
   and his hand-cleaned sheet. It stays for ideas.
 

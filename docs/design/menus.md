@@ -282,7 +282,7 @@ run build and run-only bonuses are stripped before capture.
 
 ## Cursor **[IMPLEMENTED 2026-10-16]**
 
-The game draws its own cursors, pixel art from `tools/art/sprites/cursors.ts`
+The game draws its own cursors, pixel art from `tools/art/sculpt/figures/cursors.py`
 in the bronze-and-gold of the UI (`UI/GameCursor.cs`, under the GameSettings
 autoload):
 

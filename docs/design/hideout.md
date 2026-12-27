@@ -12,7 +12,7 @@ Code: `scripts/Hideout.cs` (props, stations, edit hook), `scripts/World/HideoutT
 (map, tiles, collision, navigation), `scripts/World/HideoutCatalog.cs` (floors,
 props, the default layout), `scripts/World/HideoutData.cs` (the saved arrangement),
 `scripts/UI/HideoutEditor.cs`, `scripts/UI/DecorShopPanel.cs`. Art:
-`tools/art/sprites/town.ts`. Tests: `EndgameSmokeTest` `HIDEOUT-*`. Captures:
+`tools/art/sculpt/figures/props.py`. Tests: `EndgameSmokeTest` `HIDEOUT-*`. Captures:
 `RunCapture --only=town`.
 
 ## The town as designed
@@ -104,7 +104,7 @@ from the plaza, into E range, never into the portal) and
   as a dot in its colour, you as an arrow, and the route of a station walk in
   progress. Clicking it opens the big map.
 - **Big map (M or Tab):** the same map full-screen over a dark veil. Each station
-  is its own pixel-art icon (`tools/art/sprites/mapicons.ts`: the mirror, a coin
+  is its own pixel-art icon (`tools/art/sculpt/figures/icons.py`: the mirror, a coin
   purse for Odran, a shard for Arehucaz, a potted plant for Ysolde, an anvil for
   the forge, a chest, the altar's orb, the rift) in a badge ringed with its
   colour, with its name above (below when it would collide with a neighbour's).
@@ -341,7 +341,7 @@ entry and an icon; no new code paths.
 | **Storm Strike** | `MeleeSkillDefinition` (arc) | Attack, Melee, Lightning (4105) | range 85, arc 60°, 1 strike, base damage 20, use time 0.40 s | shocks like any Lightning hit; Rogue `RiftSkills` (and fits the Warrior's Duelist border) |
 | **Glacial Hammer** | `MeleeSkillDefinition` (arc) | Attack, Melee, Area, Cold (1049) | range 95, arc 110°, base damage 30, use time 0.70 s, knockback 120 | cold always chills; Warrior `RiftSkills` |
 
-Icons: three 16×16 icons in `tools/art/sprites/icons.ts` (`icon_frost_shards`,
+Icons: three icons in `tools/art/sculpt/figures/icons.py` (`icon_frost_shards`,
 `icon_storm_strike`, `icon_glacial_hammer`), the existing style; rebuild the art and
 re-import. Damage numbers are a starting point for the autoplay bot
 (`scripts/autoplay.sh --mode=reality --class=<id>`); the reference is the existing
@@ -406,7 +406,7 @@ Capture: `RunCapture --only=crafting` gains `odran-gems-skills.png`,
 - The three new skills are in `UpgradeCatalog.Skills` and therefore also offered as
   Survival Rift new-skill cards; each is in its class's `RiftSkills` (the Arcanist's Frost
   Shards, the Rogue's Storm Strike, the Warrior's Glacial Hammer). Icons are in
-  `tools/art/sprites/endgame.ts` (not `icons.ts`, next to the other melee icons).
+  `tools/art/sculpt/figures/icons.py`.
   progression.md's skills table lists them.
 - Tests: `GEMSHOP-*` and `ALTAR-CONFIRM` in `EndgameSmokeTest` (`EndgameSmokeTest.GemShop.cs`),
   plus `GEMSHOP-AFFORDABLE-AFTER-INTRO` (the introduction's boss alone drops 70 gold, a

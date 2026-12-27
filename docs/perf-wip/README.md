@@ -39,7 +39,7 @@ The performance effort ran as research → plan → implement. It paused after *
 3. **I9, C10: the Cataclysm as a ripple** over 8 physics frames. Accept: worst frame ≤ 25 ms, everything dead within 10 frames.
 4. **I10, C7: the sun shadow in Orthogonal mode.** Accept: Rift draw calls ≤ 50 % of the value after I8, plus captures for the owner.
 5. **I11, C4: one surface and one material per voxel mesh.**
-   - This changes `tools/art/voxels.ts`, then the assets are regenerated and re-imported.
+   - This changed `tools/art/voxels.ts`, which no longer exists (2026-12-27): the props' models now come from `tools/art/sculpt/`.
    - Pre-flight: an unchanged re-export must be byte-identical.
    - Any colour shift blocks the commit.
 6. **I12, C9a + C1b: a monster registry, a 48 px grid and soft separation.**

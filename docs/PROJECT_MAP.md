@@ -91,9 +91,8 @@ mindmap
       portraits
       ui
       voxels
-      art_src
     tools
-      art pipeline TypeScript
+      art pipeline Python
       Windows launcher
     docs
       design per system
@@ -222,11 +221,10 @@ arpg_game/
 │   ├── tiles/                  tilesets: town, town floors, bone crypt, drowned mirror, ashen arena
 │   ├── portraits/              illustrated class portraits
 │   ├── ui/                     cursors, map icons
-│   ├── voxels/                 voxel models for the HD-2D view
-│   └── art_src/                sources of the retired EasyPixel pipeline
+│   └── voxels/                 voxel models for the HD-2D view
 │
 ├── tools/
-│   ├── art/                    sculpt/ builds all the art (Python); the TypeScript beside it is retired
+│   ├── art/                    sculpt/ builds all the art (Python)
 │   └── launcher/               Windows launcher and updater (.NET Framework 4.8, separate project)
 │
 ├── docs/
