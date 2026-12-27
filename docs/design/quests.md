@@ -269,7 +269,7 @@ outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
 
 ```
 ┌──────────────────────────────────────────────────────── 640 ─┐
-│ [72×72 portrait]  NEW QUEST                (12 px, gold caps)  │
+│ [96×96 portrait]  NEW QUEST                (12 px, gold caps)  │
 │                   Choose an ascendancy     (26 px, gold)       │
 │                   Altar of Ascension       (14 px, accent)     │
 │ ───────────────────────────────────────────────────────────── │
@@ -283,10 +283,9 @@ outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
 └────────────────────────────────────────────────────────────────┘
 ```
 
-- Portrait: the station's map icon (`assets/ui/mapicons/map_<id>.png`, scaled 2×
-  with nearest filtering) for the Mirror and the altar; NPC sprites for people
-  (Odran `UiTheme.Portrait("paladin")`, the Artificer `"sage"`, Arehucaz
-  `ItemArt.ForProp("props/arehucaz")`). No new art.
+- Portrait (96×96): the person's painted portrait (`UiTheme.Portrait`: Odran `"paladin"`, the Artificer
+  `"sage"`, Escaldón `"assassin"`, Arehucaz `"arehucaz"`); for the Mirror and the altar, the
+  station's map icon (`assets/ui/mapicons/map_<id>.png`, scaled 2× with nearest filtering).
 - **New mode**: buttons "Later (Esc)" (plain, 140 px) and the primary (260 px,
   `UiTheme.PrimaryButton`): "Open {station}" / for Odran "Open the Skill gems tab" /
   for the forge "Open Disenchant" or "Open Forge" / for the Mirror "Open the Jewels

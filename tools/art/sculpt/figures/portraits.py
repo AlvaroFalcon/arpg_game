@@ -11,22 +11,25 @@ SIZE = 128
 # name: its ramps besides the face's
 CAST = {
     "player": ("navy", "azure", "gold", "blood", "red", "hair_brown"),
-    "rogue": ("green", "leaf", "hair_brown", "leather", "fur", "silver"),
+    "rogue": ("green", "leaf", "poison", "hair_brown", "leather", "fur", "gold", "silver"),
     "warrior": ("hair_red", "clay", "blood", "silver", "iron", "gold"),
     "warlock": ("hair_dark", "violet", "arcane", "bone", "gold", "blood", "wood"),
     "ascendant": ("silver", "azure", "frost", "gleam", "gold", "wood", "navy"),
     "samurai": ("hair_dark", "blood", "red", "night", "gold", "silver"),
     "ninja": ("hair_dark", "blood", "red", "night", "iron", "silver", "wood"),
-    "barbarian": ("tan", "hair_brown", "fur", "iron", "night", "leather", "gleam", "gold", "silver"),
+    "barbarian": ("tan", "hair_brown", "stone", "ash", "leather", "gleam"),
     "paladin": ("hair_gold", "gold", "gleam", "silver", "azure", "navy"),
     "sage": ("teal", "drowned", "silver", "gold", "gleam", "leather"),
     "assassin": ("violet", "silver", "night", "poison", "leather", "arcane"),
+    "arehucaz": ("night", "stone", "violet", "arcane", "iron", "wood"),
 }
 
 
 # name: what picture.pixels is told besides
 TUNED = {
     "player": dict(only={"white": (36, 54, 70, 66)}, face=((40, 52, 72, 90), ("flesh", "dusk", "white", "hair_brown"))),
+    "rogue": dict(only={"poison": (38, 40, 66, 54), "white": (38, 40, 66, 54), "silver": (38, 100, 56, 128), "flesh": (30, 20, 80, 76), "dusk": (30, 20, 80, 78)}),
+    "barbarian": dict(only={"gleam": (30, 38, 60, 52), "white": (30, 38, 60, 52)}, light=1.06, sky=.5),
     "warlock": dict(only={"arcane": (0, 40, 34, 78), "bone": (30, 0, 102, 36), "gold": (30, 70, 128, 128), "wood": (0, 60, 34, 128), "white": (0, 40, 72, 60)},
                     face=((45, 38, 72, 74), ("flesh", "dusk", "white", "blood", "violet")), light=1.18),
 }

@@ -1023,7 +1023,7 @@ public partial class CoopPanel : PanelContainer
             return box;
         }
 
-        row.AddChild(UiTheme.Portrait(SpriteFor(member.ClassName), 48f));
+        row.AddChild(UiTheme.Portrait(SpriteFor(member.ClassName), 56f));
         VBoxContainer info = UiTheme.VBox(row, 0);
         info.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         info.AddChild(UiTheme.Label(member.Name, 19, you ? UiTheme.Gold : UiTheme.Text));

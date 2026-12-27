@@ -115,7 +115,7 @@ public partial class AscendancyPanel : ModalPanel
             _content.AddChild(card);
             VBoxContainer v = UiTheme.VBox(card, 4);
             HBoxContainer head = UiTheme.HBox(v, 12);
-            head.AddChild(UiTheme.Portrait(def.Sprite, 80f));
+            head.AddChild(UiTheme.Portrait(def.Sprite, 96f));
 
             VBoxContainer titles = UiTheme.VBox(head, 2);
             titles.AddChild(UiTheme.Label(def.Name, 22, UiTheme.Gold));

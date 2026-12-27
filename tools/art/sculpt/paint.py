@@ -37,11 +37,13 @@ CAST = {
     "barbarian": (11, "a huge heavy juggernaut warrior man",
         "grim scowl, amber eyes, tanned weathered skin, thick brown beard, long wild brown hair, big grey fur collar, heavy dark iron shoulder plates, a scar across the eyebrow"),
     "paladin": (11, "a noble paladin man",
-        "kind confident look, deep blue eyes, golden blond hair, thin gold circlet with a blue gem, polished white and gold plate armour, white cloak, soft holy light"),
+        "kind confident look, deep blue eyes, golden blond hair, thin gold circlet with a blue gem, polished white and gold plate armour, white cloak"),
     "sage": (11, "an old artificer craftsman",
         "wise warm smile, green eyes, long grey green beard and hair, brass goggles pushed up on the forehead, gold circlet, teal robe with a leather apron, holding a brass staff with a glowing amber orb"),
     "assassin": (11, "a mysterious assassin man",
         "calm dangerous gaze, violet eyes, short white hair under a deep purple hood, purple cloth mask covering nose and mouth, dark purple leather armour, a curved dagger with a green poisoned blade"),
+    "arehucaz": (11, "a mysterious hooded shard dealer",
+        "face hidden in deep black shadow inside the hood, only two glowing violet eyes, ragged dark grey hooded cloak, purple scarf, holding a small iron lantern with a glowing violet crystal"),
 }
 
 

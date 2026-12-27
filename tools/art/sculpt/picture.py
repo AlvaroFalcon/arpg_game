@@ -23,13 +23,15 @@ def lab(rgb) -> np.ndarray:
     return lms @ np.array([[.2104542553, 1.9779984951, .0259040371], [.7936177850, -2.4285922050, .7827717662], [-.0040720468, .4505937099, -.8086757660]])
 
 
-def backdrop(art: np.ndarray, reach: float) -> np.ndarray:
-    """The plain colour behind the figure: whatever is like the upper corners and joined to the edges."""
+def backdrop(art: np.ndarray, reach: float, sky: float = 1.0) -> np.ndarray:
+    """The plain colour behind the figure: whatever is like the upper corners and joined to the edges, whose sides
+    count down to `sky` (below it, dark armour that leaves the picture would be taken for it)."""
     h, w = art.shape[:2]
     corner = np.median(np.concatenate([art[:h // 12, :w // 12].reshape(-1, 3), art[:h // 12, -w // 12:].reshape(-1, 3)]), 0)
     like = np.sqrt(((art - corner) ** 2).sum(-1)) < reach
     out = np.zeros((h, w), bool)
-    out[0], out[:, 0], out[:, -1] = like[0], like[:, 0], like[:, -1]
+    low = int(h * sky)
+    out[0], out[:low, 0], out[:low, -1] = like[0], like[:low, 0], like[:low, -1]
     while True:
         grown = out.copy()
         grown[1:] |= out[:-1]
@@ -54,7 +56,7 @@ def main_colour(cell: np.ndarray) -> np.ndarray:
 
 def pixels(path: Path, size: int, ramps: list[str], only: dict[str, tuple[int, ...]] | None = None,
            face: tuple[tuple[int, int, int, int], tuple[str, ...]] | None = None, light: float = 1.0,
-           crop: tuple[float, float, float] = (0, 0, 1), reach: float = .055, hue: float = 1.7) -> np.ndarray:
+           crop: tuple[float, float, float] = (0, 0, 1), reach: float = .055, sky: float = 1.0, hue: float = 1.7) -> np.ndarray:
     """RGBA of `size` art pixels a side.
 
     `only` keeps a ramp inside a box of art pixels (left, top, right, bottom): the glow of an orb out of the hair.
@@ -65,7 +67,7 @@ def pixels(path: Path, size: int, ramps: list[str], only: dict[str, tuple[int, .
     fine = size * PART
     im = im.resize((fine, fine), Image.LANCZOS if side > fine else Image.NEAREST, (left, top, left + side, top + side))
     art = lab(np.asarray(im))
-    empty = backdrop(art, reach)
+    empty = backdrop(art, reach, sky)
     cut = lambda a: a.reshape(size, PART, size, PART, -1).swapaxes(1, 2).reshape(size, size, PART * PART, -1)
     cells, gone = cut(art), cut(empty)[..., 0]
     owner = [(None, OUTLINE), *((r, c) for r in ramps for c in RAMPS[r])]

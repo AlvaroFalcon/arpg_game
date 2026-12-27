@@ -298,7 +298,10 @@ public static class UiTheme
     /// </summary>
     private static readonly Dictionary<string, Vector2> PortraitFaces = new()
     {
-        ["player"] = new(62f, 66f),
+        ["player"] = new(60f, 66f),
+        ["rogue"] = new(57f, 52f),
+        ["barbarian"] = new(54f, 50f),
+        ["warlock"] = new(60f, 52f),
     };
 
     /// <summary>

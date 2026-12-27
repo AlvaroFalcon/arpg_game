@@ -8,8 +8,8 @@
     "source": "f7ff65203a8fc0c8"
   },
   "portraits/barbarian": {
-    "output": "ee06a2db0701a50f",
-    "source": "f7ff65203a8fc0c8"
+    "output": "29425b1314f2dba6",
+    "source": "55f696af28861657"
   },
   "portraits/ninja": {
     "output": "43a01430cafedd30",
@@ -20,12 +20,12 @@
     "source": "f7ff65203a8fc0c8"
   },
   "portraits/player": {
-    "output": "f548990d1fc52240",
-    "source": "f7ff65203a8fc0c8"
+    "output": "0f89f1a69d48743b",
+    "source": "18c1ed430427b7ef"
   },
   "portraits/rogue": {
-    "output": "48bb6479dfe292a4",
-    "source": "f7ff65203a8fc0c8"
+    "output": "36921130b2e0c9e3",
+    "source": "0e35765b434cb95d"
   },
   "portraits/sage": {
     "output": "356df5d4fc961d27",
@@ -36,8 +36,8 @@
     "source": "f7ff65203a8fc0c8"
   },
   "portraits/warlock": {
-    "output": "7b37a96bc349d1fd",
-    "source": "f7ff65203a8fc0c8"
+    "output": "0815350d2a112d7e",
+    "source": "448ff582f8e8dd9f"
   },
   "portraits/warrior": {
     "output": "c365497528def2b6",

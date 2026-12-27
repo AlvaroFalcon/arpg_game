@@ -105,7 +105,7 @@ public partial class CharacterPanel : ModalPanel
             {
                 _portraitSprite = sprite;
                 ClearChildren(_portraitHost);
-                _portraitHost.AddChild(UiTheme.Portrait(sprite, 56f));
+                _portraitHost.AddChild(UiTheme.Portrait(sprite, 64f));
             }
         }
 
