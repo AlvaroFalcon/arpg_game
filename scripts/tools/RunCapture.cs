@@ -1095,6 +1095,11 @@ public partial class RunCapture : Node
     private async Task FacingScript()
     {
         SetupDemoProfile();
+        if (Profile.Get(this) is { } seen)
+        {
+            seen.Hideout.GuideSeen = true; // the welcome guide would cover the player
+        }
+
         GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
         await Wait(1.2f);
         var player = GetTree().CurrentScene.GetNode<Player>("Player");
