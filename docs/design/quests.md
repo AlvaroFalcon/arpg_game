@@ -60,7 +60,7 @@ Why WoW-style "!" / "?": the genre's players read it without a legend, it works 
 
 | Id | Title | Station (turn-in) | Scope | Unlocks when | Objective (event) | Reward |
 |---|---|---|---|---|---|---|
-| `odran_wares` | Odran's wares | Odran (`merchant`) | Character | first hideout visit with the introduction done | buy a gem from the Skill gems tab (`gem_bought`) | 300 gold |
+| `odran_wares` | Escaldón's craft (Odran's wares until 2026-11-01) | Escaldón (`escaldon`) | Character | first hideout visit with the introduction done | buy a skill from Escaldón (`gem_bought`) | 300 gold |
 | `forge_disenchant` | Breaking it down | Artificer's Forge (`forge`) | Account | the next hideout visit after `odran_wares` is Done | disenchant an item (`disenchanted`) | 6 Azure Dust, 6 Grey Dust, 100 gold |
 | `forge_forge` | A modifier of your choosing | Artificer's Forge (`forge`) | Account | `forge_disenchant` is Done (at once) | forge an item (`forged`) | 1 Crown Orb, 2 Graft Shards |
 | `arehucaz_shards` | The shard dealer | Arehucaz (`arehucaz`) | Character | `HighestTierCleared >= 2` (he has something to sell) | buy a Mirror Shard (`shard_bought`) | 1,000 gold, 1 Mirror Shard of your best cleared tier |
@@ -100,6 +100,9 @@ hint (shown under the objective in the log and in the panel strip), and the turn
 line.
 
 ### Odran's wares (`odran_wares`)
+
+Since 2026-11-01 Escaldón sells the gems and gives this quest, as "Escaldón's craft"; its text now is in
+`QuestCatalog.cs`. What follows is the first version.
 
 - Toast: **New quest: Odran's wares** · Odran the Trader, in the plaza
 - Speaker: Odran the Trader

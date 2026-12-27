@@ -69,7 +69,7 @@ public partial class MainMenu : Node2D
 				16, UiTheme.TextDim, HorizontalAlignment.Center));
 		}
 
-		Label version = UiTheme.Label("Godot 4 · C# · art sculpted in code", 14, UiTheme.TextDim, HorizontalAlignment.Right);
+		Label version = UiTheme.Label("Godot 4 · C#", 14, UiTheme.TextDim, HorizontalAlignment.Right);
 		_menuRoot.AddChild(version);
 		version.SetAnchorsPreset(Control.LayoutPreset.BottomRight, true);
 		version.OffsetLeft = -420f;

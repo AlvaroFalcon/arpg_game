@@ -270,7 +270,7 @@ public partial class CharacterSelect : PanelContainer
             var card = new PanelContainer { CustomMinimumSize = new Vector2(276f, 0f) };
             if (selected)
             {
-                card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.16f, 0.12f, 0.22f), UiTheme.Gold, 3));
+                card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.16f, 0.12f, 0.22f), UiTheme.Gold, 3, 6, 16));
             }
 
             cards.AddChild(card);
@@ -285,7 +285,9 @@ public partial class CharacterSelect : PanelContainer
             string support = GemLoot.NameOf(cls.StartingSupport, true);
             v.AddChild(Wrapped(Features.SupportGems ? $"Starts with {skill} + {support}." : $"Starts with {skill}.", 13, UiTheme.TextDim));
             v.AddChild(Wrapped($"Ascends into: {string.Join(" or ", cls.Ascendancies.Select(id => ClassCatalog.GetAscendancy(id)?.Name ?? id))}", 13, UiTheme.TextDim));
-            v.AddChild(UiTheme.Button(selected ? "Selected" : "Choose", () => { _newClass = id; ShowCreate(); }, 16, 240f));
+            Button choose = UiTheme.Button(selected ? "Selected" : "Choose", () => { _newClass = id; ShowCreate(); }, 16, 240f);
+            choose.SizeFlagsVertical = SizeFlags.Expand | SizeFlags.ShrinkEnd;
+            v.AddChild(choose);
         }
 
         HBoxContainer buttons = UiTheme.HBox(_body, 12);

@@ -913,3 +913,4 @@ The picture alone would still look like another game. What makes it fit is what 
 In the menus a portrait is never resized. The new-character cards show it whole, and small frames close in on the face.
 
 ![Before (above) and after](screenshots/art-portraits.png)
+![Creating a character](screenshots/art-portraits-create.png)

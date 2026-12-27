@@ -1002,7 +1002,7 @@ public partial class CoopPanel : PanelContainer
 
     private Control Slot(LobbyMember? member, NetSession s)
     {
-        var box = new PanelContainer { CustomMinimumSize = new Vector2(0f, 64f) };
+        var box = new PanelContainer { CustomMinimumSize = new Vector2(0f, 68f) };
         bool you = member is not null && member.PeerId == s.LocalPeerId;
         box.AddThemeStyleboxOverride("panel", member is null
             ? UiTheme.Box(new Color(0.07f, 0.06f, 0.1f, 0.6f), new Color(0.25f, 0.22f, 0.32f), 1, 6, 10)
@@ -1010,7 +1010,7 @@ public partial class CoopPanel : PanelContainer
         HBoxContainer row = UiTheme.HBox(box, 12);
         if (member is null)
         {
-            var empty = new Control { CustomMinimumSize = new Vector2(48f, 48f) };
+            var empty = new Control { CustomMinimumSize = new Vector2(56f, 56f) };
             row.AddChild(empty);
             VBoxContainer text = UiTheme.VBox(row, 0);
             text.AddChild(UiTheme.Label("Free — waiting for a friend", 17, UiTheme.TextDim));

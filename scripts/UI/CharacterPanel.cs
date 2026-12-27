@@ -40,7 +40,7 @@ public partial class CharacterPanel : ModalPanel
         plate.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.06f, 0.05f, 0.09f, 0.9f), UiTheme.Gold with { A = 0.6f }, 1, 6, 10));
         body.AddChild(plate);
         HBoxContainer row = UiTheme.HBox(plate, 12);
-        _portraitHost = new Control { CustomMinimumSize = new Vector2(56f, 56f) };
+        _portraitHost = new Control { CustomMinimumSize = new Vector2(64f, 64f) };
         row.AddChild(_portraitHost);
         VBoxContainer text = UiTheme.VBox(row, 1);
         text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
