@@ -56,14 +56,41 @@ and tiles were not tried. No comparison with other Claude models: community post
    one master palette of ramps with 5 tones; light from the upper left; one dark outline colour; the
    Arcanist's head-to-body proportions for humanoids.
 2. **One tool per kind of art, all reading the same palette file.** Characters, monsters, bosses and props: 3D by
-   code + hand-drawn face. Icons, items, portraits: drawn in 2D. Floors: 2D at 32×32 instead of 16×16.
+   code + hand-drawn face. Icons, items: drawn in 2D. Floors: 2D at 32×32 instead of 16×16.
 3. **An art check in `scripts/check_all.sh`** that fails on colours outside the palette, half-transparent pixels
    or wrong frame sizes.
 4. **Every new piece is reviewed next to the Arcanist**, first on a sheet, then in a `RunCapture`.
-5. **ComfyUI stays for ideas** (concepts, maybe portraits), not for final sprites.
+5. **Image models stay for ideas and for the portraits** (see below), not for sprites.
 
 Order: the skeleton in the game first (the go/no-go), then the other monsters, bosses, classes, props, icons
 and floors.
+
+## The portraits (2026-12-27, later)
+
+The first sculpted portraits were very ugly (the owner's words): the class's model from close, with the same frontal
+face eleven times. Four ways out were compared, with the same rule: no spend beyond the Claude subscription.
+
+| Way | Result |
+|---|---|
+| A finer 3D bust | What we had. Balls and boxes give volume, not a face |
+| Claude draws it in 2D, as vectors in code | Tried with the Arcanist at 96×96: clearly better than the bust, but stiff, and every face is long work |
+| **A free image model, then our palette** | **Chosen.** By far the best, and the same model and prompt make them one family |
+| The owner generates them with ChatGPT | Not needed. The converter takes any picture, so one can still replace a portrait |
+
+The model is [FLUX.2 Klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (Apache 2.0), which runs on the
+processor of a cloud session with [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp): 512×512 in 4
+steps, about 4 minutes. What we learned:
+
+- **It draws pixel art without a LoRA** if the prompt asks for it, on a grid of 4×4, so 128×128 loses nothing.
+- **The colours are what makes a picture look foreign**, not the drawing. Snapped to the whole palette, skin went
+  yellow and shaded faces grey. Limiting each portrait to its sprite's ramps, plus two skin ramps made for this
+  (`flesh`, `dusk`), solved it.
+- **Never ask for light effects** ("soft holy light"): the glow spills on the backdrop, which then can't be cut out.
+- Not tried: [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) and Qwen-Image with
+  [a pixel portrait LoRA](https://huggingface.co/svntax-dev/pixel_portrait_lora_v1-lora). Left out for their
+  non-commercial licence: [Anima](https://huggingface.co/circlestone-labs/Anima) and FLUX.2 Klein 9B.
+- **If the game goes to Steam, AI-made art that players see has to be declared** in its content survey
+  ([the rules as reported in January 2026](https://www.videogameschronicle.com/news/valve-has-significantly-rewritten-steams-rules-for-how-developers-much-disclose-ai-use)).
 
 ## Licences checked on 2026-12-27
 

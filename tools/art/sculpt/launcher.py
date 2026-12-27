@@ -261,19 +261,25 @@ def background() -> Image.Image:
 
 
 def icon(to: Path) -> None:
-    """The Arcanist's portrait on a dark plate."""
+    """The Arcanist's portrait on a dark plate: whole in the big sizes, only the face in the small one."""
     face = Image.open(HERE.parents[2] / "assets/portraits/player.png").convert("RGBA")
-    plate = Image.new("RGBA", (64, 64), (*RAMPS["violet"][0], 255))
-    for k, tone in ((0, 1), (1, 3), (2, 1)):
-        edge = np.zeros((64, 64), bool)
-        edge[k:64 - k, k:64 - k] = True
-        edge[k + 1:63 - k, k + 1:63 - k] = False
-        a = np.array(plate)
-        a[edge] = (*RAMPS["gold"][tone], 255)
-        plate = Image.fromarray(a)
-    plate.alpha_composite(face.crop((3, 3, 61, 61)), (3, 3))
-    big = plate.resize((256, 256), 0)
-    big.save(to, sizes=[(64, 64), (256, 256)], append_images=[plate])
+
+    def plate(side: int, left: int, top: int) -> Image.Image:
+        a = np.zeros((side, side, 4), np.uint8)
+        a[:] = (*RAMPS["violet"][0], 255)
+        out = Image.fromarray(a)
+        out.alpha_composite(face.crop((left, top, left + side - 6, top + side - 6)), (3, 3))
+        a = np.array(out)
+        for k, tone in ((0, 1), (1, 3), (2, 1)):
+            edge = np.zeros((side, side), bool)
+            edge[k:side - k, k:side - k] = True
+            edge[k + 1:side - 1 - k, k + 1:side - 1 - k] = False
+            a[edge] = (*RAMPS["gold"][tone], 255)
+        return Image.fromarray(a)
+
+    whole = plate(128, 3, 1)
+    whole.resize((256, 256), 0).save(to, sizes=[(64, 64), (128, 128), (256, 256)], append_images=[plate(64, 31, 33), whole])
+
 
 
 def main() -> None:
