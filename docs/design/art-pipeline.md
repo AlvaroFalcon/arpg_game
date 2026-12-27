@@ -83,7 +83,7 @@ of balls has none. Now each portrait starts as a picture painted by an image mod
 
 1. **Paint** (`paint.py`): FLUX.2 Klein 4B, a free model with an Apache 2.0 licence, run by
    [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) on the processor, no GPU. One sentence of style
-   shared by all of them, one line per character. About 4 minutes per picture on a 4-core cloud machine. The chosen
+   shared by all of them, one line per character. About 5 minutes per picture on a 4-core cloud machine. The chosen
    pictures are kept in `tools/art/sculpt/pictures/`, the prompt and the seed in `paint.py`.
 2. **Cut into pixels** (`picture.py`, called by `build.py portraits`): the model draws with "pixels" of 4×4 in a picture of
    512, so 128×128 is its natural size. The backdrop goes transparent, each pixel takes the colour that covers most of it

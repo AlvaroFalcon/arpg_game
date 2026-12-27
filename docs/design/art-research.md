@@ -79,7 +79,7 @@ face eleven times. Four ways out were compared, with the same rule: no spend bey
 
 The model is [FLUX.2 Klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) (Apache 2.0), which runs on the
 processor of a cloud session with [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp): 512×512 in 4
-steps, about 4 minutes. What we learned:
+steps, 4 to 6 minutes. What we learned:
 
 - **It draws pixel art without a LoRA** if the prompt asks for it, on a grid of 4×4, so 128×128 loses nothing.
 - **The colours are what makes a picture look foreign**, not the drawing. Snapped to the whole palette, skin went

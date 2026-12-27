@@ -903,3 +903,13 @@ Not everything changed: slashes, explosions, auras and the red warnings on the g
 ![The Bone Warrens](screenshots/art-warrens.png)
 ![The main menu](screenshots/art-menu.png)
 ![The launcher's cover, made from the same models](screenshots/art-launcher-cover.png)
+
+## 2026-12-27 (night): portraits with a face
+
+The one thing of the new art the owner did not like were the portraits: "very ugly". They were the characters' own models seen from close, so eleven times the same frontal face with no expression. The owner offered to make them with ChatGPT if there was no other way. There was: an open image model (FLUX.2 Klein 4B, Apache 2.0) runs on the processor of the cloud session, with no graphics card, in about five minutes per picture. One sentence of style and one line per character give twelve portraits that belong together, and Arehucaz and Escaldón now have a face, or a hood, when they give a quest.
+
+The picture alone would still look like another game. What makes it fit is what happens after: it is cut to 128×128 pixels, and every pixel takes the nearest colour of the ones that character's sprite wears. The first tries turned skin yellow and shadows grey, so the palette got two skin ramps, and each portrait can say which colours may appear in the face. The Paladin came with a glow behind him that could not be cut out; two repaints without the glow had worse faces, so the cutter learned to follow a glow up to the figure's outline.
+
+In the menus a portrait is never resized. The new-character cards show it whole, and small frames close in on the face.
+
+![Before (above) and after](screenshots/art-portraits.png)
