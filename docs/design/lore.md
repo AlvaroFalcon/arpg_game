@@ -151,7 +151,7 @@ Mirror takes you to that reality.
 afterglass**, shown on the HUD. The counts do not change. Each death plays a breaking animation on
 screen. On the last crack the reality collapses, throws you out, and the shard is lost.
 
-**The Deep Dream** (today's Survival Rift). An endless nightmare connected to the antagonist. It
+**The Deep Dream** (today's Survival Rift). An endless nightmare connected to the One Before. It
 will be **unlocked later** in the story; today it is open from the start and that will change.
 When it unlocks and what it holds is decided as the story moves on. It will have its own boss
 (section 6).
@@ -208,7 +208,8 @@ the opening cutscene, and perhaps in the ending.
 
 **The dark goddess.** Sister or rival of the goddess of the threshold. Long ago she brought
 Arehucaz into this world. She is not evil; she goes her own way. The game keeps it in doubt
-whether she has anything to do with what is waking: she looks guilty and is not (a red herring).
+whether she has anything to do with what is waking: she looks guilty and is not (a red herring; the
+guilty one is Arehucaz, `docs/design/campaign.md`).
 
 **The races.** Humans built the Mirror with three races, each giving one part. All three are still
 alive but scattered. They keep their generic names (dwarves, elves, nymphs).
@@ -237,7 +238,7 @@ mischievous, never sinister and never made of dark pacts.
 | Character | Race | Role in the story | Voice |
 |---|---|---|---|
 | **Escaldón** | Elf | Keeps the traditions (the classes and their techniques). Remembers how the Mirror was built, because elves carved the frame, but does not know what is waking | A little pedantic: the teacher who tells you "you can be more" |
-| **Arehucaz** | Soul from outside | Brought long ago by the dark goddess. Looks like a villain because of her, but helps you in his own way | Shortcut seller (see below) |
+| **Arehucaz** | Soul from outside | Brought long ago by the dark goddess. Seems to be a harmless rogue who helps you in his own way; **he is the true enemy**, revealed at the end (owner, 2026-12-27, `docs/design/campaign.md`) | Shortcut seller (see below) |
 | **The Artificer** | Dwarf | One of the people who forged the Mirror's glass. His postcard wound: the glass his people made is breaking | Talkative; the town's main humour |
 | **Odran** | Human | Merchant of the town, practical, no magic: the voice of ordinary people | Plain, down to earth |
 | **Ysolde** | Elf | Carver who sells the decoration and knows the frame's engravings | (not yet written) |
@@ -258,13 +259,14 @@ He only ever charges in-game currency, never real money. It is satire, not a bus
 
 **Reality bosses** are creatures of their own world twisted by the instability, or invaders. Never
 evil for its own sake. Beating one stabilises the reality and the creature is freed or at peace.
-Only the Deep Dream's boss and the final boss belong directly to the antagonist.
+Only the Deep Dream's boss belongs directly to the One Before; the final boss is Arehucaz
+(`docs/design/campaign.md`).
 
 - **The Ember Colossus** stays, as a creature native to the ember reality and as the **guardian
   of The Threshold's seal**, where it is the same boss, weakened (today it has no on-screen name
   there).
-- **The Deep Dream** gets its own boss, an invader of the antagonist's, named together with the
-  antagonist.
+- **The Deep Dream** gets its own boss: the One Before's fear of being forgotten, a figure with no
+  face (owner, 2026-12-27).
 - **Nereth, the Drowned Reflection** stays. **The Bone Herald** becomes **the Lantern Herald**
   (section 8).
 
@@ -417,8 +419,8 @@ Listed only. None of it is done by this doc; each item goes through `project-kit
 
 ## Open questions
 
-- **The antagonist** is the soul the goddess brought before the player, and is still alive at the
-  end (owner, 2026-12-27, `docs/design/campaign.md`). Their name and the Deep Dream boss are open.
+- **What is waking** is the soul the goddess brought before the player. They end as an ally; the true
+  enemy is Arehucaz (owner, 2026-12-27, `docs/design/campaign.md`). Their name is open.
 - **The names of the Artificer and of the two goddesses**, and the world's details (geography,
   history, how afterglass is made), come from the campaign **"book"**, `docs/design/campaign.md` (draft), which is then broken down
   into the campaign. The races keep their generic names (#81, #82).

@@ -9,10 +9,10 @@ waiting for the owner's yes).
 
 ## The idea in one paragraph
 
-The Mirror needed a traveller from outside, and you are not the first. The one before you was
-an ordinary person too. They fell between the realities and nobody came back for them. They are
-what is waking. They are your enemy, and also the only one who knows exactly what you are going
-through, so they help you.
+The Mirror needed a traveller from outside, and you are not the first. The one before you was an
+ordinary person too. They fell between the realities, and they are what is waking. You climb
+towards them believing they are the enemy. They are not: someone found them long ago and left
+them there because it paid. It is the man who has been selling you the way in, Arehucaz.
 
 ## What the owner decided on 2026-12-27 **[DECIDED]**
 
@@ -23,6 +23,11 @@ through, so they help you.
 5. **The nymphs knew.** They went between the realities to keep this soul asleep, and it wakes
    because few of them are left. The elves erased that part from the frame; Escaldón remembers
    that something is missing, but not what.
+6. **The One Before ends as an ally.**
+7. **The true enemy is Arehucaz**, revealed at the end.
+8. **You choose one gift per act, and gifts are permanent.** What they give is still to be thought out.
+9. **The Deep Dream's boss** is the One Before's fear of being forgotten, a figure with no face.
+10. **The names should draw on a mythology.** Which one is open; see "Names".
 
 ## The one before **[PROPOSED]**
 
@@ -52,29 +57,53 @@ and learning it is the reveal of Act 3.
 | Already in `lore.md` | Now |
 |---|---|
 | Something old between the realities wakes and pushes | It is the One Before |
-| The Deep Dream is a nightmare tied to the antagonist | It is *their* nightmare: the last reality, repeating without end |
-| The dark goddess looks guilty and is not | She brought Arehucaz to get the One Before out. It did not work, and she never explained herself |
-| Arehucaz is an outside soul who sells shortcuts | He went in once, came back alone and never crossed again. He sells shards so that others do not have to walk as far |
+| The Deep Dream is a nightmare tied to what is waking | It is *their* nightmare: the last reality, repeating without end |
+| The dark goddess looks guilty and is not | She brought Arehucaz to get the One Before out. She knows he betrayed them both, and keeps quiet because she is the one who brought him |
+| Arehucaz is an outside soul who sells shortcuts | He was sent to rescue the One Before, and shut the way out instead (next section) |
 | The goddess is warm and absent-minded | She does not mention that there was someone before you. It is not absent-mindedness, and it is the one thing she is ashamed of |
 | Cracks in the glass are your lives | The same rule that took them. The Mirror throws you out *because* of what happened to them |
 
-## The gifts **[idea DECIDED, shape PROPOSED]**
+## Arehucaz, the true enemy **[DECIDED that he is; the how is PROPOSED]**
+
+- **What he did.** He reached the One Before and could have brought them out. He saw that while a
+  soul is held in between, the realities stay unstable and keep shedding shards, and that time
+  taken from in there keeps a man from ageing. He shut the way and came back alone.
+- **What he is.** The shortcut seller, taken seriously: *every shortcut is paid for by somebody
+  else*. His jokes were always true. He charges gold, but the price is another person's life.
+- **What he wants now.** The One Before is waking and will not hold much longer. He needs another
+  outside soul to put in their place. It is you, and he has been leading you there one shard at a time.
+- **Why nobody accuses him.** He tells half of it himself in Act 2, and it moves people. The dark
+  goddess would have to admit her part. The nymph only knows that "somebody closed the door".
+- **Tone.** Never a monster, never shouting. He stays polite, dry and pleasant to the last line.
+
+**The double bluff.** In Act 2 he is the obvious suspect, he is cleared, and the town apologises to
+him. The player crosses him off the list. For that to be fair, the clues have to be there:
+
+| Clue | Where | Looks like | Is |
+|---|---|---|---|
+| "Take one more. You'll be back." | From tier 2 (exists today) | A sales line | He needs you to go on |
+| "First shard's on me. The second… isn't." | Act 1 | A joke | How he hooks each new soul |
+| He never sells a tier you have not cleared | Exists today | A shop rule | He sees how far in you can go |
+| He has not aged; Odran's grandfather bought from him | Act 1, one line | A long-lived oddity | Stolen time |
+| The tally stone has marks *after* the last crack | Act 2 | Damage | He was there at the end |
+| Your second reflection vanishes when he is near | Acts 1–3 | Coincidence | They are afraid of him |
+
+## The gifts **[choice and permanence DECIDED, contents OPEN]**
 
 From Act 1 on, a second reflection sometimes looks back at you from the Mirror. At the end of each
-act it offers **three gifts and you keep one**, per character. They come from what the One Before
-learned and never got to use.
+act it offers three gifts and you keep **one, for good**, on that character. They come from what
+the One Before learned and never got to use.
 
-| Gift | When | Touches | Examples (to design and balance) |
-|---|---|---|---|
-| First | End of Act 1 | Skills | an extra point in one skill's tree · a skill keeps a node it normally excludes |
-| Second | End of Act 2 | The passive tree | one notable without a path to it · a small extra radius around one node |
-| Third | End of Act 3 | Gear | one item's modifier counts for more · one slot accepts an extra modifier |
+What each gift does is not decided. Limits proposed for when it is:
 
 - **Rules, not raw numbers.** A choice that changes the build serves pillar 1; "+10% damage" does not.
-- **Always useful, never a trap.** The player must not regret a build choice for story reasons.
-- **The doubt is in the story.** Each gift makes the One Before a little more awake. Escaldón
-  dislikes them, Arehucaz recognises them, and nobody says it plainly until Act 3.
-- **The payoff.** In the final fight the One Before uses the three gifts you turned down.
+- **One theme per act**, so the three offers can be compared: skills, the passive tree, gear.
+- **Never a trap, and never dead later.** The choice is permanent, so each gift must still be worth
+  having at tier 20 and must not punish a respec.
+- **The doubt is in the story, not in the numbers.** Escaldón distrusts the gifts and Arehucaz
+  advises you to refuse them, which sounds like good advice until the end.
+- **The payoff.** In the final fight the One Before stands with you and lends you the gifts you did
+  not choose.
 
 ## Structure
 
@@ -87,7 +116,7 @@ first ascendancy points and tier 12 the second (`AscendancyCatalog.Tier1Unlock`,
 | Act 1, **The Glass** | 1–5 | Dwarves | Why is the glass breaking? | Something is hitting it from inside |
 | Act 2, **The Frame** | 6–12 | Elves | Who is it? | Somebody whose name was erased |
 | Act 3, **The Reflection** | 13–20 | Nymphs | What do I do about them? | They were you, once |
-| Finale | after 20 | All | — | They get a place, not a death |
+| Finale | after 20 | All | Who closed the door? | The man who sold you the way in |
 
 **Constraint:** a reality's biome is random at every tier (`RealityLaunch.LayoutFor`), so no act can
 depend on meeting one biome or boss. A beat that needs one uses a **fixed story reality**.
@@ -118,12 +147,13 @@ depend on meeting one biome or boss. A beat that needs one uses a **fixed story 
 - Ysolde restores the frame's engraving and finds a line filed smooth: a name.
 - Escaldón, who remembers everything, does not remember this, and it frightens him.
 - The signs point to the dark goddess and to Arehucaz: an outside soul, brought by her, who
-  sells the way in. The town turns cold towards him.
+  sells the way in. The town turns cold towards him. Correct, and too early.
 - **The Deep Dream opens** through him, about halfway through the act: *"You want an answer? It
   doesn't have a floor. Bring gold."*
-- **Turn:** he was sent to bring somebody out, and came back alone.
-- **Close (tier 12):** he gives you the tally stone he has kept. The marks are the same as those at
-  the first camp. Second gift.
+- **Turn:** he confesses: he was sent to bring somebody out, and came back alone. All of it is true.
+  He leaves out why. The town apologises to him.
+- **Close (tier 12):** he gives you the tally stone he has kept, with marks like those at the first
+  camp. Second gift.
 
 ### Act 3, The Reflection (13–20) **[PROPOSED]**
 
@@ -134,18 +164,28 @@ depend on meeting one biome or boss. A beat that needs one uses a **fixed story 
 - Nereth, the Drowned Reflection, is what remains of a nymph who listened for too long.
 - **Turn:** each reality you settle makes the walls firmer, and the place between them smaller. You
   have been closing the room they are in.
+- The nymph says one thing that does not fit: *"We never closed the door."* Nobody picks it up.
 - The Artificer, Escaldón and Ysolde each admit their people's share. The name goes back on the frame.
 - **Close (tier 20):** the way in between opens. Third gift, offered with a goodbye.
 
-### Finale **[ending DECIDED, scenes PROPOSED]**
+### Finale **[ally, enemy and survival DECIDED; scenes PROPOSED]**
 
-- The fight takes place in a mix of every biome, with the first camp in the middle.
-- The One Before is not killed. When the fight ends you call them by their name.
-- They cannot leave: too much of them is spread between the realities. But they stop pushing
-  against the glass, and the door is no longer closed. Odran's room has an owner who cannot use it yet.
-- **After 20:** there is always more of them further in, still dreaming. Each tier above 20 goes
-  deeper to bring a piece back. They are alive, it never quite ends, and now you go for someone.
-  The number design is issue [#41](https://github.com/AlvaroFalcon/arpg_game/issues/41).
+1. **The One Before.** The fight takes place in a mix of every biome, with the first camp in the
+   middle. You win by calling them by their name, not by killing them.
+2. **The reveal.** They are not angry with the town. They ask who sent you. Behind you the way out
+   closes, gently, and Arehucaz is on the other side of the glass: *"You did come back. They always do."*
+3. **Arehucaz, the final boss.** He has spent generations of somebody else's time and uses it all.
+   The One Before fights beside you with the gifts you did not choose. The embers of the camp are lit again.
+4. **After.** The door stays open. The One Before cannot leave whole: too much of them is spread
+   between the realities. They speak to you from the Mirror, as a friend. Odran's room has an owner.
+
+**Tiers above 20.** Each goes deeper to bring back another piece of the One Before. They are alive,
+it never quite ends, and now you go for someone and with their help. The number design is issue
+[#41](https://github.com/AlvaroFalcon/arpg_game/issues/41).
+
+**Arehucaz's stall must survive him**, because the shop is a game system. Recommended: he loses the
+stolen time and works off the debt at the same cloth, same prices, watched by the whole town. It
+keeps the shop and the humour, and fits a world without grimdark.
 
 ## Character arcs **[PROPOSED]**
 
@@ -155,30 +195,51 @@ depend on meeting one biome or boss. A beat that needs one uses a **fixed story 
 | Escaldón | Knows everything | He was made to forget | Teaches you the name first |
 | Ysolde | Carves what sells | Her own family filed the line | Carves it again |
 | Odran | Bread and prices | Who the room was for | Leaves the lamp lit |
-| Arehucaz | "Take one more. You'll be back." | He was not the only one who came back alone | Walks one reality with his own feet |
+| Arehucaz | "Take one more. You'll be back." | Nothing; you learn it about him | Beaten, ageing, and paying for the first time |
+| The dark goddess | Everybody's suspect | That silence protected the wrong person | Tells the truth, late |
 | The goddess | Forgets things | That she remembers perfectly | Apologises, perhaps in the ending scene |
 
 ## Names to choose **[PROPOSED]**
 
-A quick web search on 2026-12-27 found no game character called Ismere, Vesperine or, in a game,
-Bodrin (it is an NPC on a tabletop fan site). It is not a full check. The others were not searched.
+**Recommended source: Canarian (Guanche) mythology.** Escaldón and Arehucaz already sound Canarian (a
+gofio dish, and the old name of Arucas), it is little used in games, and its best-known myth is
+already our plot: **Guayota** steals **Magec**, the light, and shuts it inside the volcano Echeyde,
+until **Achamán** frees it. Arehucaz is our Guayota and the One Before our Magec. In one version
+people lit bonfires when Guayota roared: that is why our story starts and ends at a campfire.
 
-| Who | Recommended | Others |
+The myth is a skeleton and a source of names, not a retelling. It belonged to a real people, so the
+characters take inspired names and are not presented as those gods.
+
+| Who | Recommended | Where it comes from |
 |---|---|---|
-| The antagonist, before the reveal | the One Before | the First Guest |
-| Their real name | **Ellis**: ordinary and from our world, which is the point | Robin, Martin |
-| Goddess of the threshold | Ismere | Halda |
-| Dark goddess | Vesperine | Orsa |
-| The Artificer | Bodrin | Tolk |
+| Goddess of the threshold | **Moneiba** | Protector goddess of the women of El Hierro |
+| Dark goddess | **Aranfa** | Shortened from Aranfaybo, the third deity of El Hierro, called malevolent and prayed to in desperate moments |
+| The Artificer | **Almogrote** | A Canarian cheese spread; follows Escaldón's pattern and suits a comic dwarf |
+| What is waking, before the reveal | the One Before | Plain on purpose |
+| Their real name | **Ellis** | Ordinary and from our world, which is the point; no myth |
 
-Recommended for the two goddesses: **sisters**. A family quarrel suits the tone better than a rivalry.
+- Moneiba and Aranfa come from the same island, so they can be **sisters** (recommended).
+- `Guayota` is the title of a 2024 game, so do not use it as a name here. A search on 2026-12-27
+  found no game character called Moneiba; Aranfa, Almogrote and Ellis were not searched.
+- **Arehucaz is one letter away from Arehucas**, a Canarian rum brand. Before any public release,
+  check the trademark or change the spelling, all the more now that he is the villain.
+- Other mythologies considered: Roman (Cardea, goddess of hinges and thresholds) and Greek (Hecate, of
+  crossroads and thresholds). They fit the goddess, but Hecate is common in games and neither has a tie
+  to the names we have.
+
+Sources: [Guayota](https://en.wikipedia.org/wiki/Guayota), [Magec](https://en.wikipedia.org/wiki/Magec),
+[Achamán](https://en.wikipedia.org/wiki/Acham%C3%A1n), [Moneiba](https://en.wikipedia.org/wiki/Moneiba),
+[Bimbache](https://www.wikiwand.com/en/articles/Bimbache), [Cardea](https://en.wikipedia.org/wiki/Cardea),
+[Guayota, the game](https://store.steampowered.com/app/2506450).
 
 ## Why it is designed this way
 
 - **It explains the game that exists.** Lives, the tier-15 rule, the Deep Dream, the shard dealer
   and the station quests all get a reason, with no change to their numbers.
-- **The helper and the enemy are the same person,** so the antagonist is present from Act 1 instead
-  of appearing in the last room, and the story arrives through a build choice.
+- **The enemy has been in town since the beginning,** selling you something useful. The player's own
+  habit (buying shards) becomes the plot, and the satire of paid shortcuts gets its point.
+- **The feared one helps and the helpful one harms.** The gifts and the shop are the two sides of it,
+  and both arrive through game systems.
 - **Little text.** Each act needs one question, one turn and one close. The rest is in a line, an
   item or a place, as `lore.md` section 7 asks.
 
@@ -188,7 +249,9 @@ Recommended for the two goddesses: **sisters**. A family quarrel suits the tone 
   exist. It was the agent's recommendation; the owner preferred a person. The idea that settling
   realities squeezes them survives in Act 3.
 - **An ancient being whose home the Mirror was built through.** Simpler, with no tie to the player.
-- **A clean victory over the antagonist.** It would leave the tiers above 20 without a reason.
+- **A clean victory over the One Before**, or keeping them as a rival. The owner chose an ally.
+- **Arehucaz as a harmless false lead** (`lore.md`, ticket #81). Replaced on 2026-12-27.
+- **The One Before using your refused gifts against you.** Now that they are an ally, they lend them.
 
 ## What the game would need
 
@@ -196,6 +259,8 @@ Listed only; each item goes through `project-kit:feature`.
 
 - Story quests by highest tier cleared, on top of the six station quests (`scripts/Quests/`).
 - The gift choice at the Mirror, its saved state and its balance.
+- Two final fights: the One Before, and Arehucaz with an ally beside the player.
+- Arehucaz's stall before and after the finale.
 - The scenes: death, goddess, second reflection, finale.
 - Fixed story realities (Act 3's nymph, the finale) and rare lore objects (camps, tally marks).
 - The Deep Dream locked until Act 2. It is open today, so existing characters need a rule.
@@ -203,8 +268,7 @@ Listed only; each item goes through `project-kit:feature`.
 
 ## Open questions
 
-1. After the finale, is the One Before an **ally who still speaks from the Mirror** (recommended) or
-   a rival who keeps testing you?
-2. Are the gifts **one of three per act** (recommended), or all of them given in order?
-3. The names above, and whether the goddesses are sisters.
-4. The Deep Dream's boss. Proposal: the One Before's fear of being forgotten, a figure with no face.
+1. What Arehucaz wants: stolen time and a replacement for the One Before (proposed)?
+2. What happens to him: pays his debt at the stall (recommended), or is gone and someone else sells shards?
+3. The names, and whether the goddesses are sisters.
+4. What the gifts do.
