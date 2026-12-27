@@ -134,8 +134,8 @@ dialogue so it can grow later.
 navigate the realities and keep them stable. It has become unstable.
 
 **What is waking.** Something old that lives between the realities is waking and pushing. Its
-nature is the game's mystery: it is uncovered through the story up to the final boss, and it is
-not fixed now.
+nature is the game's mystery: it is uncovered through the story up to the final boss, and it was
+decided on 2026-12-27 (`docs/design/campaign.md`).
 
 **The Realities.** Other real worlds, ones that could have been or that are. They are not dreams.
 
@@ -417,10 +417,10 @@ Listed only. None of it is done by this doc; each item goes through `project-kit
 
 ## Open questions
 
-- **The antagonist's name and the Deep Dream boss.** The owner is thinking about them. No epithet
-  is fixed until then (#81).
+- **The antagonist** is the soul the goddess brought before the player, and is still alive at the
+  end (owner, 2026-12-27, `docs/design/campaign.md`). Their name and the Deep Dream boss are open.
 - **The names of the Artificer and of the two goddesses**, and the world's details (geography,
-  history, how afterglass is made), come from a later campaign **"book"** that is then broken down
+  history, how afterglass is made), come from the campaign **"book"**, `docs/design/campaign.md` (draft), which is then broken down
   into the campaign. The races keep their generic names (#81, #82).
 - **Order of work the owner wants:** first the tone (this doc), then the book, then the polished
   systems (quests, dialogue, map changes, semi-fixed scenarios) (#81).
