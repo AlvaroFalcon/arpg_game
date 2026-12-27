@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Callable, Optional
 
 FACING = (("", 0), ("_side", 90), ("_up", 180))  # a figure's three views (left mirrors right)
@@ -28,6 +29,7 @@ class Asset:
     edges: bool = False  # may touch the frame's edges (portraits, tiles)
     tiles: bool = False  # a tileset: its .tres is a TileSet of 32x32 tiles, and `wall` gives the 3D wall
     wall: Optional[Callable] = None
+    source: Optional[Path] = None  # the painted picture it is made from (portraits)
 
     @property
     def path(self) -> str:

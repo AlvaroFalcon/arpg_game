@@ -137,8 +137,8 @@ def _text(path: Path) -> bytes:
     return path.read_bytes().replace(b"\r\n", b"\n")
 
 
-def source_hash(module: str) -> str:
-    """Of everything that decides an asset's pixels: its module, the kits it imports, the sculptor and the palette."""
+def source_hash(module: str, picture: Path | None = None) -> str:
+    """Of everything that decides an asset's pixels: its module, the kits it imports, the sculptor, the palette and its picture."""
     digest = hashlib.sha256()
     todo, seen = [HERE / "figures" / f"{module}.py"], set()
     while todo:
@@ -151,6 +151,8 @@ def source_hash(module: str) -> str:
                 todo.append(HERE / f"{name}.py")
     for path in sorted(seen | {HERE / s for s in SHARED}):
         digest.update(_text(path))
+    if picture:
+        digest.update(picture.read_bytes())
     return digest.hexdigest()[:16]
 
 
@@ -170,7 +172,7 @@ def problems(path: str, built: dict) -> list[str]:
     if path not in built or not all(p.exists() for p in outputs(asset)):
         return ["not built"]
     found = []
-    if built[path]["source"] != source_hash(module):
+    if built[path]["source"] != source_hash(module, asset.source):
         found.append("the source changed after the last build: run tools/art/sculpt/build.py --stale")
     if built[path]["output"] != output_hash(asset):
         found.append("its files were edited by hand: change the source and rebuild (a rebuild would lose the edit)")
@@ -269,7 +271,7 @@ def main() -> int:
                 sheets.setdefault(module, []).append((asset, images))
                 if not a.trial:
                     write(asset, images, [m.result() for m in models.get(p, [])])
-                    built[p] = {"source": source_hash(module), "output": output_hash(asset)}
+                    built[p] = {"source": source_hash(module, asset.source), "output": output_hash(asset)}
         for module, sheet in sheets.items():
             if a.trial or a.preview:
                 preview(module, sheet, a.trial or a.preview)

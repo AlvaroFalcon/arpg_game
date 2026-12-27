@@ -177,8 +177,9 @@ stat nodes are plain `StatModifier`s with the build as source, so a respec is
 ## Art
 
 Every class is a function over one shared body in `tools/art/sculpt/figures/classes.py`
-(hair, armour, weapon, extras), and its portrait is the same model seen close. All ten were
-redrawn on 2026-12-27, before the final list of six was decided.
+(hair, armour, weapon, extras). All ten were redrawn on 2026-12-27; besides the three base classes and
+the six evolutions, `sage` is the Artificer and `assassin` is Escaldón. The portraits are painted
+(`docs/design/art-pipeline.md` -> "Portraits").
 
 ## Decisions
 

@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace ArpgGame.UI;
@@ -293,26 +294,53 @@ public static class UiTheme
     }
 
     /// <summary>
-    /// A character's bust (assets/portraits, built by tools/art/sculpt from the class's own model)
-    /// in a gold frame; falls back to the idle frame of the class sprite.
+    /// Where each portrait's face is, in its own pixels: a frame smaller than the picture shows the part around it.
     /// </summary>
-    public static Control Portrait(string sprite, float size)
+    private static readonly Dictionary<string, Vector2> PortraitFaces = new()
     {
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(size, size) };
-        frame.AddThemeStyleboxOverride("panel", Box(new Color(0.1f, 0.08f, 0.14f), Gold, 2, 4, 2));
+        ["player"] = new(62f, 66f),
+    };
+
+    /// <summary>
+    /// A character's portrait (assets/portraits, 128×128, docs/design/art-pipeline.md -> "Portraits") in a
+    /// gold frame, never resized: a frame that is too small for it closes in on the face, so its pixels stay as big as
+    /// the rest of the game's. Falls back to the idle frame of the class sprite.
+    /// </summary>
+    public static Control Portrait(string sprite, float size) => Portrait(sprite, new Vector2(size, size));
+
+    public static Control Portrait(string sprite, Vector2 size)
+    {
+        const float Border = 2f;
+        var frame = new PanelContainer { CustomMinimumSize = size, ClipContents = true };
+        StyleBoxFlat box = Box(new Color(0.1f, 0.08f, 0.14f), Gold, (int)Border);
+        box.SetContentMarginAll(Border);
+        frame.AddThemeStyleboxOverride("panel", box);
+        Vector2 inner = size - new Vector2(Border, Border) * 2f;
         string portrait = $"res://assets/portraits/{sprite}.png";
         string frames = $"res://assets/sprites/player/{sprite}.tres";
-        Texture2D? texture = null;
+        TextureRect picture;
         if (ResourceLoader.Exists(portrait))
         {
-            texture = GD.Load<Texture2D>(portrait);
+            var texture = GD.Load<Texture2D>(portrait);
+            Vector2 whole = texture.GetSize();
+            var part = new Vector2(Mathf.Floor(Mathf.Min(inner.X, whole.X)), Mathf.Floor(Mathf.Min(inner.Y, whole.Y)));
+            Vector2 corner = (PortraitFaces.GetValueOrDefault(sprite, whole / 2f) - part / 2f).Clamp(Vector2.Zero, whole - part).Floor();
+            picture = new TextureRect
+            {
+                Texture = new AtlasTexture { Atlas = texture, Region = new Rect2(corner, part) },
+                StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+                TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+                SizeFlagsVertical = Control.SizeFlags.ShrinkEnd,
+            };
         }
-        else if (ResourceLoader.Exists(frames) && GD.Load<SpriteFrames>(frames) is { } sf && sf.HasAnimation("idle"))
+        else
         {
-            texture = sf.GetFrameTexture("idle", 0);
+            Texture2D? texture = ResourceLoader.Exists(frames) && GD.Load<SpriteFrames>(frames) is { } sf && sf.HasAnimation("idle") ? sf.GetFrameTexture("idle", 0) : null;
+            picture = Icon(texture, Mathf.Min(inner.X, inner.Y));
         }
 
-        frame.AddChild(Icon(texture, size - 6f));
+        picture.MouseFilter = Control.MouseFilterEnum.Ignore;
+        frame.AddChild(picture);
         return frame;
     }
 

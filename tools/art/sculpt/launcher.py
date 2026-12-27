@@ -21,9 +21,9 @@ from PIL import Image  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from figures import bosses, classes, landmarks, monsters, portraits  # noqa: E402
+from figures import bosses, classes, landmarks, monsters  # noqa: E402
 from kit import Body  # noqa: E402
-from sculpt import OUTLINE, RAMPS, V, ball, capsule, ellipsoid, render, unit  # noqa: E402
+from sculpt import OUTLINE, RAMPS, V, ball, box, capsule, cylinder, ellipsoid, gem, render, ring, turned, unit  # noqa: E402
 
 W, H, HORIZON = 480, 270, 112
 Y, X = np.mgrid[:H, :W]
@@ -45,9 +45,28 @@ class Hero(Body):
 
 
 def arcanist(b):
+    """The Arcanist, after his hand-drawn sheet: the big hat, brown hair, a blue coat edged in gold."""
     b.reach = 1.0
     b.legs("navy", "leather", trim="gold", light=.02)
-    portraits.arcanist(b)
+    b.torso("navy", ("gold", lambda p: (np.abs(np.abs(p[:, 0]) - 1.5) < .3) & (p[:, 2] > 0)), light=.03)
+    b.belt("gold")
+    b.arms("navy", "navy", cuff="gold", pad="navy", pad_trim="gold", pad_size=(2.7, 1.8, 2.5), light=.04)
+    b.collar("red", 2.8, 1.35)
+    b.add(ellipsoid(b.at(0, 17.2, 3.4), (1.0, 1.2, .8)), "gold", "clasp", .05)
+    for k in (-1, 1):
+        b.add(turned(box(b.at(k * 2.6, 17.8, 2.4), (1.5, 1.5, .5), .4), b.at(k * 2.6, 17.8, 2.4), "z", k * 35), "navy", f"lapel{k}", .16, ("gold", lambda p, y=b.y(16.7): p[:, 1] + np.abs(p[:, 0]) * .2 < y + .6))
+    b.head()
+    b.hair("hair_brown", 1.4, 1.02, light=-.08)
+    b.spikes("hair_brown", [((-5, 0, 1), (-6.4, -4.4, 2), 1.7), ((5, 0, 1), (6.4, -4.4, 2), 1.7), ((-5.4, 1, -1), (-7.4, -2.6, 0), 1.6), ((5.4, 1, -1), (7.4, -2.6, 0), 1.6),
+                            ((-1.6, 3.4, 4.6), (-.4, -.6, 5.8), 1.2), ((1.4, 3.4, 4.6), (2.2, .4, 5.6), 1.1)], light=-.05)
+    brim = lambda p: np.maximum(np.hypot(p[..., 0], p[..., 2] * 1.05) - 11.6, np.abs(p[..., 1] - b.hy - 3.6 + .012 * p[..., 0] ** 2 - .004 * p[..., 2] ** 2) - .42) * .8
+    b.add(brim, "navy", "brim", .04, ("gold", lambda p: np.hypot(p[:, 0], p[:, 2] * 1.05) > 11.0))
+    b.add(cylinder(b.H(0, 6.4, -.4), 6.2, 3.0, .6, top=5.0), "navy", "hat", .06, None, lambda p: .07 * np.sin(p[:, 0] * 1.1 + p[:, 1]))
+    b.add(capsule(b.H(0, 9, -.4), b.H(1.4, 15, -1), 4.8, 2.4), "navy", "hat", .06, None, lambda p: .07 * np.sin(p[:, 0] * 1.1 + p[:, 1] * 1.3))
+    b.add(ring(b.H(0, 4.8, -.4), 6.0, .9), "leather", "band", .06, ("gold", lambda p, y=b.hy + 4.8: np.abs(np.abs(p[:, 1] - y) - .7) < .22))
+    b.add(gem(b.H(0, 5.0, 5.8), 1.7, 2.0, None, 4), "gold", "buckle", .04)
+    b.add(gem(b.H(0, 5.0, 6.8), 1.0, 1.2, None, 4), "blood", "gem", .2)
+    b.face("hair_brown", brow="hair_brown")
     b.skirt("navy", 7.4, trim="gold", r1=6.0, split=True, light=.04)
     top = b.staff(up=15, d=(.28, .9, .5))
     b.orb(top + V(0, 1.6, 0), "spirit", 2.3, "gold")

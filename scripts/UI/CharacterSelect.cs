@@ -275,9 +275,8 @@ public partial class CharacterSelect : PanelContainer
 
             cards.AddChild(card);
             VBoxContainer v = UiTheme.VBox(card, 6);
-            HBoxContainer head = UiTheme.HBox(v, 8);
-            head.AddChild(UiTheme.Portrait(cls.Sprite, 96f));
-            VBoxContainer titles = UiTheme.VBox(head, 0);
+            v.AddChild(UiTheme.Portrait(cls.Sprite, new Vector2(248f, 132f)));
+            VBoxContainer titles = UiTheme.VBox(v, 0);
             titles.AddChild(UiTheme.Label(cls.Name, 24, selected ? UiTheme.Gold : UiTheme.Text));
             titles.AddChild(UiTheme.Label($"STR {cls.Strength} · DEX {cls.Dexterity} · INT {cls.Intelligence}", 13, UiTheme.TextDim));
             v.AddChild(Wrapped(cls.Description, 14, UiTheme.Text));

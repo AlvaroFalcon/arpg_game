@@ -35,7 +35,7 @@ light, outline and palette are the same for everything.
 | Pickups | `effects` | 11 to 32 px | flat |
 | Items and currencies | `items`, `icons` | 32 px per inventory cell, plus a smaller drawing in `ground/` | flat |
 | Skill, curse and map icons | `icons` | 32×32 | - |
-| Portraits | `portraits` | 64×64, from the class's own model with a finer face | - |
+| Portraits | `portraits` | 128×128, from a painted picture ("Portraits" below) | - |
 | Mouse pointers | `cursors` | about 26×36, shown ×2 in windows taller than 1500 px | - |
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
 | Launcher art | `launcher.py`, beside `build.py` | 480×270 and the icon | - |
@@ -75,6 +75,40 @@ bosses).
 **Deaths.** The `Monster` burst preset is 26 cubes of 3.5 art pixels: at ×1 the earlier 1.5 went unnoticed
 next to a voxel monster's crumble.
 
+### Portraits **[IMPLEMENTED 2026-12-27]**
+
+The one kind of art that is not sculpted. The first ones were the class's model seen close, and the owner found them
+very ugly: eleven times the same face, from the front, with no expression. A face lives from its lines, and a model made
+of balls has none. Now each portrait starts as a picture painted by an image model and ends as pixels of the game:
+
+1. **Paint** (`paint.py`): FLUX.2 Klein 4B, a free model with an Apache 2.0 licence, run by
+   [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) on the processor, no GPU. One sentence of style
+   shared by all of them, one line per character. About 4 minutes per picture on a 4-core cloud machine. The chosen
+   pictures are kept in `tools/art/sculpt/pictures/`, the prompt and the seed in `paint.py`.
+2. **Cut into pixels** (`picture.py`, called by `build.py portraits`): the model draws with "pixels" of 4×4 in a picture of
+   512, so 128×128 is its natural size. The backdrop goes transparent, each pixel takes the colour that covers most of it
+   and then the nearest one **of the ramps that character's sprite wears** (`CAST` in `figures/portraits.py`). `TUNED`
+   holds the retouches: which ramps may appear in the face, where an orb may glow, how much to lift a dark picture.
+3. **Show** (`UiTheme.Portrait`): never resized. A frame smaller than the picture closes in on the face
+   (`PortraitFaces`), so its pixels are as big as the rest of the game's.
+
+Setting it up, about 9 GB to download, all free:
+
+```bash
+pip download stable-diffusion-cpp-python --no-deps && tar xzf stable_diffusion_cpp_python-*.tar.gz   # its source, on PyPI
+cd stable_diffusion_cpp_python-*/vendor/stable-diffusion.cpp
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DGGML_LLAMAFILE=ON && cmake --build build -j4 --target sd-cli
+# into the same folder as sd-cli, from huggingface.co:
+#   leejet/FLUX.2-klein-4B-GGUF  flux-2-klein-4b-Q8_0.gguf
+#   unsloth/Qwen3-4B-GGUF        Qwen3-4B-Q8_0.gguf
+#   Comfy-Org/flux2-klein-4B     split_files/vae/flux2-vae.safetensors
+python3 tools/art/sculpt/paint.py warlock --sd DIR --seed 7 8   # tries; then put the good one in pictures/warlock.png
+python3 tools/art/sculpt/build.py portraits --preview /tmp/art
+```
+
+**A picture from anywhere else works the same** (ChatGPT, a drawing, a commission): square, a plain dark backdrop, saved as
+`pictures/<name>.png`, then `build.py portraits`. The palette is what makes them match.
+
 ### Decisions of the migration (2026-12-27)
 
 - **Props stay voxels** (the owner's decision of 2026-10-29), but the model is now the prop's real shape
@@ -86,8 +120,7 @@ next to a voxel monster's crumble.
 - **The monsters' and classes' old voxel models were deleted**, 51 MB of the repository's working copy.
 - The fireball and the ashen floors approved in October (ComfyUI) were redrawn too: they had their own colours.
 
-**Open questions.** The final list of six classes: all ten were redrawn, so none waits on it. Whether the
-Arcanist's colours snap to the palette or the palette keeps adopting his 34. Attack poses for the monsters
+**Open questions.** Whether the Arcanist's colours snap to the palette or the palette keeps adopting his 34. Attack poses for the monsters
 that have none. Whether the combat effects should be drawn on the art's pixel grid too.
 
 ### Four directions **[IMPLEMENTED 2026-10-12]**
