@@ -14,7 +14,7 @@ CAST = {
     "rogue": ("green", "leaf", "poison", "hair_brown", "leather", "fur", "gold", "silver"),
     "warrior": ("hair_red", "clay", "blood", "silver", "iron", "gold"),
     "warlock": ("hair_dark", "violet", "arcane", "bone", "gold", "blood", "wood"),
-    "ascendant": ("silver", "azure", "frost", "gleam", "gold", "wood", "navy"),
+    "ascendant": ("silver", "azure", "frost", "gleam", "gold", "wood", "navy", "bone"),
     "samurai": ("hair_dark", "blood", "red", "night", "gold", "silver"),
     "ninja": ("hair_dark", "blood", "red", "night", "iron", "silver", "wood"),
     "barbarian": ("tan", "hair_brown", "stone", "ash", "leather", "gleam"),
@@ -32,6 +32,8 @@ TUNED = {
     "barbarian": dict(only={"gleam": (30, 38, 60, 52), "white": (30, 38, 60, 52)}, light=1.06, sky=.5),
     "warlock": dict(only={"arcane": (0, 40, 34, 78), "bone": (30, 0, 102, 36), "gold": (30, 70, 128, 128), "wood": (0, 60, 34, 128), "white": (0, 40, 72, 60)},
                     face=((45, 38, 72, 74), ("flesh", "dusk", "white", "blood", "violet")), light=1.18),
+    "ascendant": dict(holes=((68, 12), (46, 22), (92, 30), (98, 44)), reach=.1, lit=("gold", "gleam"), only={"gold": (36, 0, 106, 58), "gleam": (36, 0, 106, 58)},
+                      face=((44, 30, 70, 72), ("flesh", "azure", "silver"))),
 }
 
 
