@@ -23,24 +23,29 @@ def lab(rgb) -> np.ndarray:
     return lms @ np.array([[.2104542553, 1.9779984951, .0259040371], [.7936177850, -2.4285922050, .7827717662], [-.0040720468, .4505937099, -.8086757660]])
 
 
-def backdrop(art: np.ndarray, reach: float, sky: float = 1.0, holes: tuple[tuple[int, int], ...] = ()) -> np.ndarray:
+def backdrop(art: np.ndarray, reach: float, sky: float = 1.0, holes: tuple[tuple[int, int], ...] = (), glow: float = 0) -> np.ndarray:
     """The plain colour behind the figure: whatever is like the upper corners and joined to the edges, whose sides
-    count down to `sky` (below it, dark armour that leaves the picture would be taken for it). `holes` are points of it the figure closes in,
-    like the inside of a halo."""
+    count down to `sky` (below it, dark armour that leaves the picture would be taken for it). `holes` are points of it the
+    figure closes in, like the inside of a halo. `glow` is for a backdrop with light on it: from the top edge, whatever
+    changes less than that from one pixel to the next, up to the figure's dark outline."""
     h, w = art.shape[:2]
     corner = np.median(np.concatenate([art[:h // 12, :w // 12].reshape(-1, 3), art[:h // 12, -w // 12:].reshape(-1, 3)]), 0)
-    like = np.sqrt(((art - corner) ** 2).sum(-1)) < reach
+    like = np.sqrt(((art - corner) ** 2).sum(-1)) < reach if not glow else art[..., 0] > .12
+    down = np.ones((h - 1, w), bool) if not glow else np.sqrt(((art[1:] - art[:-1]) ** 2).sum(-1)) < glow
+    across = np.ones((h, w - 1), bool) if not glow else np.sqrt(((art[:, 1:] - art[:, :-1]) ** 2).sum(-1)) < glow
     out = np.zeros((h, w), bool)
-    low = int(h * sky)
-    out[0], out[:low, 0], out[:low, -1] = like[0], like[:low, 0], like[:low, -1]
+    out[0] = like[0]
+    if not glow:
+        low = int(h * sky)
+        out[:low, 0], out[:low, -1] = like[:low, 0], like[:low, -1]
     for x, y in holes:
         out[y, x] = like[y, x]
     while True:
         grown = out.copy()
-        grown[1:] |= out[:-1]
-        grown[:-1] |= out[1:]
-        grown[:, 1:] |= out[:, :-1]
-        grown[:, :-1] |= out[:, 1:]
+        grown[1:] |= out[:-1] & down
+        grown[:-1] |= out[1:] & down
+        grown[:, 1:] |= out[:, :-1] & across
+        grown[:, :-1] |= out[:, 1:] & across
         grown &= like
         if (grown == out).all():
             return out
@@ -60,20 +65,21 @@ def main_colour(cell: np.ndarray) -> np.ndarray:
 def pixels(path: Path, size: int, ramps: list[str], only: dict[str, tuple[int, ...]] | None = None,
            face: tuple[tuple[int, int, int, int], tuple[str, ...]] | None = None, light: float = 1.0,
            crop: tuple[float, float, float] = (0, 0, 1), reach: float = .055, sky: float = 1.0,
-           holes: tuple[tuple[int, int], ...] = (), lit: tuple[str, ...] = (), hue: float = 1.7) -> np.ndarray:
+           holes: tuple[tuple[int, int], ...] = (), glow: float = 0,
+           lit: tuple[str, ...] = (), hue: float = 1.7) -> np.ndarray:
     """RGBA of `size` art pixels a side.
 
     `only` keeps a ramp inside a box of art pixels (left, top, right, bottom): the glow of an orb out of the hair.
     `face` is a box and the only ramps allowed in it: no gold or wood in a cheek.
     `light` above 1 lifts a dark picture. `crop` is the square used: left, top and side, as parts of the picture's side.
-    `reach` is how far from the backdrop's colour still counts as backdrop; `sky` and `holes`: see `backdrop`.
+    `reach` is how far from the backdrop's colour still counts as backdrop; `sky`, `holes` and `glow`: see `backdrop`.
     `lit` are the ramps that take no dark rim: a halo is only a line or two wide."""
     im = Image.open(path).convert("RGB")
     left, top, side = (v * im.width for v in crop)
     fine = size * PART
     im = im.resize((fine, fine), Image.LANCZOS if side > fine else Image.NEAREST, (left, top, left + side, top + side))
     art = lab(np.asarray(im))
-    empty = backdrop(art, reach, sky, tuple((x * PART, y * PART) for x, y in holes))
+    empty = backdrop(art, reach, sky, tuple((x * PART, y * PART) for x, y in holes), glow)
     cut = lambda a: a.reshape(size, PART, size, PART, -1).swapaxes(1, 2).reshape(size, size, PART * PART, -1)
     cells, gone = cut(art), cut(empty)[..., 0]
     owner = [(None, OUTLINE), *((r, c) for r in ramps for c in RAMPS[r])]

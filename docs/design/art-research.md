@@ -85,7 +85,8 @@ steps, about 4 minutes. What we learned:
 - **The colours are what makes a picture look foreign**, not the drawing. Snapped to the whole palette, skin went
   yellow and shaded faces grey. Limiting each portrait to its sprite's ramps, plus two skin ramps made for this
   (`flesh`, `dusk`), solved it.
-- **Never ask for light effects** ("soft holy light"): the glow spills on the backdrop, which then can't be cut out.
+- **Light effects spill on the backdrop** ("soft holy light" painted a glow behind the Paladin). Repainting without it gave a
+  worse face twice, so the converter learned to cut such a backdrop out (`glow` in `picture.py`).
 - Not tried: [Z-Image-Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo) and Qwen-Image with
   [a pixel portrait LoRA](https://huggingface.co/svntax-dev/pixel_portrait_lora_v1-lora). Left out for their
   non-commercial licence: [Anima](https://huggingface.co/circlestone-labs/Anima) and FLUX.2 Klein 9B.

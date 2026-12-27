@@ -302,6 +302,10 @@ public static class UiTheme
         ["rogue"] = new(57f, 52f),
         ["barbarian"] = new(54f, 50f),
         ["warlock"] = new(60f, 52f),
+        ["warrior"] = new(51f, 60f),
+        ["paladin"] = new(54f, 50f),
+        ["samurai"] = new(48f, 50f),
+        ["ascendant"] = new(57f, 55f),
     };
 
     /// <summary>
