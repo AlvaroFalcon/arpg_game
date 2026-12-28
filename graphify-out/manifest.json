@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "scripts/UI/UiTheme.cs": {
-    "mtime": 1798412332.3226552,
-    "seen": 1798413402.8910143,
-    "ast_hash": "1f4b725eaf85f9ababf0adfeb0b46d52",
+    "mtime": 1798419215.848734,
+    "seen": 1798419695.7034318,
+    "ast_hash": "f1f531b47fdaeb373e5334542e2ecf95",
     "semantic_hash": ""
   },
   "scripts/UI/UpgradeCards.cs": {
@@ -1974,8 +1974,8 @@
     "semantic_hash": ""
   },
   "scripts/tools/RunCaptureRework.cs": {
-    "mtime": 1798332201.8618054,
-    "seen": 1798406404.105035,
+    "mtime": 1798419559.7593615,
+    "seen": 1798419695.703553,
     "ast_hash": "9863c4f83eb5c2a265cdaf45a32eea80",
     "semantic_hash": "9863c4f83eb5c2a265cdaf45a32eea80"
   },
@@ -2196,9 +2196,9 @@
     "semantic_hash": "56ea91e6549961192ac879cebda5d0f3"
   },
   "docs/design/art-pipeline.md": {
-    "mtime": 1798412402.2411423,
-    "seen": 1798413402.8913524,
-    "ast_hash": "b67c0d4a5b684e3b3c6d2ff112d39b74",
+    "mtime": 1798419680.5593317,
+    "seen": 1798419695.7036443,
+    "ast_hash": "3fba52239c6d64c1bd48473a9fcc4cb1",
     "semantic_hash": ""
   },
   "docs/design/bosses.md": {
@@ -2208,9 +2208,9 @@
     "semantic_hash": ""
   },
   "docs/design/classes.md": {
-    "mtime": 1798408565.2754767,
-    "seen": 1798413402.8913572,
-    "ast_hash": "94bc7b29b8fc680c2f61e53286cc9528",
+    "mtime": 1798418476.4495296,
+    "seen": 1798419695.7036488,
+    "ast_hash": "4741b719703b5fc095ca3b400662d4bc",
     "semantic_hash": ""
   },
   "docs/design/crafting.md": {
@@ -2670,9 +2670,9 @@
     "semantic_hash": ""
   },
   "tools/art/sculpt/built.json": {
-    "mtime": 1798412644.0127661,
-    "seen": 1798413402.8912678,
-    "ast_hash": "be26191834bb43adaa758cf8eac2fd32",
+    "mtime": 1798419207.249142,
+    "seen": 1798419695.7035656,
+    "ast_hash": "86ab788a459931eaf1fa7a25a5c19d70",
     "semantic_hash": ""
   },
   "tools/art/sculpt/figures/__init__.py": {
@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "tools/art/sculpt/figures/classes.py": {
-    "mtime": 1798402554.647507,
-    "seen": 1798406404.105063,
-    "ast_hash": "9c119ceee1bec88f19cabb36602ced5d",
+    "mtime": 1798419134.4624856,
+    "seen": 1798419695.7035692,
+    "ast_hash": "f39022a8e091cc63e05aa10fb63bd53e",
     "semantic_hash": ""
   },
   "tools/art/sculpt/figures/cursors.py": {
@@ -2730,9 +2730,9 @@
     "semantic_hash": ""
   },
   "tools/art/sculpt/figures/portraits.py": {
-    "mtime": 1798412322.8478982,
-    "seen": 1798413402.8912818,
-    "ast_hash": "83ff47d5932fae5b452ba061bc10d842",
+    "mtime": 1798419101.8201423,
+    "seen": 1798419695.703578,
+    "ast_hash": "1c6de75b2646664c8d56074f2f8c64af",
     "semantic_hash": ""
   },
   "tools/art/sculpt/figures/props.py": {
@@ -2754,9 +2754,9 @@
     "semantic_hash": ""
   },
   "tools/art/sculpt/kit.py": {
-    "mtime": 1798401363.9628015,
-    "seen": 1798406404.1050754,
-    "ast_hash": "4304ce6ea579b02e77dcded8745505aa",
+    "mtime": 1798418378.4450107,
+    "seen": 1798419695.7035844,
+    "ast_hash": "d0d4979930db9ee17731fc84b3e1c920",
     "semantic_hash": ""
   },
   "tools/art/sculpt/launcher.py": {
@@ -2934,9 +2934,9 @@
     "semantic_hash": ""
   },
   "tools/art/sculpt/paint.py": {
-    "mtime": 1798410913.2672858,
-    "seen": 1798413402.8912902,
-    "ast_hash": "51646a61978ac1ecc50b2bb78aaa1588",
+    "mtime": 1798419134.4628382,
+    "seen": 1798419695.7035875,
+    "ast_hash": "6dfb51b15cf26d664c78fa23b90a144b",
     "semantic_hash": ""
   },
   "tools/art/sculpt/picture.py": {

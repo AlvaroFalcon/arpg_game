@@ -1,51 +1,51 @@
 {
   "portraits/arehucaz": {
     "output": "1a8a301afef9c412",
-    "source": "014f2a35001e2d09"
+    "source": "616c63fe2d927baa"
   },
   "portraits/ascendant": {
     "output": "10fece440bf67276",
-    "source": "eca239487b064e3a"
+    "source": "f6d4ed03287ccb9f"
   },
   "portraits/assassin": {
-    "output": "84c35e2a492d82ee",
-    "source": "d4acb3724e98b49d"
+    "output": "88d9c570c2a8f5bb",
+    "source": "dc75cbc41fbfa974"
   },
   "portraits/barbarian": {
     "output": "29425b1314f2dba6",
-    "source": "fbf6e57385fd976c"
+    "source": "42b095c2a5f1ed9f"
   },
   "portraits/ninja": {
-    "output": "a7dd43db3b9fb780",
-    "source": "cdda04967b21259b"
+    "output": "4807bc876ae77067",
+    "source": "1f69333de5a7a3d4"
   },
   "portraits/paladin": {
     "output": "848ee88209a43c96",
-    "source": "3def1363a3f601a7"
+    "source": "bc62dbc8cb7c4bec"
   },
   "portraits/player": {
     "output": "0f89f1a69d48743b",
-    "source": "c85feb971b459aef"
+    "source": "95206bea9dbd42e8"
   },
   "portraits/rogue": {
     "output": "36921130b2e0c9e3",
-    "source": "c6aac99ffba0dd93"
+    "source": "49ffd7832a7413f8"
   },
   "portraits/sage": {
     "output": "865ba8616f1db489",
-    "source": "857ab210781d5af7"
+    "source": "689aee12afde7e87"
   },
   "portraits/samurai": {
     "output": "ccffacdda1cb046e",
-    "source": "1582284c73275fc2"
+    "source": "4d803d55fe7fd5bc"
   },
   "portraits/warlock": {
     "output": "0815350d2a112d7e",
-    "source": "35c445f55a20d5f1"
+    "source": "d4510a11a2f7b147"
   },
   "portraits/warrior": {
     "output": "907afa81580a136c",
-    "source": "2d3bcdce7fd3b255"
+    "source": "9c7d26bc0b0e81bc"
   },
   "sprites/bosses/bone_herald": {
     "output": "231b9c43d12681d3",
@@ -181,23 +181,23 @@
   },
   "sprites/enemies/bat": {
     "output": "4ee23c305e830c83",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/enemies/brute": {
     "output": "a481daa2335877f4",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/enemies/caster": {
     "output": "90e3a41799958600",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/enemies/imp": {
     "output": "3512a0253a7963d2",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/enemies/siren": {
     "output": "fdf7c17565f7c23f",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/enemies/skeleton": {
     "output": "e21575b2901b1820",
@@ -205,11 +205,11 @@
   },
   "sprites/enemies/slime": {
     "output": "005add79488ea35a",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/enemies/thrall": {
     "output": "6a57fd54ea3d296f",
-    "source": "0e76933647179db6"
+    "source": "09ab46c68d789092"
   },
   "sprites/icons/icon_blades": {
     "output": "01cdfcf8ca0c3d22",
@@ -513,43 +513,43 @@
   },
   "sprites/player/ascendant": {
     "output": "f2d7c1de1e665caf",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/assassin": {
-    "output": "c083684a13db4b27",
-    "source": "39321c071ec68254"
+    "output": "ff3551bc08d8bb2a",
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/barbarian": {
     "output": "810c33618aa2acbe",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/ninja": {
-    "output": "02d4409ca455e826",
-    "source": "39321c071ec68254"
+    "output": "143972b31ccb0a17",
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/paladin": {
     "output": "ada85ee4ba0429cb",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/rogue": {
     "output": "29a4d16cea16902e",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/sage": {
     "output": "091d10fede525b09",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/samurai": {
     "output": "73c6a4939212c179",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/warlock": {
     "output": "fcf692fc2a70957b",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/player/warrior": {
     "output": "0c5eefdbba04c094",
-    "source": "39321c071ec68254"
+    "source": "1f244c80270fea7a"
   },
   "sprites/projectiles/blade": {
     "output": "0e0f578cc0bf5b37",

@@ -914,3 +914,11 @@ In the menus a portrait is never resized. The new-character cards show it whole,
 
 ![Before (above) and after](screenshots/art-portraits.png)
 ![Creating a character](screenshots/art-portraits-create.png)
+
+## 2026-12-28: the Hunter goes to the woods
+
+Two of the new portraits did not survive the owner's look. The Hunter wore a steel plate on his forehead and looked like a ninja from a famous manga, with nothing of the Rogue he evolves from. He is now a Robin Hood: her green and leather, a hat with a red feather, a quiver of white arrows. His figure in the game changed with him, and since a hunter without a bow is only a man in a hat, he got one, with its own poses: he draws the string in the attack instead of slashing with two swords.
+
+Escaldón had a dagger floating next to him that no hand was holding. Image models do that. Repainting him would have given another person, so the model received his own picture and one instruction: remove the dagger, make the hair black. It kept the face, the hood and the armour as they were.
+
+![Before and after, both characters](screenshots/art-hunter-escaldon.png)

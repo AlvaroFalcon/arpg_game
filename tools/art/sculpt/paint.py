@@ -32,8 +32,8 @@ CAST = {
         "calm serene look, bright blue eyes, long silver white hair, thin glowing golden halo behind the head, pale grey and blue robe with a blue collar, holding a wooden staff with an ice blue crystal"),
     "samurai": (11, "a samurai man",
         "stern focused stare, dark red eyes, black hair tied in a high topknot with loose strands, a thin scar on the cheek, red lacquered shoulder armour plates with dark cords, dark kimono, a katana hilt at the side"),
-    "ninja": (11, "a hunter man, a masked archer",
-        "narrow piercing eyes, dark red eyes, spiky black violet hair, red headband with a steel plate, red cloth mask covering nose and mouth, dark grey light armour, bow and arrows on the back"),
+    "ninja": (11, "a hunter man, a forest outlaw archer like Robin Hood",
+        "sharp confident look, amber eyes, short black hair and a trimmed black goatee, pointed forest green felt hat with a long red feather, tan scarf, green leather tunic with a brown leather strap across the chest, brown leather shoulder guard, a quiver full of white feathered arrows on the back"),
     "barbarian": (11, "a huge heavy juggernaut warrior man",
         "grim scowl, amber eyes, tanned weathered skin, thick brown beard, long wild brown hair, big grey fur collar, heavy dark iron shoulder plates, a scar across the eyebrow"),
     "paladin": (11, "a noble paladin man",
@@ -46,6 +46,18 @@ CAST = {
         "face hidden in deep black shadow inside the hood, only two glowing violet eyes, ragged dark grey hooded cloak, purple scarf, holding a small iron lantern with a glowing violet crystal"),
 }
 
+# A second pass over the painted picture, for what a prompt alone would change along with the rest: name: (seed, what to change)
+EDITS = {
+    "assassin": (11, "Remove the dagger completely, leave plain dark background in its place. Change the white hair to black hair. Keep everything "
+                     "else exactly the same: the same face, eyes, hood, mask, armour and pixel art style."),
+}
+
+
+def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None) -> None:
+    subprocess.run([sd / "sd-cli", "--diffusion-model", sd / "flux-2-klein-4b-Q8_0.gguf", "--llm", sd / "Qwen3-4B-Q8_0.gguf",
+                    "--vae", sd / "flux2-vae.safetensors", "--diffusion-fa", "--cfg-scale", "1", "--steps", "4", "--sampling-method", "euler",
+                    "-W", "512", "-H", "512", "-s", str(seed), "-p", prompt, "-o", out, *(["-r", over] if over else [])], check=True)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -57,11 +69,11 @@ def main() -> int:
     seed, who, look = CAST[a.name]
     for s in a.seed or [seed]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
-        done = subprocess.run([a.sd / "sd-cli", "--diffusion-model", a.sd / "flux-2-klein-4b-Q8_0.gguf", "--llm", a.sd / "Qwen3-4B-Q8_0.gguf",
-                               "--vae", a.sd / "flux2-vae.safetensors", "--diffusion-fa", "--cfg-scale", "1", "--steps", "4", "--sampling-method", "euler",
-                               "-W", "512", "-H", "512", "-s", str(s), "-p", STYLE.format(who, look), "-o", out])
-        if done.returncode:
-            return done.returncode
+        paint(a.sd, s, STYLE.format(who, look), out)
+        if a.name in EDITS:
+            first = out.rename(out.with_name(f"{out.stem}_first.png"))
+            paint(a.sd, *EDITS[a.name], out, first)
+            first.unlink()
         print(out)
     return 0
 
