@@ -16,7 +16,7 @@ CAST = {
     "warlock": ("hair_dark", "violet", "arcane", "bone", "gold", "blood", "wood"),
     "ascendant": ("silver", "azure", "frost", "gleam", "gold", "wood", "navy", "bone"),
     "samurai": ("hair_dark", "blood", "red", "night", "gold", "silver"),
-    "ninja": ("green", "leaf", "hair_dark", "leather", "gold", "tan", "blood", "red", "silver"),
+    "ninja": ("green", "leaf", "poison", "hair_brown", "leather", "gold", "blood", "red", "silver"),
     "barbarian": ("tan", "hair_brown", "stone", "ash", "leather", "gleam"),
     "paladin": ("hair_gold", "gold", "gleam", "silver", "azure", "navy", "hair_brown"),
     "sage": ("teal", "drowned", "gold", "gleam", "leather"),
@@ -27,7 +27,8 @@ CAST = {
 
 # name: what picture.pixels is told besides
 TUNED = {
-    "ninja": dict(only={"blood": (78, 0, 122, 28), "red": (78, 0, 122, 28)}, face=((38, 36, 78, 74), ("flesh", "tan", "white", "hair_dark"))),
+    "ninja": dict(holes=((92, 63),), only={"poison": (38, 40, 66, 54), "white": (38, 40, 128, 90), "silver": (38, 48, 128, 128), "blood": (78, 0, 124, 34),
+                                           "red": (78, 0, 124, 34), "flesh": (30, 20, 80, 76), "dusk": (30, 20, 80, 78)}),
     "sage": dict(glow=.008, only={"gleam": (0, 0, 74, 128), "white": (43, 14, 74, 50)}, face=((36, 28, 77, 84), ("flesh", "white", "teal", "drowned"))),
     "assassin": dict(only={"arcane": (50, 34, 62, 42), "silver": (24, 76, 128, 128)}, light=1.08),
     "arehucaz": dict(only={"arcane": (10, 38, 64, 108), "iron": (8, 66, 36, 128), "wood": (8, 66, 40, 128)}, light=1.12),

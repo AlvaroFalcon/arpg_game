@@ -86,7 +86,8 @@ of balls has none. Now each portrait starts as a picture painted by an image mod
    shared by all of them, one line per character. About 5 minutes per picture on a 4-core cloud machine. The chosen
    pictures are kept in `tools/art/sculpt/pictures/`, the prompt and the seed in `paint.py`. To change one thing of a
    good picture, don't repaint it (a new prompt gives another person): give the model the picture and the change in
-   words (`EDITS` in `paint.py`). Escaldón lost a dagger that no hand held and got black hair that way, same face.
+   words (`EDITS` in `paint.py`). Escaldón lost a dagger that no hand held and got black hair that way, same face. It
+   is also how an evolution keeps the face of its class: the Hunter's picture starts from the Rogue's.
 2. **Cut into pixels** (`picture.py`, called by `build.py portraits`): the model draws with "pixels" of 4×4 in a picture of
    512, so 128×128 is its natural size. The backdrop goes transparent, each pixel takes the colour that covers most of it
    and then the nearest one **of the ramps that character's sprite wears** (`CAST` in `figures/portraits.py`). `TUNED`

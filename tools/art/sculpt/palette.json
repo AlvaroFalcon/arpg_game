@@ -1,7 +1,7 @@
 {
   "_": "Master palette (docs/design/art-pipeline.md -> 'Style contract'). Ramps go dark -> light. Taken from the Arcanist's sheet, plus the materials it lacks. Change a tone here and rebuild: every sculpted sprite follows.",
   "outline": "130b0d",
-  "glow": ["spirit", "ember", "arcane", "frost", "poison", "gleam"],
+  "glow": ["spirit", "ember", "arcane", "frost", "poison", "gleam", "ruby"],
   "ramps": {
     "bone":       ["3a2a2c", "6b564d", "9c836b", "c9b38f", "ead9b6"],
     "iron":       ["1d1d28", "2f3648", "525d72", "8792a0", "c9d2d3"],
@@ -45,6 +45,8 @@
     "marble":     ["5e565a", "8a8084", "b2a8a4", "d2c8bc", "ece0cc"],
     "clay":       ["3a1810", "6a2e1a", "9c4a28", "c87040", "e8a068"],
     "flesh":      ["5c2c28", "a3604f", "d39078", "efbf9f", "fbe0c4"],
-    "dusk":       ["3a1d24", "6b3f3c", "8a5a50", "b0786a", "d6a08c"]
+    "dusk":       ["3a1d24", "6b3f3c", "8a5a50", "b0786a", "d6a08c"],
+    "pale":       ["4a3040", "866a78", "bda0a6", "e4cdca", "f8ece6"],
+    "ruby":       ["6a0c18", "d8202a", "ff5a4a", "ffb09a", "fff0e6"]
   }
 }

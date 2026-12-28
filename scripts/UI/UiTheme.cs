@@ -306,7 +306,7 @@ public static class UiTheme
         ["paladin"] = new(54f, 50f),
         ["samurai"] = new(48f, 50f),
         ["ascendant"] = new(57f, 55f),
-        ["ninja"] = new(52f, 50f),
+        ["ninja"] = new(59f, 47f),
         ["sage"] = new(59f, 42f),
         ["assassin"] = new(53f, 44f),
         ["arehucaz"] = new(54f, 46f),

@@ -49,9 +49,14 @@ CAST = {
 EDITS = {
     "assassin": (11, None, "Remove the dagger completely, leave plain dark background in its place. Change the white hair to black hair. Keep everything "
                            "else exactly the same: the same face, eyes, hood, mask, armour and pixel art style."),
-    "ninja": (11, "rogue", "Replace the green hood with a pointed forest green felt hat with a long red feather, like Robin Hood. Add a brown leather "
-                          "shoulder guard and a quiver full of white feathered arrows on her back. Keep her the same person: exactly the same face, "
-                          "green eyes, smirk, short messy brown hair, tan scarf, green tunic, pose, plain dark background and pixel art style."),
+    "ninja": (11, "rogue", "She is now a veteran forest archer like Robin Hood. Take the hood off and give her a green felt hat with a narrow brim, "
+                          "pointed at the front, with a long red feather. Add brown leather shoulder guards and a quiver with white feathered arrows "
+                          "behind her shoulder. Keep her the same person: exactly the same face, green eyes, smirk, short messy brown hair, tan "
+                          "scarf, green tunic, pose, plain dark background and pixel art style."),
+    "warlock": (11, None, "Remove both horns completely, leaving smooth black violet hair on top of her head. Change her skin to very pale porcelain white, "
+                          "on the face, neck and hand. Make her eyes bright red. Keep everything else exactly the same: the same woman, face shape, cold "
+                          "smile, long straight black violet hair with bangs, dark purple robe with gold trim, red scarf, hand holding the staff with "
+                          "the violet orb, pose, plain dark background and pixel art style."),
 }
 
 
