@@ -32,8 +32,6 @@ CAST = {
         "calm serene look, bright blue eyes, long silver white hair, thin glowing golden halo behind the head, pale grey and blue robe with a blue collar, holding a wooden staff with an ice blue crystal"),
     "samurai": (11, "a samurai man",
         "stern focused stare, dark red eyes, black hair tied in a high topknot with loose strands, a thin scar on the cheek, red lacquered shoulder armour plates with dark cords, dark kimono, a katana hilt at the side"),
-    "ninja": (11, "a hunter man, a forest outlaw archer like Robin Hood",
-        "sharp confident look, amber eyes, short black hair and a trimmed black goatee, pointed forest green felt hat with a long red feather, tan scarf, green leather tunic with a brown leather strap across the chest, brown leather shoulder guard, a quiver full of white feathered arrows on the back"),
     "barbarian": (11, "a huge heavy juggernaut warrior man",
         "grim scowl, amber eyes, tanned weathered skin, thick brown beard, long wild brown hair, big grey fur collar, heavy dark iron shoulder plates, a scar across the eyebrow"),
     "paladin": (11, "a noble paladin man",
@@ -46,10 +44,14 @@ CAST = {
         "face hidden in deep black shadow inside the hood, only two glowing violet eyes, ragged dark grey hooded cloak, purple scarf, holding a small iron lantern with a glowing violet crystal"),
 }
 
-# A second pass over the painted picture, for what a prompt alone would change along with the rest: name: (seed, what to change)
+# Pictures made from another one, to keep the person: name: (seed, the picture it starts from, what to change).
+# Without a picture it starts from its own, painted first with the prompt above.
 EDITS = {
-    "assassin": (11, "Remove the dagger completely, leave plain dark background in its place. Change the white hair to black hair. Keep everything "
-                     "else exactly the same: the same face, eyes, hood, mask, armour and pixel art style."),
+    "assassin": (11, None, "Remove the dagger completely, leave plain dark background in its place. Change the white hair to black hair. Keep everything "
+                           "else exactly the same: the same face, eyes, hood, mask, armour and pixel art style."),
+    "ninja": (11, "rogue", "Replace the green hood with a pointed forest green felt hat with a long red feather, like Robin Hood. Add a brown leather "
+                          "shoulder guard and a quiver full of white feathered arrows on her back. Keep her the same person: exactly the same face, "
+                          "green eyes, smirk, short messy brown hair, tan scarf, green tunic, pose, plain dark background and pixel art style."),
 }
 
 
@@ -61,19 +63,23 @@ def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None)
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("name", choices=CAST)
+    ap.add_argument("name", choices=sorted(CAST | EDITS))
     ap.add_argument("--sd", type=Path, required=True, metavar="DIR")
     ap.add_argument("--seed", type=int, nargs="*", help="try these instead of the chosen one")
     ap.add_argument("--to", type=Path, default=Path("."))
     a = ap.parse_args()
-    seed, who, look = CAST[a.name]
-    for s in a.seed or [seed]:
+    edit_seed, base, change = EDITS.get(a.name, (None, None, None))
+    for s in a.seed or [None]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
-        paint(a.sd, s, STYLE.format(who, look), out)
-        if a.name in EDITS:
-            first = out.rename(out.with_name(f"{out.stem}_first.png"))
-            paint(a.sd, *EDITS[a.name], out, first)
-            first.unlink()
+        if base:
+            paint(a.sd, s or edit_seed, change, out, PICTURES / f"{base}.png")
+        else:
+            seed, who, look = CAST[a.name]
+            paint(a.sd, s or seed, STYLE.format(who, look), out)
+            if change:
+                first = out.rename(out.with_name(f"{out.stem}_first.png"))
+                paint(a.sd, edit_seed, change, out, first)
+                first.unlink()
         print(out)
     return 0
 

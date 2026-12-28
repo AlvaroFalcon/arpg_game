@@ -102,7 +102,7 @@ def samurai(b):
     b.add(capsule(h + V(-.6, 1.4, 2.2), h + V(2.6, -4.2, -6.5), .85, .6), "blood", "scabbard", -.15)
 
 
-def ninja(b):  # the Hunter: the Rogue's greens and leather, as an archer of the woods
+def ninja(b):  # the Hunter: the Rogue herself (hair, eyes, greens and leather), now an archer of the woods
     b.archer = True
     b.legs("leather", "leather", trim="gold", light=.02)
     b.torso("green", ("leather", lambda p: np.abs(p[:, 0] * .8 - p[:, 1] + b.y(15.0)) < .8), light=.02)
@@ -111,15 +111,16 @@ def ninja(b):  # the Hunter: the Rogue's greens and leather, as an archer of the
     b.quiver()
     b.arms("green", "leather", pad="leather", pad_size=(2.3, 1.6, 2.2), light=.02)
     b.head()
-    b.hair("hair_dark", 1.0, .93)
-    b.face("gleam", brow="hair_dark")
+    b.hair("hair_brown", 1.6, .97, light=.1)
+    b.spikes("hair_brown", [((-5.0, .6, -1.6), (-5.9, -5.0, -1.2), 1.8), ((5.0, .6, -1.6), (5.9, -5.0, -1.2), 1.8)], light=.08)
+    b.face("poison", brow="hair_brown")
     b.collar("sand", 3.0, 1.35, light=-.04)
     # The hat: a brim that ends in a point in front, a crown, and a feather.
-    b.add(turned(ellipsoid(b.H(0, 3.4, -.2), (7.0, 1.1, 7.4)), b.H(0, 3.4, 0), "x", 8), "green", "brim", .05)
-    b.add(ellipsoid(b.H(0, 4.6, -.8), (6.0, 4.0, 6.1)), "green", "crown", -.03)
-    b.add(capsule(b.H(0, 4.6, 3.0), b.H(0, 4.0, 8.6), 2.0, .5), "green", "crown", -.03)
-    b.add(ring(b.H(0, 4.5, -.7), 6.0, .55, 1, 1.02), "leather", "hatband", .05)
-    b.add(capsule(b.H(5.2, 4.8, .6), b.H(7.4, 10.0, -4.4), 1.15, .5), "red", "feather", .16)
+    b.add(turned(ellipsoid(b.H(0, 4.7, -.4), (7.0, 1.0, 7.4)), b.H(0, 4.7, 0), "x", 6), "green", "brim", .05)
+    b.add(ellipsoid(b.H(0, 5.7, -.9), (5.8, 3.7, 5.9)), "green", "crown", -.03)
+    b.add(capsule(b.H(0, 5.8, 3.0), b.H(0, 5.2, 8.4), 1.9, .5), "green", "crown", -.03)
+    b.add(ring(b.H(0, 5.7, -.8), 5.8, .55, 1, 1.02), "leather", "hatband", .05)
+    b.add(capsule(b.H(5.0, 5.8, .6), b.H(7.2, 11.0, -4.4), 1.15, .5), "red", "feather", .16)
     b.bow()
 
 
