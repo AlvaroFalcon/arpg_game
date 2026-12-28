@@ -99,6 +99,12 @@ class Body:
 
     def hand(self, side: int, rest=None) -> np.ndarray:
         """Where a hand is in this pose; the weapon hand is side -1 (the character's right)."""
+        if self.archer:
+            ahead = 3.6 if self.yaw == 90 else 0  # from the side, clear of the body
+            if self.anim == "attack":  # aims with the bow arm out, then lets go
+                return self.at(*[[V(-3.6, 17.2, 1.0), V(6.2, 15.8, 6.2 + ahead)], [V(-6.4, 17.0, -2.6), V(6.2, 15.8, 6.6 + ahead)]][self.i % 2][0 if side < 0 else 1])
+            if side > 0:
+                return self.at(7.0, 11.8, 4.2 + ahead) + V(0, .25 * abs(self.s), self.s * .8)
         if self.anim == "attack":
             p = [[V(-6.6, 21.5, -1.5), V(4.6, 14.5, 3.4)], [V(-3.4, 14.0, 6.6), V(5.8, 12.5, -.8)]][self.i % 2][0 if side < 0 else 1]
             return self.at(*p)
@@ -184,6 +190,7 @@ class Body:
             self.stamps.pop()
 
     yaw = 0
+    archer = False  # a bow in the off hand, held away from the body
     reach = 0.0  # how far in front the weapon hand rests (staves, so they do not cover the face from the side)
 
     # ------------------------------------------------------------ gear
@@ -208,6 +215,31 @@ class Body:
             self.add(union(capsule(h + d * 1.8, mid, w * .85, w * .8), capsule(mid, h + d * length, w * .8, .35)), blade, "blade" + g, light)
         else:
             self.add(capsule(h + d * 1.9, h + d * length, w, .4), blade, "blade" + g, light)
+
+    def bow(self, ramp="wood", length=16.0, grip="leather", string="white"):
+        """A long bow in the off hand (set `archer` first)."""
+        h = self.arms_at[1]
+        up, out = unit(.1, 1, .12), unit(.62, 0, .78) if self.yaw != 90 else V(0, 0, 1)
+        tips = [h + up * k * length / 2 - out * 1.8 for k in (-1, 1)]
+        for k, tip in zip((-1, 1), tips):
+            mid = h + up * k * length * .28 + out * 1.0
+            self.add(union(capsule(h + out * .6, mid, .8, .75), capsule(mid, tip, .75, .5)), ramp, "bow", .1)
+        self.add(capsule(h - up * 1.4 + out * .6, h + up * 1.4 + out * .6, 1.0), grip, "bowgrip")
+        nock = self.arms_at[-1] if self.anim == "attack" and self.i % 2 == 0 else (tips[0] + tips[1]) / 2
+        for tip in tips:
+            self.add(capsule(tip, nock, .32), string, "string", -.1)
+        if self.anim == "attack" and self.i % 2 == 0:
+            self.add(capsule(nock, h + out * 3.5, .4), string, "shot", .1)
+
+    def quiver(self, ramp="leather", rim="gold", feathers="white"):
+        """On the back, over the weapon hand's shoulder."""
+        low, top = self.at(2.6, 11.5, -4.0), self.at(-3.6, 20.0, -4.6)
+        self.add(capsule(low, top, 1.7, 1.9), ramp, "quiver")
+        self.add(ball(top, 1.95), rim, "quiver", .02)
+        d = unit(*(top - low))
+        for k, (x, z) in enumerate(((-1.0, .3), (.5, -.7), (.6, .9))):
+            at = top + V(x, 0, z) + d * 1.5
+            self.add(capsule(at, at + d * (3.0 + k * .5), .8, .55), feathers, f"arrow{k}", .02)
 
     def staff(self, side=-1, ramp="wood", up=15.0, down=9.0, d=None, thick=.62) -> np.ndarray:
         h = self.arms_at[side]

@@ -102,24 +102,25 @@ def samurai(b):
     b.add(capsule(h + V(-.6, 1.4, 2.2), h + V(2.6, -4.2, -6.5), .85, .6), "blood", "scabbard", -.15)
 
 
-def ninja(b):
-    b.legs("night", "night", trim="red", light=.03)
-    b.torso("night", ("iron", lambda p: (np.abs(np.abs(p[:, 0]) - (p[:, 1] - b.y(13)) * .55) < .5) & (p[:, 2] > 0)), light=.04)
-    b.skirt("night", 3.6, r1=4.6, split=False, tear=.5, light=.02)
-    b.belt("red", None, light=.06)
-    b.arms("night", "iron", hand="night", light=.03)
+def ninja(b):  # the Hunter: the Rogue's greens and leather, as an archer of the woods
+    b.archer = True
+    b.legs("leather", "leather", trim="gold", light=.02)
+    b.torso("green", ("leather", lambda p: np.abs(p[:, 0] * .8 - p[:, 1] + b.y(15.0)) < .8), light=.02)
+    b.skirt("green", 4.6, r1=5.0, tear=.7, folds=8, trim="leather")
+    b.belt("leather", "gold")
+    b.quiver()
+    b.arms("green", "leather", pad="leather", pad_size=(2.3, 1.6, 2.2), light=.02)
     b.head()
-    b.hair("hair_dark", 1.4)
-    b.spikes("hair_dark", [((-3.6, 3.6, 0), (-7, 6.8, -1), 1.9), ((-1.4, 5, 0), (-2.8, 9.2, -1.6), 2.0), ((1.8, 5, 0), (3, 8.8, -2.4), 2.0), ((4, 3.6, 0), (7.4, 5.6, -1.4), 1.9),
-                           ((0, 2, -4.6), (-1, 3.4, -9), 2.2), ((0, -1, -5), (.6, -2, -8.2), 2.0)])
-    b.band("red", 2.4, "silver", tails=False, light=.1)
-    b.add(ellipsoid(b.H(0, -3.0, .5), (5.0, 2.9, 4.9)), "red", "mask", .04)
-    b.collar("red", 3.0, 1.35, light=.06)
-    for k, (dx, dy) in enumerate(((5.4, -1.2), (4.2, -5.2))):
-        b.add(capsule(b.at(1.4, 18.6, -2.4), b.at(1.4 + dx + b.s * 1.2, 18.6 + dy, -6.8), 1.2, .5), "red", f"scarf{k}", .08)
-    b.face("blood", brow="hair_dark", masked="red")
-    for side in (-1, 1):
-        b.sword(side, 9.5, w=.9, hilt="iron", grip="red", guard=1.0, d=None if side < 0 else V(.45, .75, .5))
+    b.hair("hair_dark", 1.0, .93)
+    b.face("gleam", brow="hair_dark")
+    b.collar("sand", 3.0, 1.35, light=-.04)
+    # The hat: a brim that ends in a point in front, a crown, and a feather.
+    b.add(turned(ellipsoid(b.H(0, 3.4, -.2), (7.0, 1.1, 7.4)), b.H(0, 3.4, 0), "x", 8), "green", "brim", .05)
+    b.add(ellipsoid(b.H(0, 4.6, -.8), (6.0, 4.0, 6.1)), "green", "crown", -.03)
+    b.add(capsule(b.H(0, 4.6, 3.0), b.H(0, 4.0, 8.6), 2.0, .5), "green", "crown", -.03)
+    b.add(ring(b.H(0, 4.5, -.7), 6.0, .55, 1, 1.02), "leather", "hatband", .05)
+    b.add(capsule(b.H(5.2, 4.8, .6), b.H(7.4, 10.0, -4.4), 1.15, .5), "red", "feather", .16)
+    b.bow()
 
 
 def rogue(b):
@@ -147,11 +148,11 @@ def assassin(b):
     b.cape("night", 14.0, tear=2.0, light=.03, trim="violet")
     b.arms("violet", "night", hand="night", light=-.08)
     b.head()
-    b.hair("silver", 0, .93, light=-.02)
+    b.hair("hair_dark", 0, .93, light=-.02)
     b.hood("violet", None, light=-.16, point=2.4)
     b.add(ellipsoid(b.H(0, -2.8, .7), (4.9, 2.9, 4.7)), "violet", "mask", -.02)
     b.collar("violet", 3.0, 1.35, light=-.1)
-    b.face("arcane", brow="silver", masked="violet")
+    b.face("arcane", brow="hair_dark", masked="violet")
     for side in (-1, 1):
         b.sword(side, 9.5, blade="poison", w=1.0, hilt="gold", guard=1.3, d=None if side < 0 else V(.45, .7, .55), light=-.35)
 
