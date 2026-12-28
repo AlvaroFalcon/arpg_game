@@ -257,7 +257,7 @@ vulkan`); the Compatibility renderer works but drops shadows, glow and DOF.
   for EasyPixel's export; keeping it in the pipeline also means the models can be
   opened in Blender/MagicaVoxel.
 
-**Open questions.** Perspective camera (true Octopath framing) would need the
+**Open questions.** Perspective camera (tried in "Diorama view" below) would need the
 overlays re-projected; per-voxel destructible walls (today walls only shed chips);
 hand-authored voxel props (`slices` mode) for the hideout and realities.
 
@@ -292,6 +292,26 @@ scripts/View3D/CaveWalls.cs; `VoxelStage.AddCaveRock`):
 Room layouts (the introduction, the hideout) keep the brick blocks: built
 walls are supposed to look built. Screenshots: `cave-*-gate.png` (the arena
 entrance), `cave-*-overview.png`.
+
+## Diorama view — the Octopath framing **[EXPERIMENT 2026-12-28, off by default]**
+
+The owner asked whether the game could look like Octopath Traveler with the new art. It can: the same sprites,
+floors and props, with a different camera and light. Run the game with `-- --diorama`; nothing changes without it.
+Before and after: `docs/devlog/screenshots/diorama-*.png`, taken with `RunCapture --only=diorama -- --part=town|ashen_depths|bone_warrens|drowned_grotto [--diorama]`.
+
+**What makes the difference**, most important first (numbers in `View3D/Diorama.cs`, try others with `--dio-pitch=`, `--dio-fov=`, `--dio-wall=`, `--dio-blur=`, `--dio-fog=`):
+
+1. **The floor in perspective.** The normal view stretches the world so the floor looks seen from straight above. Here nothing is stretched and the camera has perspective (36° down, 26° of field of view).
+2. **Light from things.** Braziers, lamps, the forge and the Mirror light what is around them, the caves' glows and liquids reach further, the ambient light drops and the sun is low and warm, with long shadows.
+3. **Walls 1.9 times taller**, more blur at the top and bottom of the screen, a light mist, contact shadows and darker corners.
+
+**Why it is not playable yet.** Everything drawn in 2D over the world (warning circles, damage numbers, names, bars) and the
+mouse aim rely on the stretched floor. With this camera they drift away from their place, more the further from the middle of the
+screen. Two parts to fix: what lies on the floor has to be drawn in perspective, and what faces the player (text, bars) has to follow its owner's place on screen.
+
+**Open questions.** Whether to adopt it. The frame cost on a real graphics card (cloud sessions have none; lights with shadows, mist and blur all cost).
+Tall walls hide more in front of the player, and blur hides monsters at the top and bottom edges: a fight needs less of both than a postcard.
+The town's buildings are open rooms and solid blocks: from this angle they ask for roofs and façades.
 
 ## HD-2D with flat figures — sprites in the voxel world **[DECIDED 2026-10-29]**
 

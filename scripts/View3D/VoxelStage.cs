@@ -41,7 +41,9 @@ public partial class VoxelStage : Node3D
 
     public const float PitchDegrees = 40f;
 
-    public static readonly float SinPitch = Mathf.Sin(Mathf.DegToRad(PitchDegrees));
+    /// <summary>What the depth of the world is divided by. The diorama view (<see cref="Diorama"/>)
+    /// shows the floor foreshortened, as it is, and stretches nothing.</summary>
+    public static readonly float SinPitch = Diorama.On ? 1f : Mathf.Sin(Mathf.DegToRad(PitchDegrees));
 
     /// <summary>The (depth-stretched) node every 3D object of the scene lives under.</summary>
     public Node3D World { get; private set; } = null!;
@@ -113,10 +115,11 @@ public partial class VoxelStage : Node3D
 
         Camera = new Camera3D
         {
-            Projection = Camera3D.ProjectionType.Orthogonal,
+            Projection = Diorama.On ? Camera3D.ProjectionType.Perspective : Camera3D.ProjectionType.Orthogonal,
+            Fov = Diorama.Fov,
             Far = 300f,
-            Near = 0.05f,
-            RotationDegrees = new Vector3(-PitchDegrees, 0f, 0f),
+            Near = Diorama.On ? 1f : 0.05f,
+            RotationDegrees = new Vector3(Diorama.On ? -Diorama.Pitch : -PitchDegrees, 0f, 0f),
             Current = true,
         };
         AddChild(Camera);
@@ -178,8 +181,88 @@ public partial class VoxelStage : Node3D
             DofBlurAmount = 0.06f,
         };
         AddChild(_environment);
+        if (Diorama.On)
+        {
+            DioramaLook();
+        }
 
         Enemy.AnyKilled += OnEnemyKilled;
+    }
+
+    /// <summary>The diorama's light: a low warm sun, a dimmer and cooler air, mist the sun cuts through,
+    /// more bloom and a frame around the picture.</summary>
+    private void DioramaLook()
+    {
+        _sun.RotationDegrees = new Vector3(-38f, 48f, 0f);
+        // The Ashen stone is the darkest: it takes twice the light of the other caves to read.
+        float cave = Liquid == LiquidStyle.Lava ? 1.5f : 0.75f;
+        _sun.LightEnergy = Caverns ? cave : 1.25f;
+        _sun.DirectionalShadowMaxDistance = 90f;
+        Godot.Environment env = _environment.Environment;
+        env.AmbientLightEnergy = Caverns ? cave : 0.42f;
+        env.TonemapMode = Godot.Environment.ToneMapper.Aces;
+        env.TonemapExposure = 1.25f;
+        env.TonemapWhite = 4f;
+        env.AdjustmentSaturation = 1f;
+        env.GlowIntensity = 0.9f;
+        env.GlowBloom = 0.12f;
+        env.SsaoEnabled = true;
+        env.SsaoRadius = 0.8f;
+        env.SsaoIntensity = 2.5f;
+        if (Diorama.Fog > 0f)
+        {
+            env.VolumetricFogEnabled = true;
+            env.VolumetricFogDensity = Diorama.Fog;
+            env.VolumetricFogAlbedo = SunColor;
+            env.VolumetricFogAnisotropy = 0.5f;
+            env.VolumetricFogLength = 80f;
+            env.VolumetricFogAmbientInject = 0.3f;
+        }
+
+        var frame = new ColorRect { MouseFilter = Control.MouseFilterEnum.Ignore, Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/diorama_frame.gdshader") } };
+        frame.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        var layer = new CanvasLayer { Name = "DioramaFrame", Layer = 1 };
+        layer.AddChild(frame);
+        AddChild(layer);
+    }
+
+    /// <summary>Sharp around the middle of the screen, blurred towards the top and the bottom.</summary>
+    private void SyncBlur(float distance)
+    {
+        if (_environment.CameraAttributes is CameraAttributesPractical lens)
+        {
+            lens.DofBlurFarDistance = distance + 5f;
+            lens.DofBlurFarTransition = 9f;
+            lens.DofBlurNearDistance = distance - 4.5f;
+            lens.DofBlurNearTransition = 5f;
+            lens.DofBlurAmount = Diorama.Blur;
+        }
+    }
+
+    /// <summary>The lights of a town at dusk: what burns or shines lights the ground around it.</summary>
+    private static readonly Dictionary<string, (Color Color, float Height, float Range, float Energy)> PropLights = new()
+    {
+        ["brazier"] = (new Color(1f, 0.55f, 0.2f), 1.3f, 6f, 3.2f),
+        ["lamp_post"] = (new Color(1f, 0.75f, 0.4f), 2.2f, 6.5f, 2.8f),
+        ["forge"] = (new Color(1f, 0.45f, 0.15f), 0.9f, 6f, 3f),
+        ["mirror"] = (new Color(0.4f, 0.85f, 1f), 1.6f, 6f, 2.4f),
+        ["altar"] = (new Color(0.75f, 0.6f, 1f), 1.2f, 5f, 2f),
+    };
+
+    private void LightProp(AnimatedSprite2D sprite)
+    {
+        if (!Diorama.On || !PropLights.TryGetValue(sprite.SpriteFrames.ResourcePath.GetFile().GetBaseName(), out var look))
+        {
+            return;
+        }
+
+        var light = new OmniLight3D
+        {
+            Position = Ground(sprite.GlobalPosition, look.Height) + new Vector3(0f, 0f, 0.4f),
+            LightColor = look.Color, OmniRange = look.Range, LightEnergy = look.Energy, OmniAttenuation = 1.2f, ShadowEnabled = true,
+        };
+        World.AddChild(light);
+        _flicker.Add((light, look.Energy, _flicker.Count * 1.3f, 3f, look.Color.R > 0.9f ? 0.12f : 0.05f));
     }
 
     public override void _ExitTree()
@@ -275,10 +358,22 @@ public partial class VoxelStage : Node3D
             zoom = cam.Zoom.Y;
         }
 
-        Camera.Size = size.Y / (zoom * PixelsPerMeter);
         Vector3 target = World.ToGlobal(Ground(center));
-        const float distance = 40f;
+        float distance = 40f;
         float pitch = Mathf.DegToRad(PitchDegrees);
+        float height = size.Y / (zoom * PixelsPerMeter);
+        if (Diorama.On)
+        {
+            // As far as makes the middle of the screen the size it is in the classic view.
+            distance = height / 2f / Mathf.Tan(Mathf.DegToRad(Diorama.Fov) / 2f);
+            pitch = Mathf.DegToRad(Diorama.Pitch);
+            SyncBlur(distance);
+        }
+        else
+        {
+            Camera.Size = height;
+        }
+
         Camera.GlobalPosition = target + new Vector3(0f, Mathf.Sin(pitch), Mathf.Cos(pitch)) * distance;
     }
 
@@ -320,7 +415,7 @@ public partial class VoxelStage : Node3D
                 byPiece[piece] = list = new List<Transform3D>();
             }
 
-            Transform3D placed = new(basis, at);
+            Transform3D placed = new(Diorama.On && piece == "wall" ? basis.Scaled(new Vector3(1f, Diorama.WallHeight, 1f)) : basis, at);
             if (piece == "wall" && Caverns)
             {
                 // Cave rock is one mesh (CaveWalls, built below), not a block per
@@ -589,7 +684,7 @@ public partial class VoxelStage : Node3D
         Vector3 ex = Ground(map.ToGlobal(map.MapToLocal(Vector2I.Right))) - origin;
         Vector3 ey = Ground(map.ToGlobal(map.MapToLocal(Vector2I.Down))) - origin;
         float tileMeters = map.TileSet.TileSize.X * map.GlobalScale.X / PixelsPerMeter;
-        float baseHeight = Mathf.Max(0.5f, wallMesh.GetAabb().End.Y) * tileMeters;
+        float baseHeight = Mathf.Max(0.5f, wallMesh.GetAabb().End.Y) * tileMeters * (Diorama.On ? Diorama.WallHeight : 1f);
         var swell = new FastNoiseLite { Seed = 7, Frequency = 0.12f };
         var grain = new FastNoiseLite { Seed = 11, Frequency = 0.6f };
         float Height(Vector2 p) =>
@@ -707,6 +802,12 @@ public partial class VoxelStage : Node3D
             }
 
             var light = new OmniLight3D { Position = new Vector3(0f, 0.5f, 0f), OmniRange = 3.2f, LightEnergy = 1f, LightColor = GlowColor };
+            if (Diorama.On)
+            {
+                // The cave's own lights carry the picture: they reach further, up the taller walls too.
+                (light.OmniRange, light.LightEnergy, light.Position) = (7.5f, 4f, new Vector3(0f, 1.1f, 0.3f));
+            }
+
             cluster.AddChild(light);
             _flicker.Add((light, light.LightEnergy, rng.RandfRange(0f, Mathf.Tau), rng.RandfRange(1.2f, 2.4f), 0.25f));
             World.AddChild(cluster);
@@ -752,6 +853,12 @@ public partial class VoxelStage : Node3D
                 LightColor = HazardLightColor,
                 LightCullMask = uint.MaxValue & ~LiquidLayer,
             };
+            if (Diorama.On && Caverns)
+            {
+                light.OmniRange *= 1.6f;
+                light.LightEnergy *= 1.8f;
+            }
+
             World.AddChild(light);
             lights.Add(light);
             // Lava flickers hard and fast, ooze pulses slowly, water barely shimmers.
@@ -785,6 +892,7 @@ public partial class VoxelStage : Node3D
         var actor = new VoxelActor { Sprite = sprite, Stage = this, Flat = flat };
         sprite.SetMeta("voxel_actor", true);
         World.AddChild(actor);
+        LightProp(sprite);
         return true;
     }
 

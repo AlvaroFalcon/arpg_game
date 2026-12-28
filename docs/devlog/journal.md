@@ -927,3 +927,13 @@ The Thaumaturge is now a woman, like the Witch and the Elementalist she becomes:
 ![The Rogue and the Hunter](screenshots/art-rogue-hunter.png)
 ![The Thaumaturge, before and after](screenshots/art-thaumaturge.png)
 ![Every class and what it evolves into](screenshots/art-class-tree.png)
+
+## 2026-12-28 (night): could it look like Octopath?
+
+The owner asked if, with the new art, the game could have the 2.5D look of Octopath Traveler. An evening's experiment says yes. The game already drew flat figures inside a 3D world, but its camera was built so that the floor looks seen from straight above, which hides that the world is 3D at all. With a real perspective camera, a low sun, lights in the braziers and lamps, taller walls and more blur at the edges, the same art looks like a model on a table. Not one sprite changed.
+
+It is behind a switch (`-- --diorama`) because it is only a look: the warning circles, the damage numbers and the mouse still believe in the old floor.
+
+![The town, before and after](screenshots/diorama-town.png)
+![The Ashen Depths, before and after](screenshots/diorama-ashen.png)
+![The Drowned Grotto, before and after](screenshots/diorama-grotto.png)
