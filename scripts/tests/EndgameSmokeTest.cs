@@ -94,6 +94,7 @@ public partial class EndgameSmokeTest : Node2D
         FeedbackChecks();
         await SprintChecks();
         await RarityChecks();
+        await ExploderChecks();
         await BuildChecks();
         await RealityChecks();
         await IdleSlideChecks();
@@ -952,6 +953,81 @@ public partial class EndgameSmokeTest : Node2D
 
         Check("MONSTER-RARITY", ok, string.Join(", ", results));
         Check("MONSTER-TIER-SCALING", Mathf.Abs(tierRatio - RealityTiers.LifeMultiplier(10)) < 0.01f, $"tier 10 life x{tierRatio:0.00}");
+    }
+
+    /// <summary>An imp that blows itself up dies without its death being shown or counted as
+    /// damage (docs/design/menus.md -> "Damage numbers"): it used to deal itself
+    /// float.MaxValue / 4 and draw that over the explosion.</summary>
+    private async Task ExploderChecks()
+    {
+        GameSettings? settings = GameSettings.Get(this);
+        DamageNumberMode modeBefore = settings?.DamageNumberMode ?? DamageNumberMode.Full;
+        settings?.SetDamageNumberMode(DamageNumberMode.Full);
+
+        var player = GD.Load<PackedScene>("res://scenes/Player.tscn").Instantiate<Player>();
+        AddChild(player);
+        player.GlobalPosition = new Vector2(-8000f, 0f);
+        var imp = GD.Load<PackedScene>("res://scenes/enemies/Imp.tscn").Instantiate<ExploderEnemy>();
+        AddChild(imp);
+        imp.GlobalPosition = player.GlobalPosition + new Vector2(40f, 0f);
+
+        Health impHealth = imp.Health;
+        float largestResolved = 0f;
+        int resolved = 0;
+        void OnResolved(Health target, float amount, Node2D? source, string label)
+        {
+            if (target == impHealth)
+            {
+                resolved++;
+                largestResolved = Mathf.Max(largestResolved, amount);
+            }
+        }
+
+        bool died = false;
+        void OnKilled(Enemy enemy) => died |= enemy == imp;
+        float lifeBefore = player.Stats.Life!.Current;
+        Health.AnyResolvedDamage += OnResolved;
+        Enemy.AnyKilled += OnKilled;
+
+        // A real tick first: it must be shown and counted, or the checks below would pass
+        // just because numbers are off.
+        impHealth.ApplyResolvedDamage(3f, null);
+        UI.DamageNumberLayer? layer = UI.DamageNumberLayer.Get(this, create: false);
+        IEnumerable<UI.DamageNumber> Shown() =>
+            layer?.GetChildren().OfType<UI.DamageNumber>().Where(n => n.Visible) ?? Enumerable.Empty<UI.DamageNumber>();
+        bool tickShown = resolved == 1 && Shown().Any(n => n.Kind == UI.DamageNumberKind.Tick && n.Text == "3");
+
+        float largestShown = 0f;
+        string largestText = "";
+        for (int i = 0; i < 180 && !died; i++)
+        {
+            await Frames(1);
+        }
+
+        // The number appears with the death and stays up for most of a second.
+        for (int i = 0; i < 10; i++)
+        {
+            foreach (UI.DamageNumber n in Shown().Where(n => n.Amount > largestShown))
+            {
+                largestShown = n.Amount;
+                largestText = n.Text;
+            }
+
+            await Frames(1);
+        }
+
+        Health.AnyResolvedDamage -= OnResolved;
+        Enemy.AnyKilled -= OnKilled;
+        float blast = lifeBefore - player.Stats.Life.Current;
+        Check("EXPLODER-BLOWS-UP", died && !IsInstanceValid(imp) && blast > 0f, $"imp died={died}, freed={!IsInstanceValid(imp)}, its blast took {blast:0.0} life from the player");
+        Check("EXPLODER-NO-HUGE-NUMBER", died && tickShown && largestShown < 1000f,
+            $"a 3-damage tick was shown={tickShown}; largest number on screen after the explosion: '{largestText}'");
+        Check("EXPLODER-DEATH-NOT-COUNTED-AS-DAMAGE", died && resolved == 1,
+            $"{resolved} resolved-damage events on the imp (1 expected, the tick), largest {largestResolved:0.#}: what the DPS meter and the damage matrix listen to");
+
+        player.QueueFree();
+        settings?.SetDamageNumberMode(modeBefore);
+        await Frames(2);
     }
 
     private async Task BuildChecks()

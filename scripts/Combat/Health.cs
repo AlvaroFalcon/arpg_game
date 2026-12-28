@@ -230,6 +230,23 @@ public partial class Health : Node
         }
     }
 
+    /// <summary>
+    /// Dies on the spot without taking damage: an imp spent by its own blast. Raises only
+    /// <see cref="Died"/>, so no damage number is drawn and no DPS meter counts it, unlike a
+    /// huge <see cref="ApplyResolvedDamage"/>. Ignored in the same cases as that one.
+    /// </summary>
+    public void Kill()
+    {
+        if (Net.NetMode.ClientSide || IsDead || IsInvulnerable || _stats.Life is not { } life)
+        {
+            return;
+        }
+
+        life.Current = 0f;
+        IsDead = true;
+        EmitSignal(SignalName.Died);
+    }
+
     /// <summary>Every <see cref="ApplyResolvedDamage"/> (damage over time, detonations), with who
     /// dealt it and what it was ("Bleed", "Ignite"...): the playground's DPS meter listens.</summary>
     public static event System.Action<Health, float, Node2D?, string>? AnyResolvedDamage;
