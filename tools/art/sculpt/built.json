@@ -1,51 +1,51 @@
 {
   "portraits/arehucaz": {
     "output": "1a8a301afef9c412",
-    "source": "1640a08fb27fbfdd"
+    "source": "fc2c08886b498f83"
   },
   "portraits/ascendant": {
     "output": "10fece440bf67276",
-    "source": "b74a1ba5897abb62"
+    "source": "55051a0be46423a4"
   },
   "portraits/assassin": {
     "output": "88d9c570c2a8f5bb",
-    "source": "df12ddfb1a0919bf"
+    "source": "71187a7d4faabb0e"
   },
   "portraits/barbarian": {
     "output": "29425b1314f2dba6",
-    "source": "3f9d29ca895a89c6"
+    "source": "a8221e2b50a40a0b"
   },
   "portraits/ninja": {
     "output": "a81a00d28986355b",
-    "source": "b4de10dbf8529bbb"
+    "source": "e2a0c1d9178d7aa6"
   },
   "portraits/paladin": {
     "output": "848ee88209a43c96",
-    "source": "650b4f381069ed36"
+    "source": "ee82f615310a67e9"
   },
   "portraits/player": {
-    "output": "0f89f1a69d48743b",
-    "source": "22b37d660c8e3aab"
+    "output": "a9abbfe8b723d5e0",
+    "source": "cb957df77771abbf"
   },
   "portraits/rogue": {
     "output": "36921130b2e0c9e3",
-    "source": "45c0a404fecd200a"
+    "source": "18892ed9247c1221"
   },
   "portraits/sage": {
     "output": "865ba8616f1db489",
-    "source": "692bbf42e6225781"
+    "source": "058bb4a183d01c38"
   },
   "portraits/samurai": {
     "output": "ccffacdda1cb046e",
-    "source": "8b736671d6859b07"
+    "source": "e0a84b708f549973"
   },
   "portraits/warlock": {
     "output": "83200fe732593018",
-    "source": "db845d030de3f2c9"
+    "source": "58185946a87a3fac"
   },
   "portraits/warrior": {
     "output": "907afa81580a136c",
-    "source": "d80fca4b0df53e07"
+    "source": "1f5fc725a9a1e10f"
   },
   "sprites/bosses/bone_herald": {
     "output": "231b9c43d12681d3",

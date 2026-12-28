@@ -921,6 +921,9 @@ The owner looked at the new portraits and asked what nobody had asked of them: s
 
 The same trick fixed two more. Escaldón had a dagger floating next to him that no hand was holding (image models do that); he lost it and got black hair. The Witch lost her horns and has fair skin and red eyes. The first try came back white as paper, a vampire; asking for a blush was better. The palette grew by two ramps for her, a fair skin and a ruby.
 
+The Thaumaturge is now a woman, like the Witch and the Elementalist she becomes: same hat, coat and scarf, long brown hair. Her figure is the one sheet that was never sculpted, so a small script (`arcanist.py`) adds the hair over the drawn frames, following the head. And the evolutions that still look like someone else got a reason in the story, the owner's idea: the altar shows who you could have been in other realities, and you become the one you choose, face and all.
+
 ![Before and after: the first Hunter repaint, and Escaldón](screenshots/art-hunter-escaldon.png)
 ![The Rogue and the Hunter](screenshots/art-rogue-hunter.png)
+![The Thaumaturge, before and after](screenshots/art-thaumaturge.png)
 ![Every class and what it evolves into](screenshots/art-class-tree.png)

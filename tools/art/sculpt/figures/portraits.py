@@ -10,7 +10,7 @@ SIZE = 128
 
 # name: its ramps besides the face's
 CAST = {
-    "player": ("navy", "azure", "gold", "blood", "red", "hair_brown"),
+    "player": ("navy", "azure", "gold", "blood", "red", "hair_brown", "pale"),
     "rogue": ("green", "leaf", "poison", "hair_brown", "leather", "fur", "gold", "silver"),
     "warrior": ("ember", "blood", "silver", "iron", "gold"),
     "warlock": ("hair_dark", "violet", "arcane", "gold", "blood", "wood", "pale", "ruby"),
@@ -34,7 +34,8 @@ TUNED = {
     "arehucaz": dict(only={"arcane": (10, 38, 64, 108), "iron": (8, 66, 36, 128), "wood": (8, 66, 40, 128)}, light=1.12),
     "warrior": dict(only={"ember": (18, 0, 104, 72), "gold": (0, 76, 128, 128)}, face=((37, 57, 82, 86), ("flesh", "white", "blood", "ember"))),
     "paladin": dict(glow=.012, only={"hair_gold": (30, 0, 104, 72)}, face=((40, 36, 74, 76), ("flesh", "dusk", "white", "azure", "hair_brown"))),
-    "player": dict(only={"white": (36, 54, 70, 66)}, face=((40, 52, 72, 90), ("flesh", "dusk", "white", "hair_brown"))),
+    "player": dict(only={"white": (36, 50, 70, 64), "red": (42, 82, 76, 128), "blood": (42, 82, 76, 128), "pale": (44, 72, 62, 82),
+                         "flesh": (40, 40, 88, 94), "dusk": (40, 40, 75, 94)}, face=((40, 46, 72, 90), ("flesh", "dusk", "white", "hair_brown", "pale")), light=1.07),
     "rogue": dict(only={"poison": (38, 40, 66, 54), "white": (38, 40, 66, 54), "silver": (38, 100, 56, 128), "flesh": (30, 20, 80, 76), "dusk": (30, 20, 80, 78)}),
     "barbarian": dict(only={"gleam": (30, 38, 60, 52), "white": (30, 38, 60, 52)}, light=1.06, sky=.5),
     "warlock": dict(only={"arcane": (0, 40, 34, 78), "gold": (30, 70, 128, 128), "wood": (0, 60, 34, 128), "white": (0, 40, 34, 60), "ruby": (45, 43, 67, 48),

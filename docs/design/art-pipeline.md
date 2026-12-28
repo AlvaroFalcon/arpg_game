@@ -40,7 +40,9 @@ light, outline and palette are the same for everything.
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
 | Launcher art | `launcher.py`, beside `build.py` | 480×270 and the icon | - |
 
-The Arcanist's sheet (`assets/sprites/player/player.png`) is the one hand-made piece: it set the style.
+The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
+drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py` adds her long hair to it (she is a woman
+since 2026-12-28), following the head in every frame; edit the hair there and rerun it, then `launcher.py`.
 Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code.
 
 ### Adding or changing something
@@ -123,7 +125,7 @@ python3 tools/art/sculpt/build.py portraits --preview /tmp/art
 - **The monsters' and classes' old voxel models were deleted**, 51 MB of the repository's working copy.
 - The fireball and the ashen floors approved in October (ComfyUI) were redrawn too: they had their own colours.
 
-**Open questions.** Whether the Arcanist's colours snap to the palette or the palette keeps adopting his 34. Attack poses for the monsters
+**Open questions.** Whether the Arcanist's colours snap to the palette or the palette keeps adopting her 34. Attack poses for the monsters
 that have none. Whether the combat effects should be drawn on the art's pixel grid too.
 
 ### Four directions **[IMPLEMENTED 2026-10-12]**

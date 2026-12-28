@@ -45,7 +45,7 @@ class Hero(Body):
 
 
 def arcanist(b):
-    """The Arcanist, after his hand-drawn sheet: the big hat, brown hair, a blue coat edged in gold."""
+    """The Arcanist, after her own sheet: the big hat, long brown hair, a blue coat edged in gold."""
     b.reach = 1.0
     b.legs("navy", "leather", trim="gold", light=.02)
     b.torso("navy", ("gold", lambda p: (np.abs(np.abs(p[:, 0]) - 1.5) < .3) & (p[:, 2] > 0)), light=.03)
@@ -56,8 +56,8 @@ def arcanist(b):
     for k in (-1, 1):
         b.add(turned(box(b.at(k * 2.6, 17.8, 2.4), (1.5, 1.5, .5), .4), b.at(k * 2.6, 17.8, 2.4), "z", k * 35), "navy", f"lapel{k}", .16, ("gold", lambda p, y=b.y(16.7): p[:, 1] + np.abs(p[:, 0]) * .2 < y + .6))
     b.head()
-    b.hair("hair_brown", 1.4, 1.02, light=-.08)
-    b.spikes("hair_brown", [((-5, 0, 1), (-6.4, -4.4, 2), 1.7), ((5, 0, 1), (6.4, -4.4, 2), 1.7), ((-5.4, 1, -1), (-7.4, -2.6, 0), 1.6), ((5.4, 1, -1), (7.4, -2.6, 0), 1.6),
+    b.hair("hair_brown", 8.0, 1.02, light=-.08)
+    b.spikes("hair_brown", [((-5, 0, 1), (-5.6, -12.5, 3.4), 1.8), ((5, 0, 1), (5.6, -12.5, 3.4), 1.8), ((-5.4, 1, -1), (-7.4, -2.6, 0), 1.6), ((5.4, 1, -1), (7.4, -2.6, 0), 1.6),
                             ((-1.6, 3.4, 4.6), (-.4, -.6, 5.8), 1.2), ((1.4, 3.4, 4.6), (2.2, .4, 5.6), 1.1)], light=-.05)
     brim = lambda p: np.maximum(np.hypot(p[..., 0], p[..., 2] * 1.05) - 11.6, np.abs(p[..., 1] - b.hy - 3.6 + .012 * p[..., 0] ** 2 - .004 * p[..., 2] ** 2) - .42) * .8
     b.add(brim, "navy", "brim", .04, ("gold", lambda p: np.hypot(p[:, 0], p[:, 2] * 1.05) > 11.0))

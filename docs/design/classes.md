@@ -187,6 +187,10 @@ brown hair, green eyes, scarf, green and leather, plus a hat with a red feather,
 the attack. Before, it was a ninja with a steel plate on the forehead: too close to a famous manga. Same day, also the
 owner: Escaldón's hair is black, and the Witch (`warlock`) has fair skin, red eyes, long dark hair and no horns.
 
+The Thaumaturge (`player`) is a woman since 2026-12-28 (the owner: the same sex as her two evolutions, the Witch and the
+Elementalist): the same hat, coat and scarf, with long brown hair. Where an evolution still looks like someone else, the
+story covers it: the altar turns you into another version of yourself (`lore.md`, section 5; the altar's own text says so).
+
 ## Decisions
 
 - Names: Arcanist and Rogue.

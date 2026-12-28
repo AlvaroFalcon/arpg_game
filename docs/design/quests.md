@@ -202,9 +202,10 @@ Since 2026-11-01 Escaldón sells the gems and gives this quest, as "Escaldón's 
 - Explanation:
   > You defeated a tier-5 guardian, and the altar has woken for you.
   >
-  > An **ascendancy** is your class's specialisation. As a {class} you can become
-  > {list, e.g. "a Barbarian, a Paladin or a Samurai"}. Each has 8 nodes with
-  > effects found nowhere else.
+  > It shows you who you could have been in other realities. An **ascendancy** is
+  > one of those other versions of you: choose it and you become it, face and all.
+  > As a {class} you can become {list, e.g. "a Witch or an Elementalist"}. Each has
+  > 8 nodes with effects found nowhere else.
   >
   > You have **4 ascendancy points** now, and a tier-12 guardian grants 2 more: 6
   > points for 8 nodes, so pick the ones that fit your build.
@@ -213,7 +214,7 @@ Since 2026-11-01 Escaldón sells the gems and gives this quest, as "Escaldón's 
   > gold.
 - Objective: Choose an ascendancy at the Altar of Ascension
 - Hint: Read all of them first; you can't change your mind.
-- Turn-in: "The path is chosen. Spend your points on its nodes; hover one to read it."
+- Turn-in: "The one in the reflection is you now. Spend your points on its nodes; hover one to read it."
 
 ## The player's flow (ascendancy, step by step)
 

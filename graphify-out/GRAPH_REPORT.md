@@ -1,39 +1,39 @@
 # Graph Report - arpg_game  (2026-12-28)
 
 ## Corpus Check
-- 487 files · ~669,873 words
+- 488 files · ~670,614 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 172 file(s) not represented in the graph (top: .tres 85, .tscn 66, (none) 7)
-- WARNING: 172 of 663 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 172 of 664 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 8380 nodes · 24761 edges · 282 communities (230 shown, 52 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 3556 edges (avg confidence: 0.87)
+- 8388 nodes · 24770 edges · 283 communities (226 shown, 57 thin omitted)
+- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 3553 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7d153c70`
+- Built from commit: `443abb23`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - NetSession
 - CoopClient
-- StatModifier
+- ActorStats.Get
 - CoopTestDriver
 - CoopHost
-- NetSession.Join
+- Ailments
 - UiTheme.Label
 - Health
 - numpy
-- ArpgGame.UI
+- godot
 - Node2D
 - RunController
-- Vector2
+- SkillTree
 - RealityController
 - RunPlayer
 - system_linq
-- SkillInstance
+- RunSmokeTest.PassiveStatChecks
 - SkillDefinition
 - Control
 - godot
@@ -46,7 +46,7 @@
 - Task
 - RunDirector
 - Player
-- RunController
+- SaveCharacter
 - Label
 - CoopTestHost.SecurityUnitChecks
 - RunRewards
@@ -77,7 +77,7 @@
 - sculpt/build.py
 - Hideout
 - Profile
-- Projectile
+- RiftBench
 - HideoutHud
 - PartyOverlay
 - List
@@ -86,17 +86,17 @@
 - K
 - tiles.py
 - Vector2I
-- CoopUiTestDriver.Body
+- CoopPanel
 - spritegen.py
 - RiftProgressionTest
 - SkillTreePanel
-- Action
-- GemShopView
+- QuestLogPanel
+- GemData
 - RunSmokeTest
 - ItemDescriptor
 - props.py
 - PackedScene
-- Action
+- FeedbackPanel
 - ArtificerPanel
 - CurrencyDrop
 - GameEvents
@@ -107,19 +107,18 @@
 - Curses
 - AffixDefinition
 - with
-- QuestBook
+- Mass deaths ("matar muchos enemigos que explotan")
 - PartyRules
-- SkillUser.TryCast
+- Func
 - BossEnemy
 - VoxelStage
 - Totem
-- BossEnemy.Wait
 - DisplayStyle
 - Dodge
-- CharacterBuild.Of
+- picture.py
 - launcher.py
 - EvolutionDefinition
-- Adding or changing something
+- VoxelActor
 - RiftProposalPopup
 - LauncherForm
 - check_docs.py
@@ -127,13 +126,12 @@
 - Dictionary
 - NetSession.Join
 - HideoutData
-- RunBuild.RollLevelOffers
 - TreeView
-- Odran's Skill gems tab **[IMPLEMENTED 2026-10-18 — moved to Escaldón on 2026-11-01]**
+- SupportDefinition
 - sys
 - QuestDef
 - VoxelDebris
-- system_threading_tasks
+- ArpgGame.Core
 - QuestToast
 - Updater.cs
 - PlaygroundTest.Run
@@ -141,7 +139,7 @@
 - DamageNumber
 - PassiveTree
 - MonsterScaling
-- ActorStats.Get
+- Health.TakeDamage
 - DamageType
 - DamageNumberLayer
 - List
@@ -155,9 +153,9 @@
 - Updater
 - DpsTracker
 - Quests and the quest log
-- Inventory
+- InventorySorter.TrySort
 - TargetFrame
-- ItemTooltipControl
+- ItemTooltipText
 - SkillTags
 - PlayerHudBar
 - Items, Loot & Drops (first pass)
@@ -167,8 +165,8 @@
 - LootFeedView
 - ReviveStop
 - Run progression (level-ups, skills, supports, passives, keystones)
-- Pickup
-- AscendancyPanel
+- HitProfile
+- Sfx.Play
 - art-bench/sculpt.py
 - DamageHit
 - Player._Ready
@@ -185,33 +183,33 @@
 - labels.yml
 - EquipSmokeTest
 - RewardKind
-- run_headless.sh
-- CoopClient
+- Toolchain
+- RiftClient
 - SkillBar
-- ClassResource
+- CharacterBuild
 - AffixSmokeTest
 - FearDefinition
-- Shrine
-- Pickup.Spawn
+- ProposalView
+- LootQueue
 - generate
-- CaveStyle
+- CraftAction
 - FeedbackKind
 - The Run (survivor layer)
 - Flasks
 - HideoutParty
 - bug_report.yml
-- CraftingCurrency
+- DropSource
 - HitTag
-- JewelStat
-- TutorialGuide
+- PassiveTree
+- CanvasLayer
 - What it is
 - feature_request.yml
 - idea.yml
 - api_to_ui
 - poses.py
 - UI from the owner's sketch **[IMPLEMENTED 2026-10-29]**
-- Architecture in five ideas
-- Scenes.Go
+- Nereth
+- RealityModifier
 - ExplosionBench
 - Cash-out offer and the infinite Rift **[IMPLEMENTED 2026-10-18]**
 - AreaBurst
@@ -222,47 +220,46 @@
 - OffscreenIndicator
 - ChargerEnemy
 - PlayerCommand
+- KeystoneDefinition
 - RunHud.DangerGauge
-- README.md
 - Endgame: Mirror Shards and Altered Realities
-- CharacterBuild.Of
-- Unlocks
+- PassiveTreePanel
+- Dodge
 - batch.sh
 - Performance plan: the 2D checklist, C1–C11 (PLAN phase)
 - CoopSmokeTest
-- Profile.FromSave
-- Stroke
+- AffixLibrary
+- The playground (2026-11-01) **[IMPLEMENTED]**
 - RealityTheme
 - Movement
 - pathlib
-- Rules for every milestone
-- View
-- Classes and ascendancies
+- RarityPlate
+- Enemies
+- Zero-visual-change items (agent 1)
 - Features
 - Arena
-- HudAvoid
-- JewelNode
+- BoneHerald
 - Art research: how to make all the art match the new Arcanist
 - Inventory interaction **[DECIDED]**
 - Survival Rift — research on Vampire Survivors, Megabonk and Hell Clock
 - The introduction: The Threshold **[IMPLEMENTED 2026-10-12]**
 - Knowledge: product (users, goals and priorities)
-- EndgameSmokeTest.RealityChecks
-- OverheadBars
+- Mode
+- Drop tables (cascade) **[IMPLEMENTED 2026-10-14]**
 - asset.py
 - UpgradeKind
-- JewelTree
+- JewelNode
 - LauncherPhase
 - Distribution: releases and the launcher **[IMPLEMENTED 2026-10-12]**
 - Spinner
 - PassiveText
 - Prototipo: cuatro direcciones de tono
 - SpeedStatKind
-- CoopTestHost.SecurityUnitChecks
+- Item filter **[DECIDED]**
 - security-expert.md
 - Knowledge: how design, numbers and economy work is done
-- CaveWalls.Build
-- PassiveKind
+- DodgePip
+- PassiveNode
 - researcher.md
 - verifier.md
 - hb.sh
@@ -272,7 +269,7 @@
 - coop_local.sh
 - SessionRole
 - ArpgGame
-- PanelPurpose
+- Faction / friendly fire **[DECIDED]**
 - godot-csharp.md
 - THIRD_PARTY.md
 - backlog.md
@@ -284,6 +281,7 @@
 - capture_drop_screenshots.sh
 - capture_inventory_screenshot.sh
 - capture_skill_screenshots.sh
+- CameraShake
 
 ## God Nodes (most connected - your core abstractions)
 1. `NetSession` - 259 edges
@@ -298,217 +296,213 @@
 10. `RunState` - 116 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Roster` --references--> `SkillUser`  [INFERRED]
-  docs/design/enemies.md → scripts/Skills/SkillUser.cs
-- `Sizes after the owner's third pass (2026-10-30)` --references--> `OverheadBars`  [INFERRED]
-  docs/design/menus.md → scripts/UI/OverheadBars.cs
-- `5. Docs to update` --references--> `VoxelLibrary`  [INFERRED]
-  docs/perf-wip/perf_plan.md → scripts/View3D/VoxelLibrary.cs
+- `The base classes` --references--> `MeleeSkillDefinition`  [INFERRED]
+  docs/design/classes.md → scripts/Skills/MeleeSkillDefinition.cs
 - `Alternatives considered` --references--> `QuestBook`  [INFERRED]
   docs/design/quests.md → scripts/Quests/QuestBook.cs
+- `Roster` --references--> `SkillUser`  [INFERRED]
+  docs/design/enemies.md → scripts/Skills/SkillUser.cs
+- `5. Docs to update` --references--> `VoxelLibrary`  [INFERRED]
+  docs/perf-wip/perf_plan.md → scripts/View3D/VoxelLibrary.cs
 - `6. Proposals, ranked` --references--> `QuestBook`  [INFERRED]
   docs/design/survival-research.md → scripts/Quests/QuestBook.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (282 total, 52 thin omitted)
+## Communities (283 total, 57 thin omitted)
 
 ### Community 0 - "NetSession"
 Cohesion: 0.03
-Nodes (53): Active, Clock, Code, EventBytesSent, HelloJsonOverride, InputBytesSent, InRun, IsClient (+45 more)
+Nodes (61): Shared hideout, Scenes, Active, Clock, Code, EventBytesSent, HelloJsonOverride, InputBytesSent (+53 more)
 
 ### Community 1 - "CoopClient"
-Cohesion: 0.12
-Nodes (4): NetReader, More, Remaining, SessionProtocol
+Cohesion: 0.05
+Nodes (30): CoopClient, Choosing, Corrections, Enemies, EnemyCount, HaveOffset, HeardFromHost, HostNow (+22 more)
 
-### Community 2 - "StatModifier"
-Cohesion: 0.03
-Nodes (71): Affixes, Attributes **[DECIDED]**, Authoring shape **[DECIDED]**, Condition semantics **[DECIDED]**, Derivations need a recompute hook, Dexterity is deliberately temporary **[DECIDED]**, Name generation **[DECIDED]**, Open questions (+63 more)
+### Community 2 - "ActorStats.Get"
+Cohesion: 0.04
+Nodes (73): Attributes **[DECIDED]**, Condition semantics **[DECIDED]**, Derivations need a recompute hook, Dexterity is deliberately temporary **[DECIDED]**, Finding your way, Town map **[IMPLEMENTED 2026-10-16]**, Training dummies **[IMPLEMENTED 2026-10-23]**, Walking to a station **[IMPLEMENTED 2026-10-16]** (+65 more)
 
 ### Community 3 - "CoopTestDriver"
-Cohesion: 0.07
-Nodes (18): Open questions (party session), I9. C10: the Cataclysm as a ripple over 8 physics frames (owner decision: kills ≤ ~0.15 s later), CoopBench, CoopBenchClient, LogPath, Measure, PlayerName, Port (+10 more)
+Cohesion: 0.05
+Nodes (30): Open questions (party session), CoopRealityGuest, LogPath, Reality, Tag, CoopRealityHost, LogPath, Reality (+22 more)
 
 ### Community 4 - "CoopHost"
 Cohesion: 0.05
-Nodes (20): SlashEffect, ArcDegrees, Range, Tint, HoldInputs, HostTime, LastStepMicros, Link (+12 more)
+Nodes (19): SlashEffect, ArcDegrees, Range, Tint, HoldInputs, HostTime, LastStepMicros, Peers (+11 more)
 
-### Community 5 - "NetSession.Join"
-Cohesion: 0.13
-Nodes (12): RawPeer, Connected, Gone, Received, SecuritySmokeTest, SecurityTestClient, LogPath, Port (+4 more)
-
-### Community 6 - "UiTheme.Label"
-Cohesion: 0.05
-Nodes (21): Look, CoopPanel, AddressError, AddressKind, AutoCode, AutoHostPort, AutoJoin, AutoStartAt (+13 more)
+### Community 5 - "Ailments"
+Cohesion: 0.07
+Nodes (25): Stacking bleed and ignite, Ailments, Bleeds, BleedStacks, ChillRemaining, CurseRemaining, FreezeRemaining, IgniteRemaining (+17 more)
 
 ### Community 7 - "Health"
 Cohesion: 0.03
-Nodes (50): Ascendancies, I5: a monster ticks its own Health, Ailments and ActorStats (C6), Damage types **[DECIDED]**, `DamagePayload` carries a breakdown, not a float, AscendancyEffects, Now, Player, CharacterBuild (+42 more)
+Nodes (36): Ascendancies, I5: a monster ticks its own Health, Ailments and ActorStats (C6), Damage types **[DECIDED]**, `DamagePayload` carries a breakdown, not a float, AscendancyEffects, Now, Player, ConsecratedGround (+28 more)
 
 ### Community 8 - "numpy"
 Cohesion: 0.04
-Nodes (65): The sheet's changes, attack(), grab(), altar(), ascendant_orb(), ash_orb(), axe(), blades() (+57 more)
-
-### Community 9 - "ArpgGame.UI"
-Cohesion: 0.05
-Nodes (5): ArpgGame.Quests, ArpgGame.UI, QuestEvents, DodgePip, Fill
+Nodes (68): Art, The sheet's changes, ascendant(), assassin(), axe_blade(), barbarian(), ninja(), paladin() (+60 more)
 
 ### Community 10 - "Node2D"
 Cohesion: 0.04
-Nodes (40): The base classes, Three new skills, Stacking bleed and ignite, Ailments, Bleeds, BleedStacks, ChillRemaining, CurseRemaining (+32 more)
+Nodes (59): The skills, Analysis mode (2026-11-04) **[IMPLEMENTED]**, Fourth pass: seam 6 goes live **[DECIDED — implemented]**, Totems, M5 — Skill evolutions, CurseEffect, AreaSkillDefinition, CastContext (+51 more)
 
 ### Community 11 - "RunController"
-Cohesion: 0.11
-Nodes (9): LogPath, PlayerName, Port, Tag, LogPath, RiftLoopOnly, Tag, CoopTestClient (+1 more)
+Cohesion: 0.05
+Nodes (35): LobbyMember, Character, ClassName, Level, Name, PeerId, ViewHeight, ViewSize (+27 more)
 
-### Community 12 - "Vector2"
-Cohesion: 0.15
-Nodes (6): FlowField, CellSize, Current, Height, Origin, Width
+### Community 12 - "SkillTree"
+Cohesion: 0.16
+Nodes (9): Node tooltips at Escaldón (2026-11-02) **[IMPLEMENTED]**, SkillTree, Branches, Nodes, SkillId, TotalRanks, SkillTreeRules, TreeCanvas (+1 more)
 
 ### Community 13 - "RealityController"
 Cohesion: 0.03
-Nodes (44): The player's flow (ascendancy, step by step), AnnouncedEventHandler, Boss, BossFightActive, BossStartedEventHandler, Collapsed, Completed, Coop (+36 more)
+Nodes (54): RealityHost, Reality, RevivesHeld, SkipFarDormant, World, FlowField, CellSize, Current (+46 more)
 
 ### Community 14 - "RunPlayer"
 Cohesion: 0.05
-Nodes (29): ICoopWorld, AllDown, Ended, PartySize, Players, RunPlayer, Build, ChestsOpened (+21 more)
+Nodes (25): RunPlayer, Build, ChestsOpened, Downed, DownedFor, Experience, GoldCollected, IsLocal (+17 more)
 
 ### Community 15 - "system_linq"
-Cohesion: 0.06
-Nodes (4): ArpgGame.Tools, ArpgGame.Characters, ArpgGame.World, ArpgGame.Core
-
-### Community 16 - "SkillInstance"
 Cohesion: 0.07
-Nodes (37): BuiltInAction, Move, None, LoadoutSlot, BuiltIn, IsEmpty, Skill, SkillSlotId (+29 more)
+Nodes (4): ArpgGame.Run, ArpgGame.Tools, ArpgGame.Tests, ArpgGame.Enemies
+
+### Community 16 - "RunSmokeTest.PassiveStatChecks"
+Cohesion: 0.07
+Nodes (18): Three new skills, Fireball and Spark, Mana and cooldowns, Rework of 2026-10-30 **[IMPLEMENTED]**, Skill upgrade trees, Support gems parked (2026-10-31) **[IMPLEMENTED]**, RangedEnemy, SupportGem (+10 more)
 
 ### Community 17 - "SkillDefinition"
-Cohesion: 0.03
-Nodes (77): Aiming **[DECIDED]**, Alternatives considered and rejected, Analysis mode (2026-11-04) **[IMPLEMENTED]**, Charges — out of scope, but the state shape is decided **[DECIDED]**, Collision and hit resolution **[DECIDED]**, Cooldown and use time are independent levers, Cooldown starts on **cast start** **[DECIDED]**, `CooldownRecovery` stat **[DECIDED]** (+69 more)
+Cohesion: 0.02
+Nodes (98): First-pass effect pool **[PROPOSED]**, Majestic effects **[DECIDED — shape]**, 1. Flat / Increased / More — **keep it. Do not diverge.** (Opinion, firm.), 2. Tag-conditional modifiers — **keep the mechanism, diverge on the grain.**, 3. Support gems — **diverge. Don't commit to sockets.** (Opinion.), 4. The six-slot loadout — **keep six, apply pressure with costs, not rules.**, 5. Skill supplies the base, character supplies the scaling — **keep, but know, Aiming **[DECIDED]** (+90 more)
 
 ### Community 18 - "Control"
-Cohesion: 0.07
-Nodes (14): Loading screen (2026-10-14), LoadingScreen, Spinner, ResultsScreen, LastClaim, OnHideout, OnMenu, RewardCount (+6 more)
+Cohesion: 0.05
+Nodes (30): Loading screen (2026-10-14), LoadingScreen, Spinner, PauseMenu, Entry, LiveText, OnPress, Text (+22 more)
 
 ### Community 19 - "godot"
 Cohesion: 0.04
-Nodes (8): ArpgGame.Stats, ArpgGame.Skills, ArpgGame.Enemies, ArpgGame.Combat, ArpgGame, ArpgGame.View3D, ArpgGame.Progression, CollisionLayers
+Nodes (17): ArpgGame.Stats, ArpgGame.Skills, ArpgGame.Combat, ArpgGame, ArpgGame.Progression, CollisionLayers, CastFailureKind, InsufficientResource (+9 more)
 
 ### Community 20 - "system"
-Cohesion: 0.07
-Nodes (4): ArpgGame.Run, ArpgGame.Net, NetMode, ClientSide
+Cohesion: 0.08
+Nodes (3): ArpgGame.Net, NetMode, ClientSide
 
 ### Community 22 - "Parts"
 Cohesion: 0.04
-Nodes (49): arrow(), f(), blade_(), boss_orb(), chest(), coin(), cut(), f() (+41 more)
+Nodes (54): arrow(), f(), attack(), grab(), blade_(), boss_orb(), cut(), f() (+46 more)
 
 ### Community 24 - "UpgradeOffer"
-Cohesion: 0.08
+Cohesion: 0.11
 Nodes (20): UpgradeOffer, Apply, Category, Description, Icon, Id, Identity, Key (+12 more)
 
+### Community 25 - "NetWriter"
+Cohesion: 0.10
+Nodes (3): Link, NetWriter, Length
+
+### Community 26 - "Task"
+Cohesion: 0.13
+Nodes (7): Character, Context, RunCapture, Character, Profile, Character, Who
+
 ### Community 27 - "RunDirector"
-Cohesion: 0.03
-Nodes (43): Code notes, M0 — Foundations, M3 — Shrines in the arena, M6 — Climax and endless milestones, M7 — Rift challenges, M8 — A second arena, Measuring (fill in during M0 and update after each milestone), Open questions (collected from the milestones) (+35 more)
+Cohesion: 0.04
+Nodes (32): Code notes, 4. The owner's list, item by item, Portal, Caption, ActiveBoss, AnnouncedEventHandler, Arena, AutoCashOut (+24 more)
 
 ### Community 28 - "Player"
-Cohesion: 0.03
-Nodes (46): Four directions **[IMPLEMENTED 2026-10-12]**, F picks up **[IMPLEMENTED 2026-10-16]**, How this interacts with filters, Pickup has a reach **[DECIDED]**, Pickup is manual for items, automatic for currency **[DECIDED]**, Players, I1: allocation-free `Stat.ComputeFormula` (C5), plus the `IsInGroup` string (C13a), Faction / friendly fire **[DECIDED]** (+38 more)
+Cohesion: 0.05
+Nodes (31): Four directions **[IMPLEMENTED 2026-10-12]**, Players, Player, AimPoint, AutoWalk, Command, ControlsEnabled, Dodge (+23 more)
 
-### Community 29 - "RunController"
+### Community 29 - "SaveCharacter"
 Cohesion: 0.07
-Nodes (17): RunController, Arena, Build, CashOut, Coop, Director, Hud, LevelUp (+9 more)
+Nodes (30): LoadoutSlot, SkillUid, SupportUids, SaveCharacter, Ascendancy, AscendancyNodes, AscendancyPoints, BestSurvivalTime (+22 more)
 
 ### Community 30 - "Label"
-Cohesion: 0.06
-Nodes (20): DPS meter (2026-11-01), Keyboard focus (2026-11-02), Monsters that hold (2026-11-02), Nothing is saved, The enemy picker (2026-11-02), The playground (2026-11-01) **[IMPLEMENTED]**, What it is, DpsMeter (+12 more)
+Cohesion: 0.08
+Nodes (11): DpsMeter, Now, Tracker, AllText, Playground, CardText, ConsoleOpen, Meter (+3 more)
 
 ### Community 31 - "CoopTestHost.SecurityUnitChecks"
 Cohesion: 0.05
-Nodes (26): UPnP: opening the port automatically (`scripts/Net/PortMapper.cs`), GatewayFactory, IPortGateway, MapResult, Failed, Ok, OnlyPermanent, NoGateway (+18 more)
+Nodes (27): UPnP: opening the port automatically (`scripts/Net/PortMapper.cs`), PeerBudget, GatewayFactory, IPortGateway, MapResult, Failed, Ok, OnlyPermanent (+19 more)
 
 ### Community 32 - "RunRewards"
-Cohesion: 0.09
-Nodes (18): Acceptance and tests (RunSmokeTest / RiftProgressionTest `CASHOUT-*`), As built (deviations and additions), The reward on the HUD (endless phase), RunRewards, BonusAscendant, Choices, Gold, GuaranteedRare (+10 more)
+Cohesion: 0.11
+Nodes (16): As built (deviations and additions), RunRewards, BonusAscendant, Choices, Gold, GuaranteedRare, ItemLevel, ItemsEarned (+8 more)
 
 ### Community 33 - "sculpt/sculpt.py"
 Cohesion: 0.06
 Nodes (39): above(), ball(), below(), bounds(), box(), capsule(), carve(), out() (+31 more)
 
 ### Community 34 - "ModalPanel"
-Cohesion: 0.07
-Nodes (20): UX review 2026-10-18: plan **[IMPLEMENTED 2026-10-18]**, ModalPanel, Body, FrameSize, IsOpen, QuestStripDone, QuestStripText, QuestStripVisible (+12 more)
+Cohesion: 0.05
+Nodes (31): UX review 2026-10-18: plan **[IMPLEMENTED 2026-10-18]**, CharacterPanel, FrameSize, Player, S, Title, ModalPanel, Body (+23 more)
 
 ### Community 35 - "MonsterRarity"
-Cohesion: 0.12
-Nodes (13): I12. C9a + C1b: monster registry and grid, soft crowd separation (owner decision; changes the feel), MonsterMod, Id, Name, RangedOnly, MonsterRarities, MonsterRarity, Magic (+5 more)
+Cohesion: 0.16
+Nodes (11): I12. C9a + C1b: monster registry and grid, soft crowd separation (owner decision; changes the feel), MonsterMod, Id, Name, RangedOnly, MonsterRarities, MonsterRarity, Magic (+3 more)
 
 ### Community 36 - "GemShopView"
-Cohesion: 0.18
-Nodes (6): As built (deviations and additions), GemOffer, Price, GemShop, Offers, LockGlyph
+Cohesion: 0.08
+Nodes (20): As built (deviations and additions), Escaldón sells the skills (2026-11-01) **[IMPLEMENTED]**, GemOffer, Price, GemShop, Offers, GemShopView, BuyButton (+12 more)
 
 ### Community 37 - "Enemy"
-Cohesion: 0.04
-Nodes (38): I1. C5: allocation-free `Stat.ComputeFormula` (+ optional C13a), I2. C1a: skip `MoveAndSlide` at zero velocity, I3. C2: VoxelActor mesh cache, no string building, I4. C8: `GC.Collect()` behind the loading screen, I5. C6: Enemy drives its Health, Ailments and ActorStats ticks, Zero-visual-change items (agent 1), Facing, ChaserEnemy (+30 more)
+Cohesion: 0.05
+Nodes (30): Facing, ChaserEnemy, Enemy, Ailments, Announced, DamageMultiplier, DamageScalingExponent, DirectionToTarget (+22 more)
 
 ### Community 38 - "RunState"
-Cohesion: 0.05
-Nodes (35): RunState, AllDown, BossesKilled, Build, ChestsOpened, ClockRunning, Context, Coop (+27 more)
+Cohesion: 0.04
+Nodes (34): RunState, AllDown, BossesKilled, Build, ChestsOpened, ClockRunning, Coop, Difficulty (+26 more)
 
 ### Community 39 - "InventoryGridControl"
-Cohesion: 0.05
-Nodes (30): EquipmentSlot, Amulet, Belt, BodyArmour, Boots, Gloves, Helmet, Offhand (+22 more)
+Cohesion: 0.04
+Nodes (32): EquipmentSlot, Amulet, Belt, BodyArmour, Boots, Gloves, Helmet, Offhand (+24 more)
 
 ### Community 40 - "RealityHud"
-Cohesion: 0.07
-Nodes (19): HudCorner, BigMapOpen, ClockText, Map, MapShowing, Tracker, QuestTracker, MoreText (+11 more)
+Cohesion: 0.05
+Nodes (26): HUD and side panels **[IMPLEMENTED 2026-10-13]**, HudCorner, BigMapOpen, ClockText, Map, MapShowing, Tracker, HudAvoid (+18 more)
 
 ### Community 41 - "Wallet.GetBalance"
-Cohesion: 0.08
-Nodes (15): ForgeGrade, Cost, ExtraMax, ExtraMin, Gold, Name, PerfectValue, Result (+7 more)
+Cohesion: 0.10
+Nodes (14): ForgeGrade, Cost, ExtraMax, ExtraMin, Gold, Name, PerfectValue, Result (+6 more)
 
 ### Community 42 - "PlayerSkillInput"
-Cohesion: 0.10
-Nodes (11): MouseActionGate, PlayerSkillInput, BoundSlots, CastMode, Bound, Hold, Survival, ForceAutoCast (+3 more)
+Cohesion: 0.06
+Nodes (27): Alternatives considered and rejected, MouseActionGate, PlayerSkillInput, BoundSlots, CastMode, Bound, Hold, Survival (+19 more)
 
 ### Community 43 - "CaveStyle"
-Cohesion: 0.05
-Nodes (41): Altered Realities (the dungeons), Drops and pickups, Layouts: room graphs, rasterised (kept for reuse; the tutorial), Monster rarity, Navigation: one flow field, not the NavigationServer, Packs, Reality HUD, Spawning (2026-10-14) (+33 more)
+Cohesion: 0.04
+Nodes (50): Layouts: room graphs, rasterised (kept for reuse; the tutorial), CaveLiquid, Lagoons, Pools, Rivers, CaveStyle, ArenaRadius, Bends (+42 more)
 
 ### Community 44 - "MirrorPanel"
-Cohesion: 0.11
-Nodes (15): MirrorPanel, Character, FrameSize, Gold, InParty, Jewels, JewelView, Party (+7 more)
+Cohesion: 0.07
+Nodes (19): Orb tooltips **[IMPLEMENTED 2026-10-18]**, HoverTooltip, HasContent, Source, MirrorPanel, Character, FrameSize, Gold (+11 more)
 
 ### Community 45 - "GameSettings"
-Cohesion: 0.06
-Nodes (23): UI, HUD, menus and accessibility, GameSettings, AdminMode, AutoAim, AutoCast, ChangedEventHandler, DamageNumberMode, DamageNumbers (+15 more)
+Cohesion: 0.07
+Nodes (24): UI, HUD, menus and accessibility, GameSettings, AdminMode, AutoAim, AutoCast, ChangedEventHandler, DamageNumberMode, DamageNumbers (+16 more)
 
 ### Community 46 - "LevelUpScreen"
-Cohesion: 0.09
-Nodes (17): LevelUpScreen, Armed, BlocksInput, Build, Coop, FirstOffer, IsOpen, Offers (+9 more)
+Cohesion: 0.08
+Nodes (18): LevelUpScreen, Armed, BlocksInput, Build, Coop, FirstOffer, IsOpen, Offers (+10 more)
 
 ### Community 47 - "Body"
 Cohesion: 0.08
 Nodes (12): frame(), f(), bat(), brute(), caster(), imp(), seen(), siren() (+4 more)
 
 ### Community 48 - "CraftingBoard"
-Cohesion: 0.11
-Nodes (13): CraftingBoard, Armed, Grid, Holding, LastMessage, Player, SealArmed, SealButton (+5 more)
+Cohesion: 0.07
+Nodes (22): CraftingCurrency, Action, BuyPrice, Color, DustOf, Effect, Id, IsDust (+14 more)
 
 ### Community 49 - "CharacterData"
-Cohesion: 0.05
-Nodes (35): CharacterData, Ascendancy, AscendancyDef, AscendancyNodes, AscendancyPoints, AscendancyPointsFree, BestSurvivalTime, Class (+27 more)
-
-### Community 50 - "RealityTiers"
-Cohesion: 0.22
-Nodes (3): ForgeItemLevel, MonsterLevel, RealityTiers
+Cohesion: 0.06
+Nodes (34): CharacterData, Ascendancy, AscendancyNodes, AscendancyPoints, AscendancyPointsFree, BestSurvivalTime, Class, ClassId (+26 more)
 
 ### Community 51 - "RiftHost"
-Cohesion: 0.06
-Nodes (29): Host limits (`scripts/Net/NetGuard.cs` → `NetLimits`, one table), Budgets, Co-op (Survival Rift, 4 players) — measured 2026-10-16, Method, Proposals (not done), Results, The earlier numbers were misread, M1 — Pick control (Skip, Banish, gold rerolls, the 4th card) (+21 more)
+Cohesion: 0.07
+Nodes (21): M1 — Pick control (Skip, Banish, gold rerolls, the 4th card), Director, HoldInputs, RevivesHeld, Run, State, World, RiftHost (+13 more)
 
 ### Community 52 - "AutoplayBot"
-Cohesion: 0.10
-Nodes (5): SkillEntry, Definition, Id, ResourcePath, AutoplayBot
+Cohesion: 0.11
+Nodes (6): SkillEntry, Definition, Id, ResourcePath, AutoplayBot, ForgeItemLevel
 
 ### Community 53 - "Vector2I"
 Cohesion: 0.22
@@ -520,223 +514,219 @@ Nodes (53): StatId, AreaOfEffect, Armour, AttackSpeed, AutoCastSpeed, BleedChanc
 
 ### Community 55 - "MainMenu"
 Cohesion: 0.08
-Nodes (14): CharacterSelect, PlayPurpose, Coop, Solo, Purpose, StartInCreate, TitleText, TutorialPromptShowing (+6 more)
+Nodes (13): CharacterSelect, PlayPurpose, Coop, Solo, Purpose, StartInCreate, TitleText, TutorialPromptShowing (+5 more)
 
 ### Community 56 - "AuraController"
-Cohesion: 0.10
-Nodes (15): Auras, AuraController, ActiveState, PassiveCount, AuraRing, AuraKind, Bloodthirst, ElementalStorm (+7 more)
+Cohesion: 0.15
+Nodes (7): Auras, AuraController, ActiveState, PassiveCount, AuraRing, AuraSkillDefinition, IsToggle
 
 ### Community 57 - "sculpt/build.py"
-Cohesion: 0.13
-Nodes (19): Asset, base(), catalogue(), cells(), main(), model_path(), output_hash(), outputs() (+11 more)
+Cohesion: 0.08
+Nodes (29): Asset, base(), catalogue(), cells(), main(), model_path(), output_hash(), outputs() (+21 more)
 
 ### Community 58 - "Hideout"
-Cohesion: 0.03
-Nodes (40): Co-op: whose town **[IMPLEMENTED 2026-10-18]**, Edit permission and the lock, Hideout, Altar, Data, EditBlockedReason, Editing, Editor (+32 more)
+Cohesion: 0.04
+Nodes (32): Hideout, Altar, Data, EditBlockedReason, Editing, Editor, Escaldon, HighlightedStation (+24 more)
 
 ### Community 59 - "Profile"
-Cohesion: 0.02
-Nodes (91): A hostile host (what a client accepts), LoadoutSlot, SkillUid, SupportUids, Active, ActiveIndex, BestLevel, BestTime (+83 more)
+Cohesion: 0.03
+Nodes (62): A hostile host (what a client accepts), Active, ActiveIndex, BestLevel, BestTime, Characters, Currency, FilePath (+54 more)
 
-### Community 60 - "Projectile"
-Cohesion: 0.07
-Nodes (19): First-pass effect pool **[PROPOSED]**, Majestic effects **[DECIDED — shape]**, Initial tag set **[DECIDED — as a starting point, not a commitment]**, Skill identity: archetype vs tags **[DECIDED]**, Worked example, and two sharpenings **[DECIDED]**, OnHitOutcome, ContinueOutcome, DespawnOutcome (+11 more)
+### Community 60 - "RiftBench"
+Cohesion: 0.09
+Nodes (15): Drafts, I0 (tooling), perf impl phase A — running notes, 1. Method and caveats, 3. Experiments (measured), 7. What is already good (leave alone), 8. Sources, Performance research: the owner's 2D checklist against ARPG Game (research phase) (+7 more)
 
 ### Community 61 - "HideoutHud"
-Cohesion: 0.03
-Nodes (33): The quest log (J), GroundLabel, QuestMarker, Active, New, None, Ready, HideoutHud (+25 more)
+Cohesion: 0.05
+Nodes (21): The quest log (J), GroundLabel, HideoutHud, BannerSub, BigMap, BigMapOpen, Corner, DirectoryEntries (+13 more)
 
 ### Community 62 - "PartyOverlay"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (16): Party overlay (hideout) **[IMPLEMENTED 2026-10-18]**, Pause (Escape), Rift proposal popup **[IMPLEMENTED 2026-10-18]**, PartyOverlay, IClosablePanel, PanelStack, ClosedThisFrame, HasOpen (+8 more)
 
 ### Community 63 - "List"
-Cohesion: 0.06
-Nodes (31): The character in the Rift (2026-10-17), OfferCategory, Keystone, PowerUp, Skill, Support, RunBuild, Banished (+23 more)
+Cohesion: 0.07
+Nodes (27): The character in the Rift (2026-10-17), RunBuild, Banished, BanishesLeft, Candidate, CanReroll, ChainReaction, ClassSkills (+19 more)
 
 ### Community 64 - "RiftDifficulty"
-Cohesion: 0.09
-Nodes (22): RiftDifficulty, Cap, Context, Damage, Experience, FearBonus, Fears, Gold (+14 more)
+Cohesion: 0.07
+Nodes (25): The flow, M4 — Rift tiers and Fear modifiers, RiftDifficulty, Cap, Context, Damage, Experience, FearBonus (+17 more)
 
 ### Community 65 - "SkillTreeNode"
-Cohesion: 0.05
-Nodes (38): Node tooltips at Escaldón (2026-11-02) **[IMPLEMENTED]**, PassiveDefinition, Apply, Describe, Id, MaxRank, Name, Requires (+30 more)
+Cohesion: 0.10
+Nodes (20): AuraParams, SkillTreeNode, AlsoFrom, Apply, Branch, Depth, Describe, Exclusive (+12 more)
 
 ### Community 66 - "K"
 Cohesion: 0.07
-Nodes (30): Baseline (I0, 2026-10-24, this container), Frame budget pass (2026-10-24): the 2D checklist, I0: probes and the bench (no gameplay change), I2: idle monsters skip `MoveAndSlide` (C1a), I4: a full GC behind the loading screen (C8) — **rejected**, tools kept, I6: `player_pos` as a global shader uniform (C11), Method, I0. Tooling: Perf probes, PerfBench, perf_bench.sh, baseline (no gameplay change) (+22 more)
+Nodes (30): Baseline (I0, 2026-10-24, this container), Frame budget pass (2026-10-24): the 2D checklist, I0: probes and the bench (no gameplay change), I1: allocation-free `Stat.ComputeFormula` (C5), plus the `IsInGroup` string (C13a), I2: idle monsters skip `MoveAndSlide` (C1a), I4: a full GC behind the loading screen (C8) — **rejected**, tools kept, Method, I0. Tooling: Perf probes, PerfBench, perf_bench.sh, baseline (no gameplay change) (+22 more)
 
 ### Community 67 - "tiles.py"
 Cohesion: 0.10
 Nodes (27): T(), ashen(), bricks(), carpet(), cells(), cobble(), crack(), crypt() (+19 more)
 
 ### Community 68 - "Vector2I"
-Cohesion: 0.13
-Nodes (9): Caverns: cellular-automata maps (2026-10-14, experiment), CaveGenerator, CellKind, Floor, Hazard, Pillar, Void, PackSpot (+1 more)
+Cohesion: 0.09
+Nodes (18): Altered Realities (the dungeons), Caverns: cellular-automata maps (2026-10-14, experiment), Drops and pickups, Monster rarity, Navigation: one flow field, not the NavigationServer, Packs, Reality HUD, Spawning (2026-10-14) (+10 more)
 
-### Community 69 - "CoopUiTestDriver.Body"
-Cohesion: 0.08
-Nodes (18): Co-op **[REDESIGNED 2026-10-16]**, With friends (2026-10-18, D11), JoinRefusal, SessionEnd, CharacterRefused, HostClosed, HostLeftRun, None (+10 more)
+### Community 69 - "CoopPanel"
+Cohesion: 0.04
+Nodes (34): CoopUiTestDriver, LogPath, Tag, CoopPanel, AddressError, AddressKind, AutoCode, AutoHostPort (+26 more)
 
 ### Community 70 - "spritegen.py"
 Cohesion: 0.09
 Nodes (18): contact_sheet(), despeckle(), dominant_downscale(), env_palette(), fit_frames(), palette_from(), projectile_outputs(), remove_background() (+10 more)
 
 ### Community 72 - "SkillTreePanel"
-Cohesion: 0.06
-Nodes (29): GemData, Experience, Id, IsSupport, Level, Socket, Tree, TreePointsFree (+21 more)
-
-### Community 73 - "Action"
-Cohesion: 0.09
-Nodes (14): QuestLogPanel, Blocked, CanWalk, CheckBox2, CompletedOpen, FrameSize, Hideout, Listing (+6 more)
-
-### Community 74 - "GemShopView"
 Cohesion: 0.10
-Nodes (14): Escaldón sells the skills (2026-11-01) **[IMPLEMENTED]**, GemShopView, BuyButton, CharacterSource, DetailTitle, Filter, Offered, OnlyBuyable (+6 more)
+Nodes (16): GemLoot, EscaldonTab, BuySkills, Upgrade, SkillTreePanel, Character, FrameSize, Gems (+8 more)
+
+### Community 73 - "QuestLogPanel"
+Cohesion: 0.04
+Nodes (29): QuestMarker, Active, New, None, Ready, DirectoryRow, Quest, QuestBadge (+21 more)
+
+### Community 74 - "GemData"
+Cohesion: 0.15
+Nodes (13): GemData, Experience, Id, IsSupport, Level, Socket, Tree, TreePointsFree (+5 more)
 
 ### Community 75 - "RunSmokeTest"
-Cohesion: 0.10
-Nodes (18): Fireball and Spark, Mana and cooldowns, Rework of 2026-10-30 **[IMPLEMENTED]**, Support gems parked (2026-10-31) **[IMPLEMENTED]**, SupportDefinition, Apply, Description, Excludes (+10 more)
+Cohesion: 0.20
+Nodes (7): Agent 2, I10. C7: the sun shadow in `Orthogonal` mode (visual change: before/after captures required), I13. C9b: registry users (TargetFrame, RunDirector, RiftMinimap), I14. Wrap-up, I9. C10: the Cataclysm as a ripple over 8 physics frames (owner decision: kills ≤ ~0.15 s later), Pre-flight (do this first; it gates I11), RunSmokeTest
 
 ### Community 76 - "ItemDescriptor"
-Cohesion: 0.05
-Nodes (40): Build order **[PROPOSED]**, Drop pipeline **[DECIDED]**, IDroppable, Descriptor, ItemClass, Amulet, Axe, Belt (+32 more)
+Cohesion: 0.04
+Nodes (50): Affixes, Authoring shape **[DECIDED]**, Name generation **[DECIDED]**, Open questions, Roll procedure **[DECIDED]**, Slot restrictions **[DECIDED]**, The Sigil pool **[PROPOSED]**, The Temper pool **[PROPOSED]** (+42 more)
 
 ### Community 77 - "props.py"
 Cohesion: 0.10
-Nodes (28): arehucaz(), banner(), f(), barrel(), bench(), brazier(), coffer(), crate() (+20 more)
+Nodes (28): chest(), arehucaz(), banner(), f(), barrel(), bench(), brazier(), coffer() (+20 more)
 
 ### Community 78 - "PackedScene"
-Cohesion: 0.11
-Nodes (3): Settings, Persistence and migration, EndgameSmokeTest
+Cohesion: 0.10
+Nodes (3): The six quests, ExperienceFraction, EndgameSmokeTest
 
-### Community 79 - "Action"
-Cohesion: 0.04
-Nodes (29): Main, FeedbackPanel, Extra, Kind, LastUrl, OpenUrl, PauseMenu, Entry (+21 more)
+### Community 79 - "FeedbackPanel"
+Cohesion: 0.23
+Nodes (5): FeedbackPanel, Extra, Kind, LastUrl, OpenUrl
 
 ### Community 80 - "ArtificerPanel"
-Cohesion: 0.07
-Nodes (21): Where the events come from, ItemArt, ArtificerPanel, Current, FrameSize, LastMessage, Player, StationUid (+13 more)
+Cohesion: 0.10
+Nodes (11): ItemArt, QuestRewardRow, JewelIcon, Disc, ShardVendorPanel, Character, Dealer, FrameSize (+3 more)
 
 ### Community 81 - "CurrencyDrop"
-Cohesion: 0.13
-Nodes (6): CurrencyDefinition, CurrencyDrop, Descriptor, DropSpawner, GroundLabelPool, Slot
+Cohesion: 0.11
+Nodes (10): F picks up **[IMPLEMENTED 2026-10-16]**, How this interacts with filters, Pickup has a reach **[DECIDED]**, Pickup is manual for items, automatic for currency **[DECIDED]**, CurrencyDefinition, CurrencyDrop, Descriptor, DropSpawner (+2 more)
 
 ### Community 82 - "GameEvents"
-Cohesion: 0.18
-Nodes (11): Game structure, 4. Why the grind exists in the story, The altar's confirmation (Q6) **[IMPLEMENTED 2026-10-18]**, Annotated tree, Conventions worth knowing, How the code layers depend on each other, How the scenes connect, Mind map (+3 more)
+Cohesion: 0.29
+Nodes (7): Annotated tree, Conventions worth knowing, How the code layers depend on each other, How the scenes connect, Mind map, Project map, Where to look for…
 
 ### Community 84 - "CashOutPanel"
 Cohesion: 0.07
 Nodes (22): CashOutPanel, Armed, Blocks, IntroText, IsOpen, Mode, PanelMode, Leave (+14 more)
 
 ### Community 85 - "IRunLink"
-Cohesion: 0.12
+Cohesion: 0.10
 Nodes (3): IRunLink, ReadyWatcher, Ready
 
 ### Community 86 - "RunHud"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (13): RunHud, BossIndicator, Build, Director, PartyMap, Player, RewardLine1, RewardLine2 (+5 more)
 
 ### Community 87 - "Curses"
-Cohesion: 0.11
-Nodes (15): Knowledge: toolchain, headless runs and their traps, Running the game headless, Toolchain, Curses, Active, Any, canonicalise(), find_godot_mono() (+7 more)
+Cohesion: 0.14
+Nodes (11): The six evolutions (2026-10-30) **[IMPLEMENTED]**, The Witch's curses, Curses, Active, Any, CurseKind, Corruption, Elements (+3 more)
 
 ### Community 88 - "AffixDefinition"
 Cohesion: 0.08
-Nodes (24): AffixDefinition, AffixPoolKind, Sigil, Temper, AffixRoller, RolledAffix, Crafted, Definition (+16 more)
+Nodes (26): AffixDefinition, AffixPoolKind, Sigil, Temper, AffixRoller, RolledAffix, Crafted, Definition (+18 more)
 
 ### Community 89 - "with"
 Cohesion: 0.06
 Nodes (35): concurrency, env, GODOT_VERSION, version, jobs, windows, name, on (+27 more)
 
-### Community 90 - "QuestBook"
-Cohesion: 0.20
-Nodes (3): IRewardSink, PlayerRewardSink, TestSink
+### Community 90 - "Mass deaths ("matar muchos enemigos que explotan")"
+Cohesion: 0.09
+Nodes (18): Benchmark, Budgets, Budgets, Causes (measured with temporary Stopwatch probes, 60 deaths), Co-op Altered Realities and the replication refactor — measured 2026-10-19, Co-op (Survival Rift, 4 players) — measured 2026-10-16, Damage numbers as columns (2026-10-24), How performance work is done here (+10 more)
 
 ### Community 91 - "PartyRules"
-Cohesion: 0.14
+Cohesion: 0.17
 Nodes (8): PartyRules, ReviveOutcome, Respawned, RevivedByAlly, StillDown, LootQuantity, LootRarity, TierLife
 
-### Community 92 - "SkillUser.TryCast"
-Cohesion: 0.10
-Nodes (16): CastFailure, Kind, Resource, CastFailureKind, InsufficientResource, SlotEmpty, StillRecovering, CostEntry (+8 more)
+### Community 92 - "Func"
+Cohesion: 0.14
+Nodes (12): GlobalCastModifier, Priority, PassiveDefinition, Apply, Describe, Id, MaxRank, Name (+4 more)
 
 ### Community 93 - "BossEnemy"
-Cohesion: 0.11
-Nodes (13): BossEnemy, Alive, Arena, Busy, CastProgress, CurrentAttack, DamageScalingExponent, Element (+5 more)
+Cohesion: 0.08
+Nodes (16): BossEnemy, Alive, Arena, Busy, CastProgress, CurrentAttack, DamageScalingExponent, Element (+8 more)
 
 ### Community 94 - "VoxelStage"
 Cohesion: 0.08
-Nodes (14): Art pipeline, Before the sculpted art, Cave walls **[IMPLEMENTED 2026-10-15]**, Liquids **[IMPLEMENTED 2026-10-14]**, Voxels — the HD-2D view **[IMPLEMENTED 2026-10-12]**, I11. C4: one surface and one material per voxel mesh (art pipeline + import), I6. C11: `player_pos` as a global shader uniform (before C3), LiquidStyle (+6 more)
+Nodes (14): Liquids **[IMPLEMENTED 2026-10-14]**, Edit mode **[IMPLEMENTED]**, I6: `player_pos` as a global shader uniform (C11), I11. C4: one surface and one material per voxel mesh (art pipeline + import), I6. C11: `player_pos` as a global shader uniform (before C3), 5. Beyond the list: Godot 4.1 + C# specifics, 6. Ranked candidates, LiquidStyle (+6 more)
 
 ### Community 95 - "Totem"
-Cohesion: 0.08
-Nodes (18): Alternatives considered, Enemies, Open questions, Roster, Shared behaviour — `Enemies/Enemy.cs`, Cause, Fixes (no gameplay change; the results are the same), Balance pass of 2026-11-04 **[IMPLEMENTED]** (+10 more)
-
-### Community 96 - "BossEnemy.Wait"
 Cohesion: 0.10
-Nodes (11): Target frame **[IMPLEMENTED 2026-10-12]**, BoneHerald, Element, PhaseThresholds, EmberColossus, Cadence, PhaseThresholds, Nereth (+3 more)
+Nodes (13): Cause, Fixes (no gameplay change; the results are the same), Balance pass of 2026-11-04 **[IMPLEMENTED]**, CombatQuery, Faction, Enemy, Neutral, Player (+5 more)
 
 ### Community 97 - "DisplayStyle"
 Cohesion: 0.11
 Nodes (14): BuiltInDefaultRules, DisplayStyle, BackgroundColor, Beam, BorderColor, FontSize, Hidden, Sound (+6 more)
 
 ### Community 98 - "Dodge"
-Cohesion: 0.05
-Nodes (32): Layout (1280×720), The skills, Auras, totems and stacks (2026-11-01) **[IMPLEMENTED]**, Oil and detonations, Six skill buttons, and the Space slot, The skill tree editor, Totems, Dodge (+24 more)
+Cohesion: 0.07
+Nodes (19): Auras, totems and stacks (2026-11-01) **[IMPLEMENTED]**, Oil and detonations, Six skill buttons, and the Space slot, The skill tree editor, Dodge, Charges, DashVelocity, DodgedEventHandler (+11 more)
 
-### Community 99 - "CharacterBuild.Of"
-Cohesion: 0.08
-Nodes (13): CoopRealityGuest, LogPath, Reality, Tag, CoopRealityHost, LogPath, Reality, Tag (+5 more)
+### Community 99 - "picture.py"
+Cohesion: 0.18
+Nodes (6): portrait(), backdrop(), lab(), _lonely(), main_colour(), pixels()
 
 ### Community 100 - "launcher.py"
-Cohesion: 0.05
-Nodes (27): Art, ascendant(), assassin(), axe_blade(), barbarian(), ninja(), paladin(), rogue() (+19 more)
+Cohesion: 0.08
+Nodes (15): arcanist(), background(), chance(), ellipse(), glow(), hall(), hero(), Hero (+7 more)
 
 ### Community 101 - "EvolutionDefinition"
-Cohesion: 0.11
-Nodes (12): Pick control, chests and evolutions (2026-11-07), EvolutionCatalog, EvolutionDefinition, Apply, Description, Name, PartnerId, RequiresUnlock (+4 more)
+Cohesion: 0.13
+Nodes (12): M7 — Rift challenges, EvolutionCatalog, EvolutionDefinition, Apply, Description, Name, PartnerId, RequiresUnlock (+4 more)
 
-### Community 102 - "Adding or changing something"
-Cohesion: 0.29
-Nodes (7): Adding or changing something, Decisions of the migration (2026-12-27), Portraits **[IMPLEMENTED 2026-12-27]**, Sculpted sprites, Style contract, What there is, _side()
+### Community 102 - "VoxelActor"
+Cohesion: 0.08
+Nodes (15): Adding or changing something, Art pipeline, Before the sculpted art, Cave walls **[IMPLEMENTED 2026-10-15]**, Decisions of the migration (2026-12-27), Portraits **[IMPLEMENTED 2026-12-27]**, Sculpted sprites, Style contract (+7 more)
 
 ### Community 103 - "RiftProposalPopup"
-Cohesion: 0.06
-Nodes (29): ProposalView, Accepted, Asked, Deadline, Declined, Id, Mine, Pending (+21 more)
+Cohesion: 0.13
+Nodes (12): RiftProposalPopup, Current, InfoText, NoText, SecondsShown, Session, Showing, StatusText (+4 more)
+
+### Community 104 - "LauncherForm"
+Cohesion: 0.09
+Nodes (3): LauncherForm, CreateParams, Program
 
 ### Community 105 - "check_docs.py"
 Cohesion: 0.17
 Nodes (21): check_agents(), check_cited_paths(), check_knowledge_listed(), check_links(), check_rules(), check_skills(), cited_path_exists(), expand_braces() (+13 more)
 
 ### Community 106 - "HideoutEditor"
-Cohesion: 0.08
-Nodes (17): DecorShopPanel, Data, FrameSize, HostName, Player, Title, HideoutEditor, Current (+9 more)
+Cohesion: 0.10
+Nodes (12): Edit permission and the lock, HideoutEditor, Current, Gizmo, Hideout, Mouse, SelectedDecor, SelectedFloor (+4 more)
 
 ### Community 107 - "Dictionary"
-Cohesion: 0.15
-Nodes (5): I3: the voxel actor's mesh from a frame table, resolved on the sprite's signals (C2), VoxelActor, CurrentFrame, CurrentMesh, VoxelLibrary
+Cohesion: 0.17
+Nodes (4): I3: the voxel actor's mesh from a frame table, resolved on the sprite's signals (C2), VoxelLibrary, MonsterPortrait, Type
 
 ### Community 108 - "NetSession.Join"
-Cohesion: 0.05
-Nodes (23): Co-op realities and the refactor (measured 2026-10-19), Join code (`scripts/Net/JoinCode.cs`), Known limitations, Multiplayer (co-op), Next steps, Performance (measured 2026-10-15), Security (direct IP without a VPN, 2026-10-16), Session and lobby (+15 more)
+Cohesion: 0.03
+Nodes (45): Co-op **[REDESIGNED 2026-10-16]**, Co-op realities and the refactor (measured 2026-10-19), Host limits (`scripts/Net/NetGuard.cs` → `NetLimits`, one table), Join code (`scripts/Net/JoinCode.cs`), Known limitations, Multiplayer (co-op), Next steps, Performance (measured 2026-10-15) (+37 more)
 
 ### Community 109 - "HideoutData"
 Cohesion: 0.07
-Nodes (30): Shared hideout, PlayerName, CoopTestDriverArgs, Role, HideoutCoopGuest, LogPath, PlayerName, Tag (+22 more)
-
-### Community 110 - "RunBuild.RollLevelOffers"
-Cohesion: 0.18
-Nodes (7): Offer composition (2026-10-17), KeystoneTier, Great, Lesser, OfferRules, RerollPrice, SkipTip
+Nodes (31): Settings, Persistence and migration, PlayerName, CoopTestDriverArgs, Role, HideoutCoopGuest, LogPath, PlayerName (+23 more)
 
 ### Community 111 - "TreeView"
-Cohesion: 0.12
-Nodes (11): PassiveNode, ClassId, Id, Keystone, Kind, Links, Mods, Name (+3 more)
+Cohesion: 0.16
+Nodes (4): Passive tree (P), Redesign (2026-10-15), TreeView, Scale
 
-### Community 112 - "Odran's Skill gems tab **[IMPLEMENTED 2026-10-18 — moved to Escaldón on 2026-11-01]**"
-Cohesion: 0.25
-Nodes (8): Acceptance and tests (EndgameSmokeTest `GEMSHOP-*`), Code, Findings that shape it, Odran's Skill gems tab **[IMPLEMENTED 2026-10-18 — moved to Escaldón on 2026-11-01]**, Open questions, Small fixes in the same pass, Unlock levels and prices, What you get, and buying twice
+### Community 112 - "SupportDefinition"
+Cohesion: 0.11
+Nodes (17): Acceptance and tests (EndgameSmokeTest `GEMSHOP-*`), Code, Findings that shape it, Layout (1280×720), Odran's Skill gems tab **[IMPLEMENTED 2026-10-18 — moved to Escaldón on 2026-11-01]**, Open questions, Small fixes in the same pass, Unlock levels and prices (+9 more)
 
 ### Community 113 - "sys"
 Cohesion: 0.10
@@ -744,115 +734,115 @@ Nodes (26): anim_keys(), anim_prompt(), approved(), approved_dir(), build_qwen_s
 
 ### Community 114 - "QuestDef"
 Cohesion: 0.04
-Nodes (51): Deviations from the plan, Implementation **[2026-10-18]**, Game structure (PoE-style endgame + persistent characters), Knowledge: game structure and repo layout, Repo layout, QuestBook, AttentionCount, Clock (+43 more)
+Nodes (47): QuestBook, AttentionCount, Clock, QuestCatalog, IRewardSink, QuestContext, Character, Jewels (+39 more)
 
 ### Community 115 - "VoxelDebris"
-Cohesion: 0.09
-Nodes (21): HD-2D with flat figures — sprites in the voxel world **[DECIDED 2026-10-29]**, Benchmark, Budgets, Causes (measured with temporary Stopwatch probes, 60 deaths), Damage numbers as columns (2026-10-24), Fixes, first pass (none change gameplay), Mass deaths ("matar muchos enemigos que explotan"), Proposals (+13 more)
+Cohesion: 0.16
+Nodes (10): HD-2D with flat figures — sprites in the voxel world **[DECIDED 2026-10-29]**, Fixes, first pass (none change gameplay), What explodes on death, DeathBurst, DeathBurstPreset, DeathBurstStyle, None, Pixels (+2 more)
+
+### Community 116 - "ArpgGame.Core"
+Cohesion: 0.08
+Nodes (4): ArpgGame.Quests, ArpgGame.Characters, ArpgGame.Core, QuestEvents
 
 ### Community 117 - "QuestToast"
-Cohesion: 0.11
-Nodes (13): Known limits, QuestToast, Anchor, CardLine, Covered, Entry, Kind, Done (+5 more)
+Cohesion: 0.07
+Nodes (21): Bug: the playground loaded dead (fixed 2026-11-01), Known limits, CharacterPanels, Player, Quests, Sheet, Skills, Tree (+13 more)
 
 ### Community 118 - "Updater.cs"
 Cohesion: 0.10
-Nodes (10): ArpgGameLauncher, LegacySave, AssetDto, Name, Url, ReleaseDto, Assets, Draft (+2 more)
+Nodes (9): ArpgGameLauncher, AssetDto, Name, Url, ReleaseDto, Assets, Draft, Prerelease (+1 more)
 
 ### Community 120 - "ClassDefinition"
-Cohesion: 0.09
-Nodes (22): ClassDefinition, Ascendancies, BonusDodgeCharges, BonusLife, BonusMana, Description, Dexterity, Id (+14 more)
+Cohesion: 0.07
+Nodes (30): AscendancyDef, AscendancyDefinition, ClassId, Id, Name, Sprite, Tagline, ClassCatalog (+22 more)
 
 ### Community 121 - "DamageNumber"
 Cohesion: 0.14
 Nodes (11): DamageNumber, Amount, Big, Icon, Kind, Medium, Merged, Tags (+3 more)
 
 ### Community 122 - "PassiveTree"
-Cohesion: 0.13
-Nodes (11): AscendancyCatalog, AscendancyNode, Description, Id, Mods, Name, Notable, PassiveMod (+3 more)
+Cohesion: 0.18
+Nodes (8): AscendancyCatalog, AscendancyNode, Description, Id, Mods, Name, Notable, PassiveMod
 
 ### Community 123 - "MonsterScaling"
-Cohesion: 0.14
-Nodes (3): MonsterScaling, DefenceSourceObject, MonsterCard
+Cohesion: 0.13
+Nodes (5): What it is, Knowledge: scripts, test scenes and tools, MonsterScaling, DefenceSourceObject, MonsterCard
 
-### Community 124 - "ActorStats.Get"
-Cohesion: 0.06
-Nodes (37): Damage numbers **[IMPLEMENTED 2026-10-24]**, Adding a damage type **[DECIDED — third pass]**, Base values move to a `StatBlock` resource, The registry **[DECIDED]**, DamageMitigation, AffixTierOverride, BaseItemStatEntry, ActorStats (+29 more)
+### Community 124 - "Health.TakeDamage"
+Cohesion: 0.16
+Nodes (6): Damage numbers **[IMPLEMENTED 2026-10-24]**, Elemental: resistances, Mitigation **[DECIDED]**, Physical: Armour, DamageMitigation, StatsSmokeTest
 
 ### Community 125 - "DamageType"
-Cohesion: 0.11
-Nodes (13): Implementation, BossBullet, Frames, DamageType, Cold, Fire, Holy, Lightning (+5 more)
+Cohesion: 0.14
+Nodes (13): Implementation, Target frame **[IMPLEMENTED 2026-10-12]**, Adding a damage type **[DECIDED — third pass]**, BossBullet, Frames, DamageType, Cold, Fire (+5 more)
 
 ### Community 126 - "DamageNumberLayer"
 Cohesion: 0.14
 Nodes (9): DamageNumberLayer, Column, ColumnCount, Created, IdleCount, LiveCount, MergedHits, Reused (+1 more)
 
 ### Community 127 - "List"
-Cohesion: 0.11
-Nodes (4): RiftBench, MapOverlay, AllyMarker, PartyMarkers
+Cohesion: 0.10
+Nodes (6): MapOverlay, AllyMarker, PartyMarkers, RiftMinimap, HudEditing, Party
+
+### Community 128 - "Sfx"
+Cohesion: 0.07
+Nodes (22): Game structure, The altar's confirmation (Q6) **[IMPLEMENTED 2026-10-18]**, Game structure (PoE-style endgame + persistent characters), Knowledge: game structure and repo layout, Repo layout, Architecture in five ideas, ARPG Game, Co-op on one machine (+14 more)
 
 ### Community 129 - "Bosses"
-Cohesion: 0.20
-Nodes (9): Bosses, Bosses inside realities, Nereth, the Drowned Reflection — boss of the Drowned Mirror, Off-screen indicator **[IMPLEMENTED 2026-11-10]**, Open questions, The Bone Herald — mid boss (3:00), The Ember Colossus — final boss (7:00), The rules every boss follows (+1 more)
+Cohesion: 0.14
+Nodes (11): Bosses, Bosses inside realities, Nereth, the Drowned Reflection — boss of the Drowned Mirror, Off-screen indicator **[IMPLEMENTED 2026-11-10]**, Open questions, The Bone Herald — mid boss (3:00), The Ember Colossus — final boss (7:00), The rules every boss follows (+3 more)
 
 ### Community 130 - "Node"
-Cohesion: 0.10
-Nodes (6): ConsecratedGround, CameraShake, SeedFireball, SeedStatBlocks, GameCursor, HdView
+Cohesion: 0.08
+Nodes (9): Nothing is saved, Deviations from the plan, Implementation **[2026-10-18]**, Main, QuestService, LastClaim, SeedFireball, SeedStatBlocks (+1 more)
 
 ### Community 131 - "LauncherView"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (17): LauncherView, CanPlay, ChangeVisible, Detail, HoverChange, HoverClose, HoverFolder, HoverMinimize (+9 more)
 
 ### Community 132 - "pil"
-Cohesion: 0.13
-Nodes (10): main(), op(), im(), chest(), colossus(), job(), job(), skeleton() (+2 more)
+Cohesion: 0.10
+Nodes (12): main(), op(), im(), chest(), colossus(), job(), job(), skeleton() (+4 more)
 
 ### Community 133 - "RiftSpec"
 Cohesion: 0.05
-Nodes (39): Decisions 2026-10-18, Edit permission (D10), Invite friends (hideout pause menu), Party session (2026-10-18, phase A), Proposals, Protocol 5, State, RiftProposal (+31 more)
+Nodes (38): Decisions 2026-10-18, Edit permission (D10), Invite friends (hideout pause menu), Party session (2026-10-18, phase A), Proposals, Protocol 5, State, RiftProposal (+30 more)
 
 ### Community 135 - "Updater"
-Cohesion: 0.12
-Nodes (12): Program, Build, Version, ZipUrl, Updater, ApiUrl, BaseUrl, GameDir (+4 more)
+Cohesion: 0.14
+Nodes (11): Build, Version, ZipUrl, Updater, ApiUrl, BaseUrl, GameDir, GameExePath (+3 more)
 
 ### Community 136 - "DpsTracker"
 Cohesion: 0.09
 Nodes (22): A. Damage matrix (headless tool, minutes) — `scenes/tools/BalanceMatrix.tscn`, B. Interactions (same tool, `--mode=pairs`), C. Real realities (autoplay bot, hours), D. Regression guard — `scenes/tests/BalanceGuardTest.tscn` (CI, < 2 min), First run (2026-11-05), Open questions for the owner, Order of work, Skill balance testing (2026-11-04) **[LAYER A IMPLEMENTED]** (+14 more)
 
 ### Community 137 - "Quests and the quest log"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (21): A jewel for the Mirror (`mirror_jewel`), A modifier of your choosing (`forge_forge`), Acceptance criteria, Alternatives considered, Breaking it down (`forge_disenchant`), Choose an ascendancy (`ascend`), Concepts, Copy (+13 more)
 
-### Community 138 - "Inventory"
-Cohesion: 0.15
-Nodes (6): Equipment, Inventory, Placements, InventorySorter, ItemShape, InventorySmokeTest
-
 ### Community 139 - "TargetFrame"
-Cohesion: 0.11
-Nodes (11): 0. TL;DR, 1. Method and caveats, 3. Experiments (measured), 4. The owner's list, item by item, 6. Ranked candidates, 7. What is already good (leave alone), 8. Sources, Performance research: the owner's 2D checklist against ARPG Game (research phase) (+3 more)
-
-### Community 140 - "ItemTooltipControl"
-Cohesion: 0.19
-Nodes (3): ItemTooltipText, ItemTooltipControl, DetailHeld
+Cohesion: 0.12
+Nodes (5): Stroke, LayoutPreview, TargetFrame, Target, View
 
 ### Community 141 - "SkillTags"
-Cohesion: 0.05
-Nodes (38): SkillTags, Area, Attack, Aura, Channelled, Cold, Curse, Duration (+30 more)
+Cohesion: 0.07
+Nodes (30): SkillTags, Area, Attack, Aura, Channelled, Cold, Curse, Duration (+22 more)
 
 ### Community 142 - "PlayerHudBar"
-Cohesion: 0.20
+Cohesion: 0.24
 Nodes (3): PlayerHudBar, NumbersShowing, ShowMana
 
 ### Community 143 - "Items, Loot & Drops (first pass)"
-Cohesion: 0.07
-Nodes (30): Affix tiers and item level **[DECIDED]**, Affixes: Temper and Sigil **[DECIDED]**, Authoring: curve, not 7 hand-written rows, Base items **[DECIDED]**, Bonuses — one multiplier on every tier, Crafting orbs — same cascade, Currency **[DECIDED]**, Drop tables (cascade) **[IMPLEMENTED 2026-10-14]** (+22 more)
+Cohesion: 0.09
+Nodes (22): Affix tiers and item level **[DECIDED]**, Affixes: Temper and Sigil **[DECIDED]**, Authoring: curve, not 7 hand-written rows, Base items **[DECIDED]**, Currency **[DECIDED]**, Equipment slots **[DECIDED]**, Filters control display, never behaviour **[DECIDED]**, Flasks and refill orbs **[IMPLEMENTED 2026-10-12]** (+14 more)
 
 ### Community 144 - "checks.yml"
 Cohesion: 0.10
 Nodes (20): runs-on, steps, timeout-minutes, jobs, checks, name, on, pull_request (+12 more)
 
 ### Community 146 - "RiftEntryPanel"
-Cohesion: 0.14
-Nodes (8): RiftEntryPanel, Enter, Fears, FrameSize, Spec, Tier, Title, Unlocked
+Cohesion: 0.20
+Nodes (7): RiftEntryPanel, Enter, Fears, FrameSize, Tier, Title, Unlocked
 
 ### Community 147 - "LootFeedView"
 Cohesion: 0.15
@@ -863,40 +853,40 @@ Cohesion: 0.13
 Nodes (15): ReviveStop, Cast, Dodged, Left, Moved, None, RateLimited, Released (+7 more)
 
 ### Community 149 - "Run progression (level-ups, skills, supports, passives, keystones)"
-Cohesion: 0.12
-Nodes (15): Ailments, Alternatives considered, Energy Shield (2026-10-17), Implementation notes, Keystone cadence: lesser and great (2026-10-17), Keystones (great and lesser — see "Keystone cadence"), Open questions, Power-ups (passives, 32) (+7 more)
-
-### Community 150 - "Pickup"
 Cohesion: 0.06
-Nodes (17): Architecture, Engine notes (Godot 4.1.1), Replication, RealityHost, Reality, RevivesHeld, SkipFarDormant, World (+9 more)
+Nodes (31): Level-ups (2026-10-17), Ailments, Alternatives considered, Energy Shield (2026-10-17), Implementation notes, Keystone cadence: lesser and great (2026-10-17), Keystones (great and lesser — see "Keystone cadence"), Offer composition (2026-10-17) (+23 more)
 
-### Community 151 - "AscendancyPanel"
-Cohesion: 0.20
-Nodes (5): AscendancyPanel, PendingChoice, Player, StationUid, Title
+### Community 150 - "HitProfile"
+Cohesion: 0.23
+Nodes (4): Results, second pass (60 Slimes, headless, median of 3 runs, ms), Second pass: the four proposals (approved by the owner 2026-10-15), HitProfile, ExploderEnemy
+
+### Community 151 - "Sfx.Play"
+Cohesion: 0.05
+Nodes (30): Where the events come from, ArtificerPanel, Current, FrameSize, LastMessage, Player, StationUid, Tab (+22 more)
 
 ### Community 152 - "art-bench/sculpt.py"
 Cohesion: 0.14
 Nodes (13): box(), cap(), cone(), f(), cracks(), ell(), render(), rock() (+5 more)
 
 ### Community 153 - "DamageHit"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (5): DamageHit, DamageNumberKind, Incoming, Own, Tick
 
 ### Community 155 - "EquipmentItem"
-Cohesion: 0.06
-Nodes (24): Pending items (reward overflow) **[IMPLEMENTED 2026-10-17]**, RewardClaim, EquipmentItem, Base, Descriptor, HasGroundLabel, Rarity, RolledAffixes (+16 more)
+Cohesion: 0.07
+Nodes (21): Pending items (reward overflow) **[IMPLEMENTED 2026-10-17]**, Equipment, EquipmentItem, Base, Descriptor, HasGroundLabel, Rarity, RolledAffixes (+13 more)
 
 ### Community 157 - "LootFeedView"
-Cohesion: 0.08
-Nodes (16): Loot feed, IPickupHandler, PickupKind, Chest, Currency, Experience, Gem, Gold (+8 more)
+Cohesion: 0.06
+Nodes (26): Loot feed, How the Rift works today (the context each milestone builds on), M0 — Foundations, M3 — Shrines in the arena, M6 — Climax and endless milestones, M8 — A second arena, Measuring (fill in during M0 and update after each milestone), Open questions (collected from the milestones) (+18 more)
 
 ### Community 158 - "HideoutTown"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (18): Test plan (headless), FloorStyle, Atlas, Id, Name, PackPrice, Swatch, Tileset (+10 more)
 
 ### Community 159 - "ChallengeDef"
-Cohesion: 0.16
-Nodes (11): ChallengeDef, Count, Currency, Description, Event, Id, Match, RewardText (+3 more)
+Cohesion: 0.10
+Nodes (15): As built (2026-11-07), Unlocks, All, ChallengeDef, Count, Currency, Description, Event (+7 more)
 
 ### Community 160 - "LauncherForm.LauncherForm"
 Cohesion: 0.18
@@ -911,8 +901,8 @@ Cohesion: 0.12
 Nodes (17): Accessibility: what exists (checked 2026-12-24), Audio, Character panels (K / P), Characters, Controls (2026-10-12, four skill keys since 2026-10-29), Cursor **[IMPLEMENTED 2026-10-16]**, Flow, Hideout (+9 more)
 
 ### Community 164 - "HudMovable"
-Cohesion: 0.18
-Nodes (6): HUD layout editor **[IMPLEMENTED 2026-10-12]**, HudMovable, AvoidShift, Default, IsSettled, Scale
+Cohesion: 0.12
+Nodes (9): HUD layout editor **[IMPLEMENTED 2026-10-12]**, HudLayout, Offsets, Scales, HudMovable, AvoidShift, Default, IsSettled (+1 more)
 
 ### Community 165 - "labels.yml"
 Cohesion: 0.11
@@ -922,45 +912,41 @@ Nodes (17): GH_REPO, GH_TOKEN, jobs, labels, runs-on, steps, name, on (+9 more)
 Cohesion: 0.33
 Nodes (6): RewardKind, Currency, Gem, Gold, Jewel, Shard
 
-### Community 168 - "run_headless.sh"
-Cohesion: 0.32
-Nodes (5): flaky_stats.sh script, run_all_tests.sh script, canonicalise(), find_godot(), run_headless.sh script
+### Community 168 - "Toolchain"
+Cohesion: 0.16
+Nodes (11): Knowledge: toolchain, headless runs and their traps, Running the game headless, Toolchain, flaky_stats.sh script, run_all_tests.sh script, canonicalise(), find_godot_mono(), run_editor.sh script (+3 more)
 
-### Community 169 - "CoopClient"
-Cohesion: 0.04
-Nodes (33): CoopClient, Choosing, Corrections, Enemies, EnemyCount, HaveOffset, HeardFromHost, HostNow (+25 more)
+### Community 169 - "RiftClient"
+Cohesion: 0.08
+Nodes (21): Architecture, Engine notes (Godot 4.1.1), ICoopWorld, AllDown, Ended, PartySize, Players, RealityClient (+13 more)
 
 ### Community 170 - "SkillBar"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (7): Skills, SkillBar, Views, SkillSlotView, Active, Cooldown, Skill
 
-### Community 171 - "ClassResource"
-Cohesion: 0.16
-Nodes (8): ClassResource, BonusMax, Color, Kind, Label, Max, RageGrantsAttackSpeed, Value
-
-### Community 172 - "AffixSmokeTest"
-Cohesion: 0.20
-Nodes (4): AffixLibrary, AffixSmokeTest, InventoryCapture, FpsOverlay
+### Community 171 - "CharacterBuild"
+Cohesion: 0.04
+Nodes (36): Classes and ascendancies, Decisions, Naming the base classes, Open questions, Persistent character, Structure, The base classes, CharacterBuild (+28 more)
 
 ### Community 173 - "FearDefinition"
 Cohesion: 0.20
 Nodes (10): FearDefinition, Description, Id, Life, Name, NoLifeOrbs, Spawn, Speed (+2 more)
 
-### Community 174 - "Shrine"
-Cohesion: 0.20
-Nodes (7): Shrine, Used, ShrineKind, Challenge, Charge, Greed, Magnet
+### Community 174 - "ProposalView"
+Cohesion: 0.17
+Nodes (12): ProposalView, Accepted, Asked, Deadline, Declined, Id, Mine, Pending (+4 more)
 
-### Community 175 - "Pickup.Spawn"
-Cohesion: 0.22
+### Community 175 - "LootQueue"
+Cohesion: 0.33
 Nodes (3): Experience and pickups, LootQueue, Count
 
 ### Community 176 - "generate"
 Cohesion: 0.16
 Nodes (9): build_graph(), cmd_projectile(), cmd_tile(), Comfy, env_job(), env_reference(), generate(), load_env() (+1 more)
 
-### Community 177 - "CaveStyle"
-Cohesion: 0.12
-Nodes (17): CaveLiquid, Lagoons, Pools, Rivers, CaveStyle, ArenaRadius, Bends, Branches (+9 more)
+### Community 177 - "CraftAction"
+Cohesion: 0.18
+Nodes (11): CraftAction, Ascend, Ash, Crown, Flux, Graft, Kindle, None (+3 more)
 
 ### Community 178 - "FeedbackKind"
 Cohesion: 0.20
@@ -975,32 +961,32 @@ Cohesion: 0.16
 Nodes (9): Flask, Active, Full, Partial, Usable, Flasks, AllFull, DrankEventHandler (+1 more)
 
 ### Community 181 - "HideoutParty"
-Cohesion: 0.09
-Nodes (16): LobbyMember, Character, ClassName, Level, Name, PeerId, ViewHeight, ViewSize (+8 more)
+Cohesion: 0.17
+Nodes (5): HideoutParty, Hideout, LastError, Popup, Puppets
 
 ### Community 182 - "bug_report.yml"
 Cohesion: 0.13
 Nodes (14): description, label, placeholder, render, body, attributes, id, type (+6 more)
 
-### Community 183 - "CraftingCurrency"
-Cohesion: 0.05
-Nodes (31): CraftAction, Ascend, Ash, Crown, Flux, Graft, Kindle, None (+23 more)
+### Community 183 - "DropSource"
+Cohesion: 0.14
+Nodes (11): DropSource, Boss, MagicMonster, NormalMonster, RareMonster, RiftBoss, RiftElite, RiftReward (+3 more)
 
 ### Community 184 - "HitTag"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (13): AilmentHit, Chill, Freeze, Ignite, None, Shock, HitTag, Chill (+5 more)
 
-### Community 185 - "JewelStat"
-Cohesion: 0.13
-Nodes (14): JewelStat, BossGold, BossItems, BossRarity, Density, Experience, Gold, Orbs (+6 more)
+### Community 185 - "PassiveTree"
+Cohesion: 0.29
+Nodes (3): PassiveTree, Cluster, Nodes
 
-### Community 186 - "TutorialGuide"
-Cohesion: 0.21
-Nodes (6): TutorialGuide, Player, Step, StepCount, StepIndex, StepTitle
+### Community 186 - "CanvasLayer"
+Cohesion: 0.09
+Nodes (15): ScreenFlash, FpsOverlay, ReviveControl, Local, PromptText, StartsSent, StopsSent, Target (+7 more)
 
 ### Community 187 - "What it is"
-Cohesion: 0.14
-Nodes (13): 1. The name, 2. Tone: "Postal con herida" (postcard with a wound), 3. The premise, 5. The protagonist, the goddesses, the races and the classes, 6. The town characters and the bosses, 7. How the story is told, 8. Renames, Alternatives considered and rejected (+5 more)
+Cohesion: 0.13
+Nodes (14): 1. The name, 2. Tone: "Postal con herida" (postcard with a wound), 3. The premise, 4. Why the grind exists in the story, 5. The protagonist, the goddesses, the races and the classes, 6. The town characters and the bosses, 7. How the story is told, 8. Renames (+6 more)
 
 ### Community 188 - "feature_request.yml"
 Cohesion: 0.14
@@ -1018,33 +1004,33 @@ Nodes (8): _draw_front(), _draw_side(), arm(), leg(), guide_strip(), _limb(), _s
 Cohesion: 0.29
 Nodes (7): Hideout HUD after the owner's second pass (2026-10-29), HUD: the mirror, HUD: top-right corner, Open questions, Sizes after the owner's third pass (2026-10-30), Title screen, UI from the owner's sketch **[IMPLEMENTED 2026-10-29]**
 
-### Community 193 - "Architecture in five ideas"
-Cohesion: 0.15
-Nodes (13): Architecture in five ideas, ARPG Game, Co-op on one machine, Contents, Controls, Documentation, First run, Getting started (+5 more)
+### Community 193 - "Nereth"
+Cohesion: 0.28
+Nodes (4): Nereth, Cadence, Element, PhaseThresholds
 
-### Community 194 - "Scenes.Go"
-Cohesion: 0.18
-Nodes (6): Scenes, SessionPhase, Hideout, Lobby, Returning, Run
+### Community 194 - "RealityModifier"
+Cohesion: 0.25
+Nodes (8): Arehucaz, the shard dealer (2026-10-14), Mirror Shards (the keys), Shard modifiers ("Empower"), RealityModifier, Id, Quantity, Rarity, Text
 
 ### Community 196 - "Cash-out offer and the infinite Rift **[IMPLEMENTED 2026-10-18]**"
-Cohesion: 0.20
-Nodes (9): Cash-out offer and the infinite Rift **[IMPLEMENTED 2026-10-18]**, Co-op, In a party (2026-10-18), Owner decisions (2026-10-17), Reward tiers, The flow, The panel, M4 — Rift tiers and Fear modifiers (+1 more)
+Cohesion: 0.22
+Nodes (8): Acceptance and tests (RunSmokeTest / RiftProgressionTest `CASHOUT-*`), Cash-out offer and the infinite Rift **[IMPLEMENTED 2026-10-18]**, Co-op, In a party (2026-10-18), Owner decisions (2026-10-17), Reward tiers, The panel, The reward on the HUD (endless phase)
 
 ### Community 197 - "AreaBurst"
-Cohesion: 0.29
-Nodes (4): AreaBurst, HasLiveLeader, IsHostileTelegraph, TimeToImpact
+Cohesion: 0.21
+Nodes (6): Replication, AreaBurst, HasLiveLeader, IsHostileTelegraph, TimeToImpact, RealityProtocol
 
 ### Community 198 - "aseprite_io.py"
-Cohesion: 0.12
-Nodes (14): glb(), accessor(), view(), quads(), _surface(), voxelize(), _wind(), _cel() (+6 more)
+Cohesion: 0.35
+Nodes (7): _cel(), _chunk(), _layer(), _palette(), _string(), _tags(), write()
 
 ### Community 199 - "Crafting, merchant and disenchanting"
 Cohesion: 0.15
 Nodes (12): Crafting, merchant and disenchanting, Dust and disenchanting **[IMPLEMENTED]**, Forging **[IMPLEMENTED]**, Merchant **[IMPLEMENTED]**, Open questions, Orbs **[IMPLEMENTED]**, Seals **[IMPLEMENTED 2026-10-13]**, Shared between characters **[DECIDED 2026-10-13]** (+4 more)
 
 ### Community 200 - "The hideout town"
-Cohesion: 0.15
-Nodes (12): Edit mode **[IMPLEMENTED]**, Escaldón (2026-10-30), Finding your way, Open questions, Props and stations, Saving, Shop **[IMPLEMENTED]**, The hideout town (+4 more)
+Cohesion: 0.29
+Nodes (7): Escaldón (2026-10-30), Open questions, Props and stations, Saving, Shop **[IMPLEMENTED]**, The hideout town, The town as designed
 
 ### Community 202 - "OffscreenIndicator"
 Cohesion: 0.24
@@ -1054,41 +1040,41 @@ Nodes (5): OffscreenIndicator, BadgeAt, Pointing, ScreenPoint, Showing
 Cohesion: 0.15
 Nodes (10): ChargerEnemy, IsCharging, IsWindingUp, LaneDirection, State, Charge, Recover, Walk (+2 more)
 
-### Community 207 - "README.md"
-Cohesion: 0.13
-Nodes (6): Alternatives considered, Dodge, Implementation, Open questions, What it is, Why
+### Community 205 - "KeystoneDefinition"
+Cohesion: 0.25
+Nodes (8): KeystoneDefinition, Apply, Description, Id, InRift, Name, RequiresUnlock, Tier
 
 ### Community 208 - "Endgame: Mirror Shards and Altered Realities"
-Cohesion: 0.11
-Nodes (19): Alternatives considered, Arehucaz, the shard dealer (2026-10-14), Co-op realities (2026-10-19), Decisions (owner: "go with your recommendations"), Endgame: Mirror Shards and Altered Realities, Milestones (all six done), Mirror Shards (the keys), Monster scaling (2026-10-15) (+11 more)
+Cohesion: 0.18
+Nodes (11): Alternatives considered, Co-op realities (2026-10-19), Decisions (owner: "go with your recommendations"), Endgame: Mirror Shards and Altered Realities, Milestones (all six done), Monster scaling (2026-10-15), Open questions, The loop (+3 more)
 
-### Community 209 - "CharacterBuild.Of"
-Cohesion: 0.05
-Nodes (25): Orb tooltips **[IMPLEMENTED 2026-10-18]**, Bug: the playground loaded dead (fixed 2026-11-01), Character, CharacterPanel, FrameSize, Player, S, Title (+17 more)
+### Community 209 - "PassiveTreePanel"
+Cohesion: 0.19
+Nodes (5): PassiveTreePanel, Character, FrameSize, Player, Title
 
-### Community 210 - "Unlocks"
-Cohesion: 0.25
-Nodes (4): As built (2026-11-07), Unlocks, All, CoopRiftLoopTest
+### Community 210 - "Dodge"
+Cohesion: 0.29
+Nodes (6): Alternatives considered, Dodge, Implementation, Open questions, What it is, Why
 
 ### Community 211 - "batch.sh"
 Cohesion: 0.27
 Nodes (10): clean(), DOTNET_CLI_TELEMETRY_OPTOUT, DOTNET_ROOT, GODOT_BIN, PATH, pb(), batch.sh script, waitfor() (+2 more)
 
 ### Community 212 - "Performance plan: the 2D checklist, C1–C11 (PLAN phase)"
-Cohesion: 0.08
-Nodes (20): Co-op Altered Realities and the replication refactor — measured 2026-10-19, How performance work is done here, Performance, Drafts, I0 (tooling), perf impl phase A — running notes, 0. Ground rules for both agents, 3. Visual comparison protocol (C3, C4, C7, C11, crowd) (+12 more)
+Cohesion: 0.13
+Nodes (13): 0. Ground rules for both agents, 3. Visual comparison protocol (C3, C4, C7, C11, crowd), 4. Expected total (baseline → target at the end of I13), 5. Docs to update, 6. Risks at a glance, I7. C3a: chunk the floor, liquid-bed, wall and liquid-surface MultiMeshes, I8. C3b: chunk the cave rock mesh, Measurement discipline (+5 more)
 
 ### Community 213 - "CoopSmokeTest"
-Cohesion: 0.13
-Nodes (12): Online co-op, Toolchain, Allies on the maps (2026-10-23), Co-op realities (2026-10-19, phase B), Deaths and revives (2026-10-24), Level-ups (2026-10-17), Party rules (`scripts/Net/PartyRules.cs`, one table, proposals), Knowledge: scripts, test scenes and tools (+4 more)
+Cohesion: 0.11
+Nodes (16): Online co-op, Toolchain, Co-op: whose town **[IMPLEMENTED 2026-10-18]**, Allies on the maps (2026-10-23), Co-op realities (2026-10-19, phase B), Deaths and revives (2026-10-24), Party rules (`scripts/Net/PartyRules.cs`, one table, proposals), Running, testing and tooling (+8 more)
 
-### Community 214 - "Profile.FromSave"
-Cohesion: 0.36
-Nodes (3): ItemFactory, Affixes, Bases
+### Community 214 - "AffixLibrary"
+Cohesion: 0.18
+Nodes (5): AffixLibrary, EquipmentDropSpawner, Affixes, InventoryCapture, SeedItems
 
-### Community 215 - "Stroke"
-Cohesion: 0.36
-Nodes (3): BrushMenuOption, Selected, Stroke
+### Community 215 - "The playground (2026-11-01) **[IMPLEMENTED]**"
+Cohesion: 0.29
+Nodes (5): DPS meter (2026-11-01), Keyboard focus (2026-11-02), Monsters that hold (2026-11-02), The enemy picker (2026-11-02), The playground (2026-11-01) **[IMPLEMENTED]**
 
 ### Community 216 - "RealityTheme"
 Cohesion: 0.15
@@ -1098,17 +1084,13 @@ Nodes (10): RealityTheme, Affinity, Ambient, Boss, BossLifeMultiplier, Id, Music
 Cohesion: 0.18
 Nodes (10): Alternatives considered, Fifth pass: sprint **[IMPLEMENTED 2026-10-12]**, Fourth pass: dodge and the Space key **[DECIDED — implemented]**, Implementation notes / version caveat, Movement, Open questions, What it is, Which input triggers path-follow **[DECIDED — changed by the third combat pass]** (+2 more)
 
-### Community 219 - "Rules for every milestone"
+### Community 220 - "Enemies"
 Cohesion: 0.33
-Nodes (3): M2 — Rift chests, Rules for every milestone, ChestRules
+Nodes (5): Alternatives considered, Enemies, Open questions, Roster, Shared behaviour — `Enemies/Enemy.cs`
 
-### Community 220 - "View"
-Cohesion: 0.29
-Nodes (7): View, Choose, Connecting, Failed, Lobby, NoCharacter, Unavailable
-
-### Community 221 - "Classes and ascendancies"
-Cohesion: 0.11
-Nodes (17): Classes and ascendancies, Decisions, Naming the base classes, Open questions, Passive tree (P), Persistent character, Redesign (2026-10-15), Structure (+9 more)
+### Community 221 - "Zero-visual-change items (agent 1)"
+Cohesion: 0.33
+Nodes (6): I1. C5: allocation-free `Stat.ComputeFormula` (+ optional C13a), I2. C1a: skip `MoveAndSlide` at zero velocity, I3. C2: VoxelActor mesh cache, no string building, I4. C8: `GC.Collect()` behind the loading screen, I5. C6: Enemy drives its Health, Ailments and ActorStats ticks, Zero-visual-change items (agent 1)
 
 ### Community 222 - "Features"
 Cohesion: 0.20
@@ -1118,13 +1100,9 @@ Nodes (9): Features, RiftChallenges, RiftChests, RiftEvolutions, RiftOnslaught, 
 Cohesion: 0.21
 Nodes (4): Arena, Bounds, Center, LayoutBuilder
 
-### Community 224 - "HudAvoid"
-Cohesion: 0.33
-Nodes (5): HUD and side panels **[IMPLEMENTED 2026-10-13]**, HudAvoid, Hide, Slide, Stay
-
-### Community 225 - "JewelNode"
-Cohesion: 0.12
-Nodes (14): Mirror jewels (2026-10-14), JewelTreeView, JewelNode, Branch, Effects, Id, Kind, Links (+6 more)
+### Community 225 - "BoneHerald"
+Cohesion: 0.40
+Nodes (3): BoneHerald, Element, PhaseThresholds
 
 ### Community 226 - "Art research: how to make all the art match the new Arcanist"
 Cohesion: 0.20
@@ -1139,28 +1117,32 @@ Cohesion: 0.22
 Nodes (9): 1. Vampire Survivors (the genre's template), 2. Megabonk (3D, built around exploration), 3. Hell Clock (ARPG-roguelite with a clock), 4. What players complain about, and what they ask for, 5. Our Rift next to them, 6. Proposals, ranked, Open questions, Sources (+1 more)
 
 ### Community 229 - "The introduction: The Threshold **[IMPLEMENTED 2026-10-12]**"
-Cohesion: 0.33
-Nodes (5): Alternatives considered, Open questions, The introduction: The Threshold **[IMPLEMENTED 2026-10-12]**, What it is, Why
+Cohesion: 0.22
+Nodes (7): Alternatives considered, Open questions, The introduction: The Threshold **[IMPLEMENTED 2026-10-12]**, What it is, Why, With friends (2026-10-18, D11), CoopUiSmokeTest
 
 ### Community 230 - "Knowledge: product (users, goals and priorities)"
 Cohesion: 0.22
 Nodes (8): Decisions, Goals, How a request is judged here, Knowledge: product (users, goals and priorities), Not a priority, Purpose, The experience and its pillars, Users
 
-### Community 231 - "EndgameSmokeTest.RealityChecks"
-Cohesion: 0.20
-Nodes (3): HudLayout, Offsets, Scales
+### Community 231 - "Mode"
+Cohesion: 0.40
+Nodes (5): Mode, Asked, Confirm, Hidden, Waiting
+
+### Community 232 - "Drop tables (cascade) **[IMPLEMENTED 2026-10-14]**"
+Cohesion: 0.50
+Nodes (4): Bonuses — one multiplier on every tier, Crafting orbs — same cascade, Drop tables (cascade) **[IMPLEMENTED 2026-10-14]**, Items — chance per tier, before bonuses
 
 ### Community 233 - "asset.py"
-Cohesion: 0.08
-Nodes (11): bone_herald(), ember_colossus(), nereth(), Parts, seen(), portrait(), backdrop(), lab() (+3 more)
+Cohesion: 0.11
+Nodes (6): bone_herald(), ember_colossus(), nereth(), Parts, seen(), frame()
 
 ### Community 234 - "UpgradeKind"
 Cohesion: 0.33
 Nodes (6): UpgradeKind, Keystone, NewSkill, Passive, SkillLevel, Support
 
-### Community 235 - "JewelTree"
-Cohesion: 0.14
-Nodes (9): JewelBonuses, this[], JewelData, Found, Free, Socketed, JewelTree, Nodes (+1 more)
+### Community 235 - "JewelNode"
+Cohesion: 0.05
+Nodes (37): Mirror jewels (2026-10-14), JewelTreeView, JewelBonuses, this[], JewelData, Found, Free, Socketed (+29 more)
 
 ### Community 236 - "LauncherPhase"
 Cohesion: 0.25
@@ -1178,6 +1160,10 @@ Nodes (6): A. Postal con herida, B. Casa con ruido, C. El Espejo que sueña, D. 
 Cohesion: 0.33
 Nodes (5): SkillSpeed, SpeedStatKind, Attack, None, Spell
 
+### Community 244 - "Item filter **[DECIDED]**"
+Cohesion: 0.50
+Nodes (4): Item filter **[DECIDED]**, Label rendering, Rarity colour is filter output, not label state, The descriptor is immutable after drop
+
 ### Community 247 - "security-expert.md"
 Cohesion: 0.40
 Nodes (4): Boundaries, Context and owner decisions, How you work, Reporting
@@ -1186,13 +1172,9 @@ Nodes (4): Boundaries, Context and owner decisions, How you work, Reporting
 Cohesion: 0.40
 Nodes (4): Design: how something should play, Economy: what things cost and pay, Knowledge: how design, numbers and economy work is done, Numbers: formulas, curves, stacking, difficulty
 
-### Community 249 - "CaveWalls.Build"
-Cohesion: 0.17
-Nodes (5): I7. C3a: chunk the floor, liquid-bed, wall and liquid-surface MultiMeshes, I8. C3b: chunk the cave rock mesh, Terrain chunking (agent 1), LayoutPreview, CaveWalls
-
-### Community 250 - "PassiveKind"
-Cohesion: 0.40
-Nodes (5): PassiveKind, Keystone, Notable, Small, Start
+### Community 250 - "PassiveNode"
+Cohesion: 0.14
+Nodes (14): PassiveKind, Keystone, Notable, Small, Start, PassiveNode, ClassId, Id (+6 more)
 
 ### Community 252 - "researcher.md"
 Cohesion: 0.50
@@ -1215,7 +1197,7 @@ Cohesion: 0.50
 Nodes (3): Sheet: Habilidades, Sheet: Mejoras (árboles), Sheet: Reglas
 
 ### Community 259 - "DamageNumberMode"
-Cohesion: 0.50
+Cohesion: 0.33
 Nodes (4): DamageNumberMode, Compact, Full, Off
 
 ### Community 260 - "coop_local.sh"
@@ -1230,29 +1212,29 @@ Nodes (4): SessionRole, Client, Host, Offline
 Cohesion: 0.67
 Nodes (3): ArpgGame, net6.0, Godot.NET.Sdk/4.1.1
 
-### Community 263 - "PanelPurpose"
+### Community 263 - "Faction / friendly fire **[DECIDED]**"
 Cohesion: 0.67
-Nodes (3): PanelPurpose, Invite, Menu
+Nodes (3): Faction / friendly fire **[DECIDED]**, The three layers **[DECIDED]**, What it is
 
 ## Knowledge Gaps
-- **1951 isolated node(s):** `Player`, `Title`, `StationUid`, `PendingChoice`, `NumberFont` (+1946 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2898 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **52 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1951 isolated node(s):** `Player`, `Title`, `StationUid`, `PendingChoice`, `Active` (+1946 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2900 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **57 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `NetSession` connect `NetSession` to `CoopClient`, `CoopTestDriver`, `CoopHost`, `NetSession.Join`, `UiTheme.Label`, `RunController`, `Vector2`, `RealityController`, `system`, `NetWriter`, `Task`, `RunController`, `CoopTestHost.SecurityUnitChecks`, `PlayerSkillInput`, `CharacterData`, `RiftHost`, `MainMenu`, `Hideout`, `SkillTreeNode`, `Vector2I`, `CoopUiTestDriver.Body`, `GameEvents`, `IRunLink`, `AffixDefinition`, `CharacterBuild.Of`, `RiftProposalPopup`, `Dictionary`, `NetSession.Join`, `HideoutData`, `QuestDef`, `List`, `Node`, `RiftSpec`, `Pickup`, `CoopClient`, `HideoutParty`, `Architecture in five ideas`, `Scenes.Go`, `CoopTestHost.SecurityUnitChecks`, `SessionRole`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
+- **Why does `NetSession` connect `NetSession` to `CoopClient`, `CoopTestDriver`, `CoopHost`, `UiTheme.Label`, `RunController`, `RealityController`, `system`, `NetWriter`, `Task`, `CoopTestHost.SecurityUnitChecks`, `CharacterData`, `RiftHost`, `Hideout`, `List`, `CoopPanel`, `IRunLink`, `AffixDefinition`, `Func`, `RiftProposalPopup`, `Dictionary`, `NetSession.Join`, `HideoutData`, `Sfx`, `Node`, `RiftSpec`, `RiftClient`, `ProposalView`, `HideoutParty`, `SessionRole`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 10 inferred relationships involving `NetSession` (e.g. with `Game structure` and `Engine notes (Godot 4.1.1)`) actually correct?**
   _`NetSession` has 10 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Player`, `Title`, `StationUid` to the rest of the system?**
   _1951 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `NetSession` be split into smaller, more focused modules?**
-  _Cohesion score 0.03112947658402204 - nodes in this community are weakly interconnected._
-- **Why does `Adding or changing something` connect `Adding or changing something` to `Task`, `Enemy`, `sculpt/build.py`, `BossEnemy.Wait`, `Dictionary`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _Cohesion score 0.026843169700312558 - nodes in this community are weakly interconnected._
+- **Why does `Adding or changing something` connect `VoxelActor` to `Task`, `Enemy`, `sculpt/build.py`, `BossEnemy.Wait`?**
+  _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 6 inferred relationships involving `Player` (e.g. with `A. Damage matrix (headless tool, minutes) — `scenes/tools/BalanceMatrix.tscn`` and `Profile`) actually correct?**
   _`Player` has 6 INFERRED edges - model-reasoned connections that need verification._
 - **Should `CoopClient` be split into smaller, more focused modules?**
-  _Cohesion score 0.1191772534785239 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0510989010989011 - nodes in this community are weakly interconnected._

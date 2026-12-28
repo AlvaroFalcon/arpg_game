@@ -62,6 +62,7 @@ public partial class AscendancyPanel : ModalPanel
         if (c.AscendancyDef is null)
         {
             _content.AddChild(UiTheme.Label($"Choose your path, {c.Class.Name}. This choice is permanent.", 22, UiTheme.Gold));
+            _content.AddChild(Wrap(UiTheme.Label("The altar reflects who you could have been in other realities. Choose one and you become it, face and all.", 15, UiTheme.TextDim)));
             AddChoices(c, true);
             return;
         }
