@@ -915,10 +915,12 @@ In the menus a portrait is never resized. The new-character cards show it whole,
 ![Before (above) and after](screenshots/art-portraits.png)
 ![Creating a character](screenshots/art-portraits-create.png)
 
-## 2026-12-28: the Hunter goes to the woods
+## 2026-12-28: the Hunter is the Rogue
 
-Two of the new portraits did not survive the owner's look. The Hunter wore a steel plate on his forehead and looked like a ninja from a famous manga, with nothing of the Rogue he evolves from. He is now a Robin Hood: her green and leather, a hat with a red feather, a quiver of white arrows. His figure in the game changed with him, and since a hunter without a bow is only a man in a hat, he got one, with its own poses: he draws the string in the attack instead of slashing with two swords.
+The owner looked at the new portraits and asked what nobody had asked of them: shouldn't an evolution look like the character it comes from? The Hunter wore a steel plate on his forehead and looked like a ninja from a famous manga. The first repaint, a Robin Hood with a goatee, was handsome and nobody: the Rogue is a young woman with green eyes. So the Hunter is now her. An image model can be given a picture and told what to change, so her own portrait went in and came out with a feathered hat, a leather shoulder guard and a quiver, and the same half smile. The figure in the game followed, and since a hunter without a bow is only someone in a hat, she got one, with its own poses: she draws the string in the attack.
 
-Escaldón had a dagger floating next to him that no hand was holding. Image models do that. Repainting him would have given another person, so the model received his own picture and one instruction: remove the dagger, make the hair black. It kept the face, the hood and the armour as they were.
+The same trick fixed two more. Escaldón had a dagger floating next to him that no hand was holding (image models do that); he lost it and got black hair. The Witch lost her horns and has fair skin and red eyes. The first try came back white as paper, a vampire; asking for a blush was better. The palette grew by two ramps for her, a fair skin and a ruby.
 
-![Before and after, both characters](screenshots/art-hunter-escaldon.png)
+![Before and after: the first Hunter repaint, and Escaldón](screenshots/art-hunter-escaldon.png)
+![The Rogue and the Hunter](screenshots/art-rogue-hunter.png)
+![Every class and what it evolves into](screenshots/art-class-tree.png)

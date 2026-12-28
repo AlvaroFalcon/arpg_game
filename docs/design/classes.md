@@ -181,11 +181,11 @@ Every class is a function over one shared body in `tools/art/sculpt/figures/clas
 the six evolutions, `sage` is the Artificer and `assassin` is Escaldón. The portraits are painted
 (`docs/design/art-pipeline.md` -> "Portraits").
 
-The Hunter (`ninja`, an id kept from the first sketch) is the Rogue herself grown into an archer of the woods, Robin Hood
-style, since 2026-12-28 (the owner: an evolution must be recognisable as the character it comes from): her face, brown
-hair, green eyes, scarf, green and leather, plus a hat with a red feather, a quiver, and a long bow she draws in the
-attack. Before, it was a ninja with a steel plate on the forehead: too close to a famous manga. Escaldón's hair is black (owner, same day). The Witch (`warlock`) lost her horns and
-has porcelain skin, red eyes and long black hair (owner, same day).
+The Hunter (`ninja`, an id kept from the first sketch) is the Rogue herself grown into an archer of the woods, Robin
+Hood style, since 2026-12-28 (the owner: she is the Rogue's evolution, so the face has to agree with hers): her face,
+brown hair, green eyes, scarf, green and leather, plus a hat with a red feather, a quiver, and a long bow she draws in
+the attack. Before, it was a ninja with a steel plate on the forehead: too close to a famous manga. Same day, also the
+owner: Escaldón's hair is black, and the Witch (`warlock`) has fair skin, red eyes, long dark hair and no horns.
 
 ## Decisions
 
