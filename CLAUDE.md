@@ -95,7 +95,8 @@ One line each; flags, capture modes and procedures are in `docs/knowledge/tools.
 - `tools/skill-tree-editor/` (Escaldón's Workbench): a skill number changed in the game must reach
   its claude.ai page; the refresh procedure is in `docs/knowledge/tools.md`.
 - The hidden playground: Ctrl+Shift+P in the hideout or `-- --playground` (`docs/design/playground.md`).
-- `tools/art/sculpt/build.py`: all the art, sculpted in code from one palette; never edit a PNG by hand
+- `tools/art/sculpt/build.py`: all the art, sculpted in code from one palette (portraits: painted by a
+  free local model, `paint.py`, then cut to the same palette); never edit a PNG by hand
   (`docs/design/art-pipeline.md`). Re-import after art changes.
 
 ## Game structure
@@ -159,8 +160,9 @@ write the change.
 | `security-expert` | An independent security review: co-op networking (RPCs, UPnP, join codes, rate limits), untrusted data (network payloads, saves), DoS, privacy; threat model + attack tests |
 
 Area rules load by themselves when their files are opened: `.claude/rules/godot-csharp.md`
-(C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests) and
-`.claude/rules/ui.md` (UI, menus, HUD, accessibility). The method for design, balance and economy
+(C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests),
+`.claude/rules/ui.md` (UI, menus, HUD, accessibility) and `.claude/rules/art.md` (the art and its
+tools: read it before drawing anything). The method for design, balance and economy
 work is `docs/knowledge/design-method.md`; performance work follows `docs/design/performance.md`
 -> "How performance work is done here".
 

@@ -49,8 +49,10 @@ Sources: *owner decision on YYYY-MM-DD* · *measured on YYYY-MM-DD* · *user fee
   copyrighted material from other games. Adapted agents and skills are credited in
   `.claude/THIRD_PARTY.md`. (*owner decision on 2026-11-20*)
 - All the art matches the new Arcanist and is drawn by Claude with code, with no spend beyond the
-  Claude subscription; ComfyUI stays for ideas only. How: `docs/design/art-pipeline.md` -> "Sculpted
-  sprites". (*owner decision on 2026-12-27*, replaces the move to ComfyUI of 2026-11-20)
+  Claude subscription; ComfyUI stays for ideas only. The portraits are the exception: a free image
+  model paints them on this machine and code cuts them to the game's palette. How:
+  `docs/design/art-pipeline.md` -> "Sculpted sprites" and "Portraits". (*owner decisions on
+  2026-12-27*, replace the move to ComfyUI of 2026-11-20)
 - Before adopting an image model, checkpoint or LoRA, check that its license allows commercial use of
   what it generates and note it in `docs/design/art-research.md`; some popular models are
   non-commercial. (*owner decision on 2026-11-20*; licenses are volatile, re-check before relying on

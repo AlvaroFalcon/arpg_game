@@ -279,7 +279,7 @@ def main() -> int:
             return 0
         built = {p: v for p, v in built.items() if p in everything}
         BUILT.write_text(json.dumps(built, indent=2, sort_keys=True) + "\n")
-    failed = 0
+    failed, total = 0, len(paths)
     for p in paths:
         bad = problems(p, built)
         failed += bool(bad)
@@ -289,7 +289,13 @@ def main() -> int:
     if a.check and gone:
         failed += 1
         print("in built.json but declared nowhere: " + ", ".join(gone))
-    print(f"{len(paths) - min(failed, len(paths))} of {len(paths)} sprites ok")
+    if a.check and not a.names:  # the one sheet that is not sculpted
+        import arcanist
+        total += 1
+        if not np.array_equal(arcanist.drawn(), np.array(Image.open(arcanist.OUT).convert("RGBA"))):
+            failed += 1
+            print("sprites/player/player: not what arcanist.py gives: edit the hair there (or pictures/arcanist_sheet.png) and rerun it")
+    print(f"{total - min(failed, total)} of {total} sprites ok")
     return 1 if failed else 0
 
 

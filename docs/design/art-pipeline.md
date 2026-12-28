@@ -63,7 +63,7 @@ with `--only=monsters --monster=<Scene>`, `town`, `crafting`, `caves --layout=<i
 
 Never edit a PNG by hand: `build.py --check`, part of `scripts/check_all.sh`, fails when a sprite is not
 what its source gave, uses a colour outside the palette, has half-transparent pixels or is cut off by its
-frame.
+frame. It also compares the Arcanist's sheet with what `arcanist.py` gives.
 
 **A figure is flat when it has no `.glb`** (`VoxelStage.IsFigure`): characters, monsters, bosses and
 Arehucaz. Everything else with a sprite needs its voxel model (`voxels=` depth in its `Asset`).

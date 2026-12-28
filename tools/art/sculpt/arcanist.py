@@ -64,7 +64,9 @@ def head(frame: np.ndarray, first: np.ndarray) -> tuple[int, int]:
     return min(((dx, dy) for dx in range(-4, 5) for dy in range(-4, 7)), key=lambda d: (miss(*d), abs(d[0]) + abs(d[1])))
 
 
-def hair(sheet: np.ndarray) -> np.ndarray:
+def drawn() -> np.ndarray:
+    """The sheet the game should have; build.py --check compares it with the one there."""
+    sheet = np.array(Image.open(SHEET).convert("RGBA"))
     out = sheet.copy()
     for i in range(sheet.shape[1] // W):
         top, left, rows = HAIR[i // EACH]
@@ -83,4 +85,4 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--to", type=Path, metavar="DIR")
     to = ap.parse_args().to
-    Image.fromarray(hair(np.array(Image.open(SHEET).convert("RGBA")))).save(to / "player.png" if to else OUT, optimize=True)
+    Image.fromarray(drawn()).save(to / "player.png" if to else OUT, optimize=True)
