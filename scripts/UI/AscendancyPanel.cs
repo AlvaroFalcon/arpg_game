@@ -125,7 +125,8 @@ public partial class AscendancyPanel : ModalPanel
             if (selectable)
             {
                 bool armed = _pending == id;
-                Button become = UiTheme.Button(armed ? $"Become a {def.Name}: this is permanent. Click again." : $"Become a {def.Name}", () => Choose(id), 17, armed ? 560f : 300f);
+                string label = $"Become {("AEIOU".Contains(def.Name[0]) ? "an" : "a")} {def.Name}";
+                Button become = UiTheme.Button(armed ? $"{label}: this is permanent. Click again." : label, () => Choose(id), 17, armed ? 560f : 300f);
                 if (armed)
                 {
                     // Like deleting a character: the first click arms, the second commits.
