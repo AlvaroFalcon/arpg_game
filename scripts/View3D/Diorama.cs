@@ -15,7 +15,7 @@ public static class Diorama
     public static bool On { get; private set; }
 
     /// <summary>Degrees the camera looks down. 90 is straight down; the classic view draws its floor as if from there.</summary>
-    public static float Pitch = 36f;
+    public static float Pitch = 53f;
 
     /// <summary>Vertical field of view: small keeps the miniature look and the edges of the screen close to true size.</summary>
     public static float Fov = 26f;

@@ -297,11 +297,13 @@ entrance), `cave-*-overview.png`.
 
 The owner asked whether the game could look like Octopath Traveler with the new art. It can: the same sprites,
 floors and props, with a different camera and light. Run the game with `-- --diorama`; nothing changes without it.
-Before and after: `docs/devlog/screenshots/diorama-*.png`, taken with `RunCapture --only=diorama -- --part=town|ashen_depths|bone_warrens|drowned_grotto [--diorama]`.
+Before and after (at the first try's 36°): `docs/devlog/screenshots/diorama-*.png`, taken with `RunCapture --only=diorama -- --part=town|ashen_depths|bone_warrens|drowned_grotto [--diorama]`.
 
 **What makes the difference**, most important first (numbers in `View3D/Diorama.cs`, try others with `--dio-pitch=`, `--dio-fov=`, `--dio-wall=`, `--dio-blur=`, `--dio-fog=`):
 
-1. **The floor in perspective.** The normal view stretches the world so the floor looks seen from straight above. Here nothing is stretched and the camera has perspective (36° down, 26° of field of view).
+1. **The floor in perspective.** The normal view stretches the world so the floor looks seen from straight above. Here nothing is stretched and the camera has perspective (53° down, 26° of field of view).
+   The first try looked down 36°, closer to Octopath; the owner asked for a camera higher up. Of 45°, 53° and 61° (`diorama-heights.png`),
+   53° keeps the volume of the walls while they hide little, and the blur stays at the very edges. At 61° the walls are nearly gone.
 2. **Light from things.** Braziers, lamps, the forge and the Mirror light what is around them, the caves' glows and liquids reach further, the ambient light drops and the sun is low and warm, with long shadows.
 3. **Walls 1.9 times taller**, more blur at the top and bottom of the screen, a light mist, contact shadows and darker corners.
 
@@ -310,7 +312,7 @@ mouse aim rely on the stretched floor. With this camera they drift away from the
 screen. Two parts to fix: what lies on the floor has to be drawn in perspective, and what faces the player (text, bars) has to follow its owner's place on screen.
 
 **Open questions.** Whether to adopt it. The frame cost on a real graphics card (cloud sessions have none; lights with shadows, mist and blur all cost).
-Tall walls hide more in front of the player, and blur hides monsters at the top and bottom edges: a fight needs less of both than a postcard.
+Tall walls still hide some ground in front of the player.
 The town's buildings are open rooms and solid blocks: from this angle they ask for roofs and façades.
 
 ## HD-2D with flat figures — sprites in the voxel world **[DECIDED 2026-10-29]**

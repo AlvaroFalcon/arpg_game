@@ -937,3 +937,7 @@ It is behind a switch (`-- --diorama`) because it is only a look: the warning ci
 ![The town, before and after](screenshots/diorama-town.png)
 ![The Ashen Depths, before and after](screenshots/diorama-ashen.png)
 ![The Drowned Grotto, before and after](screenshots/diorama-grotto.png)
+
+The owner liked it but wanted the camera higher, more top-down. Between straight above and Octopath's low angle there is a good place at 53 degrees: the walls still have a side, and they stop covering the fight.
+
+![The same spots at 36, 45, 53 and 61 degrees](screenshots/diorama-heights.png)
