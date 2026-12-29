@@ -901,8 +901,7 @@ public partial class RunState : Node, IPickupHandler, Net.ICoopWorld
     {
         if (player.IsLocal || !player.IsInsideTree())
         {
-            Viewport viewport = player.GetViewport();
-            return viewport.CanvasTransform.AffineInverse() * viewport.GetVisibleRect();
+            return View3D.Diorama.View(player.GetViewport());
         }
 
         Vector2 size = PlayerOf(player)?.ViewSize ?? new Vector2(1280f, 720f);

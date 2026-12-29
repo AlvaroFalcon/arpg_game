@@ -385,7 +385,7 @@ public abstract partial class CoopClient : Node, IRunLink
         // A level-up round holds everyone: no movement reaches the host meanwhile.
         bool held = GetTree().Paused;
         _input.Dir8(held ? Vector2.Zero : TestMove ?? Local.LastMoveDir);
-        _input.Pos(Local.GetGlobalMousePosition());
+        _input.Pos(View3D.Diorama.Mouse(Local));
         byte flags = 0;
         if (Local.IsSprinting && !held)
         {

@@ -119,7 +119,7 @@ public partial class Player : CharacterBody2D
     public Net.PlayerCommand? Command { get; set; }
 
     /// <summary>Where the player aims: the mouse locally, the sent aim point remotely.</summary>
-    public Vector2 AimPoint => Command is { } c ? c.Aim : GetGlobalMousePosition();
+    public Vector2 AimPoint => Command is { } c ? c.Aim : View3D.Diorama.Mouse(this);
 
     /// <summary>The movement direction actually used on the last physics step
     /// (WASD or a click-to-move path), scaled 0..1. A co-op client sends this to
@@ -278,20 +278,33 @@ public partial class Player : CharacterBody2D
                 DrawArc(centre, 22f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * Mathf.Min(1f, ReviveProgress), 32, new Color(0.45f, 1f, 0.55f), 4f, true);
             }
 
+        }
+        else if (RevivingTarget is { } target && IsInstanceValid(target))
+        {
+            DrawArc(new Vector2(0f, -4f), 18f, 0f, Mathf.Tau, 28, new Color(0.45f, 1f, 0.55f, 0.35f), 2f, true);
+        }
+    }
+
+    private View3D.UprightPainter? _overhead;
+
+    /// <summary>What stands over the rings of <see cref="_Draw"/>.</summary>
+    private void DrawOverhead(CanvasItem on)
+    {
+        if (ShowsDowned)
+        {
             Font font = ThemeDB.FallbackFont;
             const string down = "DOWN";
             float w = font.GetStringSize(down, HorizontalAlignment.Left, -1, 12).X;
             var at = new Vector2(-w / 2f, -32f);
-            DrawStringOutline(font, at, down, HorizontalAlignment.Left, -1, 12, 4, new Color(0f, 0f, 0f, 0.85f));
-            DrawString(font, at, down, HorizontalAlignment.Left, -1, 12, new Color(1f, 0.5f, 0.45f));
+            on.DrawStringOutline(font, at, down, HorizontalAlignment.Left, -1, 12, 4, new Color(0f, 0f, 0f, 0.85f));
+            on.DrawString(font, at, down, HorizontalAlignment.Left, -1, 12, new Color(1f, 0.5f, 0.45f));
         }
         else if (RevivingTarget is { } target && IsInstanceValid(target))
         {
             // The reviver: the same channel as a bar over their head, for everyone to see.
             var bar = new Rect2(-20f, -50f, 40f, 5f);
-            DrawRect(bar.Grow(1f), new Color(0f, 0f, 0f, 0.8f));
-            DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * Mathf.Clamp(target.ReviveProgress, 0f, 1f), bar.Size.Y)), new Color(0.45f, 1f, 0.55f));
-            DrawArc(new Vector2(0f, -4f), 18f, 0f, Mathf.Tau, 28, new Color(0.45f, 1f, 0.55f, 0.35f), 2f, true);
+            on.DrawRect(bar.Grow(1f), new Color(0f, 0f, 0f, 0.8f));
+            on.DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * Mathf.Clamp(target.ReviveProgress, 0f, 1f), bar.Size.Y)), new Color(0.45f, 1f, 0.55f));
         }
     }
 
@@ -543,6 +556,12 @@ public partial class Player : CharacterBody2D
         if (!IsLocalOffline)
         {
             QueueRedraw();
+            if (_overhead is null)
+            {
+                AddChild(_overhead = new View3D.UprightPainter { Name = "Overhead", Paint = DrawOverhead });
+            }
+
+            _overhead.QueueRedraw();
         }
 
         // Co-op: downed, waiting for a revive — lying on the ground (it used to stand there,
@@ -718,7 +737,7 @@ public partial class Player : CharacterBody2D
         {
             CancelPendingPickup();
             AutoWalk = null;
-            _navigationAgent.TargetPosition = GetGlobalMousePosition();
+            _navigationAgent.TargetPosition = View3D.Diorama.Mouse(this);
         }
 
         // Before the navigation guard below: reaching an item is a question of

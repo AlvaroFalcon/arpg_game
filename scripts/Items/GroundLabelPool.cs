@@ -199,11 +199,11 @@ public partial class GroundLabelPool : CanvasLayer
             return;
         }
 
-        Transform2D canvasTransform = GetViewport().CanvasTransform;
+        Viewport viewport = GetViewport();
         var anchors = new Dictionary<Slot, Vector2>();
         foreach (Slot slot in active)
         {
-            anchors[slot] = canvasTransform * (slot.GetWorldPosition!() + WorldOffset);
+            anchors[slot] = View3D.Diorama.ToScreen(viewport, slot.GetWorldPosition!(), WorldOffset);
         }
 
         // Vertical stacking: labels whose projected X lands in the same bucket

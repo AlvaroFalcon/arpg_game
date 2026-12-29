@@ -41,6 +41,7 @@ public partial class Shrine : Node2D
     private float _t;
     private float _fade = 1f;
     private AnimatedSprite2D _stone = null!;
+    private View3D.UprightPainter _above = null!;
 
     public static Color ColorOf(ShrineKind kind) => kind switch
     {
@@ -73,6 +74,8 @@ public partial class Shrine : Node2D
         _stone = World.PropArt.Standing($"props/shrine_{NameOf(Kind).ToLowerInvariant()}");
         _stone.Position = new Vector2(0f, 14f);
         AddChild(_stone);
+        _above = new View3D.UprightPainter { Paint = DrawAbove };
+        AddChild(_above);
     }
 
     public const string Group = "rift_shrine";
@@ -98,6 +101,7 @@ public partial class Shrine : Node2D
         }
 
         QueueRedraw();
+        _above.QueueRedraw();
     }
 
     public override void _Draw()
@@ -118,11 +122,17 @@ public partial class Shrine : Node2D
             DrawArc(Vector2.Zero, TouchRadius, 0f, Mathf.Tau, 36, c with { A = 0.25f + 0.2f * pulse }, 1.5f, true);
         }
 
-        // Its light goes up over the stone.
-        DrawRect(new Rect2(-3f, -150f, 6f, 94f), c with { A = 0.1f + 0.06f * pulse });
+    }
+
+    /// <summary>Its light, going up over the stone, and its name.</summary>
+    private void DrawAbove(CanvasItem on)
+    {
+        Color c = ColorOf(Kind);
+        float pulse = 0.5f + 0.5f * Mathf.Sin(_t * 2.2f);
+        on.DrawRect(new Rect2(-3f, -150f, 6f, 94f), c with { A = 0.1f + 0.06f * pulse });
         Font font = ThemeDB.FallbackFont;
         string label = Used ? "" : NameOf(Kind);
-        DrawStringOutline(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, 3, new Color(0f, 0f, 0f, 0.9f));
-        DrawString(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, c);
+        on.DrawStringOutline(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, 3, new Color(0f, 0f, 0f, 0.9f));
+        on.DrawString(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, c);
     }
 }

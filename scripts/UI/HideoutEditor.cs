@@ -211,7 +211,7 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
 
     // --- world input -------------------------------------------------------------------
 
-    public Vector2 Mouse => Hideout.GetGlobalMousePosition();
+    public Vector2 Mouse => View3D.Diorama.Mouse(Hideout);
 
     private void OnWorldInput(InputEvent e)
     {
@@ -378,14 +378,14 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
                 return;
             }
 
-            Vector2 mouse = GetGlobalMousePosition();
+            Vector2 mouse = View3D.Diorama.Mouse(this);
             Hideout h = Editor.Hideout;
             foreach (PlacedProp p in h.Data.Props)
             {
                 PropDef? def = HideoutCatalog.Prop(p.Kind);
                 // A footprint under every prop: gold for stations, blue for decorations.
                 Color c = def?.Station == true ? new Color(1f, 0.82f, 0.4f, 0.8f) : new Color(0.6f, 0.8f, 1f, 0.7f);
-                DrawSetTransform(p.Position, 0f, new Vector2(1f, 0.5f));
+                DrawSetTransform(p.Position, 0f, new Vector2(1f, View3D.Diorama.RingSquash));
                 DrawArc(Vector2.Zero, 16f, 0f, Mathf.Tau, 24, c, 2f);
                 DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
             }

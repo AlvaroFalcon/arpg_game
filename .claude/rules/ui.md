@@ -18,6 +18,9 @@ controls, settings).
 - Every action gets visible feedback within 100 ms; anything slower shows progress, what is
   happening in plain words and a way to cancel. Errors say what went wrong and what to do next,
   next to where the player acted, never only in a log. Empty states explain how to fill them.
+- Anything placed over the world goes through `View3D/Diorama.cs` (`ToScreen`, `Mouse`), never
+  `CanvasTransform` or `GetGlobalMousePosition()`: the camera has perspective and those answer for the
+  flat world, further off the further from the middle of the screen.
 - One primary action per screen; destructive actions confirm. The same thing looks and behaves
   the same everywhere (Esc goes back, Enter confirms).
 - Layout is 1280×720 logical and must hold at 1080p, 1440p and ultrawide; body text at least

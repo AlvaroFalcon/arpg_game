@@ -619,7 +619,7 @@ public partial class RunCapture : Node
         await Wait(0.3f);
         HideoutEditor editor = hideout.Editor!;
         Vector2 stall = hideout.Data.Find("merchant")!.Position;
-        GetViewport().WarpMouse(hideout.GetGlobalTransformWithCanvas() * (stall + new Vector2(0f, -24f)));
+        GetViewport().WarpMouse(View3D.Diorama.ToScreen(GetViewport(), hideout.ToGlobal(stall + new Vector2(0f, -24f))));
         await Wait(0.3f);
         await Snap("town-edit-move.png");
         editor.Use(HideoutEditor.Tool.Floors);
@@ -1186,8 +1186,9 @@ public partial class RunCapture : Node
     }
 
     /// <summary>Puts the player on the walkable cell nearest to them whose
-    /// neighbour in <paramref name="toward"/> is wall, and takes a shot.</summary>
-    private async Task SnapNextToWall(RealityController reality, Vector2I toward, string file)
+    /// neighbour in <paramref name="toward"/> is wall, and takes a shot; with <paramref name="monsters"/>
+    /// beside them, two against the wall and the others further from it.</summary>
+    private async Task SnapNextToWall(RealityController reality, Vector2I toward, string file, int monsters = 0)
     {
         FlowField field = reality.Field;
         Vector2I from = field.CellOf(reality.Player.GlobalPosition);
@@ -1212,6 +1213,15 @@ public partial class RunCapture : Node
         {
             reality.Player.GlobalPosition = field.CenterOf(cell);
             await Wait(0.8f);
+            int n = 0;
+            foreach (Enemies.Enemy e in reality.GetChildren().OfType<Enemies.Enemy>().Where(e => !e.IsBoss).Take(monsters))
+            {
+                e.ProcessMode = ProcessModeEnum.Disabled;
+                e.GlobalPosition = field.CenterOf(cell - toward * (n / 2)) + new Vector2((n % 2 == 0 ? 1f : -1f) * (90f + 30f * n++), 0f);
+            }
+
+            await Wait(0.1f);
+
             await Snap(file);
         }
     }

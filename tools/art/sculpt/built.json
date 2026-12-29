@@ -715,6 +715,18 @@
     "output": "da44431260f4809f",
     "source": "30ec604f0068c9be"
   },
+  "tiles/house_front": {
+    "output": "e58c8fd451469132",
+    "source": "1733c851ce0cf577"
+  },
+  "tiles/house_light": {
+    "output": "989db62605cba7e9",
+    "source": "1733c851ce0cf577"
+  },
+  "tiles/house_roof": {
+    "output": "26e29de9b6dd04df",
+    "source": "6d262bc94eae2306"
+  },
   "tiles/town": {
     "output": "66d7874ff1171496",
     "source": "30ec604f0068c9be"

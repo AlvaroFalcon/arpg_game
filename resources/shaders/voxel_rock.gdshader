@@ -2,15 +2,14 @@
 // world space, so one continuous wall mesh shows no seam per tile. Drawn like the floors:
 // on the art's pixel grid (32 per metre), in the five tones of the theme's wall, as boulders
 // with a dark joint, a lit edge up and to the left and a shaded one down and to the right.
-// The top is a tone darker than the floor, so the open ground stands out. Dithers away in
-// front of the player like voxel_wall.gdshader (same test, same uniforms driven by VoxelStage).
+// The top is a tone darker than the floor, so the open ground stands out. Opens a window
+// over the player behind it, like every wall (player_window.gdshaderinc).
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
 
+#include "res://resources/shaders/player_window.gdshaderinc"
+
 uniform vec4 ramp[5] : source_color;
-global uniform vec3 player_pos;
-uniform vec2 fade_radii = vec2(1.1, 1.5);
-uniform float chest_height = 0.75;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -56,8 +55,10 @@ void fragment() {
 	// Snap to the pixel grid (nudged inwards so faces on a grid line don't flicker).
 	vec3 q = (floor((world_pos - world_normal * 0.01) * PIXELS) + 0.5) / PIXELS;
 	bool top = world_normal.y > 0.6;
-	// On a side the boulders are stacked: wider than tall. (x + z) follows any wall around its corners.
-	vec2 face = top ? q.xz : vec2(q.x + q.z, -q.y * 1.5);
+	// On a side the boulders are stacked: wider than tall. (x + z) follows any wall around its corners,
+	// except along the corners cut at 45 degrees where it stays the same and would draw stripes.
+	bool cut = world_normal.x * world_normal.z > 0.1;
+	vec2 face = top ? q.xz : vec2(cut ? (q.x - q.z) * 0.7 : q.x + q.z, -q.y * 1.5);
 	float size = top ? 1.15 : 1.5;
 	float joint = 0.055;
 	vec2 here = boulder(face * size);
@@ -76,15 +77,7 @@ void fragment() {
 	ALBEDO = ramp[int(clamp(tone, 0.0, 4.0))].rgb;
 	ROUGHNESS = 1.0;
 
-	vec3 player_view = (VIEW_MATRIX * vec4(player_pos + vec3(0.0, chest_height, 0.0), 1.0)).xyz;
-	if (VERTEX.z > player_view.z + 0.35) {
-		float dist = length((VERTEX.xy - player_view.xy) / fade_radii);
-		if (dist < 1.0) {
-			float t = 1.0 - smoothstep(0.55, 1.0, dist);
-			float noise = fract(sin(dot(floor(FRAGCOORD.xy / 2.0), vec2(12.9898, 78.233))) * 43758.5453);
-			if (noise < t * 0.85) {
-				discard;
-			}
-		}
+	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, PROJECTION_MATRIX)) {
+		discard;
 	}
 }

@@ -69,7 +69,7 @@ public partial class OffscreenIndicator : Control
             && target is not Enemy { Health.IsDead: true } && !Suppressed())
         {
             Vector2 screenSize = GetViewportRect().Size;
-            Vector2 at = GetViewport().CanvasTransform * target.GlobalPosition;
+            Vector2 at = View3D.Diorama.ToScreen(GetViewport(), target.GlobalPosition);
             ScreenPoint = at;
             var screen = new Rect2(Vector2.Zero, screenSize);
             if (!screen.Grow(-OnScreenMargin).HasPoint(at))

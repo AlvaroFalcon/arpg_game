@@ -38,6 +38,7 @@ light, outline and palette are the same for everything.
 | Portraits | `portraits` | 128×128, from a painted picture ("Portraits" below) | - |
 | Mouse pointers | `cursors` | about 26×36, shown ×2 in windows taller than 1500 px | - |
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
+| The town's houses | `town` | bays of 32×80, roof tiles of 32×32 | put together by `View3D/TownHouses.cs` ("Town houses" below) |
 | Launcher art | `launcher.py`, beside `build.py` | 480×270 and the icon | - |
 
 The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
@@ -293,27 +294,55 @@ Room layouts (the introduction, the hideout) keep the brick blocks: built
 walls are supposed to look built. Screenshots: `cave-*-gate.png` (the arena
 entrance), `cave-*-overview.png`.
 
-## Diorama view — the Octopath framing **[EXPERIMENT 2026-12-28, off by default]**
+## Diorama view — the Octopath framing **[53° CHOSEN BY THE OWNER, IMPLEMENTED 2026-12-29]**
 
-The owner asked whether the game could look like Octopath Traveler with the new art. It can: the same sprites,
-floors and props, with a different camera and light. Run the game with `-- --diorama`; nothing changes without it.
-Before and after (at the first try's 36°): `docs/devlog/screenshots/diorama-*.png`, taken with `RunCapture --only=diorama -- --part=town|ashen_depths|bone_warrens|drowned_grotto [--diorama]`.
+The owner asked whether the game could look like Octopath Traveler with the new art, chose the 53° camera, and asked for
+what was missing to play with it. It is the default framing; `-- --classic-view` runs the previous one.
+Captures: `RunCapture --only=diorama -- --part=town|ashen_depths|bone_warrens|drowned_grotto|overlays [--classic-view]`.
 
 **What makes the difference**, most important first (numbers in `View3D/Diorama.cs`, try others with `--dio-pitch=`, `--dio-fov=`, `--dio-wall=`, `--dio-blur=`, `--dio-fog=`):
 
-1. **The floor in perspective.** The normal view stretches the world so the floor looks seen from straight above. Here nothing is stretched and the camera has perspective (53° down, 26° of field of view).
+1. **The floor in perspective.** The classic view stretches the world so the floor looks seen from straight above. Here nothing is stretched and the camera has perspective (53° down, 26° of field of view).
    The first try looked down 36°, closer to Octopath; the owner asked for a camera higher up. Of 45°, 53° and 61° (`diorama-heights.png`),
    53° keeps the volume of the walls while they hide little, and the blur stays at the very edges. At 61° the walls are nearly gone.
 2. **Light from things.** Braziers, lamps, the forge and the Mirror light what is around them, the caves' glows and liquids reach further, the ambient light drops and the sun is low and warm, with long shadows.
 3. **Walls 1.9 times taller**, more blur at the top and bottom of the screen, a light mist, contact shadows and darker corners.
 
-**Why it is not playable yet.** Everything drawn in 2D over the world (warning circles, damage numbers, names, bars) and the
-mouse aim rely on the stretched floor. With this camera they drift away from their place, more the further from the middle of the
-screen. Two parts to fix: what lies on the floor has to be drawn in perspective, and what faces the player (text, bars) has to follow its owner's place on screen.
+### The 2D world over a floor in perspective
 
-**Open questions.** Whether to adopt it. The frame cost on a real graphics card (cloud sessions have none; lights with shadows, mist and blur all cost).
-Tall walls still hide some ground in front of the player.
-The town's buildings are open rooms and solid blocks: from this angle they ask for roofs and façades.
+The game still simulates and draws in a flat 2D world: warnings, rings, slashes, names, bars. `DioramaOverlay` splits it in two:
+
+- **What lies on the floor** (everything, unless said otherwise) is drawn from straight above into a picture, by a second viewport
+  on the same 2D world, and `diorama_ground.gdshader` lays that picture on the floor with the 3D camera's perspective.
+  A warning circle covers exactly the tiles that will hurt. Gameplay code changes nothing.
+- **What stands** (names, bars, icons, light beams) has the `IUpright` mark, or is an `UprightPainter` child when the same thing
+  draws both. It is drawn by the screen itself, sharp, over its owner's feet and at the size the figure has there.
+
+`Diorama.Lens` is that camera in 2D units, and everything asks it: `Diorama.Mouse` (aiming, click to move, dodging, co-op, the
+hideout editor), `Diorama.ToScreen` (labels of drops, prompts, off-screen arrows), `Diorama.View` (where monsters appear out of sight).
+In headless runs and with the classic view the answers are the plain 2D ones. Three `DIORAMA-*` checks in `EndgameSmokeTest` hold it to the real 3D camera.
+
+**Rejected.** *Drawing every warning as a 3D decal*: about twenty-five files draw their own shapes in the 2D world, and
+all of them would have to be written again. *Bending the whole 2D picture, names included*: text would lie on the floor, leaning
+and hard to read. *Only moving things to their new place without bending them*: a circle would stay round over a floor that is not,
+so its edge would lie about where it hurts.
+
+### Town houses
+
+The town's map only has wall tiles, which from this angle were blank blocks. `TownHouses` dresses them:
+
+- A **solid block** is a house: a half-timbered front with a door, a lantern, lit windows and flower boxes, and a tiled roof with its
+  chimney. Neighbours differ: every other one turns its gable to the street, and roofs are clay or slate.
+- The **smithy** is a ring of walls around a floor. It stays open, like a doll's house, with the same fronts outside: a roof would hide the Artificer and whoever is with him.
+- What touches the edge of the map (the town wall, and the temple and the vault built against it) stays stone.
+
+Everything tall opens the same window over the player behind it (`player_window.gdshaderinc`). Collisions and the map are the same.
+The classic view keeps the blocks. The temple and the vault have no roof for the same reason as the smithy.
+
+### Open questions
+
+- **The frame cost on a real graphics card.** Cloud sessions have none. Lights, mist, blur, and drawing the 2D world a second time all cost. To measure on the owner's machine against `--classic-view`.
+- Monsters behind a wall show from the chest up; the see-through window is only for the player. Names, bars and rings always show.
 
 ## HD-2D with flat figures — sprites in the voxel world **[DECIDED 2026-10-29]**
 

@@ -941,3 +941,17 @@ It is behind a switch (`-- --diorama`) because it is only a look: the warning ci
 The owner liked it but wanted the camera higher, more top-down. Between straight above and Octopath's low angle there is a good place at 53 degrees: the walls still have a side, and they stop covering the fight.
 
 ![The same spots at 36, 45, 53 and 61 degrees](screenshots/diorama-heights.png)
+
+## 2026-12-29: playing in the diorama
+
+The owner picked the 53 degree camera and asked for whatever was missing to play with it. What was missing was the 2D half of the game: it draws its warnings, names and numbers on a flat world, and with a real camera the floor is no longer flat on the screen. A warning circle drifted away from the tiles that would hurt.
+
+The fix keeps every line of gameplay code. The flat world is drawn from straight above into a picture of its own, and that picture is laid on the 3D floor like a carpet. Whatever stands up (names, life bars, quest marks, the light over a good drop) stays out of the carpet and is drawn sharp over its owner. The mouse goes the same way back: from the screen to the floor and to the flat world. A test compares it with the real 3D camera: the two agree to the pixel, and tilting the camera three degrees breaks it.
+
+The town asked for more. Its buildings were blank stone blocks, which nobody noticed from above and everybody would from here. They are now half-timbered houses with lit windows, flower boxes, lanterns and tiled roofs, drawn in code like the rest of the art. The smithy stays open like a doll's house, because a roof would hide the Artificer.
+
+Left to know: what all this costs on a real graphics card.
+
+![The houses by the smithy](screenshots/diorama-houses.png)
+![The plaza](screenshots/diorama-plaza.png)
+![Warnings, rings and names over the floor](screenshots/diorama-overlays.png)

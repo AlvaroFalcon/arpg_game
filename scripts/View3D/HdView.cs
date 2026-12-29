@@ -20,6 +20,7 @@ public partial class HdView : Node
 {
     private Node? _scene;
     private VoxelStage? _stage;
+    private DioramaOverlay? _overlay;
     private readonly List<(AnimatedSprite2D Sprite, float Until)> _pending = new();
     private float _clock;
 
@@ -46,6 +47,7 @@ public partial class HdView : Node
         {
             _scene = scene;
             _stage = null;
+            _overlay = null;
             _pending.Clear();
             if (scene is not null && Enabled(this))
             {
@@ -113,6 +115,7 @@ public partial class HdView : Node
         }
 
         scene.AddChild(_stage);
+        _overlay = DioramaOverlay.Attach(_stage, scene);
         Walk(scene);
     }
 
@@ -125,6 +128,7 @@ public partial class HdView : Node
 
     private void Walk(Node node)
     {
+        _overlay?.Consider(node);
         switch (node)
         {
             case TileMap map:
@@ -148,6 +152,7 @@ public partial class HdView : Node
             return;
         }
 
+        _overlay?.Consider(node);
         switch (node)
         {
             case AnimatedSprite2D sprite:

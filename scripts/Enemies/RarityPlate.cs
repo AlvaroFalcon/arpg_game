@@ -45,7 +45,7 @@ public partial class RarityPlate : Node2D
         float pulse = _enemy.Rarity == MonsterRarity.Unique ? 0.5f + 0.5f * Mathf.Sin((float)Time.GetTicksMsec() * 0.006f) : 0.6f;
         // Under the feet: voxel models lean over the ground, flat figures stand upright just above it.
         float feet = _enemy.Sprite?.HasMeta(View3D.VoxelActor.FlatMeta) == true ? -5f : 6f;
-        DrawSetTransform(new Vector2(0f, feet * _enemy.Scale.Y), 0f, new Vector2(1f, 0.5f));
+        DrawSetTransform(new Vector2(0f, feet * _enemy.Scale.Y), 0f, new Vector2(1f, View3D.Diorama.RingSquash));
         DrawCircle(Vector2.Zero, r + 4f, c with { A = 0.18f + 0.12f * pulse });
         DrawArc(Vector2.Zero, r + 4f, 0f, Mathf.Tau, 32, c with { A = 0.85f }, 2.5f);
         DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
@@ -57,7 +57,7 @@ public partial class RarityPlate : Node2D
         _enemy.Sprite is { } sprite && sprite.HasMeta(View3D.VoxelActor.FlatMeta) && View3D.DeathBurst.FrameOf(sprite) is { } frame
             ? frame.GetHeight() * Mathf.Abs(sprite.GlobalScale.Y) : 0f;
 
-    private sealed partial class Header : Node2D
+    private sealed partial class Header : Node2D, View3D.IUpright
     {
         public RarityPlate Plate = null!;
 

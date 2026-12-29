@@ -357,7 +357,7 @@ public partial class HideoutHud : CanvasLayer
         _prompt.AddThemeStyleboxOverride("panel", Glass(def.Accent));
         _prompt.Visible = true;
         _prompt.ResetSize();
-        Vector2 anchor = Hideout.GetGlobalTransformWithCanvas() * (prop.Position - new Vector2(0f, Hideout.LabelHeightOf(def) + 6f));
+        Vector2 anchor = View3D.Diorama.ToScreen(GetViewport(), prop.Position, new Vector2(0f, -Hideout.LabelHeightOf(def) - 6f));
         Vector2 at = anchor - new Vector2(_prompt.Size.X / 2f, _prompt.Size.Y);
         Vector2 screen = _root.Size;
         _prompt.Position = new Vector2(Mathf.Clamp(at.X, 8f, screen.X - _prompt.Size.X - 8f), Mathf.Clamp(at.Y, 80f, screen.Y - _prompt.Size.Y - 230f));

@@ -6,11 +6,11 @@ namespace ArpgGame.UI;
 /// <summary>
 /// Small life and mana bars floating over the player — docs/design/menus.md ->
 /// "Overhead bars". The owner's ask: "so you don't have to keep looking down".
-/// A world-space child of the Player (it follows the character, and lines up
-/// with the voxel figure because the 2D canvas and the 3D ground are aligned),
+/// A world-space child of the Player (it follows the character; it stands, so
+/// <see cref="View3D.DioramaOverlay"/> puts it over the figure in the diorama view),
 /// drawn above everything in the world. Turn it off in Settings.
 /// </summary>
-public partial class OverheadBars : Node2D
+public partial class OverheadBars : Node2D, View3D.IUpright
 {
     private const float Width = 40f;
     private const float LifeH = 4f;

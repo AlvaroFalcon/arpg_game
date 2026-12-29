@@ -108,6 +108,8 @@ public partial class TargetFrame : Control
 
     private static bool Alive(Enemy? e) => e is not null && IsInstanceValid(e) && e.IsInsideTree() && !e.Health.IsDead;
 
+    private static Vector2 Seen(Vector2 at, in View3D.Diorama.Lens? lens) => lens?.ToFlat(at) ?? at;
+
     private Enemy? PickTarget(float dt)
     {
         if (!IsInstanceValid(Player))
@@ -116,9 +118,12 @@ public partial class TargetFrame : Control
             return null;
         }
 
+        // Compared as they are seen, which is where the mouse is.
+        Viewport viewport = GetViewport();
+        View3D.Diorama.Lens? lens = View3D.Diorama.Shows(viewport) ? View3D.Diorama.LensOf(viewport) : null;
         if (Boss() is { } boss && Alive(boss))
         {
-            GameCursor.SetAttack(this, boss.GlobalPosition.DistanceTo(Player.GetGlobalMousePosition()) < 40f * boss.Scale.X);
+            GameCursor.SetAttack(this, Seen(boss.GlobalPosition, lens).DistanceTo(Player.GetGlobalMousePosition()) < 40f * boss.Scale.X);
             return boss;
         }
 
@@ -138,7 +143,7 @@ public partial class TargetFrame : Control
             }
 
             Vector2 at = e.GlobalPosition;
-            float d = at.DistanceTo(mouse) - 10f * e.Scale.X;
+            float d = Seen(at, lens).DistanceTo(mouse) - 10f * e.Scale.X;
             if (d < best)
             {
                 best = d;
