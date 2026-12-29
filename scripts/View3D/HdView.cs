@@ -66,9 +66,8 @@ public partial class HdView : Node
                     continue;
                 }
 
-                if (sprite.SpriteFrames is not null && VoxelLibrary.ModelPathFor(sprite.SpriteFrames) is { } path && VoxelLibrary.Load(path) is not null)
+                if (sprite.SpriteFrames is not null && _stage.Track(sprite))
                 {
-                    _stage.Track(sprite);
                     _pending.RemoveAt(i);
                 }
             }
@@ -96,6 +95,7 @@ public partial class HdView : Node
                     "drowned" => new Color(0.45f, 0.8f, 1f),
                     _ => new Color(1f, 0.5f, 0.18f),
                 };
+                _stage.GlowModel = reality.Theme.Id switch { "crypt" => "glow_lanterns", "drowned" => "glow_shards", _ => "glow_embers" };
                 ambient = ambient.Darkened(0.2f);
             }
 

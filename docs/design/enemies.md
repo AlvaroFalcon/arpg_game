@@ -1,7 +1,7 @@
 # Enemies
 
-Status: **implemented** (first roster). All art drawn with EasyPixel
-(`tools/art/sprites/enemies.ts`).
+Status: **implemented** (first roster). Art: `tools/art/sculpt/figures/`
+(`monsters.py`, `skeleton.py`, `bosses.py`).
 
 ## Shared behaviour — `Enemies/Enemy.cs`
 

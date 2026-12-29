@@ -24,7 +24,7 @@ controls, settings).
   14 px; nothing clipped.
 - Styling comes from `scripts/UI/UiTheme.cs` (bronze and gold, dark glass, the pixel-art cursors
   and icons): extend it, don't style per screen. Tooltips go through `UiTheme.InstantTooltip`,
-  never `TooltipText`. Pixel art comes from the pipeline in `tools/art/`.
+  never `TooltipText`. Pixel art comes from the pipeline in `tools/art/sculpt/`.
 - Accessibility: information is never carried by colour alone (rarity also by label, border or
   sound; telegraphs also by shape). Never remove an effect for everyone to fix it for some: make
   it an option. Options persist through `GameSettings`; remapping goes through `InputMap` and must

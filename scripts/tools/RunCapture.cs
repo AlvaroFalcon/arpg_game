@@ -56,7 +56,7 @@ public partial class RunCapture : Node
         Node root = GetTree().Root;
         GetParent().RemoveChild(this);
         root.AddChild(this);
-        _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "bossarrow" ? BossArrowScript() : Script();
+        _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "monsters" ? MonstersScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "bossarrow" ? BossArrowScript() : Script();
     }
 
     /// <summary>`--only=settings`: the settings panel's three tabs (docs/design/menus.md -> "Settings").</summary>
@@ -674,10 +674,13 @@ public partial class RunCapture : Node
             demo.Hideout.GuideSeen = true;
         }
 
+        // `--layout=<id>`: only that cavern style.
+        string? onlyLayout = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--layout="))?["--layout=".Length..];
+
         // The hideout canal with the rounded shoreline.
         GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
         await Wait(1.0f);
-        if (GetTree().CurrentScene is Hideout hideout)
+        if (onlyLayout is null && GetTree().CurrentScene is Hideout hideout)
         {
             hideout.Player.GlobalPosition = World.HideoutTown.World(new Vector2I(10, 23));
             await Wait(1.2f);
@@ -691,7 +694,7 @@ public partial class RunCapture : Node
         await Snap("loading-screen.png");
         await Wait(1.5f);
 
-        foreach (LayoutDef def in LayoutCatalog.Layouts)
+        foreach (LayoutDef def in LayoutCatalog.Layouts.Where(l => onlyLayout is null || l.Id == onlyLayout))
         {
             ulong seed = 1;
             while (RealityLaunch.LayoutFor(seed) != def)
@@ -714,6 +717,15 @@ public partial class RunCapture : Node
             reality.Player.GetNode<PlayerSkillInput>("PlayerSkillInput").ForceAutoCast = true;
             await Wait(1.2f);
             await Snap($"cave-{name}-entrance.png");
+
+            // One of the clusters that light the walls.
+            if (GetTree().Root.FindChild("CaveGlow", true, false) is Node3D glow)
+            {
+                // Its local position: the 3D world is stretched in depth.
+                reality.Player.GlobalPosition = new Vector2(glow.Position.X, glow.Position.Z) * View3D.VoxelStage.PixelsPerMeter + new Vector2(0f, 48f);
+                await Wait(0.8f);
+                await Snap($"cave-{name}-glow.png");
+            }
 
             // Beside the liquid pool nearest to the middle of the map.
             Vector2I middle = new(reality.Raster.Width / 2, reality.Raster.Height / 2);
@@ -1095,6 +1107,11 @@ public partial class RunCapture : Node
     private async Task FacingScript()
     {
         SetupDemoProfile();
+        if (Profile.Get(this) is { } seen)
+        {
+            seen.Hideout.GuideSeen = true; // the welcome guide would cover the player
+        }
+
         GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
         await Wait(1.2f);
         var player = GetTree().CurrentScene.GetNode<Player>("Player");

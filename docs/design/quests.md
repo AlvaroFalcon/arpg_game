@@ -60,7 +60,7 @@ Why WoW-style "!" / "?": the genre's players read it without a legend, it works 
 
 | Id | Title | Station (turn-in) | Scope | Unlocks when | Objective (event) | Reward |
 |---|---|---|---|---|---|---|
-| `odran_wares` | Odran's wares | Odran (`merchant`) | Character | first hideout visit with the introduction done | buy a gem from the Skill gems tab (`gem_bought`) | 300 gold |
+| `odran_wares` | Escaldón's craft (Odran's wares until 2026-11-01) | Escaldón (`escaldon`) | Character | first hideout visit with the introduction done | buy a skill from Escaldón (`gem_bought`) | 300 gold |
 | `forge_disenchant` | Breaking it down | Artificer's Forge (`forge`) | Account | the next hideout visit after `odran_wares` is Done | disenchant an item (`disenchanted`) | 6 Azure Dust, 6 Grey Dust, 100 gold |
 | `forge_forge` | A modifier of your choosing | Artificer's Forge (`forge`) | Account | `forge_disenchant` is Done (at once) | forge an item (`forged`) | 1 Crown Orb, 2 Graft Shards |
 | `arehucaz_shards` | The shard dealer | Arehucaz (`arehucaz`) | Character | `HighestTierCleared >= 2` (he has something to sell) | buy a Mirror Shard (`shard_bought`) | 1,000 gold, 1 Mirror Shard of your best cleared tier |
@@ -100,6 +100,9 @@ hint (shown under the objective in the log and in the panel strip), and the turn
 line.
 
 ### Odran's wares (`odran_wares`)
+
+Since 2026-11-01 Escaldón sells the gems and gives this quest, as "Escaldón's craft"; its text now is in
+`QuestCatalog.cs`. What follows is the first version.
 
 - Toast: **New quest: Odran's wares** · Odran the Trader, in the plaza
 - Speaker: Odran the Trader
@@ -199,9 +202,10 @@ line.
 - Explanation:
   > You defeated a tier-5 guardian, and the altar has woken for you.
   >
-  > An **ascendancy** is your class's specialisation. As a {class} you can become
-  > {list, e.g. "a Barbarian, a Paladin or a Samurai"}. Each has 8 nodes with
-  > effects found nowhere else.
+  > It shows you who you could have been in other realities. An **ascendancy** is
+  > one of those other versions of you: choose it and you become it, face and all.
+  > As a {class} you can become {list, e.g. "a Witch or an Elementalist"}. Each has
+  > 8 nodes with effects found nowhere else.
   >
   > You have **4 ascendancy points** now, and a tier-12 guardian grants 2 more: 6
   > points for 8 nodes, so pick the ones that fit your build.
@@ -210,7 +214,7 @@ line.
   > gold.
 - Objective: Choose an ascendancy at the Altar of Ascension
 - Hint: Read all of them first; you can't change your mind.
-- Turn-in: "The path is chosen. Spend your points on its nodes; hover one to read it."
+- Turn-in: "The one in the reflection is you now. Spend your points on its nodes; hover one to read it."
 
 ## The player's flow (ascendancy, step by step)
 
@@ -269,7 +273,7 @@ outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
 
 ```
 ┌──────────────────────────────────────────────────────── 640 ─┐
-│ [72×72 portrait]  NEW QUEST                (12 px, gold caps)  │
+│ [96×96 portrait]  NEW QUEST                (12 px, gold caps)  │
 │                   Choose an ascendancy     (26 px, gold)       │
 │                   Altar of Ascension       (14 px, accent)     │
 │ ───────────────────────────────────────────────────────────── │
@@ -283,10 +287,9 @@ outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
 └────────────────────────────────────────────────────────────────┘
 ```
 
-- Portrait: the station's map icon (`assets/ui/mapicons/map_<id>.png`, scaled 2×
-  with nearest filtering) for the Mirror and the altar; NPC sprites for people
-  (Odran `UiTheme.Portrait("paladin")`, the Artificer `"sage"`, Arehucaz
-  `ItemArt.ForProp("props/arehucaz")`). No new art.
+- Portrait (96×96): the person's painted portrait (`UiTheme.Portrait`: Odran `"paladin"`, the Artificer
+  `"sage"`, Escaldón `"assassin"`, Arehucaz `"arehucaz"`); for the Mirror and the altar, the
+  station's map icon (`assets/ui/mapicons/map_<id>.png`, scaled 2× with nearest filtering).
 - **New mode**: buttons "Later (Esc)" (plain, 140 px) and the primary (260 px,
   `UiTheme.PrimaryButton`): "Open {station}" / for Odran "Open the Skill gems tab" /
   for the forge "Open Disenchant" or "Open Forge" / for the Mirror "Open the Jewels

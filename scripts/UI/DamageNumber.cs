@@ -267,7 +267,7 @@ public partial class DamageNumber : Node2D
         {
             float side = Big ? 30f : Medium ? 22f : 18f;
             DrawRect(new Rect2(-1f, -side / 2f - 1f, side + 2f, side + 2f), UiTheme.NumberOutline);
-            DrawTextureRect(Icon, new Rect2(0f, -side / 2f, side, side), false);
+            DrawTextureRect(Items.ItemArt.Fit(Icon, (int)side) ?? Icon, new Rect2(0f, -side / 2f, side, side), false);
             x = side + 6f;
         }
 

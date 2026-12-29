@@ -20,9 +20,8 @@ code layers depend on each other are in `docs/PROJECT_MAP.md`.
 project.godot
 scenes/            # .tscn, organized by feature/area
 scripts/           # .gd / .cs, mirrors scenes/ structure where sensible
-assets/            # art, audio, fonts (sprites/tiles exported by EasyPixel)
-assets/art_src/    # editable EasyPixel .epx.json sources of every sprite
-tools/art/         # EasyPixel-core art pipeline (Node/TypeScript)
+assets/            # art, audio, fonts (all of it built by tools/art/sculpt)
+tools/art/         # sculpt/ builds all the art (Python)
 addons/            # third-party plugins
 docs/
   design/          # design decisions, written AFTER a system is decided/implemented (see below)

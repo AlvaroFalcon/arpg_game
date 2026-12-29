@@ -99,6 +99,7 @@ public partial class EndgameSmokeTest : Node2D
         await RealityChecks();
         await IdleSlideChecks();
         await VoxelFrameChecks();
+        await MonsterFacingChecks();
         await TutorialChecks();
         await CraftingChecks();
         await IssueFeedbackChecks();
@@ -1383,6 +1384,144 @@ public partial class EndgameSmokeTest : Node2D
         await Frames(2);
     }
 
+    // --- four-direction monsters (docs/design/art-pipeline.md -> "Sculpted sprites") --------
+
+    private async Task MonsterFacingChecks()
+    {
+        // A replica only shows the velocity it is given, so the view can be driven by hand.
+        async Task<Enemy> Puppet(string type)
+        {
+            var enemy = GD.Load<PackedScene>($"res://scenes/enemies/{type}.tscn").Instantiate<Enemy>();
+            enemy.IsReplica = true;
+            enemy.Position = new Vector2(-9000f, 0f);
+            AddChild(enemy);
+            await Frames(2);
+            return enemy;
+        }
+
+        static string View(Enemy e) => $"{e.Sprite!.Animation}{(e.Sprite.FlipH ? " mirrored" : "")}";
+
+        Enemy skeleton = await Puppet("Skeleton");
+        var wrong = new List<string>();
+        foreach ((Vector2 walk, string expected) in new[]
+                 {
+                     (Vector2.Right, "move_side"), (Vector2.Left, "move_side mirrored"), (Vector2.Up, "move_up"), (Vector2.Down, "move"),
+                     (Vector2.Left, "move_side mirrored"), (Vector2.Zero, "idle_side mirrored"), (Vector2.Up, "move_up"), (Vector2.Zero, "idle_up"),
+                 })
+        {
+            skeleton.Velocity = walk * 90f;
+            await Frames(30);
+            if (View(skeleton) != expected)
+            {
+                wrong.Add($"walking {walk}: '{View(skeleton)}', expected '{expected}'");
+            }
+        }
+
+        Check("MONSTER-FACES-FOUR-WAYS", wrong.Count == 0, wrong.Count == 0 ? "side, mirrored side, back, front and standing" : string.Join("; ", wrong));
+
+        // Frozen, it keeps the pose it had, and moves again once thawed.
+        skeleton.Velocity = Vector2.Right * 90f;
+        await Frames(30);
+        skeleton.Ailments!.ApplyFreeze();
+        skeleton.Velocity = Vector2.Up * 90f;
+        await Frames(10);
+        bool held = skeleton.Ailments.IsFrozen && View(skeleton) == "move_side" && skeleton.Sprite!.SpeedScale == 0f;
+        for (int i = 0; i < 600 && skeleton.Ailments.IsFrozen; i++)
+        {
+            await Frames(1);
+        }
+
+        await Frames(30);
+        Check("FROZEN-MONSTER-HOLDS-ITS-POSE", held && View(skeleton) == "move_up" && skeleton.Sprite!.SpeedScale == 1f, $"held={held}, thawed: '{View(skeleton)}'");
+
+        // The skeleton weaves as it walks: on a diagonal the view must not flicker.
+        int changes = 0;
+        string last = "";
+        for (int i = 0; i < 240; i++)
+        {
+            float t = i / 60f;
+            skeleton.Velocity = (new Vector2(1f, 1f).Normalized() + new Vector2(-1f, 1f).Normalized() * Mathf.Sin(t * 4f) * 0.25f).Normalized() * 90f;
+            await Frames(1);
+            string view = View(skeleton);
+            changes += last.Length > 0 && view != last ? 1 : 0;
+            last = view;
+        }
+
+        Check("MONSTER-FACING-STEADY-ON-DIAGONALS", changes <= 1 && last.StartsWith("move"), $"{changes} view changes in 4 s of weaving down a diagonal, ending on '{last}'");
+        skeleton.QueueFree();
+
+        // An attack's pose is held in the direction faced, and let go of when it ends.
+        Enemy imp = await Puppet("Imp");
+        imp.Velocity = Vector2.Left * 90f;
+        await Frames(30);
+        imp.Pose("primed");
+        await Frames(2);
+        string side = View(imp);
+        imp.Velocity = Vector2.Up * 90f;
+        await Frames(30);
+        string back = View(imp);
+        imp.EndPose();
+        await Frames(2);
+        Check("MONSTER-POSE-FACES-FOUR-WAYS", side == "primed_side mirrored" && back == "primed_up" && View(imp) == "move_up",
+            $"primed walking left: '{side}', then up: '{back}', ended: '{View(imp)}'");
+        imp.QueueFree();
+
+        // Every monster has the three views of each of its animations, at the size it was drawn
+        // (docs/design/art-pipeline.md -> "Style contract"): a missing one shows as a frozen sprite.
+        var lacking = new List<string>();
+        int types = 0;
+        foreach (string file in DirAccess.GetFilesAt("res://scenes/enemies"))
+        {
+            Node scene = GD.Load<PackedScene>($"res://scenes/enemies/{file.Replace(".remap", "")}").Instantiate();
+            if (scene is Enemy { } enemy && scene.GetNodeOrNull<AnimatedSprite2D>("Sprite") is { SpriteFrames: { } sheet } look)
+            {
+                types++;
+                string[] poses = enemy is BossEnemy ? new[] { "idle", "move", "windup" } : enemy is ExploderEnemy ? new[] { "idle", "move", "primed" } : new[] { "idle", "move" };
+                lacking.AddRange(poses.SelectMany(a => new[] { a, a + "_side", a + "_up" }).Where(a => !sheet.HasAnimation(a)).Select(a => $"{file}: no {a}"));
+                if (look.Scale != Vector2.One)
+                {
+                    lacking.Add($"{file}: scaled {look.Scale}");
+                }
+            }
+
+            scene.Free();
+        }
+
+        Check("EVERY-MONSTER-HAS-FOUR-VIEWS", types >= 11 && lacking.Count == 0, $"{types} monsters{string.Concat(lacking.Select(l => "; " + l))}");
+        await Frames(2);
+
+        // What appears once the 3D view is up joins it, flat (monsters, townspeople) or as a voxel model
+        // (props): otherwise it is drawn over the world, unlit, and monsters die without a burst.
+        View3D.HdView.ForceInHeadless = true;
+        var hd = new View3D.HdView();
+        AddChild(hd);
+        await Frames(6);
+        bool staged = GetChildren().OfType<View3D.VoxelStage>().Any();
+        Enemy flat = await Puppet("Skeleton");
+        var town = new Node2D();
+        foreach (string path in new[] { "player/sage", "props/arehucaz", "props/barrel" })
+        {
+            town.AddChild(GD.Load<PackedScene>($"res://assets/sprites/{path}.tscn").Instantiate());
+        }
+
+        AddChild(town);
+        await Frames(6);
+        bool[] flatIn = town.GetChildren().Prepend(flat.Sprite!).Select(n => n.HasMeta("voxel_actor") && n.HasMeta(View3D.VoxelActor.FlatMeta)).ToArray();
+        bool barrelIn = town.GetChild(2).HasMeta("voxel_actor");
+        Check("SPAWNED-FIGURES-JOIN-THE-3D-VIEW", staged && flatIn[0] && flatIn[1] && flatIn[2] && barrelIn && !flatIn[3],
+            $"stage={staged}, flat: skeleton={flatIn[0]}, townsperson={flatIn[1]}, Arehucaz={flatIn[2]}; barrel in={barrelIn}, flat={flatIn[3]}");
+        flat.QueueFree();
+        town.QueueFree();
+        hd.QueueFree();
+        foreach (View3D.VoxelStage stage in GetChildren().OfType<View3D.VoxelStage>())
+        {
+            stage.QueueFree();
+        }
+
+        View3D.HdView.ForceInHeadless = false;
+        await Frames(2);
+    }
+
     // --- voxel frame table (docs/design/performance.md -> "Frame budget pass", I3) ----------
 
     private async Task VoxelFrameChecks()
@@ -1392,7 +1531,15 @@ public partial class EndgameSmokeTest : Node2D
         ulong started = Time.GetTicksMsec();
         int sheets = 0, frames = 0, mismatches = 0;
         string first = "";
-        foreach (string dir in new[] { "player", "enemies", "bosses", "projectiles" })
+        // No voxel sheet has two animations of its own, so the brazier gets a second one for these checks.
+        var brazier = GD.Load<SpriteFrames>("res://assets/sprites/props/brazier.tres");
+        brazier.AddAnimation("reversed");
+        for (int i = brazier.GetFrameCount("idle") - 1; i >= 0; i--)
+        {
+            brazier.AddFrame("reversed", brazier.GetFrameTexture("idle", i));
+        }
+
+        foreach (string dir in new[] { "props", "projectiles" })
         {
             string root = $"res://assets/sprites/{dir}";
             foreach (string file in DirAccess.GetFilesAt(root))
@@ -1432,7 +1579,7 @@ public partial class EndgameSmokeTest : Node2D
         // A voxel actor shows the frame the sprite is on after a frame, an animation
         // change and a SpriteFrames swap (it listens to the sprite's signals).
         var holder = new Node2D();
-        var sprite = new AnimatedSprite2D { SpriteFrames = GD.Load<SpriteFrames>("res://assets/sprites/enemies/slime.tres") };
+        var sprite = new AnimatedSprite2D { SpriteFrames = brazier };
         holder.AddChild(sprite);
         AddChild(holder);
         var actor = new View3D.VoxelActor { Sprite = sprite };
@@ -1464,8 +1611,8 @@ public partial class EndgameSmokeTest : Node2D
         await Expect("frame");
         sprite.Play(anims[^1]);
         await Expect("animation");
-        sprite.SpriteFrames = GD.Load<SpriteFrames>("res://assets/sprites/player/warrior.tres");
-        sprite.Play("idle");
+        sprite.SpriteFrames = GD.Load<SpriteFrames>("res://assets/sprites/projectiles/fireball.tres");
+        sprite.Play("fly");
         await Expect("swap");
         for (int i = 0; i < 20; i++)
         {
@@ -1477,6 +1624,7 @@ public partial class EndgameSmokeTest : Node2D
         Check("VOXEL-ACTOR-FOLLOWS-FRAMES", follows && actor.CurrentMesh is not null, string.Join(", ", seen));
         actor.QueueFree();
         holder.QueueFree();
+        brazier.RemoveAnimation("reversed");
         await Frames(2);
     }
 
@@ -1621,7 +1769,10 @@ public partial class EndgameSmokeTest : Node2D
         // Every base item and every currency has inventory art (docs/design/items.md -> "Item art").
         var missing = ItemFactory.Bases.Where(b => ItemArt.ForBase(b.Id) is null).Select(b => b.Id)
             .Concat(Crafting.All.Where(c => ItemArt.ForCurrency(c.Id) is null).Select(c => c.Id)).ToList();
-        bool sized = ItemFactory.Bases.All(b => ItemArt.ForBase(b.Id) is not { } t || (t.GetWidth() == b.Width * 16 && t.GetHeight() == b.Height * 16));
+        bool sized = ItemFactory.Bases.All(b => ItemArt.ForBase(b.Id) is not { } t || (t.GetWidth() == b.Width * 32 && t.GetHeight() == b.Height * 32));
+        // The smaller drawing that lies on the floor (by area: it leans, so a sword is wider), so that its pixels are the world's (art-pipeline.md -> "Style contract").
+        missing.AddRange(ItemFactory.Bases.Where(b => ItemArt.OnGround(b.Id) is not { } g || g.GetWidth() * g.GetHeight() >= b.Width * b.Height * 32 * 32).Select(b => $"{b.Id} (ground)"));
+        missing.AddRange(Crafting.All.Where(c => ItemArt.CurrencyOnGround(c.Id) is null).Select(c => $"{c.Id} (ground)"));
         Check("ITEM-ART", missing.Count == 0 && sized && ItemArt.ForCurrency("artificer_seal") is not null,
             missing.Count == 0 ? $"{ItemFactory.Bases.Count} item icons sized to their grid footprint, {Crafting.All.Count()} currency icons" : $"missing: {string.Join(", ", missing)}");
 

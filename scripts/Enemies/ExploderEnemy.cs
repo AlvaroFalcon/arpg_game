@@ -47,7 +47,7 @@ public partial class ExploderEnemy : Enemy
         if (DistanceToTarget < TriggerRange)
         {
             _prime = PrimeTime;
-            Sprite?.Play("primed");
+            Pose("primed");
         }
     }
 

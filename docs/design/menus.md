@@ -45,9 +45,9 @@ ended — Ana closed the party." and OK, shown once (`NetSession.MenuNotice`).
 ## Characters
 
 **Play** opens character select: each character with portrait (class or
-ascendancy sprite), level, class, best tier, realities cleared and deaths; Play,
+ascendancy), level, class, best tier, realities cleared and deaths; Play,
 Delete (asks to confirm), New character. Creation: a name and one of three class
-cards (sprite, attributes, description, class mechanic, starting gems,
+cards (the whole portrait, attributes, description, class mechanic, starting gems,
 ascendancies). Up to 6 characters.
 
 UX pass (2026-10-16): Esc goes back one step (create → list → main menu), Enter in
@@ -56,6 +56,10 @@ character" when the list is empty), Delete's confirmation reads "Delete — sure
 red, and the list scrolls past four characters so the buttons never leave a 720p
 screen. The co-op screen's "Create a character" opens this panel straight on
 creation; Back there returns to the main menu.
+
+Portraits (2026-12-27) are painted, 128×128, and never resized: the creation cards show them whole, every smaller frame
+(character list, character panel, ascendancies, co-op slots, quest window) closes in on the face
+(`docs/design/art-pipeline.md` -> "Portraits").
 
 ## Hideout
 
@@ -282,7 +286,7 @@ run build and run-only bonuses are stripped before capture.
 
 ## Cursor **[IMPLEMENTED 2026-10-16]**
 
-The game draws its own cursors, pixel art from `tools/art/sprites/cursors.ts`
+The game draws its own cursors, pixel art from `tools/art/sculpt/figures/cursors.py`
 in the bronze-and-gold of the UI (`UI/GameCursor.cs`, under the GameSettings
 autoload):
 

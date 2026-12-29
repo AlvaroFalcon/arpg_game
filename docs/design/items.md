@@ -399,14 +399,14 @@ drag out of would be shipping something the player cannot fully use.
 Removes the milestone-2b auto-equip-on-pickup bridge, which existed only so gear was
 usable before this screen existed.
 
-## Item art **[IMPLEMENTED 2026-10-13]**
+## Item art **[IMPLEMENTED 2026-10-13, redrawn 2026-12-27]**
 
 Every base item has a pixel-art icon instead of a coloured box with its name (the
-owner: "we only have a box with a name, which is odd"). Icons are drawn at **16 px
-per inventory cell** and shown at 2x, so each fills its grid footprint exactly: the
-iron axe is 32x48 (2x3 cells), the rope belt 32x16. They come from
-`tools/art/sprites/items.ts` (procedural pixel art on the shared `tools/art/pix.ts`
-raster, like the town props) into `assets/sprites/items/<base id>.png`.
+owner: "we only have a box with a name, which is odd"). Icons are drawn at **32 px
+per inventory cell**, so each fills its grid footprint exactly: the iron axe is 64x96
+(2x3 cells), the rope belt 64x32. They come from `tools/art/sculpt/figures/items.py`
+(art-pipeline.md -> "Sculpted sprites") into `assets/sprites/items/<base id>.png`, and a
+smaller drawing of the same model for the ground into `items/ground/`.
 
 Where they show:
 
@@ -414,10 +414,10 @@ Where they show:
   rarity colour with a rarity edge. A base without art falls back to the old box.
 - **Paper doll**: the icon fitted in its slot.
 - **Dragging**: the icon is the drag preview.
-- **On the ground**: the icon lying tilted with a small shadow, under its label.
+- **On the ground**: the `ground/` drawing with a small shadow, under its label.
 - **The forge's base list** shows each base's icon.
 
-Crafting currencies have 16x16 icons in `assets/sprites/currency/`. The three
+Crafting currencies have 32x32 icons (and a `ground/` one) in `assets/sprites/currency/`. The three
 Shards are faceted crystals; the Orbs are round with a symbol (a crown, lightning, a
 crack, a halo, a radiant cross); dust is a sparkling pile in its rarity colour; the
 Artificer's Seal is a wax seal, and gold a stack of coins. They are used in the

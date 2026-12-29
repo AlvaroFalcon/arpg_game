@@ -1,5 +1,5 @@
 # Runs scripts/check_all.sh on every pull request and push to main: the docs checker
-# (scripts/check_docs.py) and the C# build. The headless Godot suites are not run here.
+# (scripts/check_docs.py), the sculpted sprites (tools/art/sculpt) and the C# build. The headless Godot suites are not run here.
 name: Checks
 
 on:
@@ -21,5 +21,8 @@ jobs:
         with:
           dotnet-version: '6.0.x'
 
-      - name: Docs and build checks
+      - name: Python packages of the art check
+        run: python3 -m pip install numpy pillow
+
+      - name: Docs, art and build checks
         run: scripts/check_all.sh

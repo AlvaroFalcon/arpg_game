@@ -105,7 +105,7 @@ public partial class QuestDialog : ModalPanel
 
         _content.AddChild(new HSeparator());
 
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(600f, TurnInMode ? 70f : 270f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(600f, TurnInMode ? 70f : 246f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _content.AddChild(scroll);
         string text = TurnInMode ? q.TurnIn : q.Explain(_context ?? new QuestContext { Character = Characters.CharacterData.Create("", "warrior") });
         var rich = new RichTextLabel
@@ -151,20 +151,24 @@ public partial class QuestDialog : ModalPanel
         buttons.AddChild(primary);
     }
 
+    private const float PortraitSize = 96f;
+
     private static Control Portrait(QuestDef q)
     {
         switch (q.Station)
         {
             case "merchant":
-                return UiTheme.Portrait("paladin", 72f);
+                return UiTheme.Portrait("paladin", PortraitSize);
             case "forge":
-                return UiTheme.Portrait("sage", 72f);
+                return UiTheme.Portrait("sage", PortraitSize);
+            case "escaldon":
+                return UiTheme.Portrait("assassin", PortraitSize);
+            case "arehucaz":
+                return UiTheme.Portrait("arehucaz", PortraitSize);
         }
 
-        Texture2D? tex = q.Station == "arehucaz"
-            ? ItemArt.ForProp("props/arehucaz")
-            : ResourceLoader.Exists($"res://assets/ui/mapicons/map_{q.Station}.png") ? GD.Load<Texture2D>($"res://assets/ui/mapicons/map_{q.Station}.png") : null;
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(72f, 72f) };
+        Texture2D? tex = ResourceLoader.Exists($"res://assets/ui/mapicons/map_{q.Station}.png") ? GD.Load<Texture2D>($"res://assets/ui/mapicons/map_{q.Station}.png") : null;
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(PortraitSize, PortraitSize) };
         frame.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.1f, 0.08f, 0.14f), HideoutCatalog.Prop(q.Station)?.Accent ?? UiTheme.Gold, 2, 4, 2));
         frame.AddChild(UiTheme.PixelIcon(tex, 64f));
         return frame;

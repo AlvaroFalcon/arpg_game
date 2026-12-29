@@ -36,7 +36,7 @@ public partial class OrbitBlades : Node2D
             Node2D blade;
             if (Frames is not null)
             {
-                var sprite = new AnimatedSprite2D { SpriteFrames = Frames, Scale = new Vector2(2f, 2f), TextureFilter = TextureFilterEnum.Nearest };
+                var sprite = new AnimatedSprite2D { SpriteFrames = Frames, TextureFilter = TextureFilterEnum.Nearest };
                 sprite.Play();
                 blade = sprite;
             }

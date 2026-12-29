@@ -302,7 +302,7 @@ public partial class QuestToast : CanvasLayer
                     DrawArc(c, 16f, 0f, Mathf.Tau, 32, UiTheme.Gold, 2f, true);
                     if (ItemArt.ForCurrency("gold") is { } coin)
                     {
-                        DrawTextureRect(coin, new Rect2(c - new Vector2(12f, 12f), new Vector2(24f, 24f)), false);
+                        DrawTextureRect(ItemArt.Fit(coin, 24) ?? coin, new Rect2(c - new Vector2(12f, 12f), new Vector2(24f, 24f)), false);
                     }
 
                     break;

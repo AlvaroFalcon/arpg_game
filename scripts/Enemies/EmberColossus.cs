@@ -85,11 +85,11 @@ public partial class EmberColossus : BossEnemy
     private async Task SeismicSlam()
     {
         Announce("Seismic Slam");
-        Sprite?.Play("windup");
+        Pose("windup");
         float radius = 170f;
         Slam(GlobalPosition, radius, 1.1f * Cadence, 21f);
         if (!await Wait(1.1f * Cadence)) return;
-        Sprite?.Play("idle");
+        EndPose();
 
         // Aftershock: the ring just outside the slam — punishes running only a
         // little way out. Telegraphed the moment the slam lands.
@@ -121,12 +121,12 @@ public partial class EmberColossus : BossEnemy
         for (int c = 0; c < charges; c++)
         {
             Announce("Charge");
-            Sprite?.Play("windup");
+            Pose("windup");
             Vector2 dir = DirectionToTarget;
             float length = 620f;
             Lane(GlobalPosition, dir, length, 90f, 0.95f * Cadence, 0f).Harmless = true;
             if (!await Wait(0.95f * Cadence)) return;
-            Sprite?.Play("idle");
+            EndPose();
             _charging = true;
             float speed = 1300f;
             BusyVelocity = dir * speed;
@@ -147,9 +147,9 @@ public partial class EmberColossus : BossEnemy
         int count = Phase >= 2 ? 9 : 7;
         for (int v = 0; v < volleys; v++)
         {
-            Sprite?.Play("windup");
+            Pose("windup");
             if (!await Wait(0.45f * Cadence)) return;
-            Sprite?.Play("idle");
+            EndPose();
             float baseAngle = DirectionToTarget.Angle();
             float spread = Mathf.DegToRad(70f);
             float offset = v % 2 == 0 ? 0f : spread / (count - 1) / 2f;
@@ -171,7 +171,7 @@ public partial class EmberColossus : BossEnemy
         float inner = 200f;
         float outer = 720f;
         Announce("Inferno Ring");
-        Sprite?.Play("windup");
+        Pose("windup");
         Core.Sfx.Play(this, "boss_warn");
         if (getOut)
         {
@@ -185,7 +185,7 @@ public partial class EmberColossus : BossEnemy
         }
 
         if (!await Wait(2.2f)) return;
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.5f * Cadence;
     }
 
@@ -232,7 +232,7 @@ public partial class EmberColossus : BossEnemy
     {
         Announce("Flame Beams");
         CallOut("STAND BETWEEN THE BEAMS", new Color(1f, 0.6f, 0.3f));
-        Sprite?.Play("windup");
+        Pose("windup");
         int beams = 4;
         float start = Rng.Randf() * Mathf.Tau;
         for (int wave = 0; wave < 3; wave++)
@@ -246,7 +246,7 @@ public partial class EmberColossus : BossEnemy
             if (!await Wait(1.35f)) return;
         }
 
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.4f * Cadence;
     }
 

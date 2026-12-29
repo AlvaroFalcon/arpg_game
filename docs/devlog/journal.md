@@ -880,3 +880,50 @@ The full suite before the PR failed `RiftLoopTest`'s `BANISH-NEVER-RETURNS` with
 A tester's feedback (issue #53, split into 17 issues) said that when the boss leaves the screen you lose it. A boss that is alive and off screen now shows as a badge with the boss star at the edge of the screen, with an arrow pointing to it; it goes away as soon as the boss is visible again. The component (`OffscreenIndicator`) is generic, maps the target through the camera's canvas transform and keeps clear of the boss bar and the vitals. It runs in realities during the fight and in the Rift for the Herald and the Colossus. `EndgameSmokeTest` moves the boss far to the right and back to check it, and `RunCapture --only=bossarrow` takes the pictures.
 
 ![The boss off to the right](screenshots/boss-arrow-right.png)
+
+## 2026-12-27: a skeleton that matches the Arcanist
+
+The new Arcanist made everything around it look like another game: its pixels are half the size of the monsters', and none of its 34 colours appear in them. The owner asked for one style for all the art, with no spend beyond the Claude subscription. Claude can't generate images, so the figure is written as code: simple 3D shapes (a skull, a helm, a cloak with a torn hem) turned into pixels with one light, one outline and one palette, and the face drawn by hand on top, once per direction. One model gives the front, side and back and the whole walk. The Crypt Skeleton is the first one in the game, 40×48 instead of 12×15, and it now turns to face where it walks.
+
+Putting it in the game found two bugs. Flat figures that appear after a scene has started never joined the 3D view: they were drawn on top of it, unlit, with no shadow, and died without a burst. Nobody had seen it because the only flat figure was the player, who is there from the start. And a chaser weaves as it walks, so on a diagonal the skeleton flickered between front and side six times in four seconds; the views now hold a little past the diagonal. Both have a check in `EndgameSmokeTest` that failed first.
+
+![Skeletons around the Arcanist](screenshots/skeleton-sculpted.png)
+![Every frame, beside the Arcanist](screenshots/skeleton-sculpted-sheet.png)
+
+## 2026-12-27 (later): all the art in one style
+
+The owner liked the skeleton and asked for everything else the same way, in the same change. So now every picture in the game comes out of one Python tool: 193 sprites, from the ten classes to the mouse pointer, sculpted from simple shapes, one art pixel in size, one palette, one light. The three bosses, eight monsters and the classes are flat figures that face four ways. The props keep their voxel models, but the model is the real shape of the thing and not its drawing puffed up. The altar, the shrines, the portal and the boss gate, which were circles and lines drawn by code, exist as objects now.
+
+Half of the work was in the engine, not in the drawings. The first town capture came out washed: the 3D light multiplied every colour by more than two, so the palette never reached the screen. The light was turned down until a colour shows about as it was drawn. Water, lava and cave rock were smooth shaders next to pixel art; they now compute at the centre of each art pixel and pick from six palette tones, eight steps a second. Items on the ground were turned 20° by the engine, which twists their pixels, so they are sculpted leaning instead. Deleting the figures' voxel models made the checkout 51 MB lighter.
+
+Not everything changed: slashes, explosions, auras and the red warnings on the ground are still drawn by code.
+
+![The town](screenshots/art-town.png)
+![The Drowned Grotto](screenshots/art-grotto.png)
+![The Bone Warrens](screenshots/art-warrens.png)
+![The main menu](screenshots/art-menu.png)
+![The launcher's cover, made from the same models](screenshots/art-launcher-cover.png)
+
+## 2026-12-27 (night): portraits with a face
+
+The one thing of the new art the owner did not like were the portraits: "very ugly". They were the characters' own models seen from close, so eleven times the same frontal face with no expression. The owner offered to make them with ChatGPT if there was no other way. There was: an open image model (FLUX.2 Klein 4B, Apache 2.0) runs on the processor of the cloud session, with no graphics card, in about five minutes per picture. One sentence of style and one line per character give twelve portraits that belong together, and Arehucaz and Escaldón now have a face, or a hood, when they give a quest.
+
+The picture alone would still look like another game. What makes it fit is what happens after: it is cut to 128×128 pixels, and every pixel takes the nearest colour of the ones that character's sprite wears. The first tries turned skin yellow and shadows grey, so the palette got two skin ramps, and each portrait can say which colours may appear in the face. The Paladin came with a glow behind him that could not be cut out; two repaints without the glow had worse faces, so the cutter learned to follow a glow up to the figure's outline.
+
+In the menus a portrait is never resized. The new-character cards show it whole, and small frames close in on the face.
+
+![Before (above) and after](screenshots/art-portraits.png)
+![Creating a character](screenshots/art-portraits-create.png)
+
+## 2026-12-28: the Hunter is the Rogue
+
+The owner looked at the new portraits and asked what nobody had asked of them: shouldn't an evolution look like the character it comes from? The Hunter wore a steel plate on his forehead and looked like a ninja from a famous manga. The first repaint, a Robin Hood with a goatee, was handsome and nobody: the Rogue is a young woman with green eyes. So the Hunter is now her. An image model can be given a picture and told what to change, so her own portrait went in and came out with a feathered hat, a leather shoulder guard and a quiver, and the same half smile. The figure in the game followed, and since a hunter without a bow is only someone in a hat, she got one, with its own poses: she draws the string in the attack.
+
+The same trick fixed two more. Escaldón had a dagger floating next to him that no hand was holding (image models do that); he lost it and got black hair. The Witch lost her horns and has fair skin and red eyes. The first try came back white as paper, a vampire; asking for a blush was better. The palette grew by two ramps for her, a fair skin and a ruby.
+
+The Thaumaturge is now a woman, like the Witch and the Elementalist she becomes: same hat, coat and scarf, long brown hair. Her figure is the one sheet that was never sculpted, so a small script (`arcanist.py`) adds the hair over the drawn frames, following the head. And the evolutions that still look like someone else got a reason in the story, the owner's idea: the altar shows who you could have been in other realities, and you become the one you choose, face and all.
+
+![Before and after: the first Hunter repaint, and Escaldón](screenshots/art-hunter-escaldon.png)
+![The Rogue and the Hunter](screenshots/art-rogue-hunter.png)
+![The Thaumaturge, before and after](screenshots/art-thaumaturge.png)
+![Every class and what it evolves into](screenshots/art-class-tree.png)

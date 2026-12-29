@@ -32,8 +32,10 @@ public static class DeathBurst
 {
     public static DeathBurstStyle Style = DeathBurstStyle.Pixels;
 
-    /// <summary>Ordinary monsters crumble: a few pixels that barely leave the ground.</summary>
-    public static DeathBurstPreset Monster = new(Cubes: 18, Power: 0.4f, Life: 0.9f, CubePixels: 1.5f);
+    /// <summary>Ordinary monsters crumble: chunks of a few pixels that barely leave the ground, about
+    /// as visible as a voxel monster's (one art pixel is half its size on screen since the figures
+    /// are drawn at x1, so single pixels would go unnoticed).</summary>
+    public static DeathBurstPreset Monster = new(Cubes: 26, Power: 0.5f, Life: 0.9f, CubePixels: 3.5f);
 
     /// <summary>Bosses explode into many pixels.</summary>
     public static DeathBurstPreset Boss = new(Cubes: 220, Power: 1f, Life: 1.6f, CubePixels: 1.5f);

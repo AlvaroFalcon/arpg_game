@@ -560,7 +560,7 @@ public partial class Hideout : Node2D
         "altar" => 64f,
         "merchant" => 86f,
         "decorator" => 64f,
-        _ => SpriteHeight(def) * def.Scale + 16f,
+        _ => SpriteHeight(def) + 16f,
     };
 
     private static float SpriteHeight(PropDef def) =>
@@ -568,24 +568,12 @@ public partial class Hideout : Node2D
             ? frames.GetFrameTexture("idle", 0)?.GetHeight() ?? 24f
             : 24f;
 
-    /// <summary>A sprite standing on the node's origin (drawn above it in 2D; the
-    /// voxel view stands its model on the same point).</summary>
-    private static AnimatedSprite2D Sprite(string path, float scale)
-    {
-        var sprite = GD.Load<PackedScene>($"res://assets/sprites/{path}.tscn").Instantiate<AnimatedSprite2D>();
-        sprite.Scale = Vector2.One * scale;
-        float h = sprite.SpriteFrames?.GetFrameTexture("idle", 0)?.GetHeight() ?? 0f;
-        sprite.Offset = new Vector2(0f, -h / 2f);
-        sprite.Play("idle");
-        return sprite;
-    }
-
     private Node2D Station(string name, PropDef def, params (string Sprite, Vector2 At)[] npcs)
     {
         var node = new Node2D { Name = name, YSortEnabled = true };
         if (def.Sprite.Length > 0)
         {
-            node.AddChild(Sprite(def.Sprite, def.Scale));
+            node.AddChild(PropArt.Standing(def.Sprite));
         }
 
         foreach ((string sprite, Vector2 at) in npcs)
@@ -600,13 +588,13 @@ public partial class Hideout : Node2D
     {
         var node = new Node2D { Name = "Decorator", YSortEnabled = true };
         node.AddChild(Npc("ascendant", new Vector2(0f, 8f)));
-        AnimatedSprite2D crate = Sprite("props/crate", 2f);
+        AnimatedSprite2D crate = PropArt.Standing("props/crate");
         crate.Position = new Vector2(-34f, 0f);
         node.AddChild(crate);
-        AnimatedSprite2D plant = Sprite("props/potted_plant", 2f);
+        AnimatedSprite2D plant = PropArt.Standing("props/potted_plant");
         plant.Position = new Vector2(32f, 2f);
         node.AddChild(plant);
-        AnimatedSprite2D banner = Sprite("props/banner_blue", 2f);
+        AnimatedSprite2D banner = PropArt.Standing("props/banner_blue");
         banner.Position = new Vector2(-22f, -14f);
         node.AddChild(banner);
         return node;
@@ -638,7 +626,6 @@ public partial class Hideout : Node2D
         AnimatedSprite2D sprite = GD.Load<PackedScene>("res://assets/sprites/props/training_dummy.tscn").Instantiate<AnimatedSprite2D>();
         sprite.Name = "Sprite";
         sprite.Position = new Vector2(0f, -12f);
-        sprite.Scale = new Vector2(2.5f, 2.5f);
         dummy.AddChild(sprite);
         return dummy;
     }
@@ -1307,35 +1294,26 @@ public partial class Hideout : Node2D
         Scenes.Go(this, scene);
     }
 
+    /// <summary>The Altar of Ascension; it burns gold while an ascendancy point waits.</summary>
     private sealed partial class Altar : Node2D
     {
-        private float _t;
+        private AnimatedSprite2D _sprite = null!;
+
+        public override void _Ready()
+        {
+            _sprite = PropArt.Standing("props/altar");
+            _sprite.Position = new Vector2(0f, 24f);
+            AddChild(_sprite);
+        }
 
         public override void _Process(double delta)
         {
-            _t += (float)delta;
-            QueueRedraw();
-        }
-
-        public override void _Draw()
-        {
             bool ready = Profile.Get(this)?.Active is { AscendancyPointsFree: > 0 } || Profile.Get(this)?.Active is { AscendancyPoints: > 0, Ascendancy: null };
-            Color glow = ready ? new Color(1f, 0.8f, 0.35f) : new Color(0.55f, 0.45f, 0.8f);
-            float pulse = 0.6f + 0.4f * Mathf.Sin(_t * (ready ? 4f : 1.5f));
-            DrawSetTransform(Vector2.Zero, 0f, new Vector2(1f, 0.55f));
-            DrawCircle(Vector2.Zero, 40f, new Color(0.12f, 0.1f, 0.16f));
-            DrawArc(Vector2.Zero, 38f, 0f, Mathf.Tau, 40, glow with { A = 0.5f + 0.5f * pulse }, 3f);
-            DrawArc(Vector2.Zero, 28f, _t * 0.5f, _t * 0.5f + Mathf.Tau * 0.8f, 32, glow with { A = 0.7f }, 2f);
-            for (int i = 0; i < 6; i++)
+            string animation = ready ? "ready" : "idle";
+            if (_sprite.Animation != animation)
             {
-                float a = _t * 0.3f + i * Mathf.Tau / 6f;
-                DrawCircle(Vector2.FromAngle(a) * 33f, 3f, glow);
+                _sprite.Play(animation);
             }
-
-            DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
-            DrawRect(new Rect2(-8f, -34f, 16f, 30f), new Color(0.3f, 0.26f, 0.36f));
-            DrawRect(new Rect2(-12f, -38f, 24f, 6f), new Color(0.42f, 0.36f, 0.5f));
-            DrawCircle(new Vector2(0f, -44f), 6f + pulse * 2f, glow with { A = 0.9f });
         }
     }
 }

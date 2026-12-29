@@ -259,7 +259,7 @@ public partial class LootFeedView : Control
             DrawRect(frame, new Color(0.08f, 0.06f, 0.12f, 0.95f));
             if (Entry.Icon is { } icon)
             {
-                DrawTextureRect(icon, frame.Grow(-3f), false);
+                ItemArt.DrawFitted(this, ItemArt.Fit(icon, (int)frame.Size.X - 6) ?? icon, frame.Grow(-3f));
             }
 
             DrawRect(frame, (_pulse > 0f ? Entry.Color.Lerp(Colors.White, _pulse) : Entry.Color) with { A = 0.9f }, false, 1.5f);

@@ -48,10 +48,15 @@ Sources: *owner decision on YYYY-MM-DD* · *measured on YYYY-MM-DD* · *user fee
 - Keep the game publishable: only own assets or assets whose license allows publishing, and no
   copyrighted material from other games. Adapted agents and skills are credited in
   `.claude/THIRD_PARTY.md`. (*owner decision on 2026-11-20*)
-- The art pipeline will move from EasyPixel to ComfyUI. Before adopting a model, checkpoint or LoRA,
-  check that its license allows commercial use of what it generates and note it in
-  `docs/design/art-pipeline.md`; some popular models are non-commercial. (*owner decision on
-  2026-11-20*; licenses are volatile, re-check before relying on them)
+- All the art matches the new Arcanist and is drawn by Claude with code, with no spend beyond the
+  Claude subscription; ComfyUI stays for ideas only. The portraits are the exception: a free image
+  model paints them on this machine and code cuts them to the game's palette. How:
+  `docs/design/art-pipeline.md` -> "Sculpted sprites" and "Portraits". (*owner decisions on
+  2026-12-27*, replace the move to ComfyUI of 2026-11-20)
+- Before adopting an image model, checkpoint or LoRA, check that its license allows commercial use of
+  what it generates and note it in `docs/design/art-research.md`; some popular models are
+  non-commercial. (*owner decision on 2026-11-20*; licenses are volatile, re-check before relying on
+  them)
 
 ## How a request is judged here
 - Design lives in `docs/design/` (one doc per system, written once a system is decided or built);

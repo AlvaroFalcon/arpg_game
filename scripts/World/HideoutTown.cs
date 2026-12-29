@@ -134,7 +134,7 @@ public partial class HideoutTown : Node2D
                 continue;
             }
 
-            var map = new TileMap { TileSet = GD.Load<TileSet>(tileset), Scale = Vector2.One * 2f, ZIndex = -20, Name = $"Tiles_{tileset.GetFile().GetBaseName()}" };
+            var map = new TileMap { TileSet = GD.Load<TileSet>(tileset), ZIndex = -20, Name = $"Tiles_{tileset.GetFile().GetBaseName()}" };
             AddChild(map);
             _maps[tileset] = map;
         }

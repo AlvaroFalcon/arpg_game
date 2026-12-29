@@ -5,8 +5,8 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// The game's own mouse cursors — docs/design/menus.md -> "Cursor". Pixel art
-/// from tools/art (sprites/cursors.ts), scaled up with nearest filtering to
-/// suit the window (2× up to 1080p, 3× at 1440p, 4× at 4K) and installed as
+/// from tools/art/sculpt (figures/cursors.py), enlarged with nearest filtering to
+/// suit the window (as drawn up to 1440p, 2× from there to 4K) and installed as
 /// hardware cursors, so they cost nothing per frame and never lag behind the
 /// mouse. Four looks: the bronze arrow, a white-hot arrow over buttons, a sword
 /// over a monster (<see cref="SetAttack"/>, driven by the target frame) and a
@@ -104,7 +104,7 @@ public partial class GameCursor : Node
 
     private void Apply()
     {
-        int scale = Mathf.Clamp(Mathf.RoundToInt(DisplayServer.WindowGetSize().Y / 540f), 2, 4);
+        int scale = DisplayServer.WindowGetSize().Y > 1500 ? 2 : 1;
         if (scale == _scale)
         {
             return;
@@ -116,7 +116,7 @@ public partial class GameCursor : Node
         Install("cursor_arrow", Input.CursorShape.CanDrop, scale, Vector2.Zero);
         Install("cursor_hover", Input.CursorShape.PointingHand, scale, Vector2.Zero);
         Install("cursor_attack", AttackShape, scale, Vector2.Zero);
-        Install("cursor_grab", (Input.CursorShape)ItemShape, scale, new Vector2(5.5f, 0.5f));
+        Install("cursor_grab", (Input.CursorShape)ItemShape, scale, new Vector2(11f, 1f));
     }
 
     /// <summary>Installs one cursor; <paramref name="hotspot"/> is in source pixels

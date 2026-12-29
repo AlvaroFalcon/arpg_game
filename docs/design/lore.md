@@ -224,7 +224,10 @@ alive but scattered. They keep their generic names (dwarves, elves, nymphs).
 player picks one, the goddess wakes the soul's aptitude for it.
 
 **Ascendancies are the evolution of the class** to the next level, by the path the player takes.
-They carry no further lore and the goddess plays no part in them.
+Choosing one **turns the protagonist into another version of themselves**: the Altar of Ascension
+reflects who they could have been in other realities, and they become the one they choose, face and
+all (owner, 2026-12-28; until then ascendancies carried no lore). So an evolution may look like
+another person. The goddess plays no part in them.
 
 **The Witch** is the ascendancy that empowers curses. Her magic is dangerous and a little
 mischievous, never sinister and never made of dark pacts.

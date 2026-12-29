@@ -29,7 +29,7 @@ DamageNumberScene = ExtResource("6")
 shape = SubResource("Shape")
 
 [node name="Sprite" parent="." instance=ExtResource("5")]
-scale = Vector2(2, 2)
+position = Vector2(0, -6)
 
 [node name="Stats" type="Node" parent="."]
 script = ExtResource("2")

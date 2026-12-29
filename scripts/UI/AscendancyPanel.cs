@@ -62,6 +62,7 @@ public partial class AscendancyPanel : ModalPanel
         if (c.AscendancyDef is null)
         {
             _content.AddChild(UiTheme.Label($"Choose your path, {c.Class.Name}. This choice is permanent.", 22, UiTheme.Gold));
+            _content.AddChild(Wrap(UiTheme.Label("The altar reflects who you could have been in other realities. Choose one and you become it, face and all.", 15, UiTheme.TextDim)));
             AddChoices(c, true);
             return;
         }
@@ -115,7 +116,7 @@ public partial class AscendancyPanel : ModalPanel
             _content.AddChild(card);
             VBoxContainer v = UiTheme.VBox(card, 4);
             HBoxContainer head = UiTheme.HBox(v, 12);
-            head.AddChild(UiTheme.Portrait(def.Sprite, 80f));
+            head.AddChild(UiTheme.Portrait(def.Sprite, 96f));
 
             VBoxContainer titles = UiTheme.VBox(head, 2);
             titles.AddChild(UiTheme.Label(def.Name, 22, UiTheme.Gold));
@@ -125,7 +126,8 @@ public partial class AscendancyPanel : ModalPanel
             if (selectable)
             {
                 bool armed = _pending == id;
-                Button become = UiTheme.Button(armed ? $"Become a {def.Name}: this is permanent. Click again." : $"Become a {def.Name}", () => Choose(id), 17, armed ? 560f : 300f);
+                string label = $"Become {("AEIOU".Contains(def.Name[0]) ? "an" : "a")} {def.Name}";
+                Button become = UiTheme.Button(armed ? $"{label}: this is permanent. Click again." : label, () => Choose(id), 17, armed ? 560f : 300f);
                 if (armed)
                 {
                     // Like deleting a character: the first click arms, the second commits.

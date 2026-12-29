@@ -879,7 +879,7 @@ def cmd_pack_sheet(cfg, args):
 
 
 def write_sprite_frames(path: Path, texture: str, fr: dict, count: int, anims: list) -> None:
-    """Same layout as the EasyPixel exporter: one AtlasTexture per frame."""
+    """One AtlasTexture per frame."""
     lines = [f'[gd_resource type="SpriteFrames" load_steps={count + 2} format=3]', "",
              f'[ext_resource type="Texture2D" path="{texture}" id="1_sheet"]', ""]
     for i in range(count):

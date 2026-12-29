@@ -40,6 +40,7 @@ public partial class Shrine : Node2D
 
     private float _t;
     private float _fade = 1f;
+    private AnimatedSprite2D _stone = null!;
 
     public static Color ColorOf(ShrineKind kind) => kind switch
     {
@@ -69,6 +70,9 @@ public partial class Shrine : Node2D
     {
         ZIndex = -1;
         AddToGroup(Group);
+        _stone = World.PropArt.Standing($"props/shrine_{NameOf(Kind).ToLowerInvariant()}");
+        _stone.Position = new Vector2(0f, 14f);
+        AddChild(_stone);
     }
 
     public const string Group = "rift_shrine";
@@ -86,6 +90,7 @@ public partial class Shrine : Node2D
         {
             _fade -= (float)delta / 1.2f;
             Modulate = new Color(1f, 1f, 1f, Mathf.Max(0f, _fade));
+            _stone.Modulate = Modulate; // the 3D view only sees the sprite's own
             if (_fade <= 0f)
             {
                 QueueFree();
@@ -113,18 +118,11 @@ public partial class Shrine : Node2D
             DrawArc(Vector2.Zero, TouchRadius, 0f, Mathf.Tau, 36, c with { A = 0.25f + 0.2f * pulse }, 1.5f, true);
         }
 
-        // A stone pillar with a glowing rune.
-        var stone = new Color(0.28f, 0.25f, 0.3f);
-        DrawRect(new Rect2(-10f, -30f, 20f, 36f), stone);
-        DrawRect(new Rect2(-14f, 4f, 28f, 6f), stone.Darkened(0.2f));
-        DrawRect(new Rect2(-12f, -34f, 24f, 6f), stone.Lightened(0.15f));
-        DrawRect(new Rect2(-10f, -30f, 20f, 36f), c with { A = 0.6f }, false, 1.5f);
-        DrawCircle(new Vector2(0f, -14f), 6f + pulse * 1.5f, c with { A = 0.35f });
-        DrawCircle(new Vector2(0f, -14f), 3.5f, c);
-        DrawRect(new Rect2(-3f, -140f, 6f, 106f), c with { A = 0.1f + 0.06f * pulse });
+        // Its light goes up over the stone.
+        DrawRect(new Rect2(-3f, -150f, 6f, 94f), c with { A = 0.1f + 0.06f * pulse });
         Font font = ThemeDB.FallbackFont;
         string label = Used ? "" : NameOf(Kind);
-        DrawStringOutline(font, new Vector2(-60f, -44f), label, HorizontalAlignment.Center, 120f, 13, 3, new Color(0f, 0f, 0f, 0.9f));
-        DrawString(font, new Vector2(-60f, -44f), label, HorizontalAlignment.Center, 120f, 13, c);
+        DrawStringOutline(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, 3, new Color(0f, 0f, 0f, 0.9f));
+        DrawString(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, c);
     }
 }
