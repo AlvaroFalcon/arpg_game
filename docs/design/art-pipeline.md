@@ -345,7 +345,7 @@ Escaldón's rack. Two causes:
 - **Figures lean back so their faces read from above, and their heads leaned into the wall behind them.** They still lean
   in the picture, but each point now has the *depth* of someone standing upright, slid along its own line of sight
   (`upright.gdshaderinc`): it is seen in the same place and is never inside the wall. Flat figures use `figure.gdshader` and
-  the voxel props `prop.gdshader`. The shadow is that of the upright shape.
+  the voxel props `prop.gdshader` (their tints, `prop_tint.gdshader`). The shadow is that of the upright shape.
 - **The see-through window compared distances to the camera**, and the top of a wall behind the player is nearer than their
   chest, so it turned to noise. Now a wall opens only if all of this holds: it stands south of the player's feet, it overlaps
   their silhouette on screen, and there is a wall right in front of them (`VoxelStage.OpenWindow` looks south from both sides

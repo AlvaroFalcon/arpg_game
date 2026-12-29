@@ -21,3 +21,13 @@ vec3 at_depth(vec3 seen, float z, mat4 view, mat4 projection) {
 	float to = z + view[3].x * south.x + view[3].y * south.y + view[3].z * south.z;
 	return projection[3][3] == 0.0 ? seen * (to / dot(south, seen)) : seen + vec3(0.0, 0.0, (to - dot(south, seen)) / south.z);
 }
+
+// The size of a voxel model without its lean (and with its mirroring).
+vec3 upright_size(mat4 model) {
+	return vec3(model[0].x, length(model[1].xyz), length(model[2].xyz));
+}
+
+// A point of a voxel model, in view space: seen leaning back, as far as it would be upright.
+vec3 leaning(vec3 point, mat4 model, mat4 view, mat4 projection) {
+	return at_depth((view * model * vec4(point, 1.0)).xyz, model[3].z + point.z * upright_size(model).z + FORWARD, view, projection);
+}

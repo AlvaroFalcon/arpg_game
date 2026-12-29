@@ -58,7 +58,8 @@ middle, and the rest nothing. Now everything that stands in the town stops you, 
   quarters of a cell, each time the town loads or the editor closes. Walks to a station needed no change: they ask the physics.
 - **A prop placed on top of you** pushes you out beside it: the physics does it, with no code of ours.
 
-Tests: EndgameSmokeTest `TOWN-PROPS-ARE-SOLID` (measured on the drawn models, so a new prop without a base fails),
+Tests: EndgameSmokeTest `TOWN-PROPS-ARE-SOLID` (what the town shows) and `TOWN-CATALOG-HAS-BASES` (the whole catalog), both
+measured on the drawn models, so a new prop without a base fails;
 `TOWN-CRATE-STOPS-A-WALK`, `TOWN-CLICK-GOES-AROUND` and `TOWN-PROP-ON-THE-PLAYER`.
 
 Rejected: a base computed from the model when the game runs. Trees and stalls are wider above than at the foot, and headless runs would

@@ -73,7 +73,7 @@ it before building or running Godot, a test or a capture.
 ## Working rules
 
 - **Watch a regression test fail before you trust it.** Every bug fix gets a check that would have caught the bug: run it against the *unfixed* code, see it FAIL, then apply the fix and see it PASS. A test only ever seen passing is not known to test anything — the fixture, not the assertion, is what usually makes it useless (e.g. a scenario where the buggy branch is never reached).
-- **Run and observe anything a player can see.** Compiling proves the code loads and tests prove the logic; neither proves the text fits in the box. A change to UI, HUD, menus, VFX or anything on screen is launched windowed and captured before it's called done: `RunCapture` (`--only=<area>`, Xvfb recipe in `docs/knowledge/toolchain.md`) or a dedicated capture, then `Read` the PNG and compare with what was asked. Clipped text, overlapping panels, missing elements and wrong colours are defects. Keep captures meant for a PR or devlog in `docs/devlog/screenshots/`.
+- **Run and observe anything a player can see.** Compiling proves the code loads and tests prove the logic; neither proves the text fits in the box. A change to UI, HUD, menus, VFX or anything on screen is launched windowed and captured before it's called done: `RunCapture` (`--only=<area>`, Xvfb recipe in `docs/knowledge/toolchain.md`) or a dedicated capture, then `Read` the PNG and compare with what was asked. Clipped text, overlapping panels, missing elements and wrong colours are defects. Capture the awkward cases too (against a wall, in a corner, behind something), not only the open floor. Keep captures meant for a PR or devlog in `docs/devlog/screenshots/`.
 - Never skip, disable or loosen a check to get a green run; a known flake is recorded in `docs/knowledge/toolchain.md`, not silenced.
 
 ## Scripts
@@ -166,8 +166,9 @@ write the change.
 
 Area rules load by themselves when their files are opened: `.claude/rules/godot-csharp.md`
 (C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests),
-`.claude/rules/ui.md` (UI, menus, HUD, accessibility) and `.claude/rules/art.md` (the art and its
-tools: read it before drawing anything). The method for design, balance and economy
+`.claude/rules/ui.md` (UI, menus, HUD, accessibility), `.claude/rules/world-view.md` (the 3D view, its
+shaders and what stands in the town) and `.claude/rules/art.md` (the art and its tools: read it before
+drawing anything). The method for design, balance and economy
 work is `docs/knowledge/design-method.md`; performance work follows `docs/design/performance.md`
 -> "How performance work is done here".
 

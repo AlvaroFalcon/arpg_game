@@ -24,7 +24,9 @@ void vertex() {
 	NORMAL = VIEW_MATRIX[2].xyz;
 	flat_uv = vec3(UV * depth, depth);
 	// Tints come as they are seen on screen; the light needs them linear.
-	COLOR.rgb = mix(pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
+	if (!OUTPUT_IS_SRGB) { // the compatibility renderer wants them as they are
+		COLOR.rgb = mix(pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), COLOR.rgb / 12.92, lessThan(COLOR.rgb, vec3(0.04045)));
+	}
 }
 
 void fragment() {

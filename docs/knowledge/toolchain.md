@@ -30,6 +30,18 @@ when and where it was seen; Mac notes are the owner's machine, Linux notes are c
 - **Containers without .NET or Godot at all (seen 2026-11-10):** `apt-get install -y dotnet-sdk-8.0` puts the 8 SDK at `/usr/lib/dotnet`, and Godot downloads from GitHub (`curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.1.1-stable/Godot_v4.1.1-stable_mono_linux_x86_64.zip` into `/opt/godot`, then unzip). On that fresh checkout `--editor --quit` imported **nothing** (0 files in `.godot/imported`, "Scan thread aborted") and tests then failed on missing textures: start the headless editor without `--quit` in the background, wait until `ls .godot/imported | wc -l` stops growing (~400), then kill it.
 - **`pkill -f` patterns match your own shell.** A pattern like `pkill -f "Godot_v4"` also matches the bash command line that contains it and kills the very shell running it. Use a bracket trick: `pkill -9 -f "[G]odot_v4.1.1"`.
 
+- **Shaders in Godot 4.1.1** (verified in local captures, 2026-12-29):
+  - `MAIN_CAM_INV_VIEW_MATRIX` does not exist (`Unknown identifier`). To know in a shader whether a light or the camera is looking,
+    use the global uniform `camera_pos` (`resources/shaders/upright.gdshaderinc`).
+  - The compatibility renderer (`--rendering-driver opengl3`) has no `instance uniform`, and wants colours as they are, not linear
+    (`OUTPUT_IS_SRGB`).
+  - A shader that does not compile stops nothing: the thing is drawn white or not at all, and the only trace is a `SHADER ERROR` line.
+    Grep the log of every capture for it.
+- **Captures in a cloud session** (no graphics card; measured 2026-12-29). OpenGL is quick but has no shadows, glow or depth of
+  field. For the real look use `--rendering-driver vulkan` with a software Vulkan driver (lavapipe, `VK_ICD_FILENAMES`). There each
+  1920×1080 frame takes long: check at `--resolution 960x540` and keep 1080p for the pictures that stay. Two runs at a time finish in about a minute;
+  a third, or one left over from a command that timed out, made them take over two. Before starting, see that none is running.
+
 ## Running the game headless
 
 Use [scripts/run_headless.sh](../../scripts/run_headless.sh) so agents can launch/test the game without a GUI session:

@@ -57,6 +57,21 @@ public partial class EndgameSmokeTest
         Check("TOWN-PROPS-ARE-SOLID", looked > 40 && through.Count == 0,
             $"{looked} drawn things; the player can stand inside {through.Count}: {string.Join(", ", through.Take(12))}");
 
+        // The whole catalog, for what nobody has placed yet: its base covers its model's foot.
+        var unfit = new List<string>();
+        foreach (PropDef def in HideoutCatalog.Props.Where(p => p.Sprite.Length > 0 && p.Id is not ("portal" or "decorator")))
+        {
+            AnimatedSprite2D model = PropArt.Standing(def.Sprite);
+            Rect2 foot = BaseOf(model);
+            model.Free();
+            if (!def.Base.Grow(4f).Encloses(foot))
+            {
+                unfit.Add($"{def.Id} (base {def.Base}, foot {foot})");
+            }
+        }
+
+        Check("TOWN-CATALOG-HAS-BASES", unfit.Count == 0, $"{HideoutCatalog.Props.Count} things in the catalog; without a base as big as their foot: {(unfit.Count == 0 ? "none" : string.Join(", ", unfit))}");
+
         // Walking for real: straight at Ysolde's crate from the south, as with the keys.
         Engine.TimeScale = 4.0;
         Vector2 crate = hideout.Data.Find("decorator")!.Position + new Vector2(-34f, 0f);

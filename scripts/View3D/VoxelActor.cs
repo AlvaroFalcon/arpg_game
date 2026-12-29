@@ -40,7 +40,7 @@ public partial class VoxelActor : Node3D
     public VoxelStage Stage = null!;
 
     private MeshInstance3D _mesh = null!;
-    private StandardMaterial3D? _overlay;
+    private Material? _overlay;
     private float _height;
     private bool _flat;
     private Node2D _anchor = null!;
@@ -64,8 +64,7 @@ public partial class VoxelActor : Node3D
     private float _transparency = -1f;
     private Color _overlayColor = new(-1f, -1f, -1f, -1f);
 
-    /// <summary>Things that stand take their tint in their own shader (prop.gdshader): an overlay would lean
-    /// back into the wall behind them.</summary>
+    /// <summary>Voxel models that stand (prop.gdshader): their tint has to stand in the same place (prop_tint.gdshader).</summary>
     private bool _stands;
     private static readonly StringName TintName = "tint";
 
@@ -255,11 +254,6 @@ public partial class VoxelActor : Node3D
                 _plain = true;
                 _overlayOn = false;
                 _transparency = 0f;
-                if (_stands)
-                {
-                    Tint(Colors.Transparent);
-                }
-
                 _mesh.MaterialOverlay = null;
                 _mesh.Transparency = 0f;
             }
@@ -273,29 +267,31 @@ public partial class VoxelActor : Node3D
         Color albedo = brightness > 1.05f
             ? new Color(1f, 1f, 1f, Mathf.Clamp((brightness - 1f) * 0.9f, 0f, 0.85f))
             : new Color(m.R, m.G, m.B, 0.28f);
-        if (_stands)
-        {
-            Tint(albedo);
-        }
-        else
-        {
-            _overlay ??= new StandardMaterial3D
+        _overlay ??= _stands
+            ? new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/prop_tint.gdshader") }
+            : new StandardMaterial3D
             {
                 ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
                 Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
                 BlendMode = BaseMaterial3D.BlendModeEnum.Mix,
             };
-            if (albedo != _overlayColor)
+        if (albedo != _overlayColor)
+        {
+            _overlayColor = albedo;
+            if (_overlay is ShaderMaterial standing)
             {
-                _overlayColor = albedo;
-                _overlay.AlbedoColor = albedo;
+                standing.SetShaderParameter(TintName, albedo);
             }
+            else
+            {
+                ((StandardMaterial3D)_overlay).AlbedoColor = albedo;
+            }
+        }
 
-            if (!_overlayOn)
-            {
-                _overlayOn = true;
-                _mesh.MaterialOverlay = _overlay;
-            }
+        if (!_overlayOn)
+        {
+            _overlayOn = true;
+            _mesh.MaterialOverlay = _overlay;
         }
 
         float transparency = 1f - Mathf.Clamp(m.A, 0f, 1f);
@@ -303,15 +299,6 @@ public partial class VoxelActor : Node3D
         {
             _transparency = transparency;
             _mesh.Transparency = transparency;
-        }
-    }
-
-    private void Tint(Color tint)
-    {
-        if (tint != _overlayColor)
-        {
-            _overlayColor = tint;
-            _mesh.SetInstanceShaderParameter(TintName, tint);
         }
     }
 }
