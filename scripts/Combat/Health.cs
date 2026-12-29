@@ -231,15 +231,21 @@ public partial class Health : Node
     }
 
     /// <summary>
-    /// Dies on the spot without taking damage: an imp spent by its own blast. Raises only
-    /// <see cref="Died"/>, so no damage number is drawn and no DPS meter counts it, unlike a
-    /// huge <see cref="ApplyResolvedDamage"/>. Ignored in the same cases as that one.
+    /// Dies on the spot without taking damage: an imp spent by its own blast, the Rift's arena
+    /// clear, a Cataclysm. Raises only <see cref="Died"/>, so no damage number is drawn and no
+    /// DPS meter counts it, unlike a huge <see cref="ApplyResolvedDamage"/>. Ignored in the same
+    /// cases as that one. <paramref name="source"/> gets the credit for the kill, if any.
     /// </summary>
-    public void Kill()
+    public void Kill(Node2D? source = null)
     {
         if (Net.NetMode.ClientSide || IsDead || IsInvulnerable || _stats.Life is not { } life)
         {
             return;
+        }
+
+        if (source is not null && IsInstanceValid(source))
+        {
+            LastHitSource = source;
         }
 
         life.Current = 0f;
