@@ -116,8 +116,9 @@ public partial class VoxelStage : Node3D
     public override void _Ready()
     {
         Name = "VoxelStage";
-        EnsurePlayerPosGlobal();
+        EnsureGlobals();
         RenderingServer.GlobalShaderParameterSet(PlayerPosName, NoPlayer);
+        RenderingServer.GlobalShaderParameterSet(PlayerWindowName, 0f);
         World = new Node3D { Name = "World", Scale = new Vector3(1f, 1f, 1f / SinPitch) };
         AddChild(World);
 
@@ -271,27 +272,43 @@ public partial class VoxelStage : Node3D
     {
         Enemy.AnyKilled -= OnEnemyKilled;
         RenderingServer.GlobalShaderParameterSet(PlayerPosName, NoPlayer);
+        RenderingServer.GlobalShaderParameterSet(PlayerWindowName, 0f);
     }
 
     /// <summary>The walls' see-through test reads the player's feet from this global
     /// shader uniform (declared in project.godot's [shader_globals]).</summary>
     private static readonly StringName PlayerPosName = "player_pos";
 
+    /// <summary>Where the camera is, for what is drawn one way for it and another for a light's
+    /// shadow (resources/shaders/upright.gdshaderinc, player_window.gdshaderinc).</summary>
+    private static readonly StringName CameraPosName = "camera_pos";
+
+    /// <summary>How open the see-through window around the player is, 0 to 1 (<see cref="OpenWindow"/>).</summary>
+    private static readonly StringName PlayerWindowName = "player_window";
+    private float _window;
+    private PhysicsRayQueryParameters2D? _southOfPlayer;
+
     private static readonly Vector3 NoPlayer = new(0f, -100f, 0f);
 
-    /// <summary>Declares the global if the project settings didn't (it is in
-    /// project.godot, and the rendering server loads it at startup; this only guards a
-    /// build that lost it, where the shaders would fail to compile). The server's own
+    /// <summary>Declares the globals the project settings didn't (they are in
+    /// project.godot, and the rendering server loads them at startup; this only guards a
+    /// build that lost them, where the shaders would fail to compile). The server's own
     /// list/get calls are editor-only, so the setting is what's checked.</summary>
-    private static void EnsurePlayerPosGlobal()
+    private static void EnsureGlobals()
     {
-        if (ProjectSettings.HasSetting("shader_globals/player_pos"))
+        foreach ((StringName name, RenderingServer.GlobalShaderParameterType type, Variant value) in new[]
         {
-            return;
+            (PlayerPosName, RenderingServer.GlobalShaderParameterType.Vec3, Variant.From(NoPlayer)),
+            (CameraPosName, RenderingServer.GlobalShaderParameterType.Vec3, Variant.From(NoPlayer)),
+            (PlayerWindowName, RenderingServer.GlobalShaderParameterType.Float, Variant.From(0f)),
+        })
+        {
+            if (!ProjectSettings.HasSetting($"shader_globals/{name}"))
+            {
+                GD.PushWarning($"VoxelStage: the {name} shader global was missing; adding it at run time");
+                RenderingServer.GlobalShaderParameterAdd(name, type, value);
+            }
         }
-
-        GD.PushWarning("VoxelStage: the player_pos shader global was missing; adding it at run time");
-        RenderingServer.GlobalShaderParameterAdd(PlayerPosName, RenderingServer.GlobalShaderParameterType.Vec3, NoPlayer);
     }
 
     /// <summary>Applies a theme's colours (realities).</summary>
@@ -344,11 +361,46 @@ public partial class VoxelStage : Node3D
             // One global for every wall and rock material (docs/design/performance.md ->
             // "Frame budget pass", I6): the per-material loop grew with the terrain chunks.
             RenderingServer.GlobalShaderParameterSet(PlayerPosName, World.ToGlobal(Ground(_player.GlobalPosition)));
+            OpenWindow(_player, (float)delta);
+        }
+    }
+
+    /// <summary>
+    /// Opens the window in the walls while one stands right in front of the player, and closes it otherwise:
+    /// a wall beside them, as in a doorway, hides nothing and stays whole. The shader decides how much of it
+    /// opens (resources/shaders/player_window.gdshaderinc).
+    /// </summary>
+    private void OpenWindow(Node2D player, float delta)
+    {
+        // Narrower than their collision circle (12), which may be touching the wall beside them; no wall or roof
+        // further south than the reach gets to their figure.
+        const float halfFigure = 9f, reach = 128f;
+        PhysicsRayQueryParameters2D ray = _southOfPlayer ??= new PhysicsRayQueryParameters2D { CollisionMask = CollisionLayers.World, CollideWithAreas = false };
+        PhysicsDirectSpaceState2D space = player.GetWorld2D().DirectSpaceState;
+        bool covered = false;
+        for (int side = -1; side <= 1 && !covered; side += 2)
+        {
+            ray.From = player.GlobalPosition + new Vector2(side * halfFigure, 0f);
+            ray.To = ray.From + new Vector2(0f, reach);
+            covered = space.IntersectRay(ray).Count > 0;
+        }
+
+        float window = Mathf.MoveToward(_window, covered ? 1f : 0f, delta * 7f);
+        if (window != _window)
+        {
+            _window = window;
+            RenderingServer.GlobalShaderParameterSet(PlayerWindowName, window);
         }
     }
 
     /// <summary>Puts the camera where the Camera2D is looking, at the same zoom.</summary>
     public void SyncCamera()
+    {
+        PlaceCamera();
+        RenderingServer.GlobalShaderParameterSet(CameraPosName, Camera.GlobalPosition);
+    }
+
+    private void PlaceCamera()
     {
         Viewport viewport = GetViewport();
         if (Diorama.On)

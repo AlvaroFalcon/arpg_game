@@ -38,12 +38,31 @@ A walled 50×36-cell town (32 px cells), drawn as text in `HideoutTown.Map`:
 The ground uses a new `town` tileset (cobblestone, canal water, sandstone walls,
 the plaza mosaic) and `town_floors` (marble, oak planks, grass, royal carpet, a gilded
 mosaic). Walls and water collide; click-to-move uses a navigation mesh built from
-one quad per walkable cell (shared corners keep it connected), so paths go round
-buildings and through doors. A sunny lighting mood and blue canal glow replace the
+one quad per walkable cell (shared corners keep it connected), less what stands on
+them ("What stands is solid" below), so paths go round buildings and through doors. A sunny lighting mood and blue canal glow replace the
 reality moods in the voxel view.
 
 Rejected: reusing the reality layout format (rooms and corridors). A town is
 buildings, doors and a canal, which a hand-drawn character map says directly.
+
+## What stands is solid **[IMPLEMENTED 2026-12-29]**
+
+Owner report: you could walk through Ysolde's crate and Odran's stall, and it felt wrong. A few props had a small circle in their
+middle, and the rest nothing. Now everything that stands in the town stops you, except the portal, which is there to be walked into:
+
+- **Each prop's base** is a rectangle in the catalog (`PropDef.Base`), as wide and deep as the foot of its model, with the corners
+  cut so that you slide along it (`World/SolidBase.cs`). Ysolde's crate, plant and banner use the same numbers as the ones she sells.
+- **The people** have a small one around their feet. Odran now stands beside his stall and Escaldón beside his rack: they were inside them.
+- **Low things** (bench, flower bed, training dummy) stop steps but not projectiles, like the canal.
+- **Clicked walks go around.** The floor under a base is left out of the navigation mesh (`HideoutTown.CarveNavigation`), in
+  quarters of a cell, each time the town loads or the editor closes. Walks to a station needed no change: they ask the physics.
+- **A prop placed on top of you** pushes you out beside it: the physics does it, with no code of ours.
+
+Tests: EndgameSmokeTest `TOWN-PROPS-ARE-SOLID` (measured on the drawn models, so a new prop without a base fails),
+`TOWN-CRATE-STOPS-A-WALK`, `TOWN-CLICK-GOES-AROUND` and `TOWN-PROP-ON-THE-PLAYER`.
+
+Rejected: a base computed from the model when the game runs. Trees and stalls are wider above than at the foot, and headless runs would
+have to load every model.
 
 ## Finding your way
 
@@ -85,12 +104,14 @@ pathing:
   instead of a futile push.
 
 Only these station walks use the fields. Ordinary click-to-move, in town and
-everywhere else, keeps the navigation mesh (owner decision).
+everywhere else, keeps the navigation mesh (owner decision). Since 2026-12-29 that
+mesh also leaves the props out ("What stands is solid"), but it still runs flush
+against the walls.
 
-Rejected: fixing the navigation mesh (carving props out, insetting it by the
-player's radius). That is standard, but Godot 4.1 has no agent radius for 2D
-baking, so it would mean a hand-built mesh that is harder to maintain than a
-grid. Hand-placed waypoints were also rejected, since they break as soon as the
+Rejected: using a fixed navigation mesh for these walks too (carving props out,
+insetting it by the player's radius). That is standard, but Godot 4.1 has no agent
+radius for 2D baking, so the inset would have to be built by hand, which is harder
+to maintain than a grid. Hand-placed waypoints were also rejected, since they break as soon as the
 player rearranges the town.
 
 Tests: EndgameSmokeTest `HIDEOUT-WALKS-REACH-EVERY-STATION` (all eight stations

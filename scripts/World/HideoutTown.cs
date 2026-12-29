@@ -266,21 +266,70 @@ public partial class HideoutTown : Node2D
         }
     }
 
-    /// <summary>Click-to-move paths: one navigation quad per walkable cell, sharing
-    /// corner vertices with its neighbours so the mesh is connected.</summary>
-    private void BuildNavigation()
+    private NavigationRegion2D? _navigation;
+
+    /// <summary>Half a tile: how finely the floor under what stands is cut out of the click-to-move paths.</summary>
+    private const int CutPx = CellPx / 2;
+
+    /// <summary>Click-to-move paths: one navigation quad per walkable cell, sharing corner vertices with its
+    /// neighbours so the mesh is connected.</summary>
+    private void BuildNavigation() => CarveNavigation(System.Array.Empty<Rect2>());
+
+    /// <summary>
+    /// Click-to-move paths around <paramref name="solids"/> (docs/design/hideout.md -> "What stands is solid").
+    /// A cell one of them touches is cut in four and loses the quarters it covers. A connected mesh needs whole
+    /// shared edges, so the cells beside a cut one are fans of triangles whose outline has the same half edges.
+    /// </summary>
+    public void CarveNavigation(IReadOnlyList<Rect2> solids)
     {
+        bool Covered(int x, int y) // a quarter, counted in quarters
+        {
+            // The player (12 px around) has to fit in the middle of a quarter: a gap too narrow is no way through.
+            var quarter = new Rect2(x * CutPx, y * CutPx, CutPx, CutPx).Grow(4f);
+            foreach (Rect2 solid in solids)
+            {
+                if (solid.Intersects(quarter))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        var cut = new HashSet<Vector2I>();
+        var covered = new HashSet<Vector2I>();
+        foreach (Rect2 solid in solids)
+        {
+            Vector2I from = CellOf(solid.Position - Vector2.One * 4f), to = CellOf(solid.End + Vector2.One * 4f);
+            for (int y = from.Y; y <= to.Y; y++)
+            {
+                for (int x = from.X; x <= to.X; x++)
+                {
+                    for (int q = 0; q < 4; q++)
+                    {
+                        var quarter = new Vector2I(x * 2 + q % 2, y * 2 + q / 2);
+                        if (Walkable(new Vector2I(x, y)) && Covered(quarter.X, quarter.Y))
+                        {
+                            cut.Add(new Vector2I(x, y));
+                            covered.Add(quarter);
+                        }
+                    }
+                }
+            }
+        }
+
         var nav = new NavigationPolygon();
         var vertices = new List<Vector2>();
         var index = new Dictionary<Vector2I, int>();
-        int Vertex(int x, int y)
+        int Vertex(int x, int y) // in quarters
         {
             var key = new Vector2I(x, y);
             if (!index.TryGetValue(key, out int i))
             {
                 i = vertices.Count;
                 index[key] = i;
-                vertices.Add(new Vector2(x, y) * CellPx);
+                vertices.Add(new Vector2(x, y) * CutPx);
             }
 
             return i;
@@ -291,9 +340,53 @@ public partial class HideoutTown : Node2D
         {
             for (int x = 0; x < Width; x++)
             {
-                if (Walkable(new Vector2I(x, y)))
+                var c = new Vector2I(x, y);
+                if (!Walkable(c))
                 {
-                    polygons.Add(new[] { Vertex(x, y), Vertex(x + 1, y), Vertex(x + 1, y + 1), Vertex(x, y + 1) });
+                    continue;
+                }
+
+                int l = x * 2, t = y * 2;
+                if (cut.Contains(c))
+                {
+                    for (int q = 0; q < 4; q++)
+                    {
+                        int qx = l + q % 2, qy = t + q / 2;
+                        if (!covered.Contains(new Vector2I(qx, qy)))
+                        {
+                            polygons.Add(new[] { Vertex(qx, qy), Vertex(qx + 1, qy), Vertex(qx + 1, qy + 1), Vertex(qx, qy + 1) });
+                        }
+                    }
+
+                    continue;
+                }
+
+                bool up = cut.Contains(c + Vector2I.Up), right = cut.Contains(c + Vector2I.Right), down = cut.Contains(c + Vector2I.Down), left = cut.Contains(c + Vector2I.Left);
+                if (!(up || right || down || left))
+                {
+                    polygons.Add(new[] { Vertex(l, t), Vertex(l + 2, t), Vertex(l + 2, t + 2), Vertex(l, t + 2) });
+                    continue;
+                }
+
+                var around = new List<int> { Vertex(l, t) };
+                void Side(bool half, int mx, int my, int ex, int ey)
+                {
+                    if (half)
+                    {
+                        around.Add(Vertex(mx, my));
+                    }
+
+                    around.Add(Vertex(ex, ey));
+                }
+
+                Side(up, l + 1, t, l + 2, t);
+                Side(right, l + 2, t + 1, l + 2, t + 2);
+                Side(down, l + 1, t + 2, l, t + 2);
+                Side(left, l, t + 1, l, t);
+                int middle = Vertex(l + 1, t + 1);
+                for (int k = 1; k < around.Count; k++)
+                {
+                    polygons.Add(new[] { middle, around[k - 1], around[k] });
                 }
             }
         }
@@ -304,6 +397,11 @@ public partial class HideoutTown : Node2D
             nav.AddPolygon(p);
         }
 
-        AddChild(new NavigationRegion2D { NavigationPolygon = nav, Name = "Navigation" });
+        if (_navigation is null)
+        {
+            AddChild(_navigation = new NavigationRegion2D { Name = "Navigation" });
+        }
+
+        _navigation.NavigationPolygon = nav;
     }
 }

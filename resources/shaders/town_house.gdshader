@@ -13,7 +13,7 @@ void fragment() {
 	ALBEDO = texel.rgb;
 	EMISSION = texel.rgb * (1.0 - texel.a) * shine;
 	ROUGHNESS = 1.0;
-	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, PROJECTION_MATRIX)) {
+	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX)) {
 		discard;
 	}
 }

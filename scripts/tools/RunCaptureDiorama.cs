@@ -10,10 +10,11 @@ using ArpgGame.World;
 
 namespace ArpgGame.Tools;
 
-/// <summary>`--only=diorama -- [--classic-view] [--part=town|ashen_depths|bone_warrens|...|overlays]`: the same
+/// <summary>`--only=diorama -- [--classic-view] [--part=town|ashen_depths|bone_warrens|...|overlays|touching]`: the same
 /// spots with the diorama view and with the classic one (docs/design/art-pipeline.md -> "Diorama view").
 /// `overlays`: what is drawn in 2D over the world (warnings, names, drops, numbers), over the floor's own
-/// tiles outlined in 2D, with a ring where the mouse was put.</summary>
+/// tiles outlined in 2D, with a ring where the mouse was put. `touching`: the player right against walls and stations
+/// (`--spots=temple,odran,...` for some of them).</summary>
 public partial class RunCapture
 {
     private async Task DioramaScript()
@@ -37,6 +38,10 @@ public partial class RunCapture
         else if (part == "overlays")
         {
             await OverlayShots(look);
+        }
+        else if (part == "touching")
+        {
+            await TouchingShots(look);
         }
         else
         {
@@ -66,6 +71,84 @@ public partial class RunCapture
 
         GD.Print("[CAPTURE] done");
         GetTree().Quit();
+    }
+
+    /// <summary>Right against what stands in the town: under walls and house fronts, whose stone or roof must not
+    /// cut the figure nor open a window over it, and at each station from its four sides.</summary>
+    private async Task TouchingShots(string look)
+    {
+        GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
+        await Wait(1.2f);
+        var hideout = (Hideout)GetTree().CurrentScene;
+        hideout.GetNode<TownGuidePanel>("TownGuide").Close();
+        Player player = hideout.Player;
+        player.GlobalPosition = HideoutTown.World(HideoutTown.SpawnCell);
+        await Wait(0.5f);
+        float whole = await FigureShown(player);
+        string[]? only = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--spots="))?[8..].Split(',');
+        foreach ((string name, Vector2I cell, Vector2 walk) in new[]
+        {
+            ("temple", new Vector2I(8, 28), Vector2.Up), ("temple-corner", new Vector2I(14, 28), new Vector2(1f, -1f)), ("temple-door", new Vector2I(9, 27), Vector2.Right),
+            ("house", new Vector2I(7, 7), Vector2.Up), ("gable", new Vector2I(14, 7), Vector2.Up), ("smithy", new Vector2I(8, 22), Vector2.Up),
+            ("behind-temple", new Vector2I(6, 26), Vector2.Down), ("dealer", new Vector2I(36, 8), new Vector2(-1f, -1f)), ("escaldon", new Vector2I(35, 23), Vector2.Up),
+            ("odran", new Vector2I(30, 20), Vector2.Up), ("odran-behind", new Vector2I(30, 16), Vector2.Down), ("ysolde", new Vector2I(19, 20), Vector2.Up),
+            ("ysolde-behind", new Vector2I(19, 16), Vector2.Down), ("altar", new Vector2I(10, 30), Vector2.Down), ("forge", new Vector2I(8, 14), Vector2.Up),
+        }.Where(s => only is null || only.Contains(s.Item1)))
+        {
+            hideout.Player.GlobalPosition = HideoutTown.World(cell);
+            hideout.Player.StartAutoWalk(() => hideout.Player.GlobalPosition + walk * 50f);
+            await Wait(0.7f);
+            hideout.Player.StopAutoWalk();
+            await Wait(0.4f);
+            await Snap($"{look}-touch-{name}.png");
+            float seen = await FigureShown(player) / whole;
+            GD.Print($"[CAPTURE] {name}: {seen * 100f:0} % of the player shows{(seen < 0.9f ? " <-- something covers them" : "")}");
+        }
+    }
+
+    /// <summary>How many pixels of the screen are the player (those that change when they are dyed another colour)
+    /// for each pixel of the drawing they are wearing.</summary>
+    private async Task<float> FigureShown(Player player)
+    {
+        var shots = new Image[2];
+        for (int i = 0; i < 2; i++)
+        {
+            player.Modulate = i == 0 ? Colors.Red : Colors.Blue;
+            for (int k = 0; k < 3; k++)
+            {
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            }
+
+            shots[i] = GetViewport().GetTexture().GetImage();
+        }
+
+        player.Modulate = Colors.White;
+        Vector2 scale = (Vector2)shots[0].GetSize() / GetViewport().GetVisibleRect().Size;
+        Vector2 feet = View3D.Diorama.ToScreen(GetViewport(), player.GlobalPosition) * scale;
+        int count = 0;
+        for (int y = (int)feet.Y - 130; y < (int)feet.Y + 12; y++)
+        {
+            for (int x = (int)feet.X - 60; x < (int)feet.X + 60; x++)
+            {
+                if (x >= 0 && y >= 0 && x < shots[0].GetWidth() && y < shots[0].GetHeight() && shots[0].GetPixel(x, y).R - shots[1].GetPixel(x, y).R > 0.12f)
+                {
+                    count++;
+                }
+            }
+        }
+
+        AnimatedSprite2D body = player.FindChildren("*", nameof(AnimatedSprite2D), true, false).OfType<AnimatedSprite2D>().First();
+        Image drawing = body.SpriteFrames.GetFrameTexture(body.Animation, body.Frame).GetImage();
+        int drawn = 0;
+        for (int y = 0; y < drawing.GetHeight(); y++)
+        {
+            for (int x = 0; x < drawing.GetWidth(); x++)
+            {
+                drawn += drawing.GetPixel(x, y).A > 0.5f ? 1 : 0;
+            }
+        }
+
+        return count / (float)drawn;
     }
 
     private async Task OverlayShots(string look)

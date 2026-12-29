@@ -27,7 +27,9 @@ public static class VoxelLibrary
         {
             set = new Dictionary<string, Mesh>();
             Node root = scene.Instantiate();
-            Collect(root, set);
+            // The caverns' lights are part of the scenery and stay as they are; the rest of the props stand.
+            bool stands = path.StartsWith("res://assets/voxels/props/") && !path.GetFile().StartsWith("glow_");
+            Collect(root, set, stands);
             root.Free();
         }
 
@@ -35,7 +37,22 @@ public static class VoxelLibrary
         return set;
     }
 
-    private static void Collect(Node node, Dictionary<string, Mesh> into)
+    /// <summary>The materials of what stands on the floor, plain and shining (resources/shaders/prop.gdshader).</summary>
+    private static readonly ShaderMaterial?[] Props = new ShaderMaterial?[2];
+
+    private static ShaderMaterial Prop(bool shines)
+    {
+        if (Props[shines ? 1 : 0] is { } made)
+        {
+            return made;
+        }
+
+        var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/prop.gdshader") };
+        material.SetShaderParameter("shines", shines ? 1f : 0f);
+        return Props[shines ? 1 : 0] = material;
+    }
+
+    private static void Collect(Node node, Dictionary<string, Mesh> into, bool stands)
     {
         if (node is MeshInstance3D { Mesh: { } mesh } mi)
         {
@@ -46,6 +63,10 @@ public static class VoxelLibrary
                 {
                     material.VertexColorUseAsAlbedo = true;
                     material.VertexColorIsSrgb = true;
+                    if (stands)
+                    {
+                        mesh.SurfaceSetMaterial(s, Prop(material.ShadingMode == BaseMaterial3D.ShadingModeEnum.Unshaded));
+                    }
                 }
             }
 
@@ -54,7 +75,7 @@ public static class VoxelLibrary
 
         foreach (Node child in node.GetChildren())
         {
-            Collect(child, into);
+            Collect(child, into, stands);
         }
     }
 

@@ -9,7 +9,7 @@ uniform vec4 albedo : source_color = vec4(1.0);
 void fragment() {
 	ALBEDO = albedo.rgb;
 	ROUGHNESS = 1.0;
-	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, PROJECTION_MATRIX)) {
+	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX)) {
 		discard;
 	}
 }
