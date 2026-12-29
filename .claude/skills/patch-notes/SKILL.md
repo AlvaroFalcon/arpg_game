@@ -15,8 +15,8 @@ notes they can read, not commit subjects.
   or `git tag --sort=-creatordate`) `..origin/main`.
 - `<from>..<to>`, or a PR number (its merge commit's parents).
 Read `git log --first-parent --format='%h %s' <range>` (merge commits name the PRs), then each
-PR's description (`mcp__github__pull_request_read`) — its "Qué hay de nuevo" / "Qué ha
-cambiado" sections (create-pr format) are the best source. Read diffs only where the text is
+PR's description (`mcp__github__pull_request_read`) — its "What's new" / "What changed"
+sections (create-pr format; "Qué hay de nuevo" / "Qué ha cambiado" up to #87) are the best source. Read diffs only where the text is
 unclear, especially for numbers.
 
 ## 2. Sort
