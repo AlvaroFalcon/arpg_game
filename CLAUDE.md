@@ -68,6 +68,7 @@ it before building or running Godot, a test or a capture.
 
 - **NEVER push directly to `main`** — not a commit, not a merge, not a tag — unless the owner explicitly says so for that specific push. Work goes on a branch and reaches `main` through a pull request the owner merges. (Every push to `main` publishes a release.)
 - Open PRs with the `create-pr` skill (`.claude/skills/create-pr/`): it fixes the description format (what's new, what changed, what to test, acceptance criteria).
+- **The repository's language is English**: code, docs, commits, and the title and body of pull requests. Spanish is for talking to the owner and for the players' patch notes.
 
 ## Working rules
 
