@@ -712,6 +712,10 @@ dark caves and on the bright town floor.
 - *Damage over time and explosions* (`Health.ApplyResolvedDamage`): one small 16 px
   line per target in the ailment's colour that **sums its ticks** for up to 3 s,
   instead of a number every 0.5 s.
+- *Deaths that aren't damage* (`Health.Kill`): an imp spent by its own blast, the arena
+  clear before the Colossus, a Cataclysm's victims. **No number**, and the DPS meter
+  doesn't count them. A Cataclysm's kills are still the player's, and the tenth of its
+  life a boss loses to one is damage and shows its number.
 - *Damage you take:* red, 22 px (28 px for ≥ 10 % of your life), floating up just
   left of your character and never in a column, so incoming and outgoing never mix.
   Hits within 0.12 s sum. Only the local player's (an ally's shows on their screen).

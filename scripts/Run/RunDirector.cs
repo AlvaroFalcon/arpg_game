@@ -712,12 +712,12 @@ public partial class RunDirector : Node
             if (node is Enemy enemy && !enemy.IsBoss)
             {
                 enemy.ExperienceValue = 0;
-                enemy.Health.ApplyResolvedDamage(float.MaxValue / 4f, null);
+                enemy.Health.Kill();
             }
             else if (node is Enemy boss && boss.IsBoss && boss != _colossus)
             {
                 boss.ExperienceValue = 0;
-                boss.Health.ApplyResolvedDamage(float.MaxValue / 4f, null);
+                boss.Health.Kill();
             }
         }
 
