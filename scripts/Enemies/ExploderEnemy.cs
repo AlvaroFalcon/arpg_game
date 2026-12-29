@@ -37,7 +37,7 @@ public partial class ExploderEnemy : Enemy
             {
                 AreaBurst.Spawn(GetTree().CurrentScene, GlobalPosition, BlastRadius, 0f, new Color(1f, 0.4f, 0.1f), MakeHit(BlastDamage, DamageType.Fire, SkillTags.Area | SkillTags.Fire));
                 ExperienceValue = 0;
-                Health.ApplyResolvedDamage(float.MaxValue / 4f, null);
+                Health.Kill();
             }
 
             return;

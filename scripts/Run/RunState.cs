@@ -931,7 +931,7 @@ public partial class RunState : Node, IPickupHandler, Net.ICoopWorld
                 continue;
             }
 
-            enemy.Health.ApplyResolvedDamage(float.MaxValue / 4f, player);
+            enemy.Health.Kill(player);
             killed++;
         }
 
