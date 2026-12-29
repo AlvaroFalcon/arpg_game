@@ -180,11 +180,9 @@ world is a presentation layer underneath the 2D canvas:
 - **HD-2D look** (Forward+): key light with shadows, a warm light on the player,
   coloured lights over lava/ichor/water, glow, tilt-shift depth of field (top and
   bottom of the screen blur), a touch of saturation. Walls that hide the player
-  dither away (`voxel_wall.gdshader`) so you never lose your character. The test is
-  done in view space (orthographic camera: view x/y is the screen, z is depth): a
-  wall fragment fades only if it is closer to the camera than the player's chest
-  and inside an ellipse around them on screen. The first version faded any nearby
-  wall on the camera's side, so a wall you merely stood beside turned to noise.
+  open a window (`player_window.gdshaderinc`) so you never lose your character. The
+  rules are in "Standing in front of a wall" below; the first versions also turned
+  walls you merely stood beside, or in front of, to noise.
 - **No off switch** (removed 2026-10-29, see "HD-2D with flat figures"): the old
   Settings → *Voxel graphics* toggle is gone. Headless runs (tests, the autoplay
   bot) never create the stage; `HdView.ForceOff` exists for the look capture only.
@@ -298,7 +296,7 @@ entrance), `cave-*-overview.png`.
 
 The owner asked whether the game could look like Octopath Traveler with the new art, chose the 53° camera, and asked for
 what was missing to play with it. It is the default framing; `-- --classic-view` runs the previous one.
-Captures: `RunCapture --only=diorama -- --part=town|ashen_depths|bone_warrens|drowned_grotto|overlays [--classic-view]`.
+Captures: `RunCapture --only=diorama -- --part=town|touching|ashen_depths|bone_warrens|drowned_grotto|overlays [--classic-view]`.
 
 **What makes the difference**, most important first (numbers in `View3D/Diorama.cs`, try others with `--dio-pitch=`, `--dio-fov=`, `--dio-wall=`, `--dio-blur=`, `--dio-fog=`):
 
@@ -338,6 +336,30 @@ The town's map only has wall tiles, which from this angle were blank blocks. `To
 
 Everything tall opens the same window over the player behind it (`player_window.gdshaderinc`). Collisions and the map are the same.
 The classic view keeps the blocks. The temple and the vault have no roof for the same reason as the smithy.
+
+### Standing in front of a wall **[IMPLEMENTED 2026-12-29]**
+
+Owner report: at the foot of a house or a wall the figure was cut by it and covered in noise, and so were Arehucaz and
+Escaldón's rack. Two causes:
+
+- **Figures lean back so their faces read from above, and their heads leaned into the wall behind them.** They still lean
+  in the picture, but each point now has the *depth* of someone standing upright, slid along its own line of sight
+  (`upright.gdshaderinc`): it is seen in the same place and is never inside the wall. Flat figures use `figure.gdshader` and
+  the voxel props `prop.gdshader` (their tints, `prop_tint.gdshader`). The shadow is that of the upright shape.
+- **The see-through window compared distances to the camera**, and the top of a wall behind the player is nearer than their
+  chest, so it turned to noise. Now a wall opens only if all of this holds: it stands south of the player's feet, it overlaps
+  their silhouette on screen, and there is a wall right in front of them (`VoxelStage.OpenWindow` looks south from both sides
+  of the figure). The last one keeps doorways whole. The window fades in and out, its middle is clean and its edge is a regular
+  dither. It opens for the camera only: the wall keeps its whole shadow.
+
+Godot 4.1 does not tell a shader whether a light or the camera is looking, so `VoxelStage` gives the camera's place to all of them as the
+global uniform `camera_pos`.
+
+`--part=touching` stands the player against the walls and the stations of the town and prints how much of the figure shows
+(`--spots=temple,house` picks some); below 90 % it says so. Behind the altar's flame that is right.
+
+**Rejected.** *Moving the figures away from the walls*: the collision would no longer be where the wall is seen. *Drawing figures
+over everything*: they would show through the walls that do stand in front of them.
 
 ### Open questions
 

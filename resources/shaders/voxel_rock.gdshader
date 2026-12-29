@@ -77,7 +77,7 @@ void fragment() {
 	ALBEDO = ramp[int(clamp(tone, 0.0, 4.0))].rgb;
 	ROUGHNESS = 1.0;
 
-	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, PROJECTION_MATRIX)) {
+	if (hides_player(VERTEX, FRAGCOORD.xy, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX)) {
 		discard;
 	}
 }

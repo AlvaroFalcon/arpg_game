@@ -171,6 +171,14 @@ player_pos={
 "type": "vec3",
 "value": Vector3(0, -100, 0)
 }
+camera_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+player_window={
+"type": "float",
+"value": 0.0
+}
 
 [rendering]
 

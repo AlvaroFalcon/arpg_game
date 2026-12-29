@@ -516,13 +516,13 @@ public partial class Hideout : Node2D
             "portal" => _portal,
             "altar" => new Altar { Name = "Altar" },
             "training_dummy" => Dummy(),
-            "merchant" => Station("Merchant", def, ("paladin", new Vector2(0f, 14f))),
+            "merchant" => Station("Merchant", def, ("paladin", new Vector2(56f, 16f))),
             "forge" => Station("Artificer", def, ("sage", new Vector2(-50f, 10f))),
             "decorator" => Decorator(),
             "mirror" => Station("Mirror", def),
             "stash" => Station("Stash", def),
             "arehucaz" => Station("Arehucaz", def),
-            "escaldon" => Station("Escaldon", def, ("assassin", new Vector2(22f, 10f))),
+            "escaldon" => Station("Escaldon", def, ("assassin", new Vector2(37f, 14f))),
             _ => Station($"Prop_{prop.Uid}", def),
         };
         if (node.GetParent() is null)
@@ -542,11 +542,9 @@ public partial class Hideout : Node2D
             AddLabel(node, def.Name, 70f);
         }
 
-        if (def.Radius > 0f && def.Id is not ("training_dummy" or "portal"))
+        if (def.Base.HasArea())
         {
-            var body = new StaticBody2D { CollisionLayer = Combat.CollisionLayers.World, CollisionMask = 0, Name = "Body" };
-            body.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = def.Radius } });
-            node.AddChild(body);
+            node.AddChild(SolidBase.Of(def.Base, def.Low));
         }
 
         _props[prop.Uid] = node;
@@ -588,15 +586,15 @@ public partial class Hideout : Node2D
     {
         var node = new Node2D { Name = "Decorator", YSortEnabled = true };
         node.AddChild(Npc("ascendant", new Vector2(0f, 8f)));
-        AnimatedSprite2D crate = PropArt.Standing("props/crate");
-        crate.Position = new Vector2(-34f, 0f);
-        node.AddChild(crate);
-        AnimatedSprite2D plant = PropArt.Standing("props/potted_plant");
-        plant.Position = new Vector2(32f, 2f);
-        node.AddChild(plant);
-        AnimatedSprite2D banner = PropArt.Standing("props/banner_blue");
-        banner.Position = new Vector2(-22f, -14f);
-        node.AddChild(banner);
+        foreach ((string id, Vector2 at) in new[] { ("crate", new Vector2(-34f, 0f)), ("potted_plant", new Vector2(32f, 2f)), ("banner_blue", new Vector2(-22f, -14f)) })
+        {
+            PropDef def = HideoutCatalog.Prop(id)!;
+            var piece = new Node2D { Position = at };
+            piece.AddChild(PropArt.Standing(def.Sprite));
+            piece.AddChild(SolidBase.Of(def.Base, def.Low));
+            node.AddChild(piece);
+        }
+
         return node;
     }
 
@@ -607,6 +605,7 @@ public partial class Hideout : Node2D
         var body = GD.Load<PackedScene>($"res://assets/sprites/player/{sprite}.tscn").Instantiate<AnimatedSprite2D>();
         body.Position = new Vector2(0f, -6f);
         npc.AddChild(body);
+        npc.AddChild(SolidBase.Of(new Rect2(-9f, -13f, 18f, 14f))); // around their feet
         body.Play("idle");
         return npc;
     }
@@ -938,6 +937,7 @@ public partial class Hideout : Node2D
     /// walking into would enter the Rift. One field per station.</summary>
     private void RebuildPaths()
     {
+        Town.CarveNavigation(GetTree().GetNodesInGroup(SolidBase.Group).OfType<SolidBase>().Where(IsAncestorOf).Select(s => s.WorldArea).ToList());
         PhysicsDirectSpaceState2D space = GetWorld2D().DirectSpaceState;
         var query = new PhysicsShapeQueryParameters2D
         {

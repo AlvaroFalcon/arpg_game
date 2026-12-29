@@ -15,7 +15,8 @@ namespace ArpgGame.World;
 /// the player's own circle would touch), computed when the town loads and again
 /// after the editor closes. Walking is then just going downhill.
 ///
-/// Only those station walks use this; ordinary click-to-move is unchanged.
+/// Only those station walks use this; ordinary click-to-move keeps the navigation mesh, which leaves
+/// out the floor under what stands (<see cref="HideoutTown.CarveNavigation"/>).
 /// </summary>
 public sealed class TownPaths
 {

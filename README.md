@@ -111,7 +111,7 @@ tools/launcher/          Windows launcher and updater (.NET Framework 4.8, separ
 docs/design/             one design doc per system, written once a system is decided or built
 docs/devlog/             journal.md (raw notes), screenshots/, and the first posts
 .claude/agents/          researcher, verifier, security reviewer
-.claude/rules/           rules per area (Godot C#, multiplayer, UI)
+.claude/rules/           rules per area (Godot C#, multiplayer, UI, 3D view, art)
 ```
 
 For the full annotated map, with a mind map of how the folders and systems relate, see **[`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md)**.
@@ -144,7 +144,7 @@ godot --headless --path . --export-release "Windows Desktop" build/windows/ArpgG
 ## Working with Claude Code
 
 The repo is set up to be developed with Claude Code and the [project-kit](https://github.com/AlvaroFalcon/af-ai) plugin, which takes features from spec to verification (`feature`) and plans big efforts as maps of GitHub issues (`wayfinder`). One main session does the work; what it needs per area loads by itself:
-- rules per area in [`.claude/rules/`](.claude/rules/): Godot C# and scenes, multiplayer, UI and accessibility
+- rules per area in [`.claude/rules/`](.claude/rules/): Godot C# and scenes, multiplayer, UI and accessibility, the 3D view and the town, art
 - knowledge in [`docs/knowledge/`](docs/knowledge/) (product, design method) and [`docs/design/`](docs/design/)
 - three agents in [`.claude/agents/`](.claude/agents/): a researcher, a verifier and a security reviewer
 - project skills in [`.claude/skills/`](.claude/skills/): `create-pr`, `graphify`, `balance-check`, `test-flakiness`, `soak-test`, `patch-notes`, `reverse-document`, `content-audit` and `devlog`

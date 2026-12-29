@@ -957,3 +957,13 @@ Left to know: what all this costs on a real graphics card.
 ![The houses by the smithy](screenshots/diorama-houses.png)
 ![The plaza](screenshots/diorama-plaza.png)
 ![Warnings, rings and names over the floor](screenshots/diorama-overlays.png)
+
+## 2026-12-29 (later): feet on the ground, heads out of the walls
+
+The owner played a while with the new camera and came back with five screenshots. At the foot of a house the character was cut by the wall and covered in noise, and the trader's stall and Ysolde's crate could be walked through.
+
+The first one had two causes on top of each other. Figures lean back so that their faces read from a camera that looks down, and a figure leaning back next to a wall has its head inside the wall. The fix is a small lie: the picture still leans, but each of its points reports the distance of someone standing straight. The other cause was the window that opens in a wall when you are behind it. It asked "is this stone nearer to the camera than you?", and the top of a tall wall *behind* you is. Now it asks whether a wall stands in front of you. It also stopped biting holes in the shadows, and its edge is a tidy pattern instead of noise.
+
+For the second, everything that stands in the town now has a base as wide as its foot, corners cut so you slide along it, and clicked walks go around. The test does not trust the numbers: it measures the drawn models and tries to stand inside each one. Against the old code it found eighteen things you could stand in, Odran among them. He was inside his own stall, so he now waits beside it.
+
+![Before and after: at the foot of a wall](screenshots/diorama-walls.png)

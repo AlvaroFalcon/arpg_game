@@ -2100,6 +2100,7 @@ public partial class EndgameSmokeTest : Node2D
             && walking == "forge" && guideOpen && !guide.IsOpen && hideout.Data.GuideSeen,
             $"directory: {string.Join(", ", hud.DirectoryEntries)}; prompt '{prompt}' (paused={GetTree().Paused}, panels open={UI.PanelStack.HasOpen}, near={hideout.NearestStation()?.Def.Id}, player at {hideout.Player.GlobalPosition}, mirror {mirror}); walking to '{walking}' after a click on the forge; guide opened={guideOpen}");
         await HideoutWalkChecks(hideout);
+        await TownSolidChecks(hideout);
 
         // Opening the inventory never paints HUD over it: it draws above the HUD, the
         // top-right corner (minimap, clock, quests) fades and the menu bar slides out from under it.
