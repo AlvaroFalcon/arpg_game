@@ -44,7 +44,7 @@ public sealed class CurseEffect
 /// fewer jump each time, so it cannot loop forever). A small sigil over the enemy's head
 /// shows each curse in its colour.
 /// </summary>
-public partial class Curses : Node2D
+public partial class Curses : Node2D, View3D.IUpright
 {
     public const float SpreadRange = 220f;
     private const float Tick = 0.5f;

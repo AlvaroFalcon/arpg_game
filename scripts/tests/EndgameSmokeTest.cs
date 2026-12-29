@@ -1510,6 +1510,7 @@ public partial class EndgameSmokeTest : Node2D
         bool barrelIn = town.GetChild(2).HasMeta("voxel_actor");
         Check("SPAWNED-FIGURES-JOIN-THE-3D-VIEW", staged && flatIn[0] && flatIn[1] && flatIn[2] && barrelIn && !flatIn[3],
             $"stage={staged}, flat: skeleton={flatIn[0]}, townsperson={flatIn[1]}, Arehucaz={flatIn[2]}; barrel in={barrelIn}, flat={flatIn[3]}");
+        await DioramaChecks(flat);
         flat.QueueFree();
         town.QueueFree();
         hd.QueueFree();
@@ -1519,6 +1520,66 @@ public partial class EndgameSmokeTest : Node2D
         }
 
         View3D.HdView.ForceInHeadless = false;
+        await Frames(2);
+    }
+
+    /// <summary>The diorama view (docs/design/art-pipeline.md -> "Diorama view"): the 2D game is laid over
+    /// a perspective camera, so what is drawn, aimed at and spawned in 2D has to agree with it.</summary>
+    private async Task DioramaChecks(Enemy monster)
+    {
+        Viewport viewport = GetViewport();
+        Vector2 size = viewport.GetVisibleRect().Size;
+        View3D.VoxelStage stage = GetChildren().OfType<View3D.VoxelStage>().First();
+        // Off the origin and zoomed, as in play.
+        var camera = new Camera2D { Position = new Vector2(730f, -410f), Zoom = new Vector2(1.5f, 1.5f), PositionSmoothingEnabled = false };
+        AddChild(camera);
+        camera.MakeCurrent();
+        camera.ResetSmoothing();
+        await Frames(3);
+
+        View3D.Diorama.Lens lens = View3D.Diorama.LensOf(viewport);
+        float worst = 0f;
+        float back = 0f;
+        foreach (float x in new[] { 0.02f, 0.3f, 0.5f, 0.97f })
+        {
+            foreach (float y in new[] { 0.03f, 0.4f, 0.98f })
+            {
+                Vector2 seen = new Vector2(x, y) * size;
+                Vector2 world = lens.ToWorld(seen);
+                back = Mathf.Max(back, lens.ToScreen(world).DistanceTo(seen));
+                // The camera that draws the floor is the judge.
+                Vector3 floor = stage.World.ToGlobal(View3D.VoxelStage.Ground(world, View3D.Diorama.FloorPx / View3D.VoxelStage.PixelsPerMeter));
+                worst = Mathf.Max(worst, stage.Camera.UnprojectPosition(floor).DistanceTo(seen));
+            }
+        }
+
+        Check("DIORAMA-2D-MATCHES-THE-3D-FLOOR", View3D.Diorama.Shows(viewport) && worst < 0.5f && back < 0.05f,
+            $"shown={View3D.Diorama.Shows(viewport)}, furthest from the 3D camera={worst:0.00} px, there and back={back:0.000} px");
+
+        // What the player aims at is drawn under the mouse. Headless, the mouse stays in the top left
+        // corner: as far from the middle, where the flat view would agree, as it gets.
+        Vector2 mouse = viewport.GetMousePosition();
+        var player = GD.Load<PackedScene>("res://scenes/Player.tscn").Instantiate<Player>();
+        AddChild(player);
+        Vector2 aim = player.AimPoint;
+        player.QueueFree();
+        Vector3 aimed = stage.World.ToGlobal(View3D.VoxelStage.Ground(aim, View3D.Diorama.FloorPx / View3D.VoxelStage.PixelsPerMeter));
+        Check("DIORAMA-AIM-IS-UNDER-THE-MOUSE", mouse.DistanceTo(size / 2f) > 300f && stage.Camera.UnprojectPosition(aimed).DistanceTo(mouse) < 0.5f,
+            $"mouse at {mouse}, aims at {aim}, seen at {stage.Camera.UnprojectPosition(aimed)}");
+
+        // Everything in the corners is inside the rectangle spawns and the Cataclysm go by.
+        Rect2 view = View3D.Diorama.View(viewport).Grow(0.5f);
+        bool holds = new[] { Vector2.Zero, new Vector2(size.X, 0f), size, new Vector2(0f, size.Y) }.All(c => view.HasPoint(lens.ToWorld(c)));
+        // A damage number's column is over its target, wherever on the screen that is.
+        monster.GlobalPosition = lens.ToWorld(size * new Vector2(0.15f, 0.2f));
+        await Frames(2);
+        UI.DamageNumber? row = UI.DamageNumberLayer.Get(monster)?.Hit(monster, Vector2.Zero, new UI.DamageHit { Kind = UI.DamageNumberKind.Own, Amount = 50f });
+        await Frames(2);
+        Vector2 number = row is null ? Vector2.Inf : viewport.CanvasTransform * row.GlobalPosition;
+        Vector2 target = View3D.Diorama.ToScreen(viewport, monster.GlobalPosition);
+        Check("DIORAMA-NUMBERS-AND-SPAWNS-FOLLOW-THE-VIEW", holds && Mathf.Abs(number.X - target.X) < 2f && Mathf.Abs(number.Y - target.Y) < 90f,
+            $"the view holds the corners={holds}, number at {number}, its target at {target}");
+        camera.QueueFree();
         await Frames(2);
     }
 

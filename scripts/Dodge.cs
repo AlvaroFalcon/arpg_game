@@ -129,7 +129,7 @@ public partial class Dodge : Node
         else if (InputEnabled && _body is not Player { IsLocal: false } && !UI.LevelUpScreen.BlocksInput && Input.IsActionJustPressed("dodge"))
         {
             Vector2 input = Input.GetVector("move_left", "move_right", "move_up", "move_down");
-            Vector2 mouse = _body.GetGlobalMousePosition();
+            Vector2 mouse = View3D.Diorama.Mouse(_body);
             Vector2 direction = input != Vector2.Zero
                 ? input.Normalized()
                 : _body.GlobalPosition.DirectionTo(mouse);

@@ -3,7 +3,7 @@
 A top-down action RPG with loot, a deep build system and online co-op, built in **Godot 4.1 (.NET) and C#**.
 It's inspired by the loot-driven ARPGs its author has played a lot. "ARPG Game" is a working title: the game has no official name yet.
 
-The world is **simulated in 2D and drawn as voxels**. Every gameplay node is 2D. A 3D voxel stage with an orthographic camera renders under the 2D canvas and lines up with it pixel for pixel, giving an HD-2D look without 3D gameplay code.
+The world is **simulated in 2D and drawn as voxels**. Every gameplay node is 2D. A 3D voxel stage with a perspective camera renders under the 2D canvas, and what gameplay draws in 2D (warnings, rings) is laid on its floor, giving an HD-2D look without 3D gameplay code.
 
 > Devlog: https://alvarofalcon.github.io/devlogs/arpg-game/ · Design docs: [`docs/design/`](docs/design/) · Map of the code: [`docs/PROJECT_MAP.md`](docs/PROJECT_MAP.md)
 

@@ -927,3 +927,33 @@ The Thaumaturge is now a woman, like the Witch and the Elementalist she becomes:
 ![The Rogue and the Hunter](screenshots/art-rogue-hunter.png)
 ![The Thaumaturge, before and after](screenshots/art-thaumaturge.png)
 ![Every class and what it evolves into](screenshots/art-class-tree.png)
+
+## 2026-12-28 (night): could it look like Octopath?
+
+The owner asked if, with the new art, the game could have the 2.5D look of Octopath Traveler. An evening's experiment says yes. The game already drew flat figures inside a 3D world, but its camera was built so that the floor looks seen from straight above, which hides that the world is 3D at all. With a real perspective camera, a low sun, lights in the braziers and lamps, taller walls and more blur at the edges, the same art looks like a model on a table. Not one sprite changed.
+
+It is behind a switch (`-- --diorama`) because it is only a look: the warning circles, the damage numbers and the mouse still believe in the old floor.
+
+![The town, before and after](screenshots/diorama-town.png)
+![The Ashen Depths, before and after](screenshots/diorama-ashen.png)
+![The Drowned Grotto, before and after](screenshots/diorama-grotto.png)
+
+The owner liked it but wanted the camera higher, more top-down. Between straight above and Octopath's low angle there is a good place at 53 degrees: the walls still have a side, and they stop covering the fight.
+
+![The same spots at 36, 45, 53 and 61 degrees](screenshots/diorama-heights.png)
+
+## 2026-12-29: playing in the diorama
+
+The owner picked the 53 degree camera and asked for whatever was missing to play with it. What was missing was the 2D half of the game: it draws its warnings, names and numbers on a flat world, and with a real camera the floor is no longer flat on the screen. A warning circle drifted away from the tiles that would hurt.
+
+The fix keeps every line of gameplay code. The flat world is drawn from straight above into a picture of its own, and that picture is laid on the 3D floor like a carpet. Whatever stands up (names, life bars, quest marks, the light over a good drop) stays out of the carpet and is drawn sharp over its owner. The mouse goes the same way back: from the screen to the floor and to the flat world. A test compares it with the real 3D camera: the two agree to the pixel, and tilting the camera three degrees breaks it.
+
+The town asked for more. Its buildings were blank stone blocks, which nobody noticed from above and everybody would from here. They are now half-timbered houses with lit windows, flower boxes, lanterns and tiled roofs, drawn in code like the rest of the art. The smithy stays open like a doll's house, because a roof would hide the Artificer.
+
+Looking at every screen again turned up two older faults: a downed ally in co-op was drawn 2.5 cm under the floor, so nobody could see them, and an ally's name sat behind their life bar.
+
+Left to know: what all this costs on a real graphics card.
+
+![The houses by the smithy](screenshots/diorama-houses.png)
+![The plaza](screenshots/diorama-plaza.png)
+![Warnings, rings and names over the floor](screenshots/diorama-overlays.png)

@@ -12,7 +12,7 @@ namespace ArpgGame.UI;
 /// for its station (the prompt's card carries the marker). Drawn, not a sprite, so the voxel
 /// view's 2D overlay shows it too.
 /// </summary>
-public partial class QuestMarker2D : Node2D
+public partial class QuestMarker2D : Node2D, View3D.IUpright
 {
     /// <summary>The station's uid ("altar").</summary>
     public string Station { get; set; } = "";

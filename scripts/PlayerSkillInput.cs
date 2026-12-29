@@ -128,7 +128,7 @@ public partial class PlayerSkillInput : Node
             return;
         }
 
-        Vector2 aimPoint = command?.Aim ?? _caster.GetGlobalMousePosition();
+        Vector2 aimPoint = command?.Aim ?? View3D.Diorama.Mouse(_caster);
         Vector2 aimDirection = _caster.GlobalPosition.DirectionTo(aimPoint);
 
         for (int i = 0; i < Bindings.Length; i++)
@@ -316,7 +316,7 @@ public partial class PlayerSkillInput : Node
             if (left <= 0f && !aimed)
             {
                 aimed = true;
-                target = AutoAimTarget()?.GlobalPosition ?? (_caster is Player p ? p.AimPoint : _caster.GetGlobalMousePosition());
+                target = AutoAimTarget()?.GlobalPosition ?? (_caster is Player p ? p.AimPoint : View3D.Diorama.Mouse(_caster));
                 aim = _caster.GlobalPosition.DirectionTo(target);
                 if (aim == Vector2.Zero)
                 {

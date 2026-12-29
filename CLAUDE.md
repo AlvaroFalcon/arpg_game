@@ -116,6 +116,10 @@ apply everywhere:
 - 2D simulation, voxel presentation: gameplay is 2D nodes, `scripts/View3D/` draws the voxel
   world. 2D sprites are hidden with `SelfModulate` alpha 0, so never use `SelfModulate` for
   gameplay effects. Headless runs never create the 3D stage.
+- The 3D camera has perspective, so the 2D world is not where the screen shows it: in the world, take
+  the mouse from `Diorama.Mouse`, place interface with `Diorama.ToScreen`, and mark what stands over
+  something (names, bars) with `IUpright`; the rest is drawn on the floor by itself
+  (`docs/design/art-pipeline.md` -> "Diorama view").
 
 ## Design documentation policy
 

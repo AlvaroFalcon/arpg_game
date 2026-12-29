@@ -476,7 +476,8 @@ public partial class NetSession : Node
         return Error.Ok;
     }
 
-    private Vector2 ViewSize() => GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+    private Vector2 ViewSize() =>
+        View3D.Diorama.ViewSize(GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f), View3D.HdView.Enabled(this));
 
     /// <summary>Leaves quietly (the player chose to). Safe to call offline.</summary>
     public void Leave()
