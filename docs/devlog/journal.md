@@ -950,6 +950,8 @@ The fix keeps every line of gameplay code. The flat world is drawn from straight
 
 The town asked for more. Its buildings were blank stone blocks, which nobody noticed from above and everybody would from here. They are now half-timbered houses with lit windows, flower boxes, lanterns and tiled roofs, drawn in code like the rest of the art. The smithy stays open like a doll's house, because a roof would hide the Artificer.
 
+Looking at every screen again turned up two older faults: a downed ally in co-op was drawn 2.5 cm under the floor, so nobody could see them, and an ally's name sat behind their life bar.
+
 Left to know: what all this costs on a real graphics card.
 
 ![The houses by the smithy](screenshots/diorama-houses.png)

@@ -248,7 +248,7 @@ public partial class Player : CharacterBody2D
             Name = "NameTag",
             Text = NetName,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(-80f, -66f),
+            Position = new Vector2(-80f, -80f), // over the life and mana bars (UI.OverheadBars)
             Size = new Vector2(160f, 20f),
             ZIndex = 5,
         };
@@ -569,7 +569,7 @@ public partial class Player : CharacterBody2D
         _sprite.Rotation = ShowsDowned ? Mathf.Pi / 2f : 0f;
         if (ShowsDowned)
         {
-            _sprite.Modulate = new Color(0.45f, 0.45f, 0.55f, 0.6f);
+            _sprite.Modulate = new Color(0.8f, 0.8f, 0.95f, 0.8f); // faded, but seen on a dark floor
         }
         else if (_hurtFlash > 0f)
         {

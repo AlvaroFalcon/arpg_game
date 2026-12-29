@@ -122,6 +122,20 @@ public partial class RunCapture
         Combat.LineStrike.Spawn(reality, home + new Vector2(120f, 20f), Vector2.Right, 420f, 60f, 2f, new Combat.HitProfile { Faction = Combat.Faction.Enemy });
         await Wait(0.45f);
         await Snap($"{look}-overlays.png");
+
+        // Two allies, one of them down and being revived: their names, "DOWN" and the bar stand over them.
+        for (int i = 0; i < 2; i++)
+        {
+            Player ally = Net.PartySpawner.Build(reality, new Net.LobbyMember { PeerId = 2 + i, Name = i == 0 ? "Standing" : "Fallen" }, puppet: true, commanded: false, home + new Vector2(-300f - 70f * i, 90f - 130f * i));
+            if (i == 1)
+            {
+                ally.Health!.ApplyResolvedDamage(1_000_000f, null);
+                ally.ReviveProgress = 0.6f;
+            }
+        }
+
+        await Wait(0.4f);
+        await Snap($"{look}-allies.png");
     }
 
     /// <summary>The outline of the floor's tiles, drawn in 2D: it has to fall on the joints of the 3D ones.</summary>

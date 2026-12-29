@@ -20,7 +20,7 @@ public static class TownHouses
     private const string Roof = "res://assets/tiles/house_roof.png";
 
     private const int Tile = 32;
-    private const float Floor = 0.125f;
+    private const float Floor = VoxelLibrary.FloorThickness;
     private const float Eaves = 0.4f;
 
     // The bays of a front, as town.py draws them, and the tiles of the roof sheet after them.

@@ -178,7 +178,7 @@ public partial class VoxelActor : Node3D
             feet -= Vector2.Up.Rotated(Sprite.GlobalRotation) * frame.GetHeight() * Mathf.Abs(Sprite.GlobalScale.Y) * 0.4f;
         }
 
-        Transform = new Transform3D(basis * Basis.FromScale(scale), VoxelStage.Ground(feet, lying ? 0.1f : _height));
+        Transform = new Transform3D(basis * Basis.FromScale(scale), VoxelStage.Ground(feet, lying ? VoxelLibrary.FloorThickness + 0.03f : _height));
         if (_paper is not null)
         {
             _paper.Modulate = Sprite.Modulate * _anchor.Modulate;

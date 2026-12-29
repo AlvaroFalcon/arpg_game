@@ -369,7 +369,42 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
     {
         public HideoutEditor Editor = null!;
 
-        public override void _Process(double delta) => QueueRedraw();
+        // The name stands at the prop's feet; the diorama view lays what _Draw draws on the floor.
+        private readonly Node2D _feet = new();
+        private readonly Label _name = new() { Position = new Vector2(-60f, 4f), Size = new Vector2(120f, 18f), HorizontalAlignment = HorizontalAlignment.Center };
+
+        public override void _Ready()
+        {
+            _name.AddThemeFontSizeOverride("font_size", 13);
+            _name.AddThemeColorOverride("font_outline_color", Colors.Black);
+            _name.AddThemeConstantOverride("outline_size", 4);
+            AddChild(_feet);
+            _feet.AddChild(_name);
+        }
+
+        /// <summary>The prop the Move tool holds or is over.</summary>
+        private PlacedProp? Pointed()
+        {
+            if (!IsInstanceValid(Editor) || Editor.Current != Tool.Move)
+            {
+                return null;
+            }
+
+            return (Editor._dragging ?? Editor.Hideout.PropAt(View3D.Diorama.Mouse(this))) is { } uid ? Editor.Hideout.Data.Find(uid) : null;
+        }
+
+        public override void _Process(double delta)
+        {
+            PlacedProp? prop = Pointed();
+            _feet.Visible = prop is not null;
+            if (prop is not null)
+            {
+                _feet.Position = prop.Position;
+                _name.Text = HideoutCatalog.Prop(prop.Kind)?.Name ?? prop.Kind;
+            }
+
+            QueueRedraw();
+        }
 
         public override void _Draw()
         {
@@ -393,13 +428,10 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
             switch (Editor.Current)
             {
                 case Tool.Move:
-                    string? uid = Editor._dragging ?? h.PropAt(mouse);
-                    if (uid is not null && h.Data.Find(uid) is { } prop)
+                    if (Pointed() is { } prop)
                     {
                         float r = HideoutCatalog.Prop(prop.Kind)?.PickRadius ?? 24f;
                         DrawArc(prop.Position + new Vector2(0f, -r * 0.6f), r, 0f, Mathf.Tau, 40, new Color(1f, 0.9f, 0.5f), 2.5f);
-                        DrawString(ThemeDB.FallbackFont, prop.Position + new Vector2(-60f, 18f), HideoutCatalog.Prop(prop.Kind)?.Name ?? prop.Kind,
-                            HorizontalAlignment.Center, 120f, 13, Colors.White);
                     }
 
                     break;

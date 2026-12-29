@@ -59,7 +59,7 @@ public static class Diorama
     // --- where things are on screen --------------------------------------------------------
 
     /// <summary>The floor's height in the 3D world, in 2D pixels: what the 2D world is drawn on.</summary>
-    public const float FloorPx = 0.125f * VoxelStage.PixelsPerMeter;
+    public const float FloorPx = VoxelLibrary.FloorThickness * VoxelStage.PixelsPerMeter;
 
     /// <summary>The camera of one frame, in the 2D world's units.</summary>
     public readonly struct Lens

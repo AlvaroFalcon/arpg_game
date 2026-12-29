@@ -196,7 +196,7 @@ public static class VoxelLibrary
     }
 
     /// <summary>Two voxels of the old 16 px tile: what everything standing on the floor is measured from.</summary>
-    private const float FloorThickness = 0.125f;
+    public const float FloorThickness = 0.125f;
 
     /// <summary>A 1x1 slab, top at <see cref="FloorThickness"/>, the tile's pixels on it and its sides in their shade.</summary>
     private static ArrayMesh FloorSlab(Image tile)
