@@ -50,9 +50,11 @@ def cut(art: np.ndarray, w: int, h: int) -> Image.Image:
 
 
 def mend(art: np.ndarray) -> np.ndarray:
-    """What the model would not change however it was asked: the Thaumaturge kept a second staff, and a piece of glass touched
-    the first one like the blade of an axe. Each patch is a shape and where its pixels come from."""
-    hall, before = np.asarray(Image.open(HALL).convert("RGB")), art.copy()
+    """Takes the Thaumaturge's two staffs away (the owner's decision), which the model would not do however it was asked. Each
+    patch is a shape and where its pixels come from: the same hall with nobody in it, or another place of this picture."""
+    hall, before = np.array(Image.open(HALL).convert("RGB"), float), art.copy()
+    wall = np.s_[350:420, 240:252]  # bare in both: the empty hall is a little bluer
+    hall = np.clip(hall * (art[wall].mean((0, 1)) / hall[wall].mean((0, 1))), 0, 255).astype(np.uint8)
 
     def patch(source: np.ndarray, dx: int, dy: int, *points: tuple[float, float]) -> None:
         shape = Image.new("1", art.shape[1::-1])
@@ -60,12 +62,13 @@ def mend(art: np.ndarray) -> np.ndarray:
         y, x = np.nonzero(np.asarray(shape))
         art[y, x] = source[y + dy, x + dx]
 
-    glass = [(190, 160), (197, 167), (223, 160), (242, 145), (242, 127), (229, 128), (211, 137), (201, 149)]
-    patch(before, -38, 0, *[(min(x, 217), y) for x, y in glass])  # the ledge goes on
-    patch(before, -12, 40, (217, 167), (242, 147), (242, 126), (217, 132))
-    patch(before, 40, 45, *[(x - 40, y - 45) for x, y in glass])  # and the glass flies further up
+    # The one in her raised hand, with its crystal and the light around it.
+    patch(hall, 0, 0, (186, 70), (300, 70), (300, 190), (278, 230), (240, 262), (221, 262), (221, 240), (205, 215), (186, 190))
+    # The rest of it, below her arm.
+    patch(hall, 0, 0, (201, 338), (215, 341), (219, 360), (227, 390), (243, 450), (258, 505), (240, 505), (231, 450), (225, 425), (217, 391), (207, 358), (200, 348))
+    # The other one: the piece below her hand, and the one that crossed her coat.
     patch(hall, 0, 0, (112, 393), (119, 396), (125, 398), (128, 399), (127, 406), (104, 435), (66, 490), (50, 493), (50, 480), (86, 440), (93, 425))
-    patch(before, 20, 40, (146, 339), (154, 341), (139, 376), (132, 375), (135, 367))  # her coat, where the staff crossed it
+    patch(before, 20, 40, (146, 339), (154, 341), (139, 376), (132, 375), (135, 367))
     return art
 
 

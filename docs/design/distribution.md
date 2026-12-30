@@ -30,7 +30,8 @@
     Colossus head-on; this one; the Colossus alone, looming): it says what this
     game is about, and no other game could use it. It is painted by the portraits'
     image model (`paint.py launcher`; the picture is `pictures/launcher.png`) and
-    `launcher.py` mends two things the model would not change (`mend`) and cuts it into 480×270 pixels of the game's palette, shown at twice
+    `launcher.py` takes the Thaumaturge's staffs away (`mend`: the model painted two and
+    would not remove them, and the owner preferred none) and cuts it into 480×270 pixels of the game's palette, shown at twice
     their size.
   - **The controls** are the game's pixel ink ([menus](menus.md) -> "Look"): an ink
     foot torn along the top, a green stroke for the progress, a red one for the

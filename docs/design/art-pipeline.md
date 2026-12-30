@@ -123,7 +123,7 @@ things; and it may use every ramp but the greens of slimes and water, which woul
 minutes, and one that starts from another about 13; three small references together took 30, so say the change in words instead.
 Its recipe is a chain (`COVER` in `paint.py`): paint the scene, then change one or two things at a time. Asked for three heroes at
 once, the model drew two and a green smudge; asked for the third alone, on free ground, it got her right. What it refuses to change after two tries is quicker to fix in code: `mend` in `launcher.py`
-covers a second staff with the wall of the same hall painted empty (`pictures/mirror.png`, which is also the icon).
+covers two unwanted staffs with the wall of the same hall painted empty (`pictures/mirror.png`, which is also the icon).
 
 ### Decisions of the migration (2026-12-27)
 
