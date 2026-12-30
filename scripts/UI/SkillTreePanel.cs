@@ -80,13 +80,13 @@ public partial class SkillTreePanel : ModalPanel
     protected override void Build(VBoxContainer body)
     {
         TitleLabel.AddThemeColorOverride("font_color", Accent);
-        Label quote = UiTheme.Label("\"Every skill can be more than it is. Gold buys the practice; the choices are yours.\"", 15, UiTheme.TextDim);
+        Label quote = UiTheme.Label("\"Every skill can be more than it is. Gold buys the practice; the choices are yours.\"", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         quote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         body.AddChild(quote);
 
         HBoxContainer tabs = UiTheme.HBox(body, 6);
-        _upgradeTab = UiTheme.Button("Your skills", () => ShowTab(EscaldonTab.Upgrade), 16, 170f);
-        _buyTab = UiTheme.Button("Buy skills", () => ShowTab(EscaldonTab.BuySkills), 16, 170f);
+        _upgradeTab = UiTheme.Button("Your skills", () => ShowTab(EscaldonTab.Upgrade), 170f);
+        _buyTab = UiTheme.Button("Buy skills", () => ShowTab(EscaldonTab.BuySkills), 170f);
         foreach (Button t in new[] { _upgradeTab, _buyTab })
         {
             t.CustomMinimumSize = new Vector2(170f, 38f);
@@ -107,12 +107,12 @@ public partial class SkillTreePanel : ModalPanel
         columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         VBoxContainer left = UiTheme.VBox(columns, 6);
         left.CustomMinimumSize = new Vector2(240f, 0f);
-        left.AddChild(UiTheme.Label("Your skills", 16, Accent));
+        left.AddChild(UiTheme.Label("Your skills", UiTheme.Letter.Text, Accent));
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(240f, 420f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         left.AddChild(scroll);
         _list = UiTheme.VBox(scroll, 4);
         _list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _gold = UiTheme.Label("", 15, UiTheme.Gold);
+        _gold = UiTheme.Label("");
         left.AddChild(_gold);
 
         VBoxContainer right = UiTheme.VBox(columns, 6);
@@ -120,21 +120,21 @@ public partial class SkillTreePanel : ModalPanel
         HBoxContainer head = UiTheme.HBox(right, 12);
         VBoxContainer titles = UiTheme.VBox(head, 0);
         titles.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _name = UiTheme.Label("", 22, UiTheme.Gold);
+        _name = UiTheme.Label("", UiTheme.Letter.Lead);
         titles.AddChild(_name);
-        _level = UiTheme.Label("", 14, UiTheme.Text);
+        _level = UiTheme.Label("");
         titles.AddChild(_level);
-        _raise = UiTheme.PrimaryButton("", () => RaiseLevel(), 15, 250f);
+        _raise = UiTheme.PrimaryButton("", () => RaiseLevel(), 250f);
         _raise.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         head.AddChild(_raise);
         UiTheme.InstantTooltip(_raise, () => _gem is null ? "" : CannotRaiseLevel(_gem) ?? $"+1 point for the tree, {SkillInstance.DamagePerLevel * 100f:0}% more damage and {SkillInstance.CostPerLevel * 100f:0}% more mana cost per level");
-        _desc = UiTheme.Label("", 13, UiTheme.TextDim);
+        _desc = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _desc.CustomMinimumSize = new Vector2(700f, 0f);
         right.AddChild(_desc);
         _canvas = new TreeCanvas { Panel = this, CustomMinimumSize = new Vector2(740f, 380f) };
         right.AddChild(_canvas);
-        _message = UiTheme.Label("", 14, UiTheme.Text);
+        _message = UiTheme.Label("");
         right.AddChild(_message);
         StyleTabs();
     }
@@ -266,7 +266,7 @@ public partial class SkillTreePanel : ModalPanel
         bool selected = g == _gem;
         string name = GemLoot.NameOf(g.Id, false);
         string slot = Slot(c, g) is { } s ? $"  [{s}]" : "";
-        Button row = UiTheme.Button($"{name}{slot}", () => Select(g), 14, 230f);
+        Button row = UiTheme.Button($"{name}{slot}", () => Select(g), 230f);
         row.Alignment = HorizontalAlignment.Left;
         row.Text = $"{name}{slot}   Lv {g.Level}" + (g.TreePointsFree > 0 ? $"  · {g.TreePointsFree} pt" : "");
         if (selected)
@@ -466,24 +466,24 @@ public partial class SkillTreePanel : ModalPanel
             int rank = SkillTreeRules.RankOf(Gem, node.Id);
             bool notable = node.Kind == SkillTreeNodeKind.Notable;
             tip.Begin($"{node.Name}  ({rank}/{node.MaxRank})", notable ? UiTheme.Gold : Accent);
-            tip.AddLine(notable ? "Notable · one rank, changes how the skill plays" : $"Lesser · {node.MaxRank} rank{(node.MaxRank == 1 ? "" : "s")}", UiTheme.TextDim, 12);
+            tip.AddLine(notable ? "Notable · one rank, changes how the skill plays" : $"Lesser · {node.MaxRank} rank{(node.MaxRank == 1 ? "" : "s")}", UiTheme.TextDim);
             for (int i = 1; i <= node.MaxRank; i++)
             {
                 bool now = i == rank;
                 string label = node.MaxRank == 1 ? "" : $"Rank {i}: ";
-                tip.AddLine($"{(now ? "▶ " : "")}{label}{node.Describe(i)}", now ? Colors.White : i < rank ? UiTheme.TextDim : UiTheme.Text, 14);
+                tip.AddLine($"{(now ? "▶ " : "")}{label}{node.Describe(i)}", now ? Colors.White : i < rank ? UiTheme.TextDim : UiTheme.Text);
             }
 
             List<(string Id, int Ranks)> ways = node.Parents.ToList();
             if (ways.Count > 0)
             {
                 string needs = string.Join(" or ", ways.Select(p => $"{p.Ranks} point{(p.Ranks == 1 ? "" : "s")} in {Tree.Node(p.Id)?.Name ?? p.Id}"));
-                tip.AddLine($"Needs {needs}", UiTheme.TextDim, 12);
+                tip.AddLine($"Needs {needs}", UiTheme.TextDim);
             }
 
             if (node.Exclusive is { } group && Tree.Nodes.Where(n => n.Exclusive == group && n.Id != node.Id).Select(n => n.Name).ToList() is { Count: > 0 } others)
             {
-                tip.AddLine($"Choose one: excludes {string.Join(", ", others)}", UiTheme.Ember, 12);
+                tip.AddLine($"Choose one: excludes {string.Join(", ", others)}", UiTheme.Ember);
             }
 
             if (rank < node.MaxRank)
@@ -492,14 +492,14 @@ public partial class SkillTreePanel : ModalPanel
                 // "Needs ... first" is already the line above.
                 if (why is null || !why.StartsWith("Needs"))
                 {
-                    tip.AddLine(why ?? "Left click: spend a point", why is null ? Accent : UiTheme.TextDim, 13);
+                    tip.AddLine(why ?? "Left click: spend a point", why is null ? Accent : UiTheme.TextDim);
                 }
             }
 
             if (rank > 0)
             {
                 string? why = SkillTreeRules.CannotLower(Gem, Tree, node);
-                tip.AddLine(why ?? $"Right click: take one back ({SkillTrees.RefundCost(Gem.Level):N0} gold)", UiTheme.TextDim, 13);
+                tip.AddLine(why ?? $"Right click: take one back ({SkillTrees.RefundCost(Gem.Level):N0} gold)", UiTheme.TextDim);
             }
         }
 

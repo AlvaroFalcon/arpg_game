@@ -1249,7 +1249,7 @@ public partial class RealityController : Node2D, IPickupHandler
         _exitPortal = new Portal { ZIndex = -1 };
         AddChild(_exitPortal);
         _exitPortal.GlobalPosition = at;
-        _exitPrompt = UiTheme.Label("[F] Return to the hideout", 16, UiTheme.Gold, HorizontalAlignment.Center);
+        _exitPrompt = UiTheme.Label("[F] Return to the hideout", align: HorizontalAlignment.Center);
         _exitPrompt.Size = new Vector2(260f, 22f);
         _exitPrompt.Position = new Vector2(-130f, -88f);
         _exitPrompt.Visible = false;

@@ -74,24 +74,24 @@ public partial class RiftProposalPopup : CanvasLayer
         _card.OffsetTop = 104f;
         VBoxContainer box = UiTheme.VBox(_card, 8);
         HBoxContainer head = UiTheme.HBox(box, 12);
-        _title = UiTheme.Label("", 22, UiTheme.Gold);
+        _title = UiTheme.Label("", UiTheme.Letter.Lead);
         _title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _title.CustomMinimumSize = new Vector2(420f, 0f);
         head.AddChild(_title);
-        _clock = UiTheme.Label("", 26, UiTheme.Text, HorizontalAlignment.Right);
+        _clock = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Right);
         _clock.CustomMinimumSize = new Vector2(80f, 0f);
         head.AddChild(_clock);
-        _info = UiTheme.Label("", 15, UiTheme.Text);
+        _info = UiTheme.Label("");
         _info.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _info.CustomMinimumSize = new Vector2(520f, 0f);
         box.AddChild(_info);
-        _status = UiTheme.Label("", 15, UiTheme.TextDim);
+        _status = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         box.AddChild(_status);
         HBoxContainer buttons = UiTheme.HBox(box, 12);
         buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        _yes = UiTheme.PrimaryButton("Join", PressYes, 18, 200f);
-        _no = UiTheme.Button("Stay in the hideout", PressNo, 18, 260f);
+        _yes = UiTheme.PrimaryButton("Join", PressYes, 200f);
+        _no = UiTheme.Button("Stay in the hideout", PressNo, 260f);
         foreach (Button b in new[] { _yes, _no })
         {
             b.FocusMode = Control.FocusModeEnum.None;

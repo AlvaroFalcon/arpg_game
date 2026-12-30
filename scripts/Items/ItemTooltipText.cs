@@ -43,22 +43,21 @@ public static class ItemTooltipText
         Color nameColor = style.TextColor ?? Colors.White;
 
         var sb = new StringBuilder();
-        sb.Append("[color=#").Append(nameColor.ToHtml(false)).Append("][font_size=17]")
-            .Append(Escape(item.Descriptor.DisplayName)).Append("[/font_size][/color]");
+        sb.Append("[color=#").Append(OnPaper(nameColor)).Append("][b]").Append(Escape(item.Descriptor.DisplayName)).Append("[/b][/color]");
 
         // The base type, unless the name already is the base (common items).
-        if (item.Base is not null && item.Descriptor.DisplayName != item.Base.DisplayName)
+        if (item.Base is not null && !item.Descriptor.DisplayName.Contains(item.Base.DisplayName))
         {
-            sb.Append("\n[color=#").Append(BaseName).Append(']').Append(Escape(item.Base.DisplayName)).Append("[/color]");
+            sb.Append("\n[color=#").Append(Muted).Append(']').Append(Escape(item.Base.DisplayName)).Append("[/color]");
         }
 
         sb.Append('\n').Append(Separator);
-        sb.Append("\n[color=#").Append(Muted).Append("]Item Level ").Append(item.Descriptor.ItemLevel).Append("[/color]");
+        sb.Append("\n[color=#").Append(Muted).Append(']').Append(item.Rarity).Append("  ·  item level ").Append(item.Descriptor.ItemLevel).Append("[/color]");
 
         foreach ((Stats.StatId stat, Stats.ModifierType type, float value, _) in item.RolledBaseStats)
         {
-            sb.Append("\n[color=#").Append(BaseStat).Append(']').Append(value >= 0f ? "+" : "").Append(Number(value)).Append(Unit(type)).Append(' ')
-                .Append(SpacedStatName(stat)).Append("[/color]");
+            sb.Append("\n").Append(value >= 0f ? "+" : "").Append(Number(value)).Append(Unit(type)).Append(' ')
+                .Append(SpacedStatName(stat));
         }
 
         if (item.RolledAffixes.Count > 0)
@@ -72,24 +71,24 @@ public static class ItemTooltipText
 
             if (!detailed && hint)
             {
-                sb.Append("\n[font_size=12][color=#").Append(Hint).Append("]Hold Alt for modifier tiers[/color][/font_size]");
+                sb.Append('\n').Append(Separator).Append("\n[color=#").Append(Muted).Append("]Hold Alt for modifier tiers[/color]");
             }
         }
 
         return sb.ToString();
     }
 
-    public const string Separator = "[color=#3a3450]────────────────[/color]";
-    private const string BaseName = "b8b0c8";
-    private const string BaseStat = "c8c8d0";
-    private const string Explicit = "8fb0ff";
-    private const string CraftedMod = "b8f0ff";
-    private const string Detail = "6f6987";
-    private const string Hint = "7a7390";
+    public static readonly string Separator = $"[color=#{UI.Ink.PaperShade.ToHtml(false)}]{new string('─', 28)}[/color]";
 
-    private const string Better = "6ee06e";
-    private const string Worse = "ff6a5a";
-    private const string Muted = "9a94b0";
+    // Tooltips are written on paper (docs/design/menus.md -> "Look"): dark inks, and a sign beside every colour.
+    public static readonly string Muted = UI.Ink.OnPaperDim.ToHtml(false);
+    public static readonly string Better = UI.UiTheme.GoodPaper.ToHtml(false);
+    public static readonly string Worse = UI.UiTheme.BadPaper.ToHtml(false);
+    private static readonly string Explicit = "2b4a78";
+    private static readonly string CraftedMod = "245a5c";
+
+    /// <summary>A colour as it is read on paper, for a [color] tag.</summary>
+    public static string OnPaper(Color c) => UI.Ink.ForPaper(c).ToHtml(false);
 
     /// <summary>
     /// "What changes if I equip this?" — docs/design/items.md -&gt; "Item
@@ -106,7 +105,7 @@ public static class ItemTooltipText
 
         var sb = new StringBuilder();
         sb.Append("[color=#").Append(Muted).Append(']')
-            .Append(equipped is null ? "Empty slot — equipping adds:" : $"Compared to {Escape(equipped.Descriptor.DisplayName)}:")
+            .Append(equipped is null ? "Empty slot, equipping adds:" : $"Compared to {Escape(equipped.Descriptor.DisplayName)}:")
             .Append("[/color]");
 
         bool any = false;
@@ -178,29 +177,31 @@ public static class ItemTooltipText
             .Append("[/color]");
         if (affix.Sealed)
         {
-            sb.Append(" [font_size=11][color=#e8b84a](sealed)[/color][/font_size]");
+            sb.Append(" (sealed)");
         }
 
         if (detailed)
         {
             (float min, float max) = definition.ValueRangeForTier(affix.Tier);
             string range = Mathf.IsEqualApprox(min, max) ? Number(min) : $"{Number(min)}–{Number(max)}";
-            sb.Append(" [font_size=11][color=#").Append(Detail).Append("](T").Append(affix.Tier).Append(' ')
+            sb.Append(" [color=#").Append(Muted).Append("](T").Append(affix.Tier).Append(' ')
                 .Append(definition.Pool).Append(" \"").Append(Escape(definition.DisplayWord)).Append("\" · ")
                 .Append(range).Append(unit)
-                .Append(affix.Crafted ? " · crafted" : "").Append(")[/color][/font_size]");
+                .Append(affix.Crafted ? " · crafted" : "").Append(")[/color]");
         }
         else if (affix.Crafted)
         {
-            sb.Append(" [font_size=11][color=#").Append(Detail).Append("](crafted)[/color][/font_size]");
+            sb.Append(" [color=#").Append(Muted).Append("](crafted)[/color]");
         }
 
         return sb.ToString();
     }
 
-    private static string SpacedStatName(Stats.StatId stat)
+    public static string SpacedStatName(Stats.StatId stat) => Spaced(stat.ToString());
+
+    /// <summary>"MaximumLife" → "maximum life".</summary>
+    public static string Spaced(string raw)
     {
-        string raw = stat.ToString();
         var sb = new StringBuilder(raw.Length + 4);
         for (int i = 0; i < raw.Length; i++)
         {
@@ -209,17 +210,14 @@ public static class ItemTooltipText
                 sb.Append(' ');
             }
 
-            sb.Append(raw[i]);
+            sb.Append(char.ToLowerInvariant(raw[i]));
         }
 
         return sb.ToString();
     }
 
-    /// <summary>Every string this method touches is authored data (base names,
-    /// affix words, generated Rare-name word pools), never player input, so this
-    /// only has to guard against BBCode's own metacharacter rather than any kind
-    /// of injection attack — a future authored string containing a literal
-    /// <c>[</c> would otherwise be parsed as a tag by
-    /// <see cref="Godot.RichTextLabel"/>.</summary>
+    /// <summary>The first letter in capitals, for a text that starts a line.</summary>
+    public static string Capitalize1(this string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+
     private static string Escape(string text) => text.Replace("[", "[lb]");
 }

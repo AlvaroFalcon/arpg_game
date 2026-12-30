@@ -35,25 +35,25 @@ public partial class PassiveTreePanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        _points = UiTheme.Label("", 17, UiTheme.Text);
+        _points = UiTheme.Label("");
         body.AddChild(_points);
 
         HBoxContainer bar = UiTheme.HBox(body, 8);
         _search = new LineEdit { PlaceholderText = "Search name or effect…", CustomMinimumSize = new Vector2(300f, 0f), ClearButtonEnabled = true };
         _search.TextChanged += text => { _view.SetSearch(text); };
         bar.AddChild(_search);
-        bar.AddChild(UiTheme.Button("Fit tree", () => _view.FitAll(), 15, 100f));
-        bar.AddChild(UiTheme.Button("My start", () => _view.CentreOnStart(), 15, 100f));
-        _reset = UiTheme.Button("Reset tree", ResetPressed, 15, 190f);
+        bar.AddChild(UiTheme.Button("Fit tree", () => _view.FitAll(), 100f));
+        bar.AddChild(UiTheme.Button("My start", () => _view.CentreOnStart(), 100f));
+        _reset = UiTheme.Button("Reset tree", ResetPressed, 190f);
         bar.AddChild(_reset);
-        _status = UiTheme.Label("", 15, UiTheme.Gold);
+        _status = UiTheme.Label("");
         _status.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         _status.ClipText = true;
         bar.AddChild(_status);
 
         _view = new TreeView { Panel = this, CustomMinimumSize = new Vector2(1140f, 520f), ClipContents = true, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         body.AddChild(_view);
-        body.AddChild(UiTheme.Label("LMB allocate (whole path) · RMB refund (free) · drag pan · wheel zoom · green ring = reachable · gold = allocated · cyan = path preview · yellow glow = search match", 12, UiTheme.TextDim));
+        body.AddChild(UiTheme.Label("LMB allocate (whole path) · RMB refund (free) · drag pan · wheel zoom · green ring = reachable · gold = allocated · cyan = path preview · yellow glow = search match", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         _tooltip = new HoverTooltip();
         Root.AddChild(_tooltip);
     }
@@ -150,7 +150,7 @@ public partial class PassiveTreePanel : ModalPanel
             _ => UiTheme.Text,
         };
         _tooltip.Begin(node.Name, title);
-        _tooltip.AddLine(node.Kind == PassiveKind.Small ? "Passive" : node.Kind.ToString(), UiTheme.TextDim, 13);
+        _tooltip.AddLine(node.Kind == PassiveKind.Small ? "Passive" : node.Kind.ToString(), UiTheme.TextDim);
         foreach (string line in node.Describe().Split('\n'))
         {
             _tooltip.AddLine(line, new Color(0.62f, 0.75f, 1f));
@@ -158,19 +158,16 @@ public partial class PassiveTreePanel : ModalPanel
 
         if (taken)
         {
-            _tooltip.AddLine(PassiveTree.CanRefund(c, node.Id) ? "Allocated — right-click to refund (free)" : "Allocated", UiTheme.Gold, 13);
+            _tooltip.AddLine(PassiveTree.CanRefund(c, node.Id) ? "Allocated — right-click to refund (free)" : "Allocated", UiTheme.Gold);
         }
         else if (cost == 0)
         {
-            _tooltip.AddLine("Not connected to your tree", UiTheme.TextDim, 13);
+            _tooltip.AddLine("Not connected to your tree", UiTheme.TextDim);
         }
         else
         {
             string pts = $"{cost} point{(cost == 1 ? "" : "s")}";
-            _tooltip.AddLine(
-                cost <= free ? $"Left-click to allocate: {pts} (you have {free})" : $"Needs {pts}, you have {free}",
-                cost <= free ? UiTheme.Experience : new Color(1f, 0.45f, 0.4f),
-                13);
+            _tooltip.AddLine(cost <= free ? $"Left-click to allocate: {pts} (you have {free})" : $"Needs {pts}, you have {free}", cost <= free ? UiTheme.Experience : new Color(1f, 0.45f, 0.4f));
         }
 
         _tooltip.ShowTooltip();

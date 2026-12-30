@@ -99,9 +99,9 @@ public partial class QuestDialog : ModalPanel
         head.AddChild(Portrait(q));
         VBoxContainer titles = UiTheme.VBox(head, 2);
         titles.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        titles.AddChild(UiTheme.Label(TurnInMode ? "QUEST COMPLETE" : "NEW QUEST", 12, TurnInMode ? UiTheme.Experience : UiTheme.Gold));
-        titles.AddChild(UiTheme.Label(q.Title, 26, UiTheme.Gold));
-        titles.AddChild(UiTheme.Label(HideoutCatalog.Prop(q.Station)?.Name ?? q.Speaker, 14, accent));
+        titles.AddChild(UiTheme.Label(TurnInMode ? "QUEST COMPLETE" : "NEW QUEST", UiTheme.Letter.Text, TurnInMode ? UiTheme.Experience : UiTheme.Gold));
+        titles.AddChild(UiTheme.Label(q.Title, UiTheme.Letter.Lead));
+        titles.AddChild(UiTheme.Label(HideoutCatalog.Prop(q.Station)?.Name ?? q.Speaker, UiTheme.Letter.Text, accent));
 
         _content.AddChild(new HSeparator());
 
@@ -125,28 +125,28 @@ public partial class QuestDialog : ModalPanel
         if (!TurnInMode)
         {
             HBoxContainer objective = UiTheme.HBox(_content, 12);
-            Label caps = UiTheme.Label("OBJECTIVE", 12, UiTheme.TextDim);
+            Label caps = UiTheme.Label("OBJECTIVE", UiTheme.Letter.Text, UiTheme.Tone.Dim);
             caps.CustomMinimumSize = new Vector2(78f, 0f);
             objective.AddChild(caps);
             VBoxContainer lines = UiTheme.VBox(objective, 0);
-            lines.AddChild(UiTheme.Label(q.Objective, 15, UiTheme.Text));
-            lines.AddChild(UiTheme.Label(q.Hint, 13, UiTheme.TextDim));
+            lines.AddChild(UiTheme.Label(q.Objective));
+            lines.AddChild(UiTheme.Label(q.Hint, UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
 
         HBoxContainer reward = UiTheme.HBox(_content, 12);
-        Label rewardCaps = UiTheme.Label("REWARD", 12, UiTheme.TextDim);
+        Label rewardCaps = UiTheme.Label("REWARD", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         rewardCaps.CustomMinimumSize = new Vector2(78f, 0f);
         rewardCaps.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         reward.AddChild(rewardCaps);
-        QuestRewardRow.Build(reward, q, _context, TurnInMode ? 32f : 24f, TurnInMode ? 18 : 16);
+        QuestRewardRow.Build(reward, q, _context, TurnInMode ? 32f : 24f);
 
         HBoxContainer buttons = UiTheme.HBox(_content, 10);
         buttons.Alignment = BoxContainer.AlignmentMode.End;
         PrimaryText = TurnInMode ? "Claim reward" : q.OpenText;
-        Button later = UiTheme.Button("Later (Esc)", Close, 16, 140f);
+        Button later = UiTheme.Button("Later (Esc)", Close, 140f);
         later.FocusMode = Control.FocusModeEnum.None;
         buttons.AddChild(later);
-        Button primary = UiTheme.PrimaryButton(PrimaryText, PressPrimary, 16, 260f);
+        Button primary = UiTheme.PrimaryButton(PrimaryText, PressPrimary, 260f);
         primary.FocusMode = Control.FocusModeEnum.None;
         buttons.AddChild(primary);
     }

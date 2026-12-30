@@ -92,21 +92,21 @@ public partial class PauseMenu : CanvasLayer
         Layer = 30;
         ProcessMode = ProcessModeEnum.Always;
         _root = UiTheme.FullRect(this);
-        UiTheme.Dim(_root, 0.6f);
+        UiTheme.Dim(_root);
         _center = UiTheme.Center(_root);
-        var panel = new PanelContainer();
+        var panel = new PanelContainer { CustomMinimumSize = new Vector2(360f, 0f) };
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Blot(28f));
         _center.AddChild(panel);
-        _menu = UiTheme.VBox(panel, 12);
-        _menu.AddChild(UiTheme.Label("Paused", 40, UiTheme.Gold, HorizontalAlignment.Center));
-        _summary = UiTheme.Label("", 15, UiTheme.TextDim, HorizontalAlignment.Center);
-        _summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _summary.CustomMinimumSize = new Vector2(420f, 0f);
+        _menu = UiTheme.VBox(panel, 4);
+        _menu.AddChild(UiTheme.Label("Paused", UiTheme.Letter.Title, align: HorizontalAlignment.Center));
+        _summary = UiTheme.Wrapped("", 420f, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         _menu.AddChild(_summary);
-        _resume = UiTheme.Button("Resume", Close);
+        UiTheme.Gap(_menu, 8f);
+        _resume = BrushMenuOption.Create("Resume", Close);
         _menu.AddChild(_resume);
-        _settings = UiTheme.Button("Settings", OpenSettings);
+        _settings = BrushMenuOption.Create("Settings", OpenSettings);
         _menu.AddChild(_settings);
-        _editHud = UiTheme.Button("Edit HUD", OpenHudEditor);
+        _editHud = BrushMenuOption.Create("Edit HUD", OpenHudEditor);
         _menu.AddChild(_editHud);
         if (ExtraText is not null)
         {
@@ -116,15 +116,15 @@ public partial class PauseMenu : CanvasLayer
         foreach (Entry entry in Extras)
         {
             Entry e = entry;
-            Button b = UiTheme.Button(e.Text, () => { Close(); e.OnPress?.Invoke(); });
+            Button b = BrushMenuOption.Create(e.Text, () => { Close(); e.OnPress?.Invoke(); });
             _menu.AddChild(b);
             _extras.Add((e, b));
         }
 
-        _menu.AddChild(UiTheme.Button("Send feedback", () => OpenFeedback()));
-        _leave = UiTheme.Button(LeaveText, () => { Close(); OnLeave?.Invoke(); });
+        _menu.AddChild(BrushMenuOption.Create("Send feedback", () => OpenFeedback()));
+        _leave = BrushMenuOption.Create(LeaveText, () => { Close(); OnLeave?.Invoke(); });
         _menu.AddChild(_leave);
-        _menu.AddChild(UiTheme.Button("Quit to desktop", () => GetTree().Quit()));
+        _menu.AddChild(BrushMenuOption.Create("Quit to desktop", () => GetTree().Quit()));
         _root.Visible = false;
     }
 

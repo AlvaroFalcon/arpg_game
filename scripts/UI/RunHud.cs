@@ -78,11 +78,11 @@ public partial class RunHud : CanvasLayer
         _xpBar.SetAnchorsPreset(Control.LayoutPreset.TopWide, true);
         _xpBar.OffsetBottom = 12f;
 
-        _levelLabel = UiTheme.Label("Lv 1", 22, UiTheme.Gold);
+        _levelLabel = UiTheme.Label("Lv 1", UiTheme.Letter.Lead);
         root.AddChild(_levelLabel);
         _levelLabel.Position = new Vector2(16f, 16f);
 
-        _timerLabel = UiTheme.Label("00:00", 30, UiTheme.Text, HorizontalAlignment.Center);
+        _timerLabel = UiTheme.Label("00:00", UiTheme.Letter.Head, align: HorizontalAlignment.Center);
         root.AddChild(_timerLabel);
         _timerLabel.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
         _timerLabel.OffsetLeft = -100f;
@@ -90,7 +90,7 @@ public partial class RunHud : CanvasLayer
         _timerLabel.OffsetTop = 14f;
 
         // Kills under the timer; the top right holds the local time like every HUD.
-        _killsLabel = UiTheme.Label("0 kills", 18, UiTheme.TextDim, HorizontalAlignment.Center);
+        _killsLabel = UiTheme.Label("0 kills", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         root.AddChild(_killsLabel);
         _killsLabel.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
         _killsLabel.OffsetLeft = -110f;
@@ -137,20 +137,20 @@ public partial class RunHud : CanvasLayer
         HudLayout.Register(feed, "loot_feed", "Loot picked up", feed.SetPreview);
 
         // --- banners ---
-        _banner = UiTheme.Label("", 46, UiTheme.Gold, HorizontalAlignment.Center);
+        _banner = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
         root.AddChild(_banner);
         _banner.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _banner.OffsetLeft = -500f;
         _banner.OffsetRight = 500f;
         _banner.OffsetTop = -190f;
-        _bannerSub = UiTheme.Label("", 22, UiTheme.Text, HorizontalAlignment.Center);
+        _bannerSub = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
         root.AddChild(_bannerSub);
         _bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _bannerSub.OffsetLeft = -500f;
         _bannerSub.OffsetRight = 500f;
         _bannerSub.OffsetTop = -130f;
 
-        _callout = UiTheme.Label("", 54, UiTheme.Ember, HorizontalAlignment.Center);
+        _callout = UiTheme.Label("", UiTheme.Letter.Title, UiTheme.Tone.Accent, HorizontalAlignment.Center);
         root.AddChild(_callout);
         _callout.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _callout.OffsetLeft = -500f;
@@ -158,7 +158,7 @@ public partial class RunHud : CanvasLayer
         _callout.OffsetTop = 90f;
 
         // First-seconds controls reminder, above the skill bar.
-        _controlsHint = UiTheme.Label("WASD move  ·  Space dodge (charges refill)  ·  skills fire on their own timers  ·  Esc pause", 17, UiTheme.TextDim, HorizontalAlignment.Center);
+        _controlsHint = UiTheme.Label("WASD move  ·  Space dodge (charges refill)  ·  skills fire on their own timers  ·  Esc pause", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         root.AddChild(_controlsHint);
         _controlsHint.SetAnchorsPreset(Control.LayoutPreset.CenterBottom, true);
         _controlsHint.OffsetLeft = -480f;
@@ -167,7 +167,7 @@ public partial class RunHud : CanvasLayer
         _controlsHint.OffsetTop = -252f;
 
         // Pickup toasts (orbs, power-ups), just above the hint's spot.
-        _toast = UiTheme.Label("", 20, UiTheme.Gold, HorizontalAlignment.Center);
+        _toast = UiTheme.Label("", align: HorizontalAlignment.Center);
         root.AddChild(_toast);
         _toast.SetAnchorsPreset(Control.LayoutPreset.CenterBottom, true);
         _toast.OffsetLeft = -400f;
@@ -204,13 +204,13 @@ public partial class RunHud : CanvasLayer
         _rewardPanel.AddThemeStyleboxOverride("panel", _rwStyle);
         root.AddChild(_rewardPanel);
         VBoxContainer box = UiTheme.VBox(_rewardPanel, 1);
-        _rwTitle = UiTheme.Label("", 13, UiTheme.Gold);
-        _rwLine1 = UiTheme.Label("", 15, UiTheme.Text);
-        _rwLine2 = UiTheme.Label("", 13, UiTheme.TextDim);
+        _rwTitle = UiTheme.Label("");
+        _rwLine1 = UiTheme.Label("");
+        _rwLine2 = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _rwBar = UiTheme.Bar(UiTheme.Gold, 6f);
         _rwBar.CustomMinimumSize = new Vector2(240f, 6f);
-        _rwNext = UiTheme.Label("", 12, UiTheme.TextDim);
-        foreach (Control c in new Control[] { _rwTitle, _rwLine1, _rwLine2, _rwBar, _rwNext, UiTheme.Label("Leave: walk into the portal, or Esc", 11, UiTheme.TextDim) })
+        _rwNext = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        foreach (Control c in new Control[] { _rwTitle, _rwLine1, _rwLine2, _rwBar, _rwNext, UiTheme.Label("Leave: walk into the portal, or Esc", UiTheme.Letter.Text, UiTheme.Tone.Dim) })
         {
             c.MouseFilter = Control.MouseFilterEnum.Ignore;
             box.AddChild(c);

@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://dfqyao3g5ano2"
-path="res://.godot/imported/PixelGotisch18.ttf-97afe60c904a729cdee3b6c6c53182bc.fontdata"
+uid="uid://dbbvq0g7gf45v"
+path="res://.godot/imported/InkText10.ttf-8b2f3f39e877b20035e7abecab6bb134.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/lab/PixelGotisch18.ttf"
-dest_files=["res://.godot/imported/PixelGotisch18.ttf-97afe60c904a729cdee3b6c6c53182bc.fontdata"]
+source_file="res://assets/fonts/ui/InkText10.ttf"
+dest_files=["res://.godot/imported/InkText10.ttf-8b2f3f39e877b20035e7abecab6bb134.fontdata"]
 
 [params]
 

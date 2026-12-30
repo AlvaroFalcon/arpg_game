@@ -631,7 +631,7 @@ public partial class Hideout : Node2D
 
     private static void AddLabel(Node2D node, string text, float above)
     {
-        Label l = UiTheme.Label(text, 14, new Color(0.85f, 0.8f, 1f), HorizontalAlignment.Center);
+        Label l = UiTheme.Label(text, UiTheme.Letter.Text, new Color(0.85f, 0.8f, 1f), HorizontalAlignment.Center);
         l.Name = "Label";
         l.Size = new Vector2(220f, 20f);
         l.Position = new Vector2(-110f, -above - 10f);

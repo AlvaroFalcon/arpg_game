@@ -47,7 +47,7 @@ public partial class HudEditor : CanvasLayer
             m.Preview?.Invoke(true);
             var frame = new Panel { MouseFilter = Control.MouseFilterEnum.Stop, MouseDefaultCursorShape = Control.CursorShape.Move, TooltipText = "" };
             frame.AddThemeStyleboxOverride("panel", _idle);
-            Label name = UiTheme.Label(m.Label, 13, new Color(1f, 0.9f, 0.6f));
+            Label name = UiTheme.Label(m.Label, UiTheme.Letter.Text, new Color(1f, 0.9f, 0.6f));
             name.MouseFilter = Control.MouseFilterEnum.Ignore;
             name.Position = new Vector2(6f, 2f);
             frame.AddChild(name);
@@ -90,10 +90,10 @@ public partial class HudEditor : CanvasLayer
         HBoxContainer row = UiTheme.HBox(bar, 14);
         VBoxContainer text = UiTheme.VBox(row, 0);
         text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        text.AddChild(UiTheme.Label("Edit HUD", 22, UiTheme.Gold));
-        text.AddChild(UiTheme.Label("Drag a panel to move it; drag its corner or use the wheel to resize. Esc or Done saves.", 14, UiTheme.TextDim));
-        row.AddChild(UiTheme.Button("Reset layout", ResetLayout, 15, 150f));
-        Button done = UiTheme.Button("Done", Finish, 15, 110f);
+        text.AddChild(UiTheme.Label("Edit HUD", UiTheme.Letter.Lead));
+        text.AddChild(UiTheme.Label("Drag a panel to move it; drag its corner or use the wheel to resize. Esc or Done saves.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        row.AddChild(UiTheme.Button("Reset layout", ResetLayout, 150f));
+        Button done = UiTheme.Button("Done", Finish, 110f);
         row.AddChild(done);
         UiTheme.FocusLater(done);
         PlaceFrames();

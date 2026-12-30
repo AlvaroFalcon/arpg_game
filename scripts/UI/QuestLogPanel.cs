@@ -110,7 +110,7 @@ public partial class QuestLogPanel : ModalPanel
         ShowingEmpty = log.Count == 0;
         if (log.Count == 0)
         {
-            Label empty = UiTheme.Label(EmptyText, 16, UiTheme.TextDim);
+            Label empty = UiTheme.Label(EmptyText, UiTheme.Letter.Text, UiTheme.Tone.Dim);
             empty.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             empty.CustomMinimumSize = new Vector2(276f, 0f);
             var pad = new MarginContainer();
@@ -118,7 +118,7 @@ public partial class QuestLogPanel : ModalPanel
             pad.AddThemeConstantOverride("margin_top", 12);
             pad.AddChild(empty);
             _list.AddChild(pad);
-            _detail.AddChild(UiTheme.Label("Nothing to show", 20, UiTheme.TextDim));
+            _detail.AddChild(UiTheme.Label("Nothing to show", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             return;
         }
 
@@ -185,8 +185,8 @@ public partial class QuestLogPanel : ModalPanel
         PlacedProp? placed = profile?.Hideout.Find(q.Station);
         string quarter = placed is null ? "" : HideoutTown.QuarterOf(placed.Position);
 
-        _detail.AddChild(UiTheme.Label(q.Title, 24, UiTheme.Gold));
-        _detail.AddChild(UiTheme.Label(quarter.Length > 0 ? $"From {station?.Name ?? q.Speaker} · {quarter}" : $"From {station?.Name ?? q.Speaker}", 14, accent));
+        _detail.AddChild(UiTheme.Label(q.Title, UiTheme.Letter.Lead));
+        _detail.AddChild(UiTheme.Label(quarter.Length > 0 ? $"From {station?.Name ?? q.Speaker} · {quarter}" : $"From {station?.Name ?? q.Speaker}", UiTheme.Letter.Text, accent));
 
         QuestContext? ctx = profile is null ? null : QuestService.ContextOf(profile);
         string explanation = ctx is null ? "" : q.Explain(ctx);
@@ -213,8 +213,8 @@ public partial class QuestLogPanel : ModalPanel
         VBoxContainer lines = UiTheme.VBox(objective, 0);
         string stationName = station?.Name ?? q.Speaker;
         string count = q.Count > 1 ? $" ({Math.Min(progress.Count, q.Count)}/{q.Count})" : "";
-        lines.AddChild(UiTheme.Label(progress.Status == QuestStatus.Ready ? $"Done: turn it in at {stationName}" : q.Objective + count, 15, met ? UiTheme.Experience : UiTheme.Text));
-        Label hint = UiTheme.Label(q.Hint, 13, UiTheme.TextDim);
+        lines.AddChild(UiTheme.Label(progress.Status == QuestStatus.Ready ? $"Done: turn it in at {stationName}" : q.Objective + count, UiTheme.Letter.Text, met ? UiTheme.Experience : UiTheme.Text));
+        Label hint = UiTheme.Label(q.Hint, UiTheme.Letter.Text, UiTheme.Tone.Dim);
         hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         hint.CustomMinimumSize = new Vector2(480f, 0f);
         lines.AddChild(hint);
@@ -223,17 +223,17 @@ public partial class QuestLogPanel : ModalPanel
         Label rewardCaps = Caps("REWARD");
         rewardCaps.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         rewards.AddChild(rewardCaps);
-        QuestRewardRow.Build(rewards, q, ctx, 24f, 15, progress.Status == QuestStatus.Done ? UiTheme.TextDim : UiTheme.Text);
+        QuestRewardRow.Build(rewards, q, ctx, 24f, progress.Status == QuestStatus.Done ? UiTheme.TextDim : UiTheme.Text);
         if (progress.Status == QuestStatus.Done)
         {
-            rewards.AddChild(UiTheme.Label("Claimed", 14, UiTheme.TextDim));
+            rewards.AddChild(UiTheme.Label("Claimed", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
 
         if (progress.Status == QuestStatus.Done)
         {
             HBoxContainer line = UiTheme.HBox(_footer, 12);
             line.AddChild(Caps("TURNED IN"));
-            Label said = UiTheme.Label(q.TurnIn, 14, UiTheme.TextDim);
+            Label said = UiTheme.Label(q.TurnIn, UiTheme.Letter.Text, UiTheme.Tone.Dim);
             said.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             said.CustomMinimumSize = new Vector2(480f, 0f);
             line.AddChild(said);
@@ -249,21 +249,21 @@ public partial class QuestLogPanel : ModalPanel
         {
             turnIn.AddChild(new TownMap { Hideout = hideout, Highlight = q.Station, Interactive = false, CustomMinimumSize = new Vector2(300f, 190f) });
             VBoxContainer side = UiTheme.VBox(turnIn, 6);
-            side.AddChild(UiTheme.Label(stationName, 15, accent));
-            side.AddChild(UiTheme.Label($"{HideoutTown.QuarterOf(prop.Position)} · {Mathf.RoundToInt(prop.Position.DistanceTo(hideout.Player.GlobalPosition) / 32f)} m", 13, UiTheme.TextDim));
+            side.AddChild(UiTheme.Label(stationName, UiTheme.Letter.Text, accent));
+            side.AddChild(UiTheme.Label($"{HideoutTown.QuarterOf(prop.Position)} · {Mathf.RoundToInt(prop.Position.DistanceTo(hideout.Player.GlobalPosition) / 32f)} m", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             _walkStation = q.Station;
-            _walk = UiTheme.PrimaryButton("Walk there", WalkThere, 16, 160f);
+            _walk = UiTheme.PrimaryButton("Walk there", WalkThere, 160f);
             _walk.FocusMode = Control.FocusModeEnum.None;
             side.AddChild(_walk);
         }
         else
         {
             VBoxContainer side = UiTheme.VBox(turnIn, 6);
-            Label where = UiTheme.Label(quarter.Length > 0 ? $"In your hideout: the {quarter}" : $"In your hideout: {stationName}", 16, accent);
+            Label where = UiTheme.Label(quarter.Length > 0 ? $"In your hideout: the {quarter}" : $"In your hideout: {stationName}", UiTheme.Letter.Text, accent);
             where.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             where.CustomMinimumSize = new Vector2(400f, 0f);
             side.AddChild(where);
-            _walk = UiTheme.Button("Back in your hideout", () => { }, 16, 220f);
+            _walk = UiTheme.Button("Back in your hideout", () => { }, 220f);
             _walk.Disabled = true;
             _walk.FocusMode = Control.FocusModeEnum.None;
             side.AddChild(_walk);
@@ -272,7 +272,7 @@ public partial class QuestLogPanel : ModalPanel
 
     private static Label Caps(string text)
     {
-        Label l = UiTheme.Label(text, 12, UiTheme.TextDim);
+        Label l = UiTheme.Label(text, UiTheme.Letter.Text, UiTheme.Tone.Dim);
         l.CustomMinimumSize = new Vector2(78f, 0f);
         return l;
     }

@@ -40,33 +40,33 @@ public partial class RiftEntryPanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        body.AddChild(UiTheme.Label("Survive the waves, slay the Ember Colossus, then stay as long as you dare. A harder Rift pays more.", 16, UiTheme.TextDim));
+        body.AddChild(UiTheme.Label("Survive the waves, slay the Ember Colossus, then stay as long as you dare. A harder Rift pays more.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         HBoxContainer columns = UiTheme.HBox(body, 24);
         columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 
         VBoxContainer left = UiTheme.VBox(columns, 8);
-        left.AddChild(UiTheme.Label("Tier", 20, UiTheme.Text));
+        left.AddChild(UiTheme.Label("Tier"));
         _tiers = new GridContainer { Columns = 5 };
         _tiers.AddThemeConstantOverride("h_separation", 6);
         _tiers.AddThemeConstantOverride("v_separation", 6);
         left.AddChild(_tiers);
-        _tierInfo = UiTheme.Label("", 15, UiTheme.TextDim);
+        _tierInfo = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _tierInfo.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _tierInfo.CustomMinimumSize = new Vector2(330f, 0f);
         left.AddChild(_tierInfo);
 
         VBoxContainer right = UiTheme.VBox(columns, 6);
         right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        right.AddChild(UiTheme.Label($"Fear cards (up to {RiftDifficulty.MaxFears}, +{Mathf.RoundToInt(RiftDifficulty.FearReward * 100)}% rewards each)", 20, UiTheme.Text));
+        right.AddChild(UiTheme.Label($"Fear cards (up to {RiftDifficulty.MaxFears}, +{Mathf.RoundToInt(RiftDifficulty.FearReward * 100)}% rewards each)"));
         _fears = UiTheme.VBox(right, 4);
-        _summary = UiTheme.Label("", 16, UiTheme.Gold);
+        _summary = UiTheme.Label("");
         _summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         right.AddChild(_summary);
 
         // Rift challenges (docs/design/survival-roadmap.md -> M7).
         VBoxContainer third = UiTheme.VBox(columns, 4);
         third.CustomMinimumSize = new Vector2(330f, 0f);
-        _challengeCount = UiTheme.Label("Challenges", 20, UiTheme.Text);
+        _challengeCount = UiTheme.Label("Challenges");
         third.AddChild(_challengeCount);
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(330f, 420f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         third.AddChild(scroll);
@@ -76,7 +76,7 @@ public partial class RiftEntryPanel : ModalPanel
         body.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
         HBoxContainer buttons = UiTheme.HBox(body, 12);
         buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        Button enter = UiTheme.Button("Enter the Rift", Go, 22, 300f);
+        Button enter = UiTheme.Button("Enter the Rift", Go, 300f);
         enter.Name = "EnterRift";
         buttons.AddChild(enter);
     }
@@ -92,7 +92,7 @@ public partial class RiftEntryPanel : ModalPanel
         for (int t = 1; t <= RiftDifficulty.MaxTier; t++)
         {
             int tier = t;
-            Button b = UiTheme.Button(t.ToString(), () => { Tier = tier; Refresh(); }, 18, 56f);
+            Button b = UiTheme.Button(t.ToString(), () => { Tier = tier; Refresh(); }, 56f);
             b.Name = $"Tier{t}";
             b.Disabled = t > Unlocked;
             if (t == Tier)
@@ -114,7 +114,7 @@ public partial class RiftEntryPanel : ModalPanel
         {
             FearDefinition f = fear;
             bool on = Fears.Contains(f.Id);
-            Button b = UiTheme.Button($"{(on ? "[x]" : "[  ]")}  {f.Name} — {f.Description}", () => ToggleFear(f.Id), 15, 460f);
+            Button b = UiTheme.Button($"{(on ? "[x]" : "[  ]")}  {f.Name} — {f.Description}", () => ToggleFear(f.Id), 460f);
             b.Name = $"Fear_{f.Id}";
             b.Alignment = HorizontalAlignment.Left;
             b.Disabled = !on && Fears.Count >= RiftDifficulty.MaxFears;
@@ -149,10 +149,10 @@ public partial class RiftEntryPanel : ModalPanel
             bool complete = RiftChallenges.IsDone(progress, c);
             done += complete ? 1 : 0;
             string count = c.Count > 1 ? $"  ({RiftChallenges.ProgressOf(progress, c)}/{c.Count})" : "";
-            Label title = UiTheme.Label((complete ? "✓ " : "") + c.Title + count, 15, complete ? UiTheme.Experience : UiTheme.Text);
+            Label title = UiTheme.Label((complete ? "✓ " : "") + c.Title + count, UiTheme.Letter.Text, complete ? UiTheme.Experience : UiTheme.Text);
             title.Name = $"Challenge_{c.Id}";
             _challenges.AddChild(title);
-            Label line = UiTheme.Label($"{c.Description}\nReward: {c.RewardText}", 12, UiTheme.TextDim);
+            Label line = UiTheme.Label($"{c.Description}\nReward: {c.RewardText}", UiTheme.Letter.Text, UiTheme.Tone.Dim);
             line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             line.CustomMinimumSize = new Vector2(310f, 0f);
             _challenges.AddChild(line);

@@ -31,14 +31,14 @@ public partial class DecorShopPanel : ModalPanel
     {
         Label intro = UiTheme.Label(HostName is { } host
             ? $"You're in {host}'s town: everything you buy is delivered to your own town's storage, for your whole account."
-            : "Everything you buy is stored for your whole account. Press H in the hideout to pave floors and place decorations.", 14, UiTheme.TextDim);
+            : "Everything you buy is stored for your whole account. Press H in the hideout to pave floors and place decorations.", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         intro.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         body.AddChild(intro);
         HBoxContainer columns = UiTheme.HBox(body, 24);
         columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         _floors = Column(columns, $"Floor tiles (packs of {HideoutCatalog.FloorPack})");
         _decor = Column(columns, "Decorations");
-        _gold = UiTheme.Label("", 17, UiTheme.Gold);
+        _gold = UiTheme.Label("");
         body.AddChild(_gold);
     }
 
@@ -46,7 +46,7 @@ public partial class DecorShopPanel : ModalPanel
     {
         VBoxContainer column = UiTheme.VBox(parent, 6);
         column.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        column.AddChild(UiTheme.Label(title, 18, UiTheme.Gold));
+        column.AddChild(UiTheme.Label(title));
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(460f, 430f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         column.AddChild(scroll);
         VBoxContainer list = UiTheme.VBox(scroll, 4);
@@ -64,7 +64,7 @@ public partial class DecorShopPanel : ModalPanel
             HBoxContainer row = Row(_floors);
             row.AddChild(new ColorRect { Color = style.Swatch, CustomMinimumSize = new Vector2(26f, 26f) });
             row.AddChild(Text($"{style.Name}", $"{Data.StockOf(style.Id)} in storage · {Data.Floors.Values.Count(v => v == style.Id)} laid"));
-            Button buy = UiTheme.Button($"Buy · {style.PackPrice}g", () => BuyFloor(s), 14, 120f);
+            Button buy = UiTheme.Button($"Buy · {style.PackPrice}g", () => BuyFloor(s), 120f);
             buy.Disabled = gold < style.PackPrice;
             row.AddChild(buy);
         }
@@ -76,7 +76,7 @@ public partial class DecorShopPanel : ModalPanel
             HBoxContainer row = Row(_decor);
             row.AddChild(UiTheme.PixelIcon(Items.ItemArt.ForProp(def.Sprite), 32f));
             row.AddChild(Text(def.Name, $"{Data.StockOf(def.Id)} in storage · {Data.Props.Count(p => p.Kind == def.Id)} placed"));
-            Button buy = UiTheme.Button($"Buy · {def.Price}g", () => BuyDecor(d), 14, 120f);
+            Button buy = UiTheme.Button($"Buy · {def.Price}g", () => BuyDecor(d), 120f);
             buy.Disabled = gold < def.Price;
             row.AddChild(buy);
         }
@@ -96,8 +96,8 @@ public partial class DecorShopPanel : ModalPanel
         var text = new VBoxContainer();
         text.AddThemeConstantOverride("separation", 0);
         text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        text.AddChild(UiTheme.Label(name, 15, UiTheme.Text));
-        text.AddChild(UiTheme.Label(detail, 12, UiTheme.TextDim));
+        text.AddChild(UiTheme.Label(name));
+        text.AddChild(UiTheme.Label(detail, UiTheme.Letter.Text, UiTheme.Tone.Dim));
         return text;
     }
 

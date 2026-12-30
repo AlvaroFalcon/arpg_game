@@ -55,7 +55,7 @@ public partial class HudCorner : VBoxContainer
             _frame.AddChild(Map);
         }
 
-        _clock = UiTheme.Label("", 18, UiTheme.Text, HorizontalAlignment.Center);
+        _clock = UiTheme.Label("", align: HorizontalAlignment.Center);
         _clock.Name = "Clock";
         _clock.AddThemeConstantOverride("outline_size", 5);
         _clock.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));

@@ -24,7 +24,7 @@ public partial class StashPanel : ModalPanel
 
     protected override string Title => "Stash";
 
-    protected override Vector2 FrameSize => new(1000f, 560f);
+    protected override Vector2 FrameSize => new(880f, 0f);
 
     private HBoxContainer _tabsRow = null!;
     private Control _stashHolder = null!;
@@ -48,27 +48,20 @@ public partial class StashPanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        HBoxContainer columns = UiTheme.HBox(body, 24);
-
-        VBoxContainer left = UiTheme.VBox(columns, 8);
-        _tabsRow = UiTheme.HBox(left, 4);
+        _tabsRow = UiTheme.HBox(body, 12);
+        HBoxContainer columns = UiTheme.HBox(body, 48);
+        VBoxContainer left = UiTheme.VBox(columns, 12);
         _stashHolder = new Control { CustomMinimumSize = new Vector2(Core.Profile.StashColumns * InventoryGridControl.CellPx, Core.Profile.StashRows * InventoryGridControl.CellPx) };
         left.AddChild(_stashHolder);
-        _pendingNote = UiTheme.Label("", 14, UiTheme.TextDim);
-        _pendingNote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _pendingNote.CustomMinimumSize = new Vector2(Core.Profile.StashColumns * InventoryGridControl.CellPx, 0f);
+        _pendingNote = UiTheme.Wrapped("", Core.Profile.StashColumns * InventoryGridControl.CellPx, UiTheme.Tone.Dim);
         left.AddChild(_pendingNote);
 
-        VBoxContainer right = UiTheme.VBox(columns, 8);
-        right.AddChild(UiTheme.Label("Inventory", 18, UiTheme.Gold));
+        VBoxContainer right = UiTheme.VBox(columns, 16);
         _inventoryHolder = new Control { CustomMinimumSize = new Vector2(Inventory.Width * InventoryGridControl.CellPx, Inventory.Height * InventoryGridControl.CellPx) };
         right.AddChild(_inventoryHolder);
-        Label hint = UiTheme.Label("Right-click an item to move it between the stash and your inventory. Drag to rearrange. Tabs are shared by all your characters.", 14, UiTheme.TextDim);
-        hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        hint.CustomMinimumSize = new Vector2(384f, 0f);
+        Label hint = UiTheme.Wrapped("Right-click an item to move it between the stash and your inventory. Drag to rearrange. Tabs are shared by all your characters.", 384f, UiTheme.Tone.Dim);
         right.AddChild(hint);
-        _goldLabel = UiTheme.Label("", 16, UiTheme.Gold);
-        right.AddChild(_goldLabel);
+        _goldLabel = UiTheme.Amount(right, "gold", 0);
     }
 
     public override void Refresh()
@@ -88,38 +81,28 @@ public partial class StashPanel : ModalPanel
         for (int i = 0; i < _tabs.Count; i++)
         {
             int index = i;
-            Button tab = UiTheme.Button($"Tab {i + 1}", () => { _current = index; Refresh(); }, 15, 74f);
-            if (i == _current)
-            {
-                tab.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
-            }
-
+            InkButton tab = UiTheme.Tab($"Tab {i + 1}", () => { _current = index; Refresh(); });
+            tab.Chosen = i == _current;
             _tabsRow.AddChild(tab);
         }
 
         long cost = profile.NextStashTabCost;
         if (cost > 0)
         {
-            Button buy = UiTheme.Button($"+ Buy tab ({cost} gold)", BuyTab, 15, 180f);
+            InkButton buy = UiTheme.Button($"Buy a tab, {cost:N0} gold", BuyTab, 200f);
+            buy.CustomMinimumSize = new Vector2(200f, 36f);
             buy.Disabled = Player.Wallet.GetBalance(Core.Profile.GoldId) < cost;
             _tabsRow.AddChild(buy);
         }
 
         int waiting = _pending!.Placements.Count;
-        Button pendingTab = UiTheme.Button($"Pending ({waiting}/{Core.Profile.OverflowCap})", () => { _current = PendingTab; Refresh(); }, 15, 120f);
+        InkButton pendingTab = UiTheme.Tab($"Pending {waiting}/{Core.Profile.OverflowCap}", () => { _current = PendingTab; Refresh(); });
         pendingTab.Name = "PendingTab";
         UiTheme.InstantTooltip(pendingTab, "Pending items\nRewards that arrived while your inventory was full");
-        if (waiting > 0)
-        {
-            pendingTab.AddThemeColorOverride("font_color", UiTheme.Ember);
-        }
-
-        if (ShowingPending)
-        {
-            pendingTab.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
-        }
-
+        pendingTab.WordColor = waiting > 0 ? UiTheme.AccentInk : null;
+        pendingTab.Chosen = ShowingPending;
         _tabsRow.AddChild(pendingTab);
+        _tabsRow.MoveChild(pendingTab, _tabs.Count);
 
         ClearChildren(_stashHolder);
         _stashHolder.AddChild(new InventoryGridControl
@@ -132,14 +115,14 @@ public partial class StashPanel : ModalPanel
         if (ShowingPending)
         {
             _pendingNote.Text = waiting == 0
-                ? "Pending items is empty. Rewards that find your inventory full wait here."
+                ? "Nothing pending. Rewards that find your inventory full wait here."
                 : $"Rewards that found your inventory full. Right-click one to take it, or move them all to the stash. Holds {Core.Profile.OverflowCap}: when a new reward arrives with it full, the oldest is sold for gold.";
             if (waiting > 0)
             {
-                Button all = UiTheme.Button("Move all to stash", () => MoveAllPendingToStash(), 14, 160f);
+                InkButton all = UiTheme.Button("Move all to stash", () => MoveAllPendingToStash(), 176f);
                 all.Name = "MoveAllPending";
                 _stashHolder.AddChild(all);
-                all.Position = new Vector2(Core.Profile.StashColumns * InventoryGridControl.CellPx - 164f, Core.Profile.StashRows * InventoryGridControl.CellPx - 40f);
+                all.Position = new Vector2(Core.Profile.StashColumns * InventoryGridControl.CellPx - 184f, Core.Profile.StashRows * InventoryGridControl.CellPx - 52f);
             }
         }
 
@@ -151,7 +134,7 @@ public partial class StashPanel : ModalPanel
             RightClickOverride = MoveToStash,
         });
 
-        _goldLabel.Text = $"Gold: {Player.Wallet.GetBalance(Core.Profile.GoldId)}";
+        _goldLabel.Text = $"{Player.Wallet.GetBalance(Core.Profile.GoldId):N0}";
     }
 
     private void BuildTabs(Profile profile)
@@ -226,7 +209,7 @@ public partial class StashPanel : ModalPanel
 
         if (_pending.Placements.Count > 0)
         {
-            WorldMessage.Show(Player, "The stash is full", new Color(1f, 0.45f, 0.35f));
+            WorldMessage.Show(Player, "The stash is full", UiTheme.BadInk);
         }
 
         SaveBack();
@@ -248,14 +231,14 @@ public partial class StashPanel : ModalPanel
     {
         if (ShowingPending)
         {
-            WorldMessage.Show(Player, "Pending items only holds rewards — pick a stash tab", new Color(1f, 0.45f, 0.35f));
+            WorldMessage.Show(Player, "Pending items only holds rewards: pick a stash tab", UiTheme.BadInk);
             return false;
         }
 
         Inventory tab = _tabs[_current];
         if (!tab.TryFindFirstFit(item, out Vector2I at))
         {
-            WorldMessage.Show(Player, "This stash tab is full", new Color(1f, 0.45f, 0.35f));
+            WorldMessage.Show(Player, "This stash tab is full", UiTheme.BadInk);
             return false;
         }
 
@@ -269,7 +252,7 @@ public partial class StashPanel : ModalPanel
     {
         if (!Player.Inventory.TryFindFirstFit(item, out Vector2I at))
         {
-            WorldMessage.Show(Player, "Inventory full", new Color(1f, 0.45f, 0.35f));
+            WorldMessage.Show(Player, "Inventory full", UiTheme.BadInk);
             return false;
         }
 

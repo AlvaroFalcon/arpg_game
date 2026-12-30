@@ -90,8 +90,8 @@ public partial class GemShopView : VBoxContainer
         VBoxContainer left = UiTheme.VBox(columns, 6);
         left.CustomMinimumSize = new Vector2(600f, 0f);
         HBoxContainer top = UiTheme.HBox(left, 6);
-        _skillsKind = UiTheme.Button("", () => SetKind(false), 14, 130f);
-        _supportsKind = UiTheme.Button("", () => SetKind(true), 14, 130f);
+        _skillsKind = UiTheme.Button("", () => SetKind(false), 130f);
+        _supportsKind = UiTheme.Button("", () => SetKind(true), 130f);
         foreach (Button b in new[] { _skillsKind, _supportsKind })
         {
             b.CustomMinimumSize = new Vector2(130f, 30f);
@@ -124,32 +124,32 @@ public partial class GemShopView : VBoxContainer
         _detailIcon = UiTheme.PixelIcon(null, 48f);
         head.AddChild(_detailIcon);
         VBoxContainer titles = UiTheme.VBox(head, 0);
-        _detailName = UiTheme.Label("", 22, SkillColor);
+        _detailName = UiTheme.Label("", UiTheme.Letter.Lead, SkillColor);
         titles.AddChild(_detailName);
-        _detailKind = UiTheme.Label("", 12, UiTheme.TextDim);
+        _detailKind = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _detailKind.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _detailKind.CustomMinimumSize = new Vector2(270f, 0f);
         titles.AddChild(_detailKind);
-        _detailFavoured = Wrapped(right, 13, UiTheme.TextDim);
-        _detailText = Wrapped(right, 14, UiTheme.Text);
-        _detailNumbers = Wrapped(right, 13, UiTheme.TextDim);
-        _detailFits = Wrapped(right, 13, UiTheme.TextDim);
-        _detailUnlock = Wrapped(right, 14, UiTheme.Text);
+        _detailFavoured = Wrapped(right, UiTheme.Letter.Text, UiTheme.TextDim);
+        _detailText = Wrapped(right, UiTheme.Letter.Text, UiTheme.Text);
+        _detailNumbers = Wrapped(right, UiTheme.Letter.Text, UiTheme.TextDim);
+        _detailFits = Wrapped(right, UiTheme.Letter.Text, UiTheme.TextDim);
+        _detailUnlock = Wrapped(right, UiTheme.Letter.Text, UiTheme.Text);
         right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
-        _buy = UiTheme.PrimaryButton("Buy", () => Buy(), 20, 300f);
+        _buy = UiTheme.PrimaryButton("Buy", () => Buy(), 300f);
         _buy.FocusMode = FocusModeEnum.None;
         right.AddChild(_buy);
-        _reason = Wrapped(right, 14, new Color(1f, 0.55f, 0.4f));
-        _openSkills = UiTheme.Button("Open skills (K)", () => OpenSkills?.Invoke(), 15, 300f);
+        _reason = Wrapped(right, UiTheme.Letter.Text, new Color(1f, 0.55f, 0.4f));
+        _openSkills = UiTheme.Button("Open skills (K)", () => OpenSkills?.Invoke(), 300f);
         _openSkills.FocusMode = FocusModeEnum.None;
         _openSkills.Visible = false;
         right.AddChild(_openSkills);
 
-        _footer = UiTheme.Label("", 14, UiTheme.Gold);
+        _footer = UiTheme.Label("");
         AddChild(_footer);
     }
 
-    private static Label Wrapped(Control parent, int size, Color color)
+    private static Label Wrapped(Control parent, UiTheme.Letter size, Color color)
     {
         Label l = UiTheme.Label("", size, color);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -293,7 +293,7 @@ public partial class GemShopView : VBoxContainer
 
         if (_visible.Count == 0)
         {
-            Label none = UiTheme.Label(OnlyBuyable ? "Nothing here you can buy right now. Untick \"Only what I can buy\" to see the whole shelf." : "Nothing matches this filter.", 15, UiTheme.TextDim);
+            Label none = UiTheme.Label(OnlyBuyable ? "Nothing here you can buy right now. Untick \"Only what I can buy\" to see the whole shelf." : "Nothing matches this filter.", UiTheme.Letter.Text, UiTheme.Tone.Dim);
             none.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             none.CustomMinimumSize = new Vector2(560f, 0f);
             _list.AddChild(none);
@@ -360,13 +360,13 @@ public partial class GemShopView : VBoxContainer
         text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         HBoxContainer nameLine = UiTheme.HBox(text, 6);
         nameLine.MouseFilter = MouseFilterEnum.Ignore;
-        nameLine.AddChild(Ignore(UiTheme.Label(GemShop.NameOf(o), 16, o.Support ? SupportColor : SkillColor)));
+        nameLine.AddChild(Ignore(UiTheme.Label(GemShop.NameOf(o), UiTheme.Letter.Text, o.Support ? SupportColor : SkillColor)));
         if (!locked && owned == 0 && o.Level > _newSince)
         {
-            nameLine.AddChild(Ignore(UiTheme.Label("NEW", 11, UiTheme.Ember)));
+            nameLine.AddChild(Ignore(UiTheme.Label("NEW", UiTheme.Letter.Text, UiTheme.Tone.Accent)));
         }
 
-        text.AddChild(Ignore(UiTheme.Label(TagText(o), 12, UiTheme.TextDim)));
+        text.AddChild(Ignore(UiTheme.Label(TagText(o), UiTheme.Letter.Text, UiTheme.Tone.Dim)));
 
         HBoxContainer state = UiTheme.HBox(line, 4);
         state.MouseFilter = MouseFilterEnum.Ignore;
@@ -398,7 +398,7 @@ public partial class GemShopView : VBoxContainer
             stateColor = gold >= o.Price ? UiTheme.Gold : UiTheme.Ember;
         }
 
-        state.AddChild(Ignore(UiTheme.Label(stateText, 14, stateColor, HorizontalAlignment.Right)));
+        state.AddChild(Ignore(UiTheme.Label(stateText, UiTheme.Letter.Text, stateColor, HorizontalAlignment.Right)));
         return row;
     }
 

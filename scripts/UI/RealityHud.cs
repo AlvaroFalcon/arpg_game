@@ -65,12 +65,12 @@ public partial class RealityHud : CanvasLayer
         info.AddThemeConstantOverride("separation", 2);
         _infoHost.AddChild(info);
         info.Position = new Vector2(16f, 16f);
-        _titleLabel = UiTheme.Label("", 18, RealityTiers.ShardColor(Reality.Tier));
+        _titleLabel = UiTheme.Label("", UiTheme.Letter.Text, RealityTiers.ShardColor(Reality.Tier));
         info.AddChild(_titleLabel);
-        _infoLabel = UiTheme.Label("", 14, UiTheme.Text);
+        _infoLabel = UiTheme.Label("");
         _infoLabel.CustomMinimumSize = new Vector2(330f, 0f);
         info.AddChild(_infoLabel);
-        _modsLabel = UiTheme.Label("", 13, UiTheme.Ember);
+        _modsLabel = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Accent);
         _modsLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _modsLabel.CustomMinimumSize = new Vector2(330f, 0f);
         info.AddChild(_modsLabel);
@@ -126,13 +126,13 @@ public partial class RealityHud : CanvasLayer
         LootFeedView feed = AddLootFeed(root);
 
         // --- banners ---
-        _banner = UiTheme.Label("", 44, UiTheme.Gold, HorizontalAlignment.Center);
+        _banner = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
         root.AddChild(_banner);
         _banner.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _banner.OffsetLeft = -560f;
         _banner.OffsetRight = 560f;
         _banner.OffsetTop = -200f;
-        _bannerSub = UiTheme.Label("", 20, UiTheme.Text, HorizontalAlignment.Center);
+        _bannerSub = UiTheme.Label("", align: HorizontalAlignment.Center);
         _bannerSub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         root.AddChild(_bannerSub);
         _bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center, true);
@@ -140,7 +140,7 @@ public partial class RealityHud : CanvasLayer
         _bannerSub.OffsetRight = 520f;
         _bannerSub.OffsetTop = -140f;
 
-        _callout = UiTheme.Label("", 52, UiTheme.Ember, HorizontalAlignment.Center);
+        _callout = UiTheme.Label("", UiTheme.Letter.Title, UiTheme.Tone.Accent, HorizontalAlignment.Center);
         root.AddChild(_callout);
         _callout.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _callout.OffsetLeft = -500f;
@@ -190,7 +190,7 @@ public partial class RealityHud : CanvasLayer
     {
         if (on && toasts.GetNodeOrNull("Preview") is null)
         {
-            Label sample = UiTheme.Label("Notifications appear here", 16, UiTheme.TextDim);
+            Label sample = UiTheme.Label("Notifications appear here", UiTheme.Letter.Text, UiTheme.Tone.Dim);
             sample.Name = "Preview";
             sample.SetMeta("t", 9999f);
             toasts.AddChild(sample);
@@ -214,7 +214,7 @@ public partial class RealityHud : CanvasLayer
 
     public void ShowToast(string text, Color color)
     {
-        Label label = UiTheme.Label(text, 17, color);
+        Label label = UiTheme.Label(text, UiTheme.Letter.Text, color);
         label.SetMeta("t", 5f);
         _toasts.AddChild(label);
         while (_toasts.GetChildCount() > 6)

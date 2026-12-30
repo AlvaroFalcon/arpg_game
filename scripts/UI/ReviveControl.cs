@@ -47,7 +47,7 @@ public partial class ReviveControl : CanvasLayer
     public override void _Ready()
     {
         Layer = 6;
-        _label = UiTheme.Label("", 18, new Color(0.75f, 1f, 0.8f), HorizontalAlignment.Center);
+        _label = UiTheme.Label("", UiTheme.Letter.Text, new Color(0.75f, 1f, 0.8f), HorizontalAlignment.Center);
         _label.AnchorLeft = 0.5f;
         _label.AnchorRight = 0.5f;
         _label.AnchorTop = 1f;

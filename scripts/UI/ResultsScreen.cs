@@ -72,23 +72,21 @@ public partial class ResultsScreen : CanvasLayer
         center.AddChild(panel);
         _box = UiTheme.VBox(panel, 10);
 
-        _box.AddChild(UiTheme.Label(state.Victory ? "VICTORY" : "YOU HAVE FALLEN", 48, state.Victory ? UiTheme.Gold : UiTheme.Life, HorizontalAlignment.Center));
+        _box.AddChild(UiTheme.Label(state.Victory ? "VICTORY" : "YOU HAVE FALLEN", UiTheme.Letter.Title, state.Victory ? UiTheme.Gold : UiTheme.Life, HorizontalAlignment.Center));
         if (state.Victory && state.Fell)
         {
             // Falling in the endless phase is still a win: the Colossus was already down.
-            Label fell = UiTheme.Label($"You fell at {UiTheme.FormatTime(state.Elapsed)} in the endless phase. The reward is yours.", 18, UiTheme.Ember, HorizontalAlignment.Center);
+            Label fell = UiTheme.Label($"You fell at {UiTheme.FormatTime(state.Elapsed)} in the endless phase. The reward is yours.", UiTheme.Letter.Text, UiTheme.Tone.Accent, HorizontalAlignment.Center);
             fell.Name = "FellSubtitle";
             _box.AddChild(fell);
         }
-        _box.AddChild(UiTheme.Label(
-            $"Survived {UiTheme.FormatTime(state.Elapsed)}   ·   Level {state.Level}   ·   {state.Kills} kills   ·   {state.ElitesKilled} elites   ·   {state.BossesKilled} bosses   ·   {state.ChestsOpened} chests   ·   +{state.GoldCollected} gold",
-            18, UiTheme.Text, HorizontalAlignment.Center));
+        _box.AddChild(UiTheme.Label($"Survived {UiTheme.FormatTime(state.Elapsed)}   ·   Level {state.Level}   ·   {state.Kills} kills   ·   {state.ElitesKilled} elites   ·   {state.BossesKilled} bosses   ·   {state.ChestsOpened} chests   ·   +{state.GoldCollected} gold", align: HorizontalAlignment.Center));
         if (state.Difficulty.Describe() is { Length: > 0 } difficulty)
         {
             // docs/design/survival-roadmap.md -> M4: the tier and Fear cards it was played on.
-            _box.AddChild(UiTheme.Label(difficulty, 16, UiTheme.Ember, HorizontalAlignment.Center));
+            _box.AddChild(UiTheme.Label(difficulty, UiTheme.Letter.Text, UiTheme.Tone.Accent, HorizontalAlignment.Center));
         }
-        Label summary = UiTheme.Label(LevelUpScreen.BuildSummary(build), 15, UiTheme.TextDim, HorizontalAlignment.Center);
+        Label summary = UiTheme.Label(LevelUpScreen.BuildSummary(build), UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         summary.CustomMinimumSize = new Vector2(900f, 0f);
         _box.AddChild(summary);
@@ -97,10 +95,10 @@ public partial class ResultsScreen : CanvasLayer
         if (state.Victory && state.Elapsed > 0f && rewards.Choices < 5)
         {
             // A hint at why staying in the endless phase pays (dropped at five cards: no room).
-            _box.AddChild(UiTheme.Label("Every minute survived adds gold, orbs, item cards and items to keep.", 13, UiTheme.TextDim, HorizontalAlignment.Center));
+            _box.AddChild(UiTheme.Label("Every minute survived adds gold, orbs, item cards and items to keep.", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center));
         }
 
-        _rewardHint = UiTheme.Label(rewards.ItemsEarned ? KeepText(rewards.Keep) : rewards.NoItemReason, rewards.ItemsEarned ? 24 : 18, rewards.ItemsEarned ? UiTheme.Ember : UiTheme.TextDim, HorizontalAlignment.Center);
+        _rewardHint = UiTheme.Label(rewards.ItemsEarned ? KeepText(rewards.Keep) : rewards.NoItemReason, rewards.ItemsEarned ? UiTheme.Letter.Lead : UiTheme.Letter.Text, rewards.ItemsEarned ? UiTheme.Tone.Normal : UiTheme.Tone.Dim, HorizontalAlignment.Center);
         _rewardHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _rewardHint.CustomMinimumSize = new Vector2(900f, 0f);
         _box.AddChild(_rewardHint);
@@ -158,12 +156,12 @@ public partial class ResultsScreen : CanvasLayer
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 6);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        row.AddChild(UiTheme.Label($"Rift reward:  +{rewards.Gold} gold", 18, UiTheme.Gold));
+        row.AddChild(UiTheme.Label($"Rift reward:  +{rewards.Gold} gold"));
         foreach (IGrouping<string, string> group in rewards.Orbs.GroupBy(o => o))
         {
             row.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency(group.Key), 26f));
             CraftingCurrency? orb = Crafting.Find(group.Key);
-            row.AddChild(UiTheme.Label($"{group.Count()}× {orb?.Name ?? group.Key}", 15, orb?.Color ?? UiTheme.Text));
+            row.AddChild(UiTheme.Label($"{group.Count()}× {orb?.Name ?? group.Key}", UiTheme.Letter.Text, orb?.Color ?? UiTheme.Text));
         }
 
         return row;

@@ -10,7 +10,7 @@ namespace ArpgGame.UI;
 public static partial class QuestRewardRow
 {
     /// <summary>"1,000" or "×2" next to its icon; the tooltip names it.</summary>
-    public static HBoxContainer Build(Node parent, QuestDef quest, QuestContext? ctx, float iconSize, int textSize, Color? textColor = null)
+    public static HBoxContainer Build(Node parent, QuestDef quest, QuestContext? ctx, float iconSize, Color? textColor = null)
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
@@ -22,7 +22,7 @@ public static partial class QuestRewardRow
             Control icon = IconOf(reward, ctx, iconSize);
             item.AddChild(icon);
             string text = reward.Kind == RewardKind.Gold ? $"{reward.Amount:N0}" : $"×{reward.Amount}";
-            Label label = UiTheme.Label(text, textSize, textColor ?? UiTheme.Text);
+            Label label = UiTheme.Label(text, UiTheme.Letter.Text, textColor ?? UiTheme.Text);
             label.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             item.AddChild(label);
             row.AddChild(item);

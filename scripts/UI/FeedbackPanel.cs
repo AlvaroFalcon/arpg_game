@@ -24,7 +24,7 @@ public partial class FeedbackPanel : PanelContainer
     /// <summary>Tests set this so nothing really opens a browser.</summary>
     public Action<string> OpenUrl { get; set; } = url => OS.ShellOpen(url);
 
-    private readonly Button[] _kinds = new Button[3];
+    private readonly InkButton[] _kinds = new InkButton[3];
     private LineEdit _title = null!;
     private TextEdit _description = null!;
     private Label _extraLabel = null!;
@@ -34,11 +34,11 @@ public partial class FeedbackPanel : PanelContainer
     private Button _send = null!;
     private Label _status = null!;
 
-    private static readonly (FeedbackKind Kind, string Text, Color Color, string Hint)[] Kinds =
+    private static readonly (FeedbackKind Kind, string Text, string Hint)[] Kinds =
     {
-        (FeedbackKind.Bug, "Bug", new Color(1f, 0.45f, 0.4f), "Something broken: what happened, and what did you expect?"),
-        (FeedbackKind.Idea, "Idea", new Color(1f, 0.85f, 0.4f), "A thought about the game: balance, feel, art, anything."),
-        (FeedbackKind.FeatureRequest, "Feature request", new Color(0.5f, 0.85f, 1f), "Something you'd like the game to have."),
+        (FeedbackKind.Bug, "Bug", "Something broken: what happened, and what did you expect?"),
+        (FeedbackKind.Idea, "Idea", "A thought about the game: balance, feel, art, anything."),
+        (FeedbackKind.FeatureRequest, "Feature request", "Something you'd like the game to have."),
     };
 
     public static FeedbackPanel Create(Control parent)
@@ -51,47 +51,44 @@ public partial class FeedbackPanel : PanelContainer
     public override void _Ready()
     {
         ProcessMode = ProcessModeEnum.Always;
-        VBoxContainer box = UiTheme.VBox(this, 10);
-        box.AddChild(UiTheme.Label("Send feedback", 32, UiTheme.Gold, HorizontalAlignment.Center));
+        AddThemeStyleboxOverride("panel", UiTheme.Blot(28f));
+        VBoxContainer box = UiTheme.VBox(this, 12);
+        box.AddChild(UiTheme.Label("Send feedback", UiTheme.Letter.Title));
 
-        HBoxContainer kinds = UiTheme.HBox(box, 6);
-        kinds.Alignment = BoxContainer.AlignmentMode.Center;
+        HBoxContainer kinds = UiTheme.HBox(box, 12);
         for (int i = 0; i < Kinds.Length; i++)
         {
             FeedbackKind k = Kinds[i].Kind;
-            _kinds[i] = UiTheme.Button(Kinds[i].Text, () => SetKind(k), 16, 170f);
+            _kinds[i] = UiTheme.Tab(Kinds[i].Text, () => SetKind(k));
             kinds.AddChild(_kinds[i]);
         }
 
-        _title = new LineEdit { PlaceholderText = "Title — one line", MaxLength = 120 };
+        _title = UiTheme.Field("Title, in one line", 0f);
+        _title.MaxLength = 120;
         _title.TextChanged += _ => Validate();
         box.AddChild(_title);
         _description = new TextEdit { CustomMinimumSize = new Vector2(0f, 120f), WrapMode = TextEdit.LineWrappingMode.Boundary };
         _description.TextChanged += Validate;
         box.AddChild(_description);
-        _extraLabel = UiTheme.Label("", 14, UiTheme.TextDim);
+        _extraLabel = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         box.AddChild(_extraLabel);
         _extra = new TextEdit { CustomMinimumSize = new Vector2(0f, 70f), WrapMode = TextEdit.LineWrappingMode.Boundary };
         box.AddChild(_extra);
 
-        _includeInfo = new CheckBox { Text = "Include game info (version, system, where you are — nothing personal)", ButtonPressed = true };
-        _includeInfo.Toggled += on => _info.Visible = on;
+        _includeInfo = UiTheme.Check("Include game info: version, system and where you are, nothing personal", true, on => _info.Visible = on);
         box.AddChild(_includeInfo);
-        _info = UiTheme.Label(Feedback.GameInfo(this), 12, UiTheme.TextDim);
+        _info = UiTheme.Label(Feedback.GameInfo(this), UiTheme.Letter.Text, UiTheme.Tone.Dim);
         box.AddChild(_info);
 
-        Label how = UiTheme.Label("Opens the project's GitHub in your browser with everything filled in and tagged — you only press Submit there (a free GitHub account is needed).", 13, UiTheme.TextDim);
-        how.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        how.CustomMinimumSize = new Vector2(600f, 0f);
+        Label how = UiTheme.Wrapped("Opens the project's GitHub in your browser with everything filled in and tagged. You press Submit there; it needs a free GitHub account.", 640f, UiTheme.Tone.Dim);
         box.AddChild(how);
 
-        HBoxContainer buttons = UiTheme.HBox(box, 8);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        _send = UiTheme.Button("Open on GitHub", Send, 17, 200f);
+        HBoxContainer buttons = UiTheme.HBox(box, 20);
+        _send = UiTheme.PrimaryButton("Open on GitHub", Send, 200f);
         buttons.AddChild(_send);
-        buttons.AddChild(UiTheme.Button("Copy text", Copy, 17, 140f));
-        buttons.AddChild(UiTheme.Button("Back", Close, 17, 120f));
-        _status = UiTheme.Label("", 13, UiTheme.Experience, HorizontalAlignment.Center);
+        buttons.AddChild(UiTheme.Button("Copy text", Copy, 140f));
+        buttons.AddChild(UiTheme.Button("Back", Close, 120f));
+        _status = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Good);
         box.AddChild(_status);
 
         SetKind(FeedbackKind.Bug);
@@ -104,8 +101,7 @@ public partial class FeedbackPanel : PanelContainer
         for (int i = 0; i < Kinds.Length; i++)
         {
             bool on = Kinds[i].Kind == kind;
-            _kinds[i].AddThemeStyleboxOverride("normal", UiTheme.Box(on ? new Color(0.16f, 0.12f, 0.22f) : new Color(0.08f, 0.07f, 0.11f), on ? Kinds[i].Color : UiTheme.PanelBorder, on ? 2 : 1));
-            _kinds[i].AddThemeColorOverride("font_color", on ? Kinds[i].Color : UiTheme.TextDim);
+            _kinds[i].Chosen = on;
             if (on)
             {
                 _description.PlaceholderText = Kinds[i].Hint;
@@ -146,13 +142,13 @@ public partial class FeedbackPanel : PanelContainer
 
         LastUrl = Feedback.BuildUrl(Kind, _title.Text, _description.Text, Extra, Info);
         OpenUrl(LastUrl);
-        _status.Text = "Opened in your browser — press Submit there. Thank you!";
+        _status.Text = "Opened in your browser: press Submit there. Thank you";
     }
 
     private void Copy()
     {
         DisplayServer.ClipboardSet(Feedback.AsMarkdown(Kind, _title.Text, _description.Text, Extra, Info));
-        _status.Text = "Copied to the clipboard.";
+        _status.Text = "Copied to the clipboard";
     }
 
     public void Close()

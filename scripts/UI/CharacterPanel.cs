@@ -44,25 +44,25 @@ public partial class CharacterPanel : ModalPanel
         row.AddChild(_portraitHost);
         VBoxContainer text = UiTheme.VBox(row, 1);
         text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _name = UiTheme.Label("", 20, UiTheme.Gold);
+        _name = UiTheme.Label("");
         text.AddChild(_name);
-        _header = UiTheme.Label("", 14, UiTheme.TextDim);
+        _header = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         text.AddChild(_header);
         HBoxContainer xpRow = UiTheme.HBox(text, 6);
         _xp = UiTheme.Bar(UiTheme.Experience, 6f);
         _xp.CustomMinimumSize = new Vector2(220f, 6f);
         _xp.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         xpRow.AddChild(_xp);
-        _xpText = UiTheme.Label("", 12, UiTheme.TextDim);
+        _xpText = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         xpRow.AddChild(_xpText);
         VBoxContainer right = UiTheme.VBox(row, 4);
         right.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         HBoxContainer goldRow = UiTheme.HBox(right, 4);
         goldRow.Alignment = BoxContainer.AlignmentMode.End;
         goldRow.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency("gold"), 18f));
-        _gold = UiTheme.Label("", 16, UiTheme.Gold);
+        _gold = UiTheme.Label("");
         goldRow.AddChild(_gold);
-        _points = UiTheme.Label("", 13, new Color(0.12f, 0.08f, 0.02f), HorizontalAlignment.Center);
+        _points = UiTheme.Label("", UiTheme.Letter.Text, new Color(0.12f, 0.08f, 0.02f), HorizontalAlignment.Center);
         var pill = new StyleBoxFlat { BgColor = UiTheme.Gold };
         pill.SetCornerRadiusAll(9);
         pill.SetContentMarginAll(3f);
@@ -177,19 +177,19 @@ public partial class CharacterPanel : ModalPanel
 
     private static void Section(VBoxContainer col, string title)
     {
-        col.AddChild(UiTheme.Label(title, 19, UiTheme.Ember));
+        col.AddChild(UiTheme.Label(title, UiTheme.Letter.Text, UiTheme.Tone.Accent));
     }
 
     private static void Row(VBoxContainer col, string name, string value, string note)
     {
         HBoxContainer row = UiTheme.HBox(col, 6);
-        Label n = UiTheme.Label(name, 15, UiTheme.TextDim);
+        Label n = UiTheme.Label(name, UiTheme.Letter.Text, UiTheme.Tone.Dim);
         n.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         row.AddChild(n);
-        row.AddChild(UiTheme.Label(value, 15, UiTheme.Text, HorizontalAlignment.Right));
+        row.AddChild(UiTheme.Label(value, align: HorizontalAlignment.Right));
         if (note.Length > 0)
         {
-            Label sub = UiTheme.Label("   " + note, 12, new Color(0.55f, 0.6f, 0.75f));
+            Label sub = UiTheme.Label("   " + note, UiTheme.Letter.Text, new Color(0.55f, 0.6f, 0.75f));
             col.AddChild(sub);
         }
     }

@@ -28,16 +28,16 @@ public partial class SettingsPanel : PanelContainer
     public override void _Ready()
     {
         GameSettings? settings = GameSettings.Get(this);
-        VBoxContainer root = UiTheme.VBox(this, 10);
-        root.AddChild(UiTheme.Label("Settings", 34, UiTheme.Gold, HorizontalAlignment.Center));
+        VBoxContainer root = UiTheme.VBox(this, 16);
+        AddThemeStyleboxOverride("panel", UiTheme.Blot(28f, 40f, 8));
+        root.AddChild(UiTheme.Label("Settings", UiTheme.Letter.Title));
 
         // Three tabs, each scrolling on its own: the panel never grows past the
         // screen (it used to, and the Gameplay section and Back fell off the bottom).
         // The panel keeps one size whichever tab is open (owner report: it used to
         // resize on every tab switch, since a TabContainer measures only the open
         // tab by default and Display's rows are the widest).
-        var tabs = new TabContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0f, 420f), UseHiddenTabsForMinSize = true, Name = "Tabs" };
-        tabs.AddThemeFontSizeOverride("font_size", 18);
+        var tabs = new TabContainer { SizeFlagsVertical = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0f, 436f), UseHiddenTabsForMinSize = true, Name = "Tabs" };
         root.AddChild(tabs);
 
         VBoxContainer audio = Tab(tabs, "Audio");
@@ -59,24 +59,41 @@ public partial class SettingsPanel : PanelContainer
         size = AddOptions(display, "Window size", Array.ConvertAll(GameSettings.WindowSizes, v => $"{v.X} × {v.Y}{AspectLabel(v)}"),
             Math.Max(0, Array.IndexOf(GameSettings.WindowSizes, current)), i => settings?.SetWindowSize(GameSettings.WindowSizes[i]));
         size.Disabled = settings?.WindowMode != WindowModeKind.Windowed;
-        AddToggle(display, "Use the whole screen on ultrawide (21:9, 32:9) — off: 16:9 with side bars", settings?.FillWideScreens ?? true, v => settings?.SetFillWideScreens(v));
+        AddToggle(display, "Fill ultrawide screens (off: 16:9 with side bars)", settings?.FillWideScreens ?? true, v => settings?.SetFillWideScreens(v));
         AddToggle(display, "V-Sync", settings?.VSync ?? true, v => settings?.SetVSync(v));
         AddToggle(display, "Show FPS (F3)", settings?.ShowFps ?? false, v => settings?.SetShowFps(v));
 
         VBoxContainer gameplay = Tab(tabs, "Gameplay");
         AddToggle(gameplay, "Life and mana bars over your character", settings?.OverheadBars ?? true, v => settings?.SetOverheadBars(v));
         AddToggle(gameplay, "Screen shake", settings?.ScreenShake ?? true, v => settings?.SetScreenShake(v));
-        AddOptions(gameplay, "Damage numbers", new[] { "Full: tags, skill icons, big-hit flash", "Compact: numbers only", "Off" },
+        AddOptions(gameplay, "Damage numbers", new[] { "Full (tags, skill icons, big-hit flash)", "Compact (numbers only)", "Off" },
             (int)(settings?.DamageNumberMode ?? DamageNumberMode.Full), i => settings?.SetDamageNumberMode((DamageNumberMode)i));
-        AddToggle(gameplay, "Admin mode (testing: max-level test characters)", settings?.AdminMode ?? false, v => settings?.SetAdminMode(v));
-        Label controls = UiTheme.Label(
-            "WASD move · Mouse aim · LMB/RMB/Q/E skills · Space dodge · Shift sprint · 1/2 flasks\nF interact · G pick up · Tab map · I inventory · C character · K skills · P passive tree · J quests · Esc menu",
-            15, UiTheme.TextDim, HorizontalAlignment.Center);
-        controls.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        gameplay.AddChild(controls);
+        AddToggle(gameplay, "Admin mode (max-level test characters)", settings?.AdminMode ?? false, v => settings?.SetAdminMode(v));
+        UiTheme.Gap(gameplay, 4f);
+        gameplay.AddChild(UiTheme.Label("Controls", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        var keys = new GridContainer { Columns = 6 };
+        keys.AddThemeConstantOverride("h_separation", 12);
+        keys.AddThemeConstantOverride("v_separation", 4);
+        gameplay.AddChild(keys);
+        foreach ((string key, string what) in new[]
+        {
+            ("WASD", "Move"), ("F", "Interact"), ("I", "Inventory"),
+            ("Space", "Dodge"), ("G", "Pick up"), ("C", "Character"),
+            ("Shift", "Sprint"), ("Tab", "Map"), ("K", "Skills"),
+            ("LMB RMB Q E", "Skills"), ("1 2", "Flasks"), ("P", "Passive tree"),
+            ("J", "Quests"), ("F3", "FPS"), ("Esc", "Menu"),
+        })
+        {
+            PanelContainer cap = UiTheme.KeyCap(key);
+            cap.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+            keys.AddChild(cap);
+            Label does = UiTheme.Label(what, UiTheme.Letter.Text, UiTheme.Tone.Dim);
+            does.CustomMinimumSize = new Vector2(96f, 0f);
+            keys.AddChild(does);
+        }
 
         Button back = UiTheme.Button("Back", Close);
-        back.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
+        back.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         root.AddChild(back);
         UiTheme.FocusLater(back);
     }
@@ -89,7 +106,7 @@ public partial class SettingsPanel : PanelContainer
         var scroll = new ScrollContainer { Name = title, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         tabs.AddChild(scroll);
         var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        box.AddThemeConstantOverride("separation", 10);
+        box.AddThemeConstantOverride("separation", 8);
         var pad = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         foreach (string side in new[] { "left", "right", "top", "bottom" })
         {
@@ -101,22 +118,24 @@ public partial class SettingsPanel : PanelContainer
         return box;
     }
 
+    private const float NameWidth = 220f;
+
+    private static HBoxContainer Row(VBoxContainer box, string text)
+    {
+        HBoxContainer row = UiTheme.HBox(box, 16);
+        row.CustomMinimumSize = new Vector2(0f, 36f);
+        Label label = UiTheme.Label(text);
+        label.CustomMinimumSize = new Vector2(NameWidth, 0f);
+        label.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        row.AddChild(label);
+        return row;
+    }
+
     private static OptionButton AddOptions(VBoxContainer box, string text, string[] items, int selected, Action<int> onChanged)
     {
-        HBoxContainer row = UiTheme.HBox(box);
-        Label label = UiTheme.Label(text, 18);
-        label.CustomMinimumSize = new Vector2(200f, 0f);
-        row.AddChild(label);
-        var options = new OptionButton { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        options.AddThemeFontSizeOverride("font_size", 18);
-        foreach (string item in items)
-        {
-            options.AddItem(item);
-        }
-
-        options.Selected = Mathf.Clamp(selected, 0, items.Length - 1);
-        options.ItemSelected += i => onChanged((int)i);
-        row.AddChild(options);
+        OptionButton options = UiTheme.Options(items, selected, onChanged);
+        options.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        Row(box, text).AddChild(options);
         return options;
     }
 
@@ -138,13 +157,11 @@ public partial class SettingsPanel : PanelContainer
 
     private static void AddSlider(VBoxContainer box, string text, float value, Action<float> onChanged)
     {
-        HBoxContainer row = UiTheme.HBox(box);
-        Label label = UiTheme.Label(text, 18);
-        label.CustomMinimumSize = new Vector2(200f, 0f);
-        row.AddChild(label);
-        var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(240f, 24f) };
-        Label pct = UiTheme.Label($"{Mathf.RoundToInt(value * 100)}%", 16, UiTheme.TextDim);
+        HBoxContainer row = Row(box, text);
+        var slider = new HSlider { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(240f, 24f) };
+        Label pct = UiTheme.Label($"{Mathf.RoundToInt(value * 100)}%", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Right);
         pct.CustomMinimumSize = new Vector2(52f, 0f);
+        pct.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         slider.ValueChanged += v =>
         {
             onChanged((float)v);
@@ -154,11 +171,5 @@ public partial class SettingsPanel : PanelContainer
         row.AddChild(pct);
     }
 
-    private static void AddToggle(VBoxContainer box, string text, bool value, Action<bool> onChanged)
-    {
-        var check = new CheckBox { Text = text, ButtonPressed = value };
-        check.AddThemeFontSizeOverride("font_size", 18);
-        check.Toggled += v => onChanged(v);
-        box.AddChild(check);
-    }
+    private static void AddToggle(VBoxContainer box, string text, bool value, Action<bool> onChanged) => box.AddChild(UiTheme.Check(text, value, onChanged));
 }

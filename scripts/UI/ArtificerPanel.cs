@@ -30,7 +30,7 @@ public partial class ArtificerPanel : ModalPanel
 
     public override string? StationUid => "forge";
 
-    protected override Vector2 FrameSize => new(1040f, 600f);
+    protected override Vector2 FrameSize => new(960f, 580f);
 
     public Tab Current { get; private set; } = Tab.Disenchant;
 
@@ -51,10 +51,10 @@ public partial class ArtificerPanel : ModalPanel
     protected override void Build(VBoxContainer body)
     {
         _rng.Randomize();
-        _tabs = UiTheme.HBox(body, 6);
-        _content = UiTheme.HBox(body, 24);
+        _tabs = UiTheme.HBox(body, 12);
+        _content = UiTheme.HBox(body, 48);
         _content.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        _message = UiTheme.Label("", 16, UiTheme.Text);
+        _message = UiTheme.Label("");
         body.AddChild(_message);
     }
 
@@ -65,11 +65,8 @@ public partial class ArtificerPanel : ModalPanel
         foreach (Tab tab in System.Enum.GetValues<Tab>())
         {
             Tab t = tab;
-            Button b = UiTheme.Button(tab.ToString(), () => Show(t), 16, 130f);
-            if (tab == Current)
-            {
-                b.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
-            }
+            InkButton b = UiTheme.Tab(tab.ToString(), () => Show(t));
+            b.Chosen = tab == Current;
 
             _tabs.AddChild(b);
         }
@@ -97,8 +94,8 @@ public partial class ArtificerPanel : ModalPanel
 
     private VBoxContainer InventoryColumn(string heading)
     {
-        VBoxContainer left = UiTheme.VBox(_content, 6);
-        left.AddChild(UiTheme.Label(heading, 16, UiTheme.Gold));
+        VBoxContainer left = UiTheme.VBox(_content, 12);
+        left.AddChild(UiTheme.Label(heading));
         var holder = new Control { CustomMinimumSize = new Vector2(Inventory.Width, Inventory.Height) * InventoryGridControl.CellPx };
         left.AddChild(holder);
         _grid = new InventoryGridControl { InventoryNode = Player.Inventory, EquipmentNode = Player.Equipment };
@@ -106,24 +103,23 @@ public partial class ArtificerPanel : ModalPanel
         return left;
     }
 
-    private void Say(string text, Color color)
+    private void Say(string text, UiTheme.Tone tone = UiTheme.Tone.Good)
     {
         _message.Text = text;
-        _message.AddThemeColorOverride("font_color", color);
+        UiTheme.SetTone(_message, tone);
     }
 
     // --- disenchant ------------------------------------------------------------------
 
     private void BuildDisenchant()
     {
-        VBoxContainer left = InventoryColumn("Your inventory — right-click an item to disenchant it");
+        VBoxContainer left = InventoryColumn("Right-click an item to disenchant it");
         _grid!.RightClickOverride = Disenchant;
-        Label how = UiTheme.Label("Every item breaks down into the dust of its rarity: grey from common, azure from magic, gilded from rare, prismatic from majestic and set items. Dust pays for forging.", 13, UiTheme.TextDim);
-        how.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        how.CustomMinimumSize = new Vector2(Inventory.Width * InventoryGridControl.CellPx, 0f);
+        Label how = UiTheme.Wrapped("Every item breaks down into the dust of its rarity: grey from common, azure from magic, gilded from rare, prismatic from majestic and set items. Dust pays for forging.", Inventory.Width * InventoryGridControl.CellPx, UiTheme.Tone.Dim);
         left.AddChild(how);
-        VBoxContainer right = UiTheme.VBox(_content, 8);
-        right.AddChild(UiTheme.Label("Dust", 18, UiTheme.Gold));
+        UiTheme.Sheet(_content, out VBoxContainer right).SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        right.CustomMinimumSize = new Vector2(280f, 0f);
+        right.AddChild(UiTheme.Label("Dust", UiTheme.Letter.Lead));
         _dustList = UiTheme.VBox(right, 4);
         UpdateDust();
     }
@@ -138,14 +134,21 @@ public partial class ArtificerPanel : ModalPanel
         ClearChildren(_dustList);
         foreach (CraftingCurrency dust in Crafting.Dusts)
         {
-            HBoxContainer line = UiTheme.HBox(_dustList, 6);
-            line.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency(dust.Id), 24f));
-            line.AddChild(UiTheme.Label($"{dust.Name}   ×{Player.Wallet.GetBalance(dust.Id)}", 16, dust.Color));
+            DustLine(dust.Id, dust.Name, Player.Wallet.GetBalance(dust.Id));
         }
 
-        HBoxContainer goldLine = UiTheme.HBox(_dustList, 6);
-        goldLine.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency("gold"), 24f));
-        goldLine.AddChild(UiTheme.Label($"Gold   {Player.Wallet.GetBalance(Core.Profile.GoldId)}", 16, UiTheme.Gold));
+        DustLine("gold", "Gold", Player.Wallet.GetBalance(Core.Profile.GoldId));
+    }
+
+    private void DustLine(string id, string name, long amount)
+    {
+        HBoxContainer line = UiTheme.HBox(_dustList!, 12);
+        line.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency(id), 24f));
+        Label what = UiTheme.Label(name);
+        what.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        what.CustomMinimumSize = new Vector2(140f, 0f);
+        line.AddChild(what);
+        line.AddChild(UiTheme.Label($"{amount:N0}", align: HorizontalAlignment.Right));
     }
 
     public bool Disenchant(EquipmentItem item)
@@ -158,7 +161,7 @@ public partial class ArtificerPanel : ModalPanel
         (CraftingCurrency dust, int amount) = Crafting.DisenchantYield(item);
         Player.Inventory.Remove(item);
         Player.Wallet.Add(dust.Id, amount);
-        Say($"{item.Descriptor.DisplayName} → {amount} {dust.Name}", dust.Color);
+        Say($"{item.Descriptor.DisplayName} → {amount} {dust.Name}");
         Sfx.Play(this, "hit", -6f);
         string rarity = item.Rarity.ToString();
         if (!item.IsInsideTree())
@@ -179,21 +182,22 @@ public partial class ArtificerPanel : ModalPanel
     {
         int ilvl = ForgeItemLevel;
         VBoxContainer left = UiTheme.VBox(_content, 8);
-        left.CustomMinimumSize = new Vector2(420f, 0f);
-        left.AddChild(UiTheme.Label("1 · Choose a base", 16, UiTheme.Gold));
-        var bases = new OptionButton();
+        left.CustomMinimumSize = new Vector2(380f, 0f);
+        left.AddChild(UiTheme.Label("Base"));
+        OptionButton bases = UiTheme.Options(System.Array.Empty<string>(), 0, null);
         List<BaseItemDefinition> all = ItemFactory.Bases.OrderBy(b => b.ItemClass).ThenBy(b => b.DisplayName).ToList();
         _forgeBase ??= all.FirstOrDefault();
         for (int i = 0; i < all.Count; i++)
         {
             if (ItemArt.Fit(ItemArt.ForBase(all[i].Id), 32) is { } icon)
             {
-                bases.AddIconItem(icon, $"{all[i].DisplayName}  ({all[i].ItemClass})", i);
+                bases.AddIconItem(icon, BaseName(all[i]), i);
             }
             else
             {
-                bases.AddItem($"{all[i].DisplayName}  ({all[i].ItemClass})", i);
+                bases.AddItem(BaseName(all[i]), i);
             }
+
             if (all[i] == _forgeBase)
             {
                 bases.Selected = i;
@@ -208,8 +212,8 @@ public partial class ArtificerPanel : ModalPanel
         };
         left.AddChild(bases);
 
-        left.AddChild(UiTheme.Label("2 · Choose the modifier it will carry", 16, UiTheme.Gold));
-        var affixes = new OptionButton();
+        left.AddChild(UiTheme.Label("Modifier it will carry"));
+        OptionButton affixes = UiTheme.Options(System.Array.Empty<string>(), 0, null);
         List<AffixDefinition> options = _forgeBase is null ? new() : Crafting.ForgeableAffixes(_forgeBase, ilvl);
         if (_forgeAffix is null || !options.Contains(_forgeAffix))
         {
@@ -218,7 +222,7 @@ public partial class ArtificerPanel : ModalPanel
 
         for (int i = 0; i < options.Count; i++)
         {
-            affixes.AddItem($"{SpacedStat(options[i])}  ·  {options[i].Pool}", i);
+            affixes.AddItem($"{SpacedStat(options[i])}, {options[i].Pool.ToString().ToLowerInvariant()} ", i);
             if (options[i] == _forgeAffix)
             {
                 affixes.Selected = i;
@@ -233,18 +237,17 @@ public partial class ArtificerPanel : ModalPanel
         affixes.Disabled = options.Count == 0;
         left.AddChild(affixes);
 
-        Label level = UiTheme.Label($"Forged items are item level {ilvl}. Clear higher reality tiers to forge better tiers.", 13, UiTheme.TextDim);
+        Label level = UiTheme.Label($"Forged items are item level {ilvl}. Clear higher reality tiers to forge better tiers.", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         level.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         left.AddChild(level);
 
-        left.AddChild(UiTheme.Label("Dust", 16, UiTheme.Gold));
-        _dustList = UiTheme.VBox(left, 2);
+        UiTheme.Gap(left, 4f);
+        _dustList = UiTheme.VBox(left, 4);
         UpdateDust();
 
         VBoxContainer right = UiTheme.VBox(_content, 8);
         right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        right.AddChild(UiTheme.Label("3 · Forge", 16, UiTheme.Gold));
-        _grades = UiTheme.VBox(right, 8);
+        _grades = UiTheme.VBox(right, 4);
         BuildGrades(ilvl);
     }
 
@@ -258,26 +261,30 @@ public partial class ArtificerPanel : ModalPanel
         ClearChildren(_grades);
         foreach (Crafting.ForgeGrade grade in Crafting.Grades)
         {
-            var box = new PanelContainer();
-            box.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.12f, 0.1f, 0.17f), UiTheme.PanelBorder, 1, 4, 8));
-            _grades.AddChild(box);
-            HBoxContainer row = UiTheme.HBox(box, 10);
+            bool affordable = Crafting.CanAfford(Player.Wallet, grade);
+            if (_grades.GetChildCount() > 0)
+            {
+                UiTheme.Rule(_grades);
+            }
+
+            HBoxContainer row = UiTheme.HBox(_grades, 16);
             VBoxContainer text = UiTheme.VBox(row, 0);
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            text.AddChild(UiTheme.Label(grade.Name, 16, grade.Result == Rarity.Rare ? new Color(1f, 0.85f, 0.35f) : new Color(0.55f, 0.65f, 1f)));
-            text.AddChild(UiTheme.Label(grade.Summary, 12, UiTheme.TextDim));
+            text.AddChild(UiTheme.Label(grade.Name, UiTheme.Letter.Lead, UiTheme.RarityColor(grade.Result)));
+            text.AddChild(UiTheme.Label(grade.Summary, UiTheme.Letter.Text, UiTheme.Tone.Dim));
             if (_forgeAffix is { } affix)
             {
                 int tier = Crafting.ForgeTier(affix, grade, ilvl);
                 (float min, float max) = affix.ValueRangeForTier(tier);
                 string values = grade.PerfectValue || Mathf.IsEqualApprox(min, max) ? ItemTooltipText.Number(max) : $"{ItemTooltipText.Number(min)}–{ItemTooltipText.Number(max)}";
-                text.AddChild(UiTheme.Label($"→ {values}{ItemTooltipText.Unit(affix.Type)} {SpacedStat(affix)} (tier {tier})", 13, new Color(0.72f, 0.94f, 1f)));
+                text.AddChild(UiTheme.Label($"+{values}{ItemTooltipText.Unit(affix.Type)} {ItemTooltipText.SpacedStatName(affix.Stat)}, tier {tier}"));
             }
 
-            text.AddChild(UiTheme.Label(Crafting.CostText(grade), 13, Crafting.CanAfford(Player.Wallet, grade) ? UiTheme.Gold : new Color(1f, 0.45f, 0.35f)));
+            text.AddChild(UiTheme.Label(affordable ? Crafting.CostText(grade) : $"{Crafting.CostText(grade)}, not enough", UiTheme.Letter.Text, affordable ? UiTheme.Tone.Dim : UiTheme.Tone.Bad));
             Crafting.ForgeGrade chosen = grade;
-            Button forge = UiTheme.Button("Forge", () => Forge(chosen), 16, 100f);
-            forge.Disabled = _forgeBase is null || _forgeAffix is null || !Crafting.CanAfford(Player.Wallet, grade);
+            InkButton forge = UiTheme.Button("Forge", () => Forge(chosen), 112f);
+            forge.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            forge.Disabled = _forgeBase is null || _forgeAffix is null || !affordable;
             row.AddChild(forge);
         }
     }
@@ -294,20 +301,20 @@ public partial class ArtificerPanel : ModalPanel
         if (!Player.Inventory.TryFindFirstFit(item, out _))
         {
             item.Free();
-            Say("Your inventory is full", new Color(1f, 0.45f, 0.35f));
+            Say("Your inventory is full", UiTheme.Tone.Bad);
             return null;
         }
 
         if (!Crafting.TryPay(Player.Wallet, grade))
         {
             item.Free();
-            Say("You can't afford that", new Color(1f, 0.45f, 0.35f));
+            Say("You can't afford that", UiTheme.Tone.Bad);
             return null;
         }
 
         Player.Inventory.TryAdd(item);
         Sfx.Play(this, "levelup", -6f);
-        Say($"Forged {item.Descriptor.DisplayName}", grade.Result == Rarity.Rare ? new Color(1f, 0.85f, 0.35f) : new Color(0.55f, 0.65f, 1f));
+        Say($"Forged {item.Descriptor.DisplayName}");
         UpdateDust();
         BuildGrades(ilvl);
         GameEvents.Raise(GameEvents.Forged, 0, grade.Result.ToString());
@@ -325,8 +332,9 @@ public partial class ArtificerPanel : ModalPanel
         }
     }
 
-    private static string SpacedStat(AffixDefinition affix) =>
-        System.Text.RegularExpressions.Regex.Replace(affix.Stat.ToString(), "(?<=[a-z])([A-Z])", " $1");
+    private static string SpacedStat(AffixDefinition affix) => ItemTooltipText.SpacedStatName(affix.Stat).Capitalize1();
+
+    private static string BaseName(BaseItemDefinition b) => $"{b.DisplayName}, {ItemTooltipText.Spaced(b.ItemClass.ToString())} ";
 
     // --- shared ----------------------------------------------------------------------
 
@@ -341,7 +349,7 @@ public partial class ArtificerPanel : ModalPanel
         {
             case Tab.Disenchant:
                 (CraftingCurrency dust, int amount) = Crafting.DisenchantYield(item);
-                return $"[color=#{dust.Color.ToHtml(false)}]Disenchants into {amount} {dust.Name}[/color]";
+                return $"Disenchants into {amount} {dust.Name}";
             default:
                 return null;
         }

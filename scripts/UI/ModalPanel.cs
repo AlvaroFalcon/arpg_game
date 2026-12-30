@@ -85,20 +85,18 @@ public abstract partial class ModalPanel : CanvasLayer, IClosablePanel
         Layer = 20;
         ProcessMode = ProcessModeEnum.Always;
         Root = UiTheme.FullRect(this);
-        UiTheme.Dim(Root, 0.75f);
+        UiTheme.Dim(Root);
         CenterContainer center = UiTheme.Center(Root);
         var frame = new PanelContainer { CustomMinimumSize = FrameSize };
+        frame.AddThemeStyleboxOverride("panel", UiTheme.Blot(20f, 40f, Title.Length));
         center.AddChild(frame);
-        Body = UiTheme.VBox(frame, 10);
-        HBoxContainer header = UiTheme.HBox(Body, 10);
-        TitleLabel = UiTheme.Label(Title, 30, UiTheme.Gold);
-        TitleLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        header.AddChild(TitleLabel);
-        header.AddChild(UiTheme.Button("Close (Esc)", Close, 16, 140f));
-        header.Visible = ShowHeader;
-        _strip = new PanelContainer { Visible = false, CustomMinimumSize = new Vector2(0f, 28f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        Body = UiTheme.VBox(frame, 12);
+        TitleLabel = UiTheme.Header(Body, Title, Close);
+        TitleLabel.GetParent<Control>().Visible = ShowHeader;
+        _strip = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _strip.AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Rect(c, new Rect2(r.Position, 4f, r.Size.Y), QuestStripDone ? UiTheme.GoodInk : Ink.Red.Base), 16f, 0f));
         Body.AddChild(_strip);
-        _stripLabel = UiTheme.Label("", 14, UiTheme.Gold);
+        _stripLabel = UiTheme.Label("");
         _stripLabel.ClipText = true;
         _stripLabel.VerticalAlignment = VerticalAlignment.Center;
         _strip.AddChild(_stripLabel);
@@ -132,7 +130,7 @@ public abstract partial class ModalPanel : CanvasLayer, IClosablePanel
     }
 
     /// <summary>
-    /// The quest line under the title: gold on a dark gold band while the quest runs, green once
+    /// The quest line under the title: a red mark beside it while the quest runs, a green one once
     /// its objective is met ("close the forge to claim your reward"). Null hides it.
     /// </summary>
     public void SetQuestStrip(string? text, bool done)
@@ -140,15 +138,8 @@ public abstract partial class ModalPanel : CanvasLayer, IClosablePanel
         QuestStripDone = done && text is not null;
         _strip.Visible = text is not null;
         _stripLabel.Text = text ?? "";
-        Color accent = done ? UiTheme.Experience : UiTheme.Gold;
-        _stripLabel.AddThemeColorOverride("font_color", accent);
-        var box = new StyleBoxFlat { BgColor = accent with { A = 0.12f }, BorderColor = accent with { A = 0.6f } };
-        box.SetBorderWidthAll(0);
-        box.BorderWidthLeft = 3;
-        box.SetCornerRadiusAll(3);
-        box.ContentMarginLeft = 10f;
-        box.ContentMarginRight = 10f;
-        _strip.AddThemeStyleboxOverride("panel", box);
+        UiTheme.SetTone(_stripLabel, done ? UiTheme.Tone.Good : UiTheme.Tone.Normal);
+        _strip.QueueRedraw();
     }
 
     /// <summary>Reads the station's quest from the book and shows or hides the strip.</summary>

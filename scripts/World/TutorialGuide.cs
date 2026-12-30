@@ -191,8 +191,8 @@ public partial class TutorialGuide : CanvasLayer
         UI.HudLayout.Register(_panel, "tutorial", "Introduction guide");
         VBoxContainer v = UiTheme.VBox(_panel, 6);
         v.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _counter = UiTheme.Label("", 12, UiTheme.TextDim);
-        _title = UiTheme.Label("", 22, UiTheme.Gold);
+        _counter = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        _title = UiTheme.Label("", UiTheme.Letter.Lead);
         _body = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -206,6 +206,6 @@ public partial class TutorialGuide : CanvasLayer
         v.AddChild(_counter);
         v.AddChild(_title);
         v.AddChild(_body);
-        v.AddChild(UiTheme.Label("Esc → skip the introduction", 11, UiTheme.TextDim));
+        v.AddChild(UiTheme.Label("Esc → skip the introduction", UiTheme.Letter.Text, UiTheme.Tone.Dim));
     }
 }

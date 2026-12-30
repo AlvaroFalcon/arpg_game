@@ -153,17 +153,17 @@ public partial class CoopPanel : PanelContainer
         CustomMinimumSize = new Vector2(1000f, 0f);
         AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 2, 8, 18));
         _body = UiTheme.VBox(this, 10);
-        _title = UiTheme.Label(Purpose == PanelPurpose.Invite ? "Invite friends" : "Play with friends", 32, UiTheme.Gold, HorizontalAlignment.Center);
+        _title = UiTheme.Label(Purpose == PanelPurpose.Invite ? "Invite friends" : "Play with friends", UiTheme.Letter.Head, align: HorizontalAlignment.Center);
         _body.AddChild(_title);
         HBoxContainer whoRow = UiTheme.HBox(_body, 10);
         whoRow.Alignment = BoxContainer.AlignmentMode.Center;
-        _who = UiTheme.Label("", 16, UiTheme.TextDim, HorizontalAlignment.Center);
+        _who = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         whoRow.AddChild(_who);
-        _change = UiTheme.Button("Change", () => ChangeCharacter?.Invoke(), 14, 90f);
+        _change = UiTheme.Button("Change", () => ChangeCharacter?.Invoke(), 90f);
         _change.CustomMinimumSize = new Vector2(90f, 30f);
         whoRow.AddChild(_change);
         // Short feedback (copied, host errors) right under the title, where the eye is.
-        _notice = UiTheme.Label("", 16, UiTheme.Experience, HorizontalAlignment.Center);
+        _notice = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Good, HorizontalAlignment.Center);
         _notice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _notice.Visible = false;
         _body.AddChild(_notice);
@@ -171,7 +171,7 @@ public partial class CoopPanel : PanelContainer
 
         HBoxContainer footer = UiTheme.HBox(_body, 12);
         footer.Alignment = BoxContainer.AlignmentMode.Center;
-        _back = UiTheme.Button("Back", GoBack, 18, 160f);
+        _back = UiTheme.Button("Back", GoBack, 160f);
         footer.AddChild(_back);
 
         _session = Session ?? NetSession.Get(this);
@@ -498,7 +498,7 @@ public partial class CoopPanel : PanelContainer
         switch (Current)
         {
             case View.Unavailable:
-                _view.AddChild(Wrapped("Co-op is unavailable (no session service).", 18, UiTheme.Ember, 900f));
+                _view.AddChild(Wrapped("Co-op is unavailable (no session service).", UiTheme.Letter.Text, UiTheme.Ember, 900f));
                 break;
             case View.NoCharacter:
                 BuildNoCharacter();
@@ -539,9 +539,9 @@ public partial class CoopPanel : PanelContainer
     private void BuildNoCharacter()
     {
         VBoxContainer box = UiTheme.VBox(_view, 12);
-        box.AddChild(UiTheme.Label("You need a character first", 24, UiTheme.Text, HorizontalAlignment.Center));
-        box.AddChild(Wrapped("Everyone plays their own saved character in co-op, and keeps what they find. Create one (it takes a few seconds), then come back here to host or join.", 16, UiTheme.TextDim, 900f, HorizontalAlignment.Center));
-        Button create = UiTheme.PrimaryButton("Create a character", () => CreateCharacter?.Invoke(), 20, 320f);
+        box.AddChild(UiTheme.Label("You need a character first", UiTheme.Letter.Lead, align: HorizontalAlignment.Center));
+        box.AddChild(Wrapped("Everyone plays their own saved character in co-op, and keeps what they find. Create one (it takes a few seconds), then come back here to host or join.", UiTheme.Letter.Text, UiTheme.TextDim, 900f, HorizontalAlignment.Center));
+        Button create = UiTheme.PrimaryButton("Create a character", () => CreateCharacter?.Invoke(), 320f);
         create.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         box.AddChild(create);
         UiTheme.FocusLater(create);
@@ -554,39 +554,39 @@ public partial class CoopPanel : PanelContainer
 
         // Host
         VBoxContainer host = Card(cards, "Host a game");
-        host.AddChild(Wrapped($"Open a lobby on this PC for up to {PartyRules.MaxPlayers} players. You get an address and a join code to send your friends.", 15, UiTheme.TextDim, 400f));
+        host.AddChild(Wrapped($"Open a lobby on this PC for up to {PartyRules.MaxPlayers} players. You get an address and a join code to send your friends.", UiTheme.Letter.Text, UiTheme.TextDim, 400f));
         host.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
         HBoxContainer portRow = UiTheme.HBox(host, 8);
-        portRow.AddChild(UiTheme.Label("Port", 15, UiTheme.TextDim));
-        _port = UiTheme.Field("7777", 100f, 16);
+        portRow.AddChild(UiTheme.Label("Port", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        _port = UiTheme.Field("7777", 100f);
         _port.Text = NetTransport.DefaultPort.ToString();
         _port.MaxLength = 5;
         _port.TextSubmitted += _ => PressHost();
         _port.TextChanged += _ => SetError(_port, _portError, null);
         portRow.AddChild(_port);
-        portRow.AddChild(UiTheme.Label("UDP · leave 7777 unless you know why", 13, UiTheme.TextDim));
+        portRow.AddChild(UiTheme.Label("UDP · leave 7777 unless you know why", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         _portError = ErrorLabel(host);
-        Button hostButton = UiTheme.PrimaryButton("Host lobby", PressHost, 20, 400f);
+        Button hostButton = UiTheme.PrimaryButton("Host lobby", PressHost, 400f);
         host.AddChild(hostButton);
 
         // Join
         VBoxContainer join = Card(cards, "Join a friend");
-        join.AddChild(Wrapped("You need both from the host's lobby: the address finds their PC, the code lets you in.", 15, UiTheme.TextDim, 400f));
-        join.AddChild(UiTheme.Label("Host's address", 16, UiTheme.Text));
+        join.AddChild(Wrapped("You need both from the host's lobby: the address finds their PC, the code lets you in.", UiTheme.Letter.Text, UiTheme.TextDim, 400f));
+        join.AddChild(UiTheme.Label("Host's address"));
         _address = UiTheme.Field("e.g. 203.0.113.7:7777 — or paste the invite", 400f);
         _address.Text = _lastAddress;
         join.AddChild(_address);
         _addressError = ErrorLabel(join);
-        _pasted = UiTheme.Label("", 13, UiTheme.Experience);
+        _pasted = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Good);
         _pasted.Visible = false;
         join.AddChild(_pasted);
-        join.AddChild(UiTheme.Label("Join code", 16, UiTheme.Text));
-        _code = UiTheme.Field("K7Q-29M", 200f, 20);
+        join.AddChild(UiTheme.Label("Join code"));
+        _code = UiTheme.Field("K7Q-29M", 200f);
         _code.MaxLength = 12;
         _code.Text = _lastCode;
         join.AddChild(_code);
         _codeError = ErrorLabel(join);
-        Button joinButton = UiTheme.PrimaryButton("Join", PressJoin, 20, 400f);
+        Button joinButton = UiTheme.PrimaryButton("Join", PressJoin, 400f);
         join.AddChild(joinButton);
 
         _address.TextChanged += OnAddressTyped;
@@ -604,10 +604,8 @@ public partial class CoopPanel : PanelContainer
         _code.TextChanged += _ => SetError(_code, _codeError, null);
         _code.TextSubmitted += _ => PressJoin();
 
-        _view.AddChild(Wrapped(
-            $"Same PC: 127.0.0.1:{NetTransport.DefaultPort}.  Same Wi-Fi: the host's 192.168… address.  Over the internet: the address the host's lobby shows " +
-            "(their router opens the port by itself when it can), or a VPN both of you run — Tailscale, Radmin VPN, ZeroTier.",
-            14, UiTheme.TextDim, 960f, HorizontalAlignment.Center));
+        _view.AddChild(Wrapped($"Same PC: 127.0.0.1:{NetTransport.DefaultPort}.  Same Wi-Fi: the host's 192.168… address.  Over the internet: the address the host's lobby shows " +
+            "(their router opens the port by itself when it can), or a VPN both of you run — Tailscale, Radmin VPN, ZeroTier.", UiTheme.Letter.Text, UiTheme.TextDim, 960f, HorizontalAlignment.Center));
         UiTheme.FocusLater(_lastAddress.Length > 0 ? joinButton : hostButton);
     }
 
@@ -618,18 +616,18 @@ public partial class CoopPanel : PanelContainer
         cards.Alignment = BoxContainer.AlignmentMode.Center;
         VBoxContainer host = Card(cards, "Open your hideout to friends", 620f);
         host.AddChild(Wrapped($"Up to {PartyRules.MaxPlayers - 1} friends can join you here, each with their own character, wallet and loot. "
-            + "You get an address and a join code to send them; they join from the main menu: Play → With friends → Join a friend.", 15, UiTheme.TextDim, 580f));
+            + "You get an address and a join code to send them; they join from the main menu: Play → With friends → Join a friend.", UiTheme.Letter.Text, UiTheme.TextDim, 580f));
         HBoxContainer portRow = UiTheme.HBox(host, 8);
-        portRow.AddChild(UiTheme.Label("Port", 15, UiTheme.TextDim));
-        _port = UiTheme.Field("7777", 100f, 16);
+        portRow.AddChild(UiTheme.Label("Port", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        _port = UiTheme.Field("7777", 100f);
         _port.Text = NetTransport.DefaultPort.ToString();
         _port.MaxLength = 5;
         _port.TextSubmitted += _ => PressHost();
         _port.TextChanged += _ => SetError(_port, _portError, null);
         portRow.AddChild(_port);
-        portRow.AddChild(UiTheme.Label("UDP · your router opens it by itself when it can", 13, UiTheme.TextDim));
+        portRow.AddChild(UiTheme.Label("UDP · your router opens it by itself when it can", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         _portError = ErrorLabel(host);
-        Button hostButton = UiTheme.PrimaryButton("Open my hideout to friends", PressHost, 20, 580f);
+        Button hostButton = UiTheme.PrimaryButton("Open my hideout to friends", PressHost, 580f);
         host.AddChild(hostButton);
         UiTheme.FocusLater(hostButton);
     }
@@ -656,7 +654,7 @@ public partial class CoopPanel : PanelContainer
         HBoxContainer head = UiTheme.HBox(box, 14);
         head.Alignment = BoxContainer.AlignmentMode.Center;
         head.AddChild(new Spinner(34f));
-        head.AddChild(UiTheme.Label($"Joining {s.JoinTarget}", 26, UiTheme.Text));
+        head.AddChild(UiTheme.Label($"Joining {s.JoinTarget}", UiTheme.Letter.Lead));
 
         VBoxContainer steps = UiTheme.VBox(box, 6);
         steps.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
@@ -667,16 +665,16 @@ public partial class CoopPanel : PanelContainer
             (JoinPhase.Joining, "3.  Joining the party"),
         })
         {
-            Label l = UiTheme.Label(text, 18, UiTheme.TextDim);
+            Label l = UiTheme.Label(text, UiTheme.Letter.Text, UiTheme.Tone.Dim);
             steps.AddChild(l);
             _steps.Add((l, phase));
         }
 
-        _elapsed = UiTheme.Label("", 15, UiTheme.TextDim, HorizontalAlignment.Center);
+        _elapsed = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         _elapsed.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _elapsed.CustomMinimumSize = new Vector2(900f, 0f);
         box.AddChild(_elapsed);
-        Button cancel = UiTheme.Button("Cancel", PressCancel, 18, 200f);
+        Button cancel = UiTheme.Button("Cancel", PressCancel, 200f);
         cancel.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         box.AddChild(cancel);
         UiTheme.FocusLater(cancel);
@@ -716,12 +714,12 @@ public partial class CoopPanel : PanelContainer
         (string title, string[] checks) = Explain(s.LastEnd, s.JoinTarget);
         FailureTitle = title;
         VBoxContainer box = UiTheme.VBox(_view, 10);
-        box.AddChild(UiTheme.Label(title, 28, UiTheme.Life, HorizontalAlignment.Center));
+        box.AddChild(UiTheme.Label(title, UiTheme.Letter.Head, UiTheme.Life, HorizontalAlignment.Center));
         // The session's own words, minus a repeat of the title.
         string detail = s.Status.StartsWith(title, StringComparison.OrdinalIgnoreCase) ? s.Status[title.Length..].TrimStart('.', ' ', '—') : s.Status;
         if (detail.Length > 0)
         {
-            box.AddChild(Wrapped(detail, 17, UiTheme.Text, 900f, HorizontalAlignment.Center));
+            box.AddChild(Wrapped(detail, UiTheme.Letter.Text, UiTheme.Text, 900f, HorizontalAlignment.Center));
         }
         if (checks.Length > 0)
         {
@@ -729,18 +727,18 @@ public partial class CoopPanel : PanelContainer
             list.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.07f, 0.06f, 0.1f), UiTheme.PanelBorder, 1, 6, 14));
             box.AddChild(list);
             VBoxContainer lines = UiTheme.VBox(list, 6);
-            lines.AddChild(UiTheme.Label("What to check", 16, UiTheme.Gold));
+            lines.AddChild(UiTheme.Label("What to check"));
             foreach (string check in checks)
             {
-                lines.AddChild(Wrapped($"•  {check}", 15, UiTheme.Text, 880f));
+                lines.AddChild(Wrapped($"•  {check}", UiTheme.Letter.Text, UiTheme.Text, 880f));
             }
         }
 
         HBoxContainer buttons = UiTheme.HBox(box, 12);
         buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        Button retry = UiTheme.PrimaryButton("Try again", Retry, 18, 220f);
+        Button retry = UiTheme.PrimaryButton("Try again", Retry, 220f);
         buttons.AddChild(retry);
-        buttons.AddChild(UiTheme.Button(_lastWasHost ? "Back to co-op" : "Change address or code", ShowForm, 18, 280f));
+        buttons.AddChild(UiTheme.Button(_lastWasHost ? "Back to co-op" : "Change address or code", ShowForm, 280f));
         UiTheme.FocusLater(retry);
     }
 
@@ -812,7 +810,7 @@ public partial class CoopPanel : PanelContainer
 
         foreach (string line in s.IsHost ? s.SecurityLog.TakeLast(2) : Enumerable.Empty<string>())
         {
-            party.AddChild(Wrapped(line, 12, UiTheme.TextDim, 400f));
+            party.AddChild(Wrapped(line, UiTheme.Letter.Text, UiTheme.TextDim, 400f));
         }
 
         HBoxContainer buttons = UiTheme.HBox(_view, 12);
@@ -826,7 +824,7 @@ public partial class CoopPanel : PanelContainer
         if (s.IsHost)
         {
             int n = s.Members.Count;
-            Button start = UiTheme.PrimaryButton(n > 1 ? $"Go to the hideout — {n} players" : "Go to the hideout", () => _session?.EnterHideout(), 20, 360f);
+            Button start = UiTheme.PrimaryButton(n > 1 ? $"Go to the hideout — {n} players" : "Go to the hideout", () => _session?.EnterHideout(), 360f);
             UiTheme.InstantTooltip(start, "Everyone goes to your hideout. Friends can still join from there, and anyone can open a rift for the party.");
             buttons.AddChild(start);
             UiTheme.FocusLater(start);
@@ -835,7 +833,7 @@ public partial class CoopPanel : PanelContainer
         {
             string hostName = s.Members.FirstOrDefault(m => m.PeerId == 1)?.Name ?? "the host";
             buttons.AddChild(new Spinner(24f));
-            buttons.AddChild(UiTheme.Label($"In the party — waiting for {hostName} to open the hideout.", 18, UiTheme.Text));
+            buttons.AddChild(UiTheme.Label($"In the party — waiting for {hostName} to open the hideout."));
         }
 
         buttons.AddChild(UiTheme.Button(s.IsHost ? "Close lobby" : "Leave", () =>
@@ -843,7 +841,7 @@ public partial class CoopPanel : PanelContainer
             _attempted = false;
             _session?.Leave();
             Refresh();
-        }, 18, 180f));
+        }, 180f));
     }
 
     /// <summary>Invite, in a party: hosting stops only on purpose; closing keeps everything going.</summary>
@@ -851,19 +849,19 @@ public partial class CoopPanel : PanelContainer
     {
         if (s.IsHost)
         {
-            buttons.AddChild(UiTheme.Label(s.Members.Count > 1 ? "Your friends are in your town." : "Friends who join appear here in your town.", 16, UiTheme.TextDim));
+            buttons.AddChild(UiTheme.Label(s.Members.Count > 1 ? "Your friends are in your town." : "Friends who join appear here in your town.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             Button stop = UiTheme.Button("Stop hosting", () =>
             {
                 _attempted = false;
                 _session?.Leave();
                 Refresh();
-            }, 18, 200f);
+            }, 200f);
             UiTheme.InstantTooltip(stop, "Everyone else goes back to their main menu. You stay here, playing alone.");
             buttons.AddChild(stop);
         }
         else
         {
-            buttons.AddChild(UiTheme.Button("Leave the party", () => LeaveParty?.Invoke(), 18, 220f));
+            buttons.AddChild(UiTheme.Button("Leave the party", () => LeaveParty?.Invoke(), 220f));
         }
     }
 
@@ -890,7 +888,7 @@ public partial class CoopPanel : PanelContainer
     private void BuildInvite(HBoxContainer columns, NetSession s)
     {
         VBoxContainer invite = Card(columns, "Invite friends", 480f);
-        invite.AddChild(UiTheme.Label("Send them both — or Copy invite, which holds both:", 14, UiTheme.TextDim));
+        invite.AddChild(UiTheme.Label("Send them both — or Copy invite, which holds both:", UiTheme.Letter.Text, UiTheme.Tone.Dim));
 
         int port = s.Port;
         string[] local = PortMapper.LocalAddresses();
@@ -899,11 +897,11 @@ public partial class CoopPanel : PanelContainer
         InviteText = NetTransport.Invite(address, s.Code);
         AddressKind = kind;
 
-        Value(invite, "Address", address, 24, UiTheme.Text, ("Copy", () => Copy(address, "Address copied.")));
-        invite.AddChild(Wrapped(kind, 13, kindColour, 440f));
-        Value(invite, "Join code", code, 34, UiTheme.Gold, ("Copy", () => Copy(code, "Join code copied.")), ("New code", () => _session?.NewCode()));
+        Value(invite, "Address", address, UiTheme.Letter.Lead, UiTheme.Text, ("Copy", () => Copy(address, "Address copied.")));
+        invite.AddChild(Wrapped(kind, UiTheme.Letter.Text, kindColour, 440f));
+        Value(invite, "Join code", code, UiTheme.Letter.Head, UiTheme.Gold, ("Copy", () => Copy(code, "Join code copied.")), ("New code", () => _session?.NewCode()));
 
-        Button copyInvite = UiTheme.PrimaryButton("Copy invite (address + code)", () => Copy(InviteText, "Invite copied — paste it to your friends; their address field fills both."), 18, 440f);
+        Button copyInvite = UiTheme.PrimaryButton("Copy invite (address + code)", () => Copy(InviteText, "Invite copied — paste it to your friends; their address field fills both."), 440f);
         invite.AddChild(copyInvite);
 
         PortMapper ports = s.Ports;
@@ -914,7 +912,7 @@ public partial class CoopPanel : PanelContainer
             PortMapper.MapState.Failed => ($"Internet: not reachable yet. {ports.Message}", UiTheme.Ember),
             _ => ("Router port not opened (UPnP off for this lobby): same PC, same network or VPN only.", UiTheme.TextDim),
         };
-        invite.AddChild(Wrapped(routerText, 13, routerColour, 440f));
+        invite.AddChild(Wrapped(routerText, UiTheme.Letter.Text, routerColour, 440f));
 
         // Without UPnP nobody here knows the public address: offer to look it up
         // (on request only), for hosts who forward the port by hand.
@@ -923,17 +921,17 @@ public partial class CoopPanel : PanelContainer
         if (PublicIpOffered)
         {
             HBoxContainer row = UiTheme.HBox(invite, 10);
-            row.AddChild(UiTheme.Button(_publicIpState == "looking" ? "Looking up…" : "Find my public IP", LookUpPublicIp, 15, 200f));
+            row.AddChild(UiTheme.Button(_publicIpState == "looking" ? "Looking up…" : "Find my public IP", LookUpPublicIp, 200f));
             row.AddChild(Wrapped(_publicIpState is "" or "looking"
                 ? "For friends on the internet once the port is forwarded (asks api.ipify.org)."
-                : _publicIpState, 12, _publicIpState is "" or "looking" ? UiTheme.TextDim : UiTheme.Ember, 230f));
+                : _publicIpState, UiTheme.Letter.Text, _publicIpState is "" or "looking" ? UiTheme.TextDim : UiTheme.Ember, 230f));
         }
 
         IEnumerable<string> others = local.Select(a => $"{a}:{port}").Where(a => a != address).Take(3);
         foreach (string other in others)
         {
             string label = $"{other}  ({Kind(other)})";
-            Value(invite, "", label, 14, UiTheme.Text, ("Copy invite", () => Copy(NetTransport.Invite(other, s.Code), $"Invite with {other} copied.")));
+            Value(invite, "", label, UiTheme.Letter.Text, UiTheme.Text, ("Copy invite", () => Copy(NetTransport.Invite(other, s.Code), $"Invite with {other} copied.")));
         }
     }
 
@@ -1013,10 +1011,10 @@ public partial class CoopPanel : PanelContainer
             var empty = new Control { CustomMinimumSize = new Vector2(56f, 56f) };
             row.AddChild(empty);
             VBoxContainer text = UiTheme.VBox(row, 0);
-            text.AddChild(UiTheme.Label("Free — waiting for a friend", 17, UiTheme.TextDim));
+            text.AddChild(UiTheme.Label("Free — waiting for a friend", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             if (s.IsHost)
             {
-                text.AddChild(UiTheme.Label("Send them the invite", 13, new Color(0.5f, 0.48f, 0.55f)));
+                text.AddChild(UiTheme.Label("Send them the invite", UiTheme.Letter.Text, new Color(0.5f, 0.48f, 0.55f)));
             }
 
             _slotTexts.Add("Free — waiting for a friend");
@@ -1026,8 +1024,8 @@ public partial class CoopPanel : PanelContainer
         row.AddChild(UiTheme.Portrait(SpriteFor(member.ClassName), 56f));
         VBoxContainer info = UiTheme.VBox(row, 0);
         info.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        info.AddChild(UiTheme.Label(member.Name, 19, you ? UiTheme.Gold : UiTheme.Text));
-        info.AddChild(UiTheme.Label($"Level {member.Level} {member.ClassName}", 14, UiTheme.TextDim));
+        info.AddChild(UiTheme.Label(member.Name, UiTheme.Letter.Text, you ? UiTheme.Gold : UiTheme.Text));
+        info.AddChild(UiTheme.Label($"Level {member.Level} {member.ClassName}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         var tags = new List<string>();
         if (member.PeerId == 1)
         {
@@ -1041,7 +1039,7 @@ public partial class CoopPanel : PanelContainer
 
         foreach (string tag in tags)
         {
-            PanelContainer cap = UiTheme.KeyCap(tag, 13);
+            PanelContainer cap = UiTheme.KeyCap(tag);
             cap.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             row.AddChild(cap);
         }
@@ -1124,7 +1122,7 @@ public partial class CoopPanel : PanelContainer
 
     private static Label ErrorLabel(Node parent)
     {
-        Label l = UiTheme.Label("", 14, UiTheme.Ember);
+        Label l = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Accent);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         l.CustomMinimumSize = new Vector2(400f, 0f);
         l.Visible = false;
@@ -1138,16 +1136,16 @@ public partial class CoopPanel : PanelContainer
         card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.08f, 0.07f, 0.12f), UiTheme.PanelBorder, 1, 8, 16));
         parent.AddChild(card);
         VBoxContainer v = UiTheme.VBox(card, 8);
-        v.AddChild(UiTheme.Label(title, 22, UiTheme.Gold));
+        v.AddChild(UiTheme.Label(title, UiTheme.Letter.Lead));
         return v;
     }
 
-    private static void Value(Node parent, string caption, string value, int size, Color colour, params (string Label, Action Action)[] buttons)
+    private static void Value(Node parent, string caption, string value, UiTheme.Letter size, Color colour, params (string Label, Action Action)[] buttons)
     {
         HBoxContainer row = UiTheme.HBox(parent, 10);
         if (caption.Length > 0)
         {
-            Label c = UiTheme.Label(caption, 14, UiTheme.TextDim);
+            Label c = UiTheme.Label(caption, UiTheme.Letter.Text, UiTheme.Tone.Dim);
             c.CustomMinimumSize = new Vector2(78f, 0f);
             row.AddChild(c);
         }
@@ -1158,14 +1156,14 @@ public partial class CoopPanel : PanelContainer
         row.AddChild(v);
         foreach ((string label, Action action) in buttons)
         {
-            Button b = UiTheme.Button(label, action, 14, label.Length > 6 ? 110f : 70f);
+            Button b = UiTheme.Button(label, action, label.Length > 6 ? 110f : 70f);
             b.CustomMinimumSize = new Vector2(b.CustomMinimumSize.X, 34f);
             b.SizeFlagsVertical = SizeFlags.ShrinkCenter;
             row.AddChild(b);
         }
     }
 
-    private static Label Wrapped(string text, int size, Color colour, float width, HorizontalAlignment align = HorizontalAlignment.Left)
+    private static Label Wrapped(string text, UiTheme.Letter size, Color colour, float width, HorizontalAlignment align = HorizontalAlignment.Left)
     {
         Label l = UiTheme.Label(text, size, colour, align);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;

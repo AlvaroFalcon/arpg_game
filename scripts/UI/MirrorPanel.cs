@@ -74,20 +74,20 @@ public partial class MirrorPanel : ModalPanel
     {
         _rng.Randomize();
         HBoxContainer tabs = UiTheme.HBox(outer, 6);
-        _realitiesTab = UiTheme.Button("Realities", () => ShowTab(false), 16, 160f);
-        _jewelsTab = UiTheme.Button("Jewels", () => ShowTab(true), 16, 160f);
+        _realitiesTab = UiTheme.Button("Realities", () => ShowTab(false), 160f);
+        _jewelsTab = UiTheme.Button("Jewels", () => ShowTab(true), 160f);
         tabs.AddChild(_realitiesTab);
         tabs.AddChild(_jewelsTab);
         _realityPage = UiTheme.VBox(outer, 10);
         _realityPage.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         BuildJewelPage(outer);
         VBoxContainer body = _realityPage;
-        body.AddChild(UiTheme.Label("Each Mirror Shard opens one Altered Reality of its tier. Bosses drop shards of the same tier or higher.", 16, UiTheme.TextDim));
+        body.AddChild(UiTheme.Label("Each Mirror Shard opens one Altered Reality of its tier. Bosses drop shards of the same tier or higher.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         HBoxContainer columns = UiTheme.HBox(body, 24);
         columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 
         VBoxContainer left = UiTheme.VBox(columns, 6);
-        left.AddChild(UiTheme.Label("Shards", 20, UiTheme.Text));
+        left.AddChild(UiTheme.Label("Shards"));
         _tiers = new GridContainer { Columns = 4 };
         _tiers.AddThemeConstantOverride("h_separation", 6);
         _tiers.AddThemeConstantOverride("v_separation", 6);
@@ -95,23 +95,23 @@ public partial class MirrorPanel : ModalPanel
 
         VBoxContainer right = UiTheme.VBox(columns, 10);
         right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _tierTitle = UiTheme.Label("", 26, UiTheme.Gold);
+        _tierTitle = UiTheme.Label("", UiTheme.Letter.Lead);
         right.AddChild(_tierTitle);
-        _tierInfo = UiTheme.Label("", 17, UiTheme.Text);
+        _tierInfo = UiTheme.Label("");
         _tierInfo.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         right.AddChild(_tierInfo);
-        _modsLabel = UiTheme.Label("", 16, UiTheme.Ember);
+        _modsLabel = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Accent);
         _modsLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         right.AddChild(_modsLabel);
-        _gold = UiTheme.Label("", 16, UiTheme.Gold);
+        _gold = UiTheme.Label("");
         right.AddChild(_gold);
-        _empower = UiTheme.Button("Empower", Empower, 18, 320f);
+        _empower = UiTheme.Button("Empower", Empower, 320f);
         right.AddChild(_empower);
-        _open = UiTheme.Button("Step through the Mirror", OpenReality, 22, 320f);
+        _open = UiTheme.Button("Step through the Mirror", OpenReality, 320f);
         right.AddChild(_open);
         right.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
-        right.AddChild(UiTheme.Label("Survival Rift: the endless arena — gear, gold and character experience.", 15, UiTheme.TextDim));
-        right.AddChild(UiTheme.Button("Enter the Survival Rift", EnterRift, 18, 320f));
+        right.AddChild(UiTheme.Label("Survival Rift: the endless arena — gear, gold and character experience.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        right.AddChild(UiTheme.Button("Enter the Survival Rift", EnterRift, 320f));
         UiTheme.InstantTooltip(_open, () => Party && !Net.PartyRules.CoopRealities
             ? "Altered Realities with friends arrive in the next update. The Survival Rift already opens for the whole party."
             : "");
@@ -122,7 +122,7 @@ public partial class MirrorPanel : ModalPanel
     {
         _jewelPage = UiTheme.VBox(outer, 8);
         _jewelPage.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        _jewelSummary = UiTheme.Label("", 16, UiTheme.Text);
+        _jewelSummary = UiTheme.Label("");
         _jewelPage.AddChild(_jewelSummary);
         HBoxContainer row = UiTheme.HBox(_jewelPage, 12);
         row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
@@ -132,8 +132,8 @@ public partial class MirrorPanel : ModalPanel
         row.AddChild(_jewelView);
         VBoxContainer side = UiTheme.VBox(row, 6);
         side.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        side.AddChild(UiTheme.Label("Your jewels grant", 17, UiTheme.Gold));
-        _jewelTotals = UiTheme.Label("", 14, new Color(0.8f, 0.72f, 1f));
+        side.AddChild(UiTheme.Label("Your jewels grant"));
+        _jewelTotals = UiTheme.Label("", UiTheme.Letter.Text, new Color(0.8f, 0.72f, 1f));
         _jewelTotals.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _jewelTotals.CustomMinimumSize = new Vector2(250f, 0f);
         side.AddChild(_jewelTotals);
@@ -188,7 +188,7 @@ public partial class MirrorPanel : ModalPanel
         JewelData data = Jewels;
         Color title = node.Branch >= 0 ? JewelTree.BranchColors[node.Branch] : new Color(0.85f, 0.7f, 1f);
         _tooltip.Begin(node.Name, title);
-        _tooltip.AddLine(node.Kind switch { JewelNodeKind.Heart => "The root of the tree", JewelNodeKind.Notable => "Notable socket", _ => "Socket" }, UiTheme.TextDim, 13);
+        _tooltip.AddLine(node.Kind switch { JewelNodeKind.Heart => "The root of the tree", JewelNodeKind.Notable => "Notable socket", _ => "Socket" }, UiTheme.TextDim);
         foreach (string line in node.Describe().Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             _tooltip.AddLine(line, new Color(0.8f, 0.72f, 1f));
@@ -200,7 +200,7 @@ public partial class MirrorPanel : ModalPanel
             string state = on ? (JewelTree.CanUnsocket(data, node.Id) ? "Socketed — right-click to take the jewel out" : "Socketed (others depend on it)")
                 : JewelTree.CanSocket(data, node.Id) ? "Left-click to socket a jewel"
                 : data.Free == 0 ? "No jewels to socket" : "Not connected yet";
-            _tooltip.AddLine(state, on ? UiTheme.Gold : JewelTree.CanSocket(data, node.Id) ? UiTheme.Experience : UiTheme.TextDim, 13);
+            _tooltip.AddLine(state, on ? UiTheme.Gold : JewelTree.CanSocket(data, node.Id) ? UiTheme.Experience : UiTheme.TextDim);
         }
 
         _tooltip.ShowTooltip();
@@ -239,7 +239,7 @@ public partial class MirrorPanel : ModalPanel
             int t = tier;
             int owned = c?.ShardCount(tier) ?? 0;
             string count = tier == 1 ? "∞" : owned.ToString();
-            Button b = UiTheme.Button($"T{tier}\n{count}", () => Select(t), 15, 74f);
+            Button b = UiTheme.Button($"T{tier}\n{count}", () => Select(t), 74f);
             b.CustomMinimumSize = new Vector2(74f, 58f);
             b.Disabled = tier > 1 && owned <= 0;
             b.AddThemeColorOverride("font_color", RealityTiers.ShardColor(tier));

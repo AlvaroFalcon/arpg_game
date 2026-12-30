@@ -42,20 +42,20 @@ public partial class MerchantPanel : ModalPanel
 
         HBoxContainer columns = UiTheme.HBox(body, 28);
         VBoxContainer left = UiTheme.VBox(columns, 6);
-        left.AddChild(UiTheme.Label("Your inventory — right-click an item to sell it", 16, UiTheme.Gold));
+        left.AddChild(UiTheme.Label("Your inventory — right-click an item to sell it"));
         _inventoryHolder = new Control { CustomMinimumSize = new Vector2(Inventory.Width, Inventory.Height) * InventoryGridControl.CellPx };
         left.AddChild(_inventoryHolder);
-        left.AddChild(UiTheme.Label("Sold this visit — right-click to buy back", 15, UiTheme.TextDim));
+        left.AddChild(UiTheme.Label("Sold this visit — right-click to buy back", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         _buybackHolder = new Control { CustomMinimumSize = new Vector2(Inventory.Width, 2) * InventoryGridControl.CellPx };
         left.AddChild(_buybackHolder);
-        _gold = UiTheme.Label("", 17, UiTheme.Gold);
+        _gold = UiTheme.Label("");
         left.AddChild(_gold);
-        _message = UiTheme.Label("", 15, UiTheme.Text);
+        _message = UiTheme.Label("");
         left.AddChild(_message);
 
         VBoxContainer right = UiTheme.VBox(columns, 8);
         right.CustomMinimumSize = new Vector2(380f, 0f);
-        right.AddChild(UiTheme.Label("Wares", 18, UiTheme.Gold));
+        right.AddChild(UiTheme.Label("Wares"));
         _wares = UiTheme.VBox(right, 6);
     }
 
@@ -89,13 +89,13 @@ public partial class MerchantPanel : ModalPanel
             row.AddChild(UiTheme.PixelIcon(Items.ItemArt.ForCurrency(orb.Id), 32f));
             VBoxContainer text = UiTheme.VBox(row, 0);
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            text.AddChild(UiTheme.Label($"{orb.Name}   ×{Player.Wallet.GetBalance(orb.Id)}", 16, orb.Color));
-            Label effect = UiTheme.Label(orb.Effect, 12, UiTheme.TextDim);
+            text.AddChild(UiTheme.Label($"{orb.Name}   ×{Player.Wallet.GetBalance(orb.Id)}", UiTheme.Letter.Text, orb.Color));
+            Label effect = UiTheme.Label(orb.Effect, UiTheme.Letter.Text, UiTheme.Tone.Dim);
             effect.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             effect.CustomMinimumSize = new Vector2(230f, 0f);
             text.AddChild(effect);
             CraftingCurrency bought = orb;
-            Button buy = UiTheme.Button($"Buy · {orb.BuyPrice}g", () => Buy(bought), 15, 120f);
+            Button buy = UiTheme.Button($"Buy · {orb.BuyPrice}g", () => Buy(bought), 120f);
             buy.Disabled = Player.Wallet.GetBalance(Core.Profile.GoldId) < orb.BuyPrice;
             row.AddChild(buy);
         }

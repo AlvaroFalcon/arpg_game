@@ -31,7 +31,7 @@ public partial class TownGuidePanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        Label intro = UiTheme.Label("Your town between realities. Walk up to a station and press F — or click a place in the Town list (left) to walk there.", 15, UiTheme.TextDim);
+        Label intro = UiTheme.Label("Your town between realities. Walk up to a station and press F — or click a place in the Town list (left) to walk there.", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         intro.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         body.AddChild(intro);
         HBoxContainer columns = UiTheme.HBox(body, 20);
@@ -42,7 +42,7 @@ public partial class TownGuidePanel : ModalPanel
 
         VBoxContainer keys = UiTheme.VBox(columns, 6);
         keys.CustomMinimumSize = new Vector2(250f, 0f);
-        keys.AddChild(UiTheme.Label("Controls", 18, UiTheme.Gold));
+        keys.AddChild(UiTheme.Label("Controls"));
         foreach ((string key, string what) in new[]
         {
             ("Click", "walk there"), ("F", "use the station you're next to"), ("I", "inventory · Crafting tab for orbs"),
@@ -51,10 +51,10 @@ public partial class TownGuidePanel : ModalPanel
         })
         {
             HBoxContainer row = UiTheme.HBox(keys, 8);
-            PanelContainer capBox = UiTheme.KeyCap(key, 13, 100f);
+            PanelContainer capBox = UiTheme.KeyCap(key, 100f);
             capBox.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             row.AddChild(capBox);
-            Label text = UiTheme.Label(what, 13, UiTheme.Text);
+            Label text = UiTheme.Label(what);
             text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             text.CustomMinimumSize = new Vector2(150f, 0f);
             row.AddChild(text);
@@ -62,7 +62,7 @@ public partial class TownGuidePanel : ModalPanel
 
         HBoxContainer footer = UiTheme.HBox(body, 10);
         footer.Alignment = BoxContainer.AlignmentMode.End;
-        footer.AddChild(UiTheme.Button("Let's go", Close, 16, 160f));
+        footer.AddChild(UiTheme.Button("Let's go", Close, 160f));
     }
 
     public override void Refresh()
@@ -83,15 +83,15 @@ public partial class TownGuidePanel : ModalPanel
             row.AddChild(UiTheme.PixelIcon(picture, 40f));
             VBoxContainer text = UiTheme.VBox(row, 0);
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            text.AddChild(UiTheme.Label(def.Name, 15, def.Accent));
-            Label blurb = UiTheme.Label(def.Blurb, 12, UiTheme.Text);
+            text.AddChild(UiTheme.Label(def.Name, UiTheme.Letter.Text, def.Accent));
+            Label blurb = UiTheme.Label(def.Blurb);
             blurb.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             blurb.CustomMinimumSize = new Vector2(230f, 0f);
             text.AddChild(blurb);
             string where = Data.Find(def.Id) is { } p ? HideoutTown.QuarterOf(p.Position) : "—";
-            text.AddChild(UiTheme.Label($"In the {where.ToLowerInvariant()}", 11, UiTheme.TextDim));
+            text.AddChild(UiTheme.Label($"In the {where.ToLowerInvariant()}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             string id = def.Id;
-            Button go = UiTheme.Button("Show me", () => { Close(); ShowMe?.Invoke(id); }, 12, 80f);
+            Button go = UiTheme.Button("Show me", () => { Close(); ShowMe?.Invoke(id); }, 80f);
             go.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             row.AddChild(go);
             _cards.AddChild(card);

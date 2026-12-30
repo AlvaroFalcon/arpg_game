@@ -39,7 +39,7 @@ public partial class SkillsPanel : ModalPanel
     protected override void Build(VBoxContainer body)
     {
         _slots = UiTheme.VBox(body, 6);
-        _hint = UiTheme.Label("", 15, UiTheme.TextDim);
+        _hint = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         body.AddChild(_hint);
         var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(940f, 200f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         body.AddChild(scroll);
@@ -47,8 +47,8 @@ public partial class SkillsPanel : ModalPanel
         _gems.AddThemeConstantOverride("h_separation", 6);
         _gems.AddThemeConstantOverride("v_separation", 6);
         scroll.AddChild(_gems);
-        body.AddChild(UiTheme.Label("More gems: reality bosses drop them, and Escaldón sells every one (Buy skills tab).", 13, UiTheme.TextDim));
-        _detail = UiTheme.Label("", 15, UiTheme.Text);
+        body.AddChild(UiTheme.Label("More gems: reality bosses drop them, and Escaldón sells every one (Buy skills tab).", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        _detail = UiTheme.Label("");
         _detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _detail.CustomMinimumSize = new Vector2(940f, 44f);
         body.AddChild(_detail);
@@ -74,7 +74,7 @@ public partial class SkillsPanel : ModalPanel
             LoadoutSlot slot = c.Loadout[i];
             GemData? skill = c.FindGem(slot.SkillUid);
             HBoxContainer row = UiTheme.HBox(_slots, 6);
-            Label key = UiTheme.Label(CharacterData.SlotLabels[i], 20, UiTheme.Gold);
+            Label key = UiTheme.Label(CharacterData.SlotLabels[i]);
             key.CustomMinimumSize = new Vector2(52f, 0f);
             row.AddChild(key);
             Button skillButton = GemButton(skill is null ? "— empty skill —" : $"{GemName(skill)}  Lv{skill.Level}", skill, _targetSlot == i && _targetSocket == -1, 260f);
@@ -149,13 +149,13 @@ public partial class SkillsPanel : ModalPanel
         if (_gems.GetChildCount() == 0)
         {
             _gems.AddChild(UiTheme.Label(supports ? "No support gems that fit this skill yet — rare monsters and bosses drop them."
-                : space ? "No movement skills yet — Escaldón sells Blink and Leap Slam." : "No skill gems.", 16, UiTheme.TextDim));
+                : space ? "No movement skills yet — Escaldón sells Blink and Leap Slam." : "No skill gems.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
     }
 
     private Button GemButton(string text, GemData? gem, bool selected, float width)
     {
-        Button b = UiTheme.Button(text, () => { }, 15, width);
+        Button b = UiTheme.Button(text, () => { }, width);
         b.CustomMinimumSize = new Vector2(width, 40f);
         Color color = gem is null ? UiTheme.TextDim : gem.IsSupport ? new Color(0.5f, 1f, 0.6f) : new Color(1f, 0.65f, 0.4f);
         b.AddThemeColorOverride("font_color", color);

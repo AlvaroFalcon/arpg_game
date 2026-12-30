@@ -112,9 +112,9 @@ public partial class CashOutPanel : CanvasLayer
         center.AddChild(frame);
         VBoxContainer box = UiTheme.VBox(frame, 10);
         BuildPartyBar(box);
-        _title = UiTheme.Label("", 34, UiTheme.Gold, HorizontalAlignment.Center);
+        _title = UiTheme.Label("", UiTheme.Letter.Head, align: HorizontalAlignment.Center);
         box.AddChild(_title);
-        _intro = UiTheme.Label("", 15, UiTheme.Text, HorizontalAlignment.Center);
+        _intro = UiTheme.Label("", align: HorizontalAlignment.Center);
         _intro.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _intro.CustomMinimumSize = new Vector2(720f, 0f);
         box.AddChild(_intro);
@@ -122,11 +122,11 @@ public partial class CashOutPanel : CanvasLayer
         cards.Alignment = BoxContainer.AlignmentMode.Center;
         (_takeCard, _takeTitle, _takeBody) = BuildCard(cards, "1", UiTheme.Gold, () => TryChoose(true));
         (_stayCard, _stayTitle, _stayBody) = BuildCard(cards, "2", UiTheme.Ember, () => TryChoose(false));
-        _note = UiTheme.Label("", 15, UiTheme.Text, HorizontalAlignment.Center);
+        _note = UiTheme.Label("", align: HorizontalAlignment.Center);
         _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _note.CustomMinimumSize = new Vector2(720f, 0f);
         box.AddChild(_note);
-        _footer = UiTheme.Label("", 13, UiTheme.TextDim, HorizontalAlignment.Center);
+        _footer = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         box.AddChild(_footer);
         _root.Visible = false;
         State.RunEnded += _ => ForceClose();
@@ -139,9 +139,9 @@ public partial class CashOutPanel : CanvasLayer
         box.AddChild(panel);
         HBoxContainer row = UiTheme.HBox(panel, 28);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        _partyCount = UiTheme.Label("", 22, UiTheme.Text, HorizontalAlignment.Center);
+        _partyCount = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
         row.AddChild(_partyCount);
-        _partyClock = UiTheme.Label("", 26, UiTheme.Gold, HorizontalAlignment.Center);
+        _partyClock = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
         _partyClock.CustomMinimumSize = new Vector2(80f, 0f);
         row.AddChild(_partyClock);
         _partyBar = panel;
@@ -167,9 +167,9 @@ public partial class CashOutPanel : CanvasLayer
         body.OffsetBottom = -12f;
         HBoxContainer head = UiTheme.HBox(body, 8);
         head.MouseFilter = Control.MouseFilterEnum.Ignore;
-        PanelContainer cap = UiTheme.KeyCap(key, 15, 26f);
+        PanelContainer cap = UiTheme.KeyCap(key, 26f);
         head.AddChild(cap);
-        Label title = UiTheme.Label("", 22, accent);
+        Label title = UiTheme.Label("", UiTheme.Letter.Lead, accent);
         title.MouseFilter = Control.MouseFilterEnum.Ignore;
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         head.AddChild(title);
@@ -260,38 +260,38 @@ public partial class CashOutPanel : CanvasLayer
             }
         }
 
-        _takeBody.AddChild(Line(Items.ItemArt.ForCurrency("gold"), $"{r.Gold:N0} gold", 17, UiTheme.Gold));
-        _takeBody.AddChild(Line(Items.ItemArt.ForCurrency("tempest_orb"), r.OrbCount == 1 ? "1 crafting orb" : $"{r.OrbCount} crafting orbs", 16, UiTheme.Text));
-        _takeBody.AddChild(Line(Icon("icon_keystone"), r.ItemsEarned ? $"{r.Choices} item cards, keep {r.Keep}" : "No item cards yet", 16, UiTheme.Text));
-        _takeBody.AddChild(Line(Icon("icon_passive"), $"item level {r.ItemLevel} · rarity ×{r.RarityMultiplier:0.0}", 16, UiTheme.Text));
+        _takeBody.AddChild(Line(Items.ItemArt.ForCurrency("gold"), $"{r.Gold:N0} gold", UiTheme.Letter.Text, UiTheme.Gold));
+        _takeBody.AddChild(Line(Items.ItemArt.ForCurrency("tempest_orb"), r.OrbCount == 1 ? "1 crafting orb" : $"{r.OrbCount} crafting orbs", UiTheme.Letter.Text, UiTheme.Text));
+        _takeBody.AddChild(Line(Icon("icon_keystone"), r.ItemsEarned ? $"{r.Choices} item cards, keep {r.Keep}" : "No item cards yet", UiTheme.Letter.Text, UiTheme.Text));
+        _takeBody.AddChild(Line(Icon("icon_passive"), $"item level {r.ItemLevel} · rarity ×{r.RarityMultiplier:0.0}", UiTheme.Letter.Text, UiTheme.Text));
         if (r.GuaranteedRare > 0)
         {
-            _takeBody.AddChild(Plain($"{r.GuaranteedRare} {(r.GuaranteedRare == 1 ? "card" : "cards")} guaranteed Rare or better", 14, new Color(1f, 0.95f, 0.5f)));
+            _takeBody.AddChild(Plain($"{r.GuaranteedRare} {(r.GuaranteedRare == 1 ? "card" : "cards")} guaranteed Rare or better", UiTheme.Letter.Text, new Color(1f, 0.95f, 0.5f)));
         }
 
         if (r.BonusAscendant > 0)
         {
-            _takeBody.AddChild(Plain($"+{r.BonusAscendant} Ascendant {(r.BonusAscendant == 1 ? "Orb" : "Orbs")}", 14, new Color(0.9f, 0.9f, 1f)));
+            _takeBody.AddChild(Plain($"+{r.BonusAscendant} Ascendant {(r.BonusAscendant == 1 ? "Orb" : "Orbs")}", UiTheme.Letter.Text, new Color(0.9f, 0.9f, 1f)));
         }
 
         string next = r.NextTierText;
         int colon = next.IndexOf(": ", System.StringComparison.Ordinal);
-        _stayBody.AddChild(Plain(next.Length > 0 ? "Next: " + (colon > 0 ? next[..colon].Replace("Tier", "tier") : next) : "", 16, UiTheme.Ember));
+        _stayBody.AddChild(Plain(next.Length > 0 ? "Next: " + (colon > 0 ? next[..colon].Replace("Tier", "tier") : next) : "", UiTheme.Letter.Text, UiTheme.Ember));
         if (colon > 0)
         {
-            _stayBody.AddChild(Plain("   " + next[(colon + 2)..], 14, UiTheme.TextDim));
+            _stayBody.AddChild(Plain("   " + next[(colon + 2)..], UiTheme.Letter.Text, UiTheme.TextDim));
         }
 
-        _stayBody.AddChild(Plain("Every minute: more gold, orbs, item level and rarity", 14, UiTheme.Text));
-        _stayBody.AddChild(Plain("A boss every 2 minutes", 14, UiTheme.Text));
-        _stayBody.AddChild(Plain("Leave any time: the portal or Esc", 14, UiTheme.Text));
-        _stayBody.AddChild(Plain("If you fall, you keep the reward you had.", 14, UiTheme.Text));
+        _stayBody.AddChild(Plain("Every minute: more gold, orbs, item level and rarity", UiTheme.Letter.Text, UiTheme.Text));
+        _stayBody.AddChild(Plain("A boss every 2 minutes", UiTheme.Letter.Text, UiTheme.Text));
+        _stayBody.AddChild(Plain("Leave any time: the portal or Esc", UiTheme.Letter.Text, UiTheme.Text));
+        _stayBody.AddChild(Plain("If you fall, you keep the reward you had.", UiTheme.Letter.Text, UiTheme.Text));
         _footer.Text = $"Survived {UiTheme.FormatTime(State.Elapsed)} · {State.BossesKilled} {(State.BossesKilled == 1 ? "boss" : "bosses")} · {State.Kills} kills · Reward tier {RunRewards.Roman(Mathf.Max(1, r.Tier))}";
     }
 
     private static Texture2D? Icon(string name) => GD.Load<Texture2D>($"res://assets/sprites/icons/{name}.png");
 
-    private static Control Line(Texture2D? icon, string text, int size, Color color)
+    private static Control Line(Texture2D? icon, string text, UiTheme.Letter size, Color color)
     {
         HBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
         row.AddThemeConstantOverride("separation", 8);
@@ -304,7 +304,7 @@ public partial class CashOutPanel : CanvasLayer
         return row;
     }
 
-    private static Label Plain(string text, int size, Color color)
+    private static Label Plain(string text, UiTheme.Letter size, Color color)
     {
         Label l = UiTheme.Label(text, size, color);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;

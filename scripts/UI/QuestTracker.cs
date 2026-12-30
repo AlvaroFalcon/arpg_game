@@ -73,10 +73,10 @@ public partial class QuestTracker : PanelContainer
         AddThemeStyleboxOverride("panel", box);
         VBoxContainer column = UiTheme.VBox(this, 2);
         HBoxContainer head = UiTheme.HBox(column, 6);
-        Label title = UiTheme.Label("QUESTS", 12, UiTheme.TextDim);
+        Label title = UiTheme.Label("QUESTS", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         head.AddChild(title);
-        PanelContainer key = UiTheme.KeyCap("J", 11);
+        PanelContainer key = UiTheme.KeyCap("J");
         key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         head.AddChild(key);
         _rows = UiTheme.VBox(column, 0);
@@ -126,7 +126,7 @@ public partial class QuestTracker : PanelContainer
         if (open.Count > MaxRows)
         {
             MoreText = $"+{open.Count - MaxRows} more · J";
-            _rows.AddChild(UiTheme.Label(MoreText, 11, UiTheme.TextDim));
+            _rows.AddChild(UiTheme.Label(MoreText, UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
 
         ResetSize();

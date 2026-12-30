@@ -219,10 +219,10 @@ public partial class HideoutHud : CanvasLayer
         _directoryPanel = panel;
         VBoxContainer column = UiTheme.VBox(panel, 1);
         HBoxContainer head = UiTheme.HBox(column, 6);
-        Label title = UiTheme.Label("TOWN", 12, new Color(0.65f, 0.8f, 1f));
+        Label title = UiTheme.Label("TOWN", UiTheme.Letter.Text, new Color(0.65f, 0.8f, 1f));
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         head.AddChild(title);
-        head.AddChild(UiTheme.Label("click to walk", 10, UiTheme.TextDim));
+        head.AddChild(UiTheme.Label("click to walk", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         _directory = UiTheme.VBox(column, 2);
         foreach (PropDef def in HideoutCatalog.Props.Where(p => p.Station))
         {
@@ -320,12 +320,12 @@ public partial class HideoutHud : CanvasLayer
         _prompt = new PanelContainer { Name = "Prompt", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.AddChild(_prompt);
         HBoxContainer row = UiTheme.HBox(_prompt, 10);
-        PanelContainer key = UiTheme.KeyCap("F", 20);
+        PanelContainer key = UiTheme.KeyCap("F");
         key.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         row.AddChild(key);
         VBoxContainer text = UiTheme.VBox(row, 0);
-        _promptName = UiTheme.Label("", 17, UiTheme.Gold);
-        _promptVerb = UiTheme.Label("", 13, UiTheme.Text);
+        _promptName = UiTheme.Label("");
+        _promptVerb = UiTheme.Label("");
         text.AddChild(_promptName);
         text.AddChild(_promptVerb);
         _promptBadge = new QuestBadge { Visible = false };
@@ -368,13 +368,13 @@ public partial class HideoutHud : CanvasLayer
 
     private void BuildBanner()
     {
-        _banner = UiTheme.Label("", 44, UiTheme.Gold, HorizontalAlignment.Center);
+        _banner = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
         _root.AddChild(_banner);
         _banner.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _banner.OffsetLeft = -500f;
         _banner.OffsetRight = 500f;
         _banner.OffsetTop = -190f;
-        _bannerSub = UiTheme.Label("", 18, UiTheme.Text, HorizontalAlignment.Center);
+        _bannerSub = UiTheme.Label("", align: HorizontalAlignment.Center);
         _root.AddChild(_bannerSub);
         _bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center, true);
         _bannerSub.OffsetLeft = -500f;
@@ -467,7 +467,7 @@ public partial class HideoutHud : CanvasLayer
 
     private void BuildParty()
     {
-        _toast = UiTheme.Label("", 18, UiTheme.Text, HorizontalAlignment.Center);
+        _toast = UiTheme.Label("", align: HorizontalAlignment.Center);
         _toast.Name = "PartyToast";
         _toast.MouseFilter = Control.MouseFilterEnum.Ignore;
         _toast.AddThemeConstantOverride("outline_size", 5);
@@ -485,7 +485,7 @@ public partial class HideoutHud : CanvasLayer
         _partyBox.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
         _partyBox.GrowHorizontal = Control.GrowDirection.Both;
         _partyBox.OffsetTop = 66f;
-        _partyLine = UiTheme.Label("", 16, UiTheme.Gold, HorizontalAlignment.Center);
+        _partyLine = UiTheme.Label("", align: HorizontalAlignment.Center);
         _partyBox.AddChild(_partyLine);
     }
 

@@ -197,13 +197,13 @@ public partial class QuestToast : CanvasLayer
         row.AddChild(new Disc { Kind = entry.Kind });
         VBoxContainer text = UiTheme.VBox(row, 0);
         text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        text.AddChild(UiTheme.Label(entry.Kind switch { Kind.New => "NEW QUEST", Kind.Done => "QUEST COMPLETE", _ => "REWARD" }, 12, entry.Kind == Kind.Done ? UiTheme.Experience : UiTheme.Gold));
-        Label title = UiTheme.Label(entry.Quest.Title, 17, UiTheme.Text);
+        text.AddChild(UiTheme.Label(entry.Kind switch { Kind.New => "NEW QUEST", Kind.Done => "QUEST COMPLETE", _ => "REWARD" }, UiTheme.Letter.Text, entry.Kind == Kind.Done ? UiTheme.Experience : UiTheme.Gold));
+        Label title = UiTheme.Label(entry.Quest.Title);
         title.ClipText = true;
         title.CustomMinimumSize = new Vector2(CardWidth - 90f, 0f);
         text.AddChild(title);
         // A long reward line wraps rather than being cut: the card grows by a line.
-        _lineLabel = UiTheme.Label(entry.Line, 13, UiTheme.TextDim);
+        _lineLabel = UiTheme.Label(entry.Line, UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _lineLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _lineLabel.CustomMinimumSize = new Vector2(CardWidth - 90f, 0f);
         text.AddChild(_lineLabel);

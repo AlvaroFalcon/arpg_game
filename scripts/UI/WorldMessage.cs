@@ -27,7 +27,7 @@ public partial class WorldMessage : Node2D
         _lastTime = now;
         Node parent = above.GetTree().CurrentScene ?? above;
         var msg = new WorldMessage { ZIndex = 50 };
-        Label label = UiTheme.Label(text, 18, color, HorizontalAlignment.Center);
+        Label label = UiTheme.Label(text, UiTheme.Letter.Text, color, HorizontalAlignment.Center);
         label.Size = new Vector2(240f, 24f);
         label.Position = new Vector2(-120f, -12f);
         msg.AddChild(label);

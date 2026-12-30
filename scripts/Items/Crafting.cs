@@ -269,7 +269,7 @@ public static class Crafting
         item.SealCount++;
         item.Restore(item.Base!, item.Rarity, item.Descriptor.ItemLevel, item.Descriptor.DisplayName, item.RolledBaseStats,
             item.RolledAffixes.Select((a, i) => a.WithSeal(i == index)).ToList());
-        message = $"Sealed {ItemTooltipText.AffixLine(item.RolledAffixes[index])} — safe from the next orb";
+        message = $"Sealed {ItemTooltipText.AffixLine(item.RolledAffixes[index])}, which is safe from the next orb";
         return true;
     }
 
@@ -366,13 +366,13 @@ public static class Crafting
     public static readonly IReadOnlyList<ForgeGrade> Grades = new ForgeGrade[]
     {
         new() { Name = "Grey forging", Result = Rarity.Magic, TiersBelowBest = 2, Gold = 20, Cost = new[] { ("grey_dust", 6) },
-            Summary = "Magic item, your modifier two tiers below the best." },
+            Summary = "Magic item, your modifier two tiers below the best" },
         new() { Name = "Azure forging", Result = Rarity.Magic, TiersBelowBest = 1, ExtraMin = 1, ExtraMax = 1, Gold = 60, Cost = new[] { ("azure_dust", 4), ("grey_dust", 4) },
-            Summary = "Magic item, your modifier one tier below the best, plus one random modifier." },
+            Summary = "Magic item, your modifier one tier below the best, plus one random modifier" },
         new() { Name = "Gilded forging", Result = Rarity.Rare, ExtraMin = 2, ExtraMax = 3, Gold = 150, Cost = new[] { ("gilded_dust", 3), ("azure_dust", 4) },
-            Summary = "Rare item, your modifier at the best tier, plus 2–3 random modifiers." },
+            Summary = "Rare item, your modifier at the best tier, plus 2–3 random modifiers" },
         new() { Name = "Prismatic forging", Result = Rarity.Rare, PerfectValue = true, ExtraMin = 3, ExtraMax = 3, Gold = 400, Cost = new[] { ("prismatic_dust", 1), ("gilded_dust", 3) },
-            Summary = "Rare item, your modifier at the best tier with a perfect roll, plus 3 random modifiers." },
+            Summary = "Rare item, your modifier at the best tier with a perfect roll, plus 3 random modifiers" },
     };
 
     /// <summary>Item level of forged gear: the monster level of the highest reality
@@ -439,5 +439,5 @@ public static class Crafting
 
     /// <summary>"6 Grey Dust · 20 gold".</summary>
     public static string CostText(ForgeGrade grade) =>
-        string.Join(" · ", grade.Cost.Select(c => $"{c.Amount} {Get(c.Dust).Name}").Append($"{grade.Gold} gold"));
+        string.Join(", ", grade.Cost.Select(c => $"{c.Amount} {Get(c.Dust).Name}").Append($"{grade.Gold:N0} gold"));
 }

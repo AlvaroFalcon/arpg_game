@@ -234,7 +234,7 @@ public partial class UpgradeCards : HBoxContainer
         box.OffsetTop = 14f;
         box.OffsetBottom = -14f;
 
-        Label keyLabel = UiTheme.Label($"[{key}]", 14, UiTheme.TextDim, HorizontalAlignment.Right);
+        Label keyLabel = UiTheme.Label($"[{key}]", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Right);
         keyLabel.MouseFilter = MouseFilterEnum.Ignore;
         box.AddChild(keyLabel);
 
@@ -243,17 +243,17 @@ public partial class UpgradeCards : HBoxContainer
         icon.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         box.AddChild(icon);
 
-        Label title = UiTheme.Label(offer.Title, 22, accent, HorizontalAlignment.Center);
+        Label title = UiTheme.Label(offer.Title, UiTheme.Letter.Lead, accent, HorizontalAlignment.Center);
         title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         title.MouseFilter = MouseFilterEnum.Ignore;
         box.AddChild(title);
 
-        Label subtitle = UiTheme.Label(offer.Subtitle, 15, UiTheme.TextDim, HorizontalAlignment.Center);
+        Label subtitle = UiTheme.Label(offer.Subtitle, UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         subtitle.MouseFilter = MouseFilterEnum.Ignore;
         box.AddChild(subtitle);
 
-        Label desc = UiTheme.Label(offer.Description, 16, UiTheme.Text, HorizontalAlignment.Center);
+        Label desc = UiTheme.Label(offer.Description, align: HorizontalAlignment.Center);
         desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         desc.MouseFilter = MouseFilterEnum.Ignore;
         desc.SizeFlagsVertical = SizeFlags.ExpandFill;

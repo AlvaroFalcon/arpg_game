@@ -128,22 +128,22 @@ public partial class LevelUpScreen : CanvasLayer
         CenterContainer center = UiTheme.Center(_root);
         VBoxContainer box = UiTheme.VBox(center, 18);
         BuildPartyBar(box);
-        _title = UiTheme.Label("", 40, UiTheme.Gold, HorizontalAlignment.Center);
+        _title = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
         box.AddChild(_title);
-        _hint = UiTheme.Label("", 18, UiTheme.TextDim, HorizontalAlignment.Center);
+        _hint = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         box.AddChild(_hint);
         _cards = new UpgradeCards();
         box.AddChild(_cards);
         _cards.Chosen += OnChosen;
         _cards.RerollRequested += Reroll;
         _cards.BanishRequested += i => BanishCard(i);
-        _waiting = UiTheme.Label("", 22, UiTheme.Text, HorizontalAlignment.Center);
+        _waiting = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
         _waiting.CustomMinimumSize = new Vector2(820f, 120f);
         _waiting.VerticalAlignment = VerticalAlignment.Center;
         _waiting.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _waiting.Visible = false;
         box.AddChild(_waiting);
-        _rerollInfo = UiTheme.Label("", 15, UiTheme.TextDim, HorizontalAlignment.Center);
+        _rerollInfo = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         box.AddChild(_rerollInfo);
         // Skip (docs/design/survival-roadmap.md -> M1): close the row for part of its experience.
         _skip = new Button { Text = "Skip  [S]", FocusMode = Control.FocusModeEnum.None, Name = "Skip", SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(160f, 32f) };
@@ -157,7 +157,7 @@ public partial class LevelUpScreen : CanvasLayer
             }
         };
         box.AddChild(_skip);
-        _buildSummary = UiTheme.Label("", 15, UiTheme.TextDim, HorizontalAlignment.Center);
+        _buildSummary = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
         _buildSummary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _buildSummary.CustomMinimumSize = new Vector2(820f, 0f);
         box.AddChild(_buildSummary);
@@ -175,10 +175,10 @@ public partial class LevelUpScreen : CanvasLayer
         box.AddChild(panel);
         HBoxContainer row = UiTheme.HBox(panel, 28);
         row.Alignment = BoxContainer.AlignmentMode.Center;
-        _partyCount = UiTheme.Label("", 26, UiTheme.Text, HorizontalAlignment.Center);
+        _partyCount = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
         _partyCount.Name = "PartyCount";
         row.AddChild(_partyCount);
-        _partyClock = UiTheme.Label("", 30, UiTheme.Gold, HorizontalAlignment.Center);
+        _partyClock = UiTheme.Label("", UiTheme.Letter.Head, align: HorizontalAlignment.Center);
         _partyClock.Name = "PartyClock";
         _partyClock.CustomMinimumSize = new Vector2(90f, 0f);
         row.AddChild(_partyClock);

@@ -53,28 +53,28 @@ public partial class AscendancyPanel : ModalPanel
 
         if (c.AscendancyPoints <= 0)
         {
-            _content.AddChild(UiTheme.Label("The altar is dormant.", 24, UiTheme.TextDim));
-            _content.AddChild(Wrap(UiTheme.Label($"Defeat the boss of a tier {AscendancyCatalog.Tier1Unlock} (or higher) Altered Reality to earn your first {AscendancyCatalog.FirstPoints} ascendancy points. A tier {AscendancyCatalog.Tier2Unlock} boss grants {AscendancyCatalog.SecondPoints} more.", 17, UiTheme.Text)));
+            _content.AddChild(UiTheme.Label("The altar is dormant.", UiTheme.Letter.Lead, UiTheme.Tone.Dim));
+            _content.AddChild(Wrap(UiTheme.Label($"Defeat the boss of a tier {AscendancyCatalog.Tier1Unlock} (or higher) Altered Reality to earn your first {AscendancyCatalog.FirstPoints} ascendancy points. A tier {AscendancyCatalog.Tier2Unlock} boss grants {AscendancyCatalog.SecondPoints} more.")));
             AddChoices(c, false);
             return;
         }
 
         if (c.AscendancyDef is null)
         {
-            _content.AddChild(UiTheme.Label($"Choose your path, {c.Class.Name}. This choice is permanent.", 22, UiTheme.Gold));
-            _content.AddChild(Wrap(UiTheme.Label("The altar reflects who you could have been in other realities. Choose one and you become it, face and all.", 15, UiTheme.TextDim)));
+            _content.AddChild(UiTheme.Label($"Choose your path, {c.Class.Name}. This choice is permanent.", UiTheme.Letter.Lead));
+            _content.AddChild(Wrap(UiTheme.Label("The altar reflects who you could have been in other realities. Choose one and you become it, face and all.", UiTheme.Letter.Text, UiTheme.Tone.Dim)));
             AddChoices(c, true);
             return;
         }
 
         AscendancyDefinition def = c.AscendancyDef;
-        _content.AddChild(UiTheme.Label($"{def.Name} — {c.AscendancyPointsFree} of {c.AscendancyPoints} points free", 22, UiTheme.Gold));
-        _content.AddChild(Wrap(UiTheme.Label($"{def.Tagline}  Refunding a node costs {RefundCost(c)} gold.", 15, UiTheme.TextDim)));
+        _content.AddChild(UiTheme.Label($"{def.Name} — {c.AscendancyPointsFree} of {c.AscendancyPoints} points free", UiTheme.Letter.Lead));
+        _content.AddChild(Wrap(UiTheme.Label($"{def.Tagline}  Refunding a node costs {RefundCost(c)} gold.", UiTheme.Letter.Text, UiTheme.Tone.Dim)));
         foreach (AscendancyNode node in AscendancyCatalog.For(def.Id))
         {
             bool taken = c.AscendancyNodes.Contains(node.Id);
             HBoxContainer row = UiTheme.HBox(_content, 10);
-            Label text = UiTheme.Label($"{(node.Notable ? "◆ " : "• ")}{node.Name}: {node.Description}", 16, taken ? UiTheme.Gold : node.Notable ? new Color(0.8f, 0.6f, 1f) : UiTheme.Text);
+            Label text = UiTheme.Label($"{(node.Notable ? "◆ " : "• ")}{node.Name}: {node.Description}", UiTheme.Letter.Text, taken ? UiTheme.Gold : node.Notable ? new Color(0.8f, 0.6f, 1f) : UiTheme.Text);
             text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             text.CustomMinimumSize = new Vector2(720f, 0f);
@@ -82,13 +82,13 @@ public partial class AscendancyPanel : ModalPanel
             string id = node.Id;
             if (taken)
             {
-                Button refund = UiTheme.Button("Refund", () => Refund(id), 15, 140f);
+                Button refund = UiTheme.Button("Refund", () => Refund(id), 140f);
                 refund.Disabled = Player.Wallet.GetBalance(Profile.GoldId) < RefundCost(c);
                 row.AddChild(refund);
             }
             else
             {
-                Button take = UiTheme.Button("Allocate", () => Allocate(id), 15, 140f);
+                Button take = UiTheme.Button("Allocate", () => Allocate(id), 140f);
                 take.Disabled = c.AscendancyPointsFree <= 0;
                 row.AddChild(take);
             }
@@ -119,15 +119,15 @@ public partial class AscendancyPanel : ModalPanel
             head.AddChild(UiTheme.Portrait(def.Sprite, 96f));
 
             VBoxContainer titles = UiTheme.VBox(head, 2);
-            titles.AddChild(UiTheme.Label(def.Name, 22, UiTheme.Gold));
-            titles.AddChild(UiTheme.Label(def.Tagline, 15, UiTheme.Text));
+            titles.AddChild(UiTheme.Label(def.Name, UiTheme.Letter.Lead));
+            titles.AddChild(UiTheme.Label(def.Tagline));
             string notables = string.Join("  ·  ", AscendancyCatalog.For(id).Where(n => n.Notable).Select(n => n.Name));
-            v.AddChild(Wrap(UiTheme.Label($"Notables: {notables}", 14, UiTheme.TextDim)));
+            v.AddChild(Wrap(UiTheme.Label($"Notables: {notables}", UiTheme.Letter.Text, UiTheme.Tone.Dim)));
             if (selectable)
             {
                 bool armed = _pending == id;
                 string label = $"Become {("AEIOU".Contains(def.Name[0]) ? "an" : "a")} {def.Name}";
-                Button become = UiTheme.Button(armed ? $"{label}: this is permanent. Click again." : label, () => Choose(id), 17, armed ? 560f : 300f);
+                Button become = UiTheme.Button(armed ? $"{label}: this is permanent. Click again." : label, () => Choose(id), armed ? 560f : 300f);
                 if (armed)
                 {
                     // Like deleting a character: the first click arms, the second commits.

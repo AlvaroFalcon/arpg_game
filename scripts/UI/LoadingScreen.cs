@@ -32,15 +32,16 @@ public partial class LoadingScreen : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;
         _root = UiTheme.FullRect(this);
         _root.MouseFilter = Control.MouseFilterEnum.Stop;
-        var back = new ColorRect { Color = new Color(0.025f, 0.02f, 0.04f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var back = new ColorRect { Color = Ink.Hex("0d0a0b"), MouseFilter = Control.MouseFilterEnum.Ignore };
         _root.AddChild(back);
         back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         CenterContainer center = UiTheme.Center(_root);
-        VBoxContainer box = UiTheme.VBox(center, 14);
-        _spinner = new Spinner { CustomMinimumSize = new Vector2(72f, 72f), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        VBoxContainer box = UiTheme.VBox(center, 8);
+        _spinner = new Spinner(48f) { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        box.AddChild(UiTheme.Label(title, UiTheme.Letter.Title, align: HorizontalAlignment.Center));
+        box.AddChild(UiTheme.Label(subtitle, UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center));
+        UiTheme.Gap(box, 12f);
         box.AddChild(_spinner);
-        box.AddChild(UiTheme.Label(title, 34, UiTheme.Gold, HorizontalAlignment.Center));
-        box.AddChild(UiTheme.Label(subtitle, 17, UiTheme.TextDim, HorizontalAlignment.Center));
     }
 
     private async void Run(string path)
@@ -71,29 +72,5 @@ public partial class LoadingScreen : CanvasLayer
         Tween fade = CreateTween();
         fade.TweenProperty(_root, "modulate:a", 0f, FadeSeconds);
         fade.TweenCallback(Callable.From(QueueFree));
-    }
-
-    /// <summary>A ring of eight dots, the bright one walking round.</summary>
-    private sealed partial class Spinner : Control
-    {
-        private float _t;
-
-        public override void _Process(double delta)
-        {
-            _t += (float)delta;
-            QueueRedraw();
-        }
-
-        public override void _Draw()
-        {
-            Vector2 c = Size / 2f;
-            float r = Mathf.Min(Size.X, Size.Y) * 0.36f;
-            for (int i = 0; i < 8; i++)
-            {
-                float lag = Mathf.PosMod(_t * 8f - i, 8f) / 8f;
-                Vector2 at = c + Vector2.Right.Rotated(Mathf.Tau * i / 8f - Mathf.Pi / 2f) * r;
-                DrawCircle(at, 3f + 3f * (1f - lag), UiTheme.Gold with { A = 0.25f + 0.75f * (1f - lag) });
-            }
-        }
     }
 }

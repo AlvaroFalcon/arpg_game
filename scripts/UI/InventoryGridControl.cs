@@ -254,23 +254,9 @@ public partial class InventoryGridControl : Control
 
     public override void _Draw()
     {
-        var gridSize = new Vector2(_inventory.Columns * CellPx, _inventory.Rows * CellPx);
-        DrawRect(new Rect2(Vector2.Zero, gridSize), new Color(0.1f, 0.1f, 0.12f, 0.9f));
-
-        var lineColor = new Color(1, 1, 1, 0.15f);
-        for (int x = 0; x <= _inventory.Columns; x++)
-        {
-            DrawLine(new Vector2(x * CellPx, 0), new Vector2(x * CellPx, gridSize.Y), lineColor);
-        }
-
-        for (int y = 0; y <= _inventory.Rows; y++)
-        {
-            DrawLine(new Vector2(0, y * CellPx), new Vector2(gridSize.X, y * CellPx), lineColor);
-        }
-
-        Font font = ThemeDB.FallbackFont;
-        int fontSize = ThemeDB.FallbackFontSize;
-
+        Rid c = GetCanvasItem();
+        Ink.Cells(c, new Rect2(Vector2.Zero, _inventory.Columns * CellPx, _inventory.Rows * CellPx), _inventory.Columns, _inventory.Rows, CellPx);
+        EquipmentItem? pointed = new Rect2(Vector2.Zero, Size).HasPoint(GetLocalMousePosition()) ? _inventory.GetItemAt(CellAt(GetLocalMousePosition())) : null;
         foreach ((EquipmentItem item, Vector2I origin) in _inventory.Placements)
         {
             if (item.Base is null)
@@ -278,51 +264,22 @@ public partial class InventoryGridControl : Control
                 continue;
             }
 
-            var rect = new Rect2(
-                origin.X * CellPx + 1,
-                origin.Y * CellPx + 1,
-                item.Base.Width * CellPx - 2,
-                item.Base.Height * CellPx - 2);
-
+            // Exactly x1: the art is 32 px per cell, like the cells (docs/design/items.md -> "Item art").
+            var rect = new Rect2(origin * CellPx, new Vector2(item.Base.Width, item.Base.Height) * CellPx);
+            Ink.Item(c, rect, item.Rarity, item == pointed);
             if (ItemArt.ForItem(item) is { } icon)
             {
-                // A soft backdrop in the rarity colour, the icon, then the rarity edge
-                // (docs/design/items.md -> "Item art").
-                Color fill = RarityFill(item.Rarity);
-                DrawRect(rect, new Color(fill.R * 0.35f, fill.G * 0.35f, fill.B * 0.35f, 0.9f));
-                // Exactly x1: the art is 32 px per cell, like the cells.
-                ItemArt.DrawFitted(this, icon, new Rect2(origin.X * CellPx, origin.Y * CellPx, item.Base.Width * CellPx, item.Base.Height * CellPx));
-                if (Tint?.Invoke(item) is { } over)
-                {
-                    DrawRect(rect, over);
-                }
-
-                DrawRect(rect, fill with { A = 0.85f }, filled: false);
-                continue;
+                ItemArt.DrawFitted(this, icon, rect);
             }
-
-            DrawRect(rect, RarityFill(item.Rarity));
-            if (Tint?.Invoke(item) is { } tint)
+            else
             {
-                DrawRect(rect, tint);
+                UiTheme.Write(this, rect.Position + new Vector2(4f, 20f), item.Base.DisplayName, UiTheme.RarityColor(item.Rarity), width: rect.Size.X - 8f);
             }
 
-            DrawRect(rect, new Color(0, 0, 0, 0.6f), filled: false);
-            DrawString(font, rect.Position + new Vector2(4, 16), item.Base.DisplayName,
-                HorizontalAlignment.Left, rect.Size.X - 8, fontSize);
+            if (Tint?.Invoke(item) is { } over)
+            {
+                DrawRect(rect.Grow(-1f), over);
+            }
         }
     }
-
-    /// <summary>Cheap in-grid rarity cue. Not the item filter's
-    /// <see cref="DisplayStyle"/> — this is a fixed debug-grade fill, the same
-    /// "not polish yet" trade-off <see cref="UI.DebugReadout"/> documents for
-    /// the life/mana readout.</summary>
-    private static Color RarityFill(Rarity rarity) => rarity switch
-    {
-        Rarity.Magic => new Color(0.25f, 0.35f, 0.75f, 0.9f),
-        Rarity.Rare => new Color(0.75f, 0.7f, 0.2f, 0.9f),
-        Rarity.Majestic => new Color(0.8f, 0.35f, 0.6f, 0.9f),
-        Rarity.Set => new Color(0.85f, 0.5f, 0.15f, 0.9f),
-        _ => new Color(0.4f, 0.4f, 0.45f, 0.9f),
-    };
 }

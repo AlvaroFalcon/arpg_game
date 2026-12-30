@@ -151,7 +151,7 @@ public partial class Playground : Node
 
         _layer = new CanvasLayer { Layer = 6, Name = "PlaygroundUi" };
         AddChild(_layer);
-        _prompt = UiTheme.Label("", 16, UiTheme.Gold, HorizontalAlignment.Center);
+        _prompt = UiTheme.Label("", align: HorizontalAlignment.Center);
         _prompt.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
         _prompt.Position = new Vector2(-200f, -170f);
         _prompt.Size = new Vector2(400f, 30f);
@@ -175,7 +175,7 @@ public partial class Playground : Node
         body.Position = new Vector2(0f, -6f);
         npc.AddChild(body);
         body.Play("idle");
-        Label tag = UiTheme.Label(name, 13, SkillTreePanel.Accent, HorizontalAlignment.Center);
+        Label tag = UiTheme.Label(name, UiTheme.Letter.Text, SkillTreePanel.Accent, HorizontalAlignment.Center);
         tag.Position = new Vector2(-70f, -58f);
         tag.Size = new Vector2(140f, 20f);
         npc.AddChild(tag);
@@ -244,7 +244,7 @@ public partial class Playground : Node
         HBoxContainer columns = UiTheme.HBox(_console, 14);
         VBoxContainer box = UiTheme.VBox(columns, 6);
         box.CustomMinimumSize = new Vector2(260f, 0f);
-        box.AddChild(UiTheme.Label("Playground · F2", 18, SkillTreePanel.Accent));
+        box.AddChild(UiTheme.Label("Playground · F2", UiTheme.Letter.Text, SkillTreePanel.Accent));
         box.AddChild(Dim("Nothing here is saved. Escaldón and the Artificer are in the camp (F)."));
 
         _tier = Spin(box, "Mirror tier", 1, RealityTiers.MaxTier, 1);
@@ -257,15 +257,15 @@ public partial class Playground : Node
         _count.ValueChanged += _ => ShowCard();
         _rarity = Options(box, "Rarity", new[] { "Reality mix", "Normal", "Magic", "Rare", "Unique" });
         _rarity.ItemSelected += _ => ShowCard();
-        _spawn = UiTheme.PrimaryButton("Spawn", () => SpawnPicked(), 15, 260f);
+        _spawn = UiTheme.PrimaryButton("Spawn", () => SpawnPicked(), 260f);
         box.AddChild(_spawn);
-        box.AddChild(UiTheme.Button("Training dummy (never dies)", () => SpawnDummy(), 14, 260f));
-        box.AddChild(UiTheme.Button("Clear monsters", ClearMonsters, 14, 260f));
+        box.AddChild(UiTheme.Button("Training dummy (never dies)", () => SpawnDummy(), 260f));
+        box.AddChild(UiTheme.Button("Clear monsters", ClearMonsters, 260f));
 
         BuildPicker(columns);
         _level = Spin(box, "Character level", 1, CharacterData.MaxLevel, CharacterBuild.Of(Reality.Player)?.Data.Level ?? 1);
         _level.ValueChanged += v => SetLevel((int)v);
-        box.AddChild(UiTheme.Button("Full life, mana and cooldowns", Refill, 14, 260f));
+        box.AddChild(UiTheme.Button("Full life, mana and cooldowns", Refill, 260f));
         _still = Toggle(box, "Monsters stand still", on => Enemy.HoldStill = on);
         _pacified = Toggle(box, "Monsters don't attack", on => Enemy.Pacified = on);
         _god = new CheckBox { Text = "Can't die", FocusMode = Control.FocusModeEnum.None };
@@ -290,7 +290,7 @@ public partial class Playground : Node
     {
         VBoxContainer side = UiTheme.VBox(columns, 6);
         side.CustomMinimumSize = new Vector2(250f, 0f);
-        side.AddChild(UiTheme.Label("Enemies", 15, SkillTreePanel.Accent));
+        side.AddChild(UiTheme.Label("Enemies", UiTheme.Letter.Text, SkillTreePanel.Accent));
         var grid = new GridContainer { Columns = 4 };
         grid.AddThemeConstantOverride("h_separation", 4);
         grid.AddThemeConstantOverride("v_separation", 4);
@@ -304,12 +304,12 @@ public partial class Playground : Node
         HBoxContainer card = UiTheme.HBox(side, 8);
         _portrait = new MonsterPortrait { CustomMinimumSize = new Vector2(84f, 84f) };
         card.AddChild(_portrait);
-        _cardTitle = UiTheme.Label("", 15, UiTheme.Gold);
+        _cardTitle = UiTheme.Label("");
         _cardTitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _cardTitle.CustomMinimumSize = new Vector2(150f, 0f);
         _cardTitle.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         card.AddChild(_cardTitle);
-        _card = UiTheme.Label("", 12, UiTheme.Text);
+        _card = UiTheme.Label("");
         _card.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _card.CustomMinimumSize = new Vector2(246f, 0f);
         side.AddChild(_card);
@@ -478,7 +478,7 @@ public partial class Playground : Node
 
     private static Label Dim(string text)
     {
-        Label l = UiTheme.Label(text, 12, UiTheme.TextDim);
+        Label l = UiTheme.Label(text, UiTheme.Letter.Text, UiTheme.Tone.Dim);
         l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         l.CustomMinimumSize = new Vector2(260f, 0f);
         return l;
@@ -487,7 +487,7 @@ public partial class Playground : Node
     private static SpinBox Spin(VBoxContainer box, string label, int min, int max, int value)
     {
         HBoxContainer row = UiTheme.HBox(box, 8);
-        Label l = UiTheme.Label(label, 14, UiTheme.Text);
+        Label l = UiTheme.Label(label);
         l.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         row.AddChild(l);
         var spin = new SpinBox { MinValue = min, MaxValue = max, Value = value, Rounded = true, CustomMinimumSize = new Vector2(96f, 0f) };
@@ -497,7 +497,7 @@ public partial class Playground : Node
 
     private static OptionButton Options(VBoxContainer box, string label, IEnumerable<string> items)
     {
-        box.AddChild(UiTheme.Label(label, 13, UiTheme.TextDim));
+        box.AddChild(UiTheme.Label(label, UiTheme.Letter.Text, UiTheme.Tone.Dim));
         var opt = new OptionButton { CustomMinimumSize = new Vector2(260f, 30f), FocusMode = Control.FocusModeEnum.None };
         foreach (string i in items)
         {

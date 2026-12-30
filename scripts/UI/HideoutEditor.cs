@@ -70,12 +70,12 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         top.OffsetTop = 34f;
         VBoxContainer topBox = UiTheme.VBox(top, 4);
         HBoxContainer header = UiTheme.HBox(topBox, 8);
-        Label title = UiTheme.Label("Edit hideout", 22, UiTheme.Gold);
+        Label title = UiTheme.Label("Edit hideout", UiTheme.Letter.Lead);
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         header.AddChild(title);
         _tools = UiTheme.HBox(header, 4);
-        header.AddChild(UiTheme.Button("Done", Close, 15, 90f));
-        _hint = UiTheme.Label("", 13, UiTheme.TextDim);
+        header.AddChild(UiTheme.Button("Done", Close, 90f));
+        _hint = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         topBox.AddChild(_hint);
 
@@ -119,7 +119,7 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         foreach (Tool tool in Enum.GetValues<Tool>())
         {
             Tool t = tool;
-            Button b = UiTheme.Button(tool.ToString(), () => Use(t), 14, 110f);
+            Button b = UiTheme.Button(tool.ToString(), () => Use(t), 110f);
             if (tool == Current)
             {
                 b.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
@@ -139,7 +139,7 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         HideoutData data = Hideout.Data;
         if (Current == Tool.Move)
         {
-            _palette.AddChild(UiTheme.Label($"{data.Props.Count} props in town · {data.Stock.Where(s => HideoutCatalog.Prop(s.Key) is not null).Sum(s => s.Value)} decorations in storage", 15, UiTheme.TextDim));
+            _palette.AddChild(UiTheme.Label($"{data.Props.Count} props in town · {data.Stock.Where(s => HideoutCatalog.Prop(s.Key) is not null).Sum(s => s.Value)} decorations in storage", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             return;
         }
 
@@ -174,13 +174,13 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
 
         if (_palette.GetChildCount() == 0)
         {
-            _palette.AddChild(UiTheme.Label("Storage is empty — Ysolde in the plaza sells decorations. Right-click one in Move to store it.", 15, UiTheme.TextDim));
+            _palette.AddChild(UiTheme.Label("Storage is empty — Ysolde in the plaza sells decorations. Right-click one in Move to store it.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
     }
 
     private static Button Chip(string text, bool selected, Action pick)
     {
-        Button b = UiTheme.Button(text, pick, 13, 120f);
+        Button b = UiTheme.Button(text, pick, 120f);
         b.CustomMinimumSize = new Vector2(120f, 50f);
         if (selected)
         {
