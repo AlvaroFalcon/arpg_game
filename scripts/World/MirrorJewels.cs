@@ -184,8 +184,8 @@ public static class JewelTree
 
     public static readonly Color[] BranchColors =
     {
-        new(0.92f, 0.92f, 0.95f), new(1f, 0.85f, 0.35f), new(0.45f, 0.7f, 1f),
-        new(1f, 0.38f, 0.35f), new(1f, 0.65f, 0.25f), new(0.5f, 0.95f, 0.55f),
+        new(0.91f, 0.89f, 0.85f), new(0.86f, 0.72f, 0.4f), new(0.5f, 0.65f, 0.82f),
+        new(0.83f, 0.38f, 0.3f), new(0.85f, 0.55f, 0.29f), new(0.55f, 0.73f, 0.45f),
     };
 
     private static readonly BranchSpec[] Branches =

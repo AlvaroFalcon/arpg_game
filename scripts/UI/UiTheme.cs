@@ -593,6 +593,41 @@ public static class UiTheme
         on.DrawString(font, at, text, HorizontalAlignment.Left, -1f, size, color);
     }
 
+    /// <summary>Text drawn by hand over as many lines as it needs, up to <paramref name="lines"/>; what is left over is cut with dots. Returns how many it took.</summary>
+    public static int WriteWrapped(CanvasItem on, Vector2 at, string text, Color color, float width, int lines, Letter letter = Letter.Text)
+    {
+        string[] words = text.Replace('\n', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string line = "";
+        int row = 0;
+        for (int i = 0; i < words.Length; i++)
+        {
+            string longer = line.Length == 0 ? words[i] : $"{line} {words[i]}";
+            if (line.Length == 0 || Measure(longer, letter) <= width)
+            {
+                line = longer;
+                continue;
+            }
+
+            if (row == lines - 1)
+            {
+                while (line.Length > 1 && Measure(line + "...", letter) > width)
+                {
+                    line = line[..^1].TrimEnd();
+                }
+
+                Write(on, at + new Vector2(0f, row * LineHeight), line + "...", color, letter);
+                return lines;
+            }
+
+            Write(on, at + new Vector2(0f, row * LineHeight), line, color, letter);
+            row++;
+            line = words[i];
+        }
+
+        Write(on, at + new Vector2(0f, row * LineHeight), line, color, letter);
+        return row + 1;
+    }
+
     /// <summary>How wide a line of text is.</summary>
     public static float Measure(string text, Letter letter = Letter.Text)
     {
@@ -650,6 +685,21 @@ public static class UiTheme
         if (close is not null)
         {
             row.AddChild(KeyButton(key, close));
+        }
+
+        return name;
+    }
+
+    /// <summary>The head of a column: what it is, and how it is used in quiet words at the other end.</summary>
+    public static Label Caption(Node parent, string title, string hint = "")
+    {
+        HBoxContainer row = HBox(parent, 16);
+        Label name = Label(title);
+        name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.AddChild(name);
+        if (hint.Length > 0)
+        {
+            row.AddChild(Label(hint, Letter.Text, Tone.Dim, HorizontalAlignment.Right));
         }
 
         return name;
@@ -813,10 +863,10 @@ public static class UiTheme
     };
 
     /// <summary>A key cap ("E", "Esc", "C · K · P").</summary>
-    public static PanelContainer KeyCap(string key, float minWidth = 0f)
+    public static PanelContainer KeyCap(string key, float minWidth = 0f, bool paper = false)
     {
         var box = new PanelContainer { CustomMinimumSize = new Vector2(minWidth, 0f), MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        box.AddThemeStyleboxOverride("panel", new InkBox((c, r) => KeyShape(c, r, Ink.Faint), 8f, 3f));
+        box.AddThemeStyleboxOverride("panel", new InkBox((c, r) => KeyShape(c, r, paper ? Ink.OnPaperDim : Ink.Faint, !paper), 8f, 3f));
         Label text = Label(key, Letter.Text, Tone.Normal, HorizontalAlignment.Center);
         box.AddChild(text);
         return box;

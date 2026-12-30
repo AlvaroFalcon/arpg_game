@@ -63,32 +63,33 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         root.AddChild(_catcher);
 
         var top = new PanelContainer();
+        top.AddThemeStyleboxOverride("panel", UiTheme.Blot(16f, 28f, 79));
         root.AddChild(top);
         top.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
-        top.OffsetLeft = -420f;
-        top.OffsetRight = 420f;
-        top.OffsetTop = 34f;
-        VBoxContainer topBox = UiTheme.VBox(top, 4);
-        HBoxContainer header = UiTheme.HBox(topBox, 8);
-        Label title = UiTheme.Label("Edit hideout", UiTheme.Letter.Lead);
-        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        header.AddChild(title);
-        _tools = UiTheme.HBox(header, 4);
-        header.AddChild(UiTheme.Button("Done", Close, 90f));
-        _hint = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        _hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        top.OffsetLeft = -400f;
+        top.OffsetRight = 400f;
+        top.OffsetTop = 20f;
+        VBoxContainer topBox = UiTheme.VBox(top, 8);
+        HBoxContainer header = UiTheme.HBox(topBox, 16);
+        header.AddChild(UiTheme.Label("Edit hideout", UiTheme.Letter.Head));
+        _tools = UiTheme.HBox(header, 8);
+        _tools.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _tools.Alignment = BoxContainer.AlignmentMode.End;
+        header.AddChild(UiTheme.KeyButton("H", Close));
+        _hint = UiTheme.Wrapped("", 720f, UiTheme.Tone.Dim);
         topBox.AddChild(_hint);
 
         var bottom = new PanelContainer();
+        bottom.AddThemeStyleboxOverride("panel", UiTheme.Blot(12f, 24f, 83));
         root.AddChild(bottom);
         bottom.SetAnchorsPreset(Control.LayoutPreset.CenterBottom, true);
-        bottom.OffsetLeft = -560f;
-        bottom.OffsetRight = 560f;
-        bottom.OffsetTop = -150f;
-        bottom.OffsetBottom = -82f;
+        bottom.OffsetLeft = -600f;
+        bottom.OffsetRight = 600f;
+        bottom.OffsetTop = -96f;
+        bottom.OffsetBottom = -16f;
         var scroll = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled };
         bottom.AddChild(scroll);
-        _palette = UiTheme.HBox(scroll, 6);
+        _palette = UiTheme.HBox(scroll, 8);
 
         _gizmo = new Gizmo { Editor = this, ZIndex = 200, Name = "EditGizmo" };
         Hideout.AddChild(_gizmo);
@@ -103,7 +104,7 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         RebuildPalette();
         _hint.Text = tool switch
         {
-            Tool.Move => "Drag anything to move it — stations too. Right-click a decoration to put it in storage. WASD to walk around.",
+            Tool.Move => "Drag anything to move it, stations too. Right-click a decoration to put it in storage. WASD to walk around.",
             Tool.Floors => "Pick a floor below, then paint with the left button. Right button restores the town's floor and refunds the tile. Buy tiles from Ysolde.",
             _ => "Pick a stored decoration below, then click to place it. Buy decorations from Ysolde in the plaza.",
         };
@@ -119,12 +120,8 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         foreach (Tool tool in Enum.GetValues<Tool>())
         {
             Tool t = tool;
-            Button b = UiTheme.Button(tool.ToString(), () => Use(t), 110f);
-            if (tool == Current)
-            {
-                b.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
-            }
-
+            InkButton b = UiTheme.Tab(tool.ToString(), () => Use(t));
+            b.Chosen = tool == Current;
             _tools.AddChild(b);
         }
     }
@@ -139,7 +136,7 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
         HideoutData data = Hideout.Data;
         if (Current == Tool.Move)
         {
-            _palette.AddChild(UiTheme.Label($"{data.Props.Count} props in town · {data.Stock.Where(s => HideoutCatalog.Prop(s.Key) is not null).Sum(s => s.Value)} decorations in storage", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            _palette.AddChild(UiTheme.Label($"{data.Props.Count} things in town, {data.Stock.Where(s => HideoutCatalog.Prop(s.Key) is not null).Sum(s => s.Value)} decorations in storage", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             return;
         }
 
@@ -148,9 +145,8 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
             foreach (FloorStyle style in HideoutCatalog.FloorsForSale)
             {
                 FloorStyle s = style;
-                Button b = Chip($"{style.Name}\n×{data.StockOf(style.Id)}", style.Id == SelectedFloor, () => { SelectedFloor = s.Id; RebuildPalette(); });
+                InkButton b = Chip(style.Name, HideoutCatalog.TilePicture(style), data.StockOf(style.Id), style.Id == SelectedFloor, () => { SelectedFloor = s.Id; RebuildPalette(); });
                 b.Disabled = data.StockOf(style.Id) <= 0 && style.Id != SelectedFloor;
-                b.Icon = Swatch(style.Swatch);
                 _palette.AddChild(b);
             }
 
@@ -165,36 +161,23 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
             }
 
             PropDef d = def;
-            Button chip = Chip($"{def.Name}\n×{data.StockOf(def.Id)}", def.Id == SelectedDecor, () => { SelectedDecor = d.Id; RebuildPalette(); });
-            chip.Icon = Items.ItemArt.Fit(Items.ItemArt.ForProp(def.Sprite), 40);
-            chip.ExpandIcon = false;
-            chip.CustomMinimumSize = new Vector2(160f, 54f);
-            _palette.AddChild(chip);
+            _palette.AddChild(Chip(def.Name, Items.ItemArt.Fit(Items.ItemArt.ForProp(def.Sprite), 40), data.StockOf(def.Id), def.Id == SelectedDecor, () => { SelectedDecor = d.Id; RebuildPalette(); }));
         }
 
         if (_palette.GetChildCount() == 0)
         {
-            _palette.AddChild(UiTheme.Label("Storage is empty — Ysolde in the plaza sells decorations. Right-click one in Move to store it.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            _palette.AddChild(UiTheme.Label("Storage is empty. Ysolde in the plaza sells decorations, and a right-click with Move stores one.", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
     }
 
-    private static Button Chip(string text, bool selected, Action pick)
+    private static InkButton Chip(string text, Texture2D? picture, int stock, bool selected, Action pick)
     {
-        Button b = UiTheme.Button(text, pick, 120f);
-        b.CustomMinimumSize = new Vector2(120f, 50f);
-        if (selected)
-        {
-            b.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
-        }
-
+        InkButton b = UiTheme.Row(text, pick, 52f);
+        b.Icon = picture;
+        b.Sub = $"{stock} stored";
+        b.Chosen = selected;
+        b.CustomMinimumSize = new Vector2(Mathf.Ceil(UiTheme.Measure(text)) + 84f, 52f);
         return b;
-    }
-
-    private static Texture2D Swatch(Color c)
-    {
-        Image image = Image.Create(14, 14, false, Image.Format.Rgba8);
-        image.Fill(c);
-        return ImageTexture.CreateFromImage(image);
     }
 
     public void SelectFloor(string id)
@@ -371,13 +354,13 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
 
         // The name stands at the prop's feet; the diorama view lays what _Draw draws on the floor.
         private readonly Node2D _feet = new();
-        private readonly Label _name = new() { Position = new Vector2(-60f, 4f), Size = new Vector2(120f, 18f), HorizontalAlignment = HorizontalAlignment.Center };
+        private readonly Label _name = new() { Position = new Vector2(-60f, 4f), Size = new Vector2(120f, 20f), HorizontalAlignment = HorizontalAlignment.Center };
 
         public override void _Ready()
         {
-            _name.AddThemeFontSizeOverride("font_size", 13);
-            _name.AddThemeColorOverride("font_outline_color", Colors.Black);
-            _name.AddThemeConstantOverride("outline_size", 4);
+            _name.Theme = UiTheme.Theme;
+            UiTheme.SetTone(_name, UiTheme.Tone.Normal);
+            UiTheme.OverWorld(_name);
             AddChild(_feet);
             _feet.AddChild(_name);
         }
@@ -418,8 +401,8 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
             foreach (PlacedProp p in h.Data.Props)
             {
                 PropDef? def = HideoutCatalog.Prop(p.Kind);
-                // A footprint under every prop: gold for stations, blue for decorations.
-                Color c = def?.Station == true ? new Color(1f, 0.82f, 0.4f, 0.8f) : new Color(0.6f, 0.8f, 1f, 0.7f);
+                // A footprint under every prop, brighter under the stations.
+                Color c = def?.Station == true ? Ink.White with { A = 0.85f } : Ink.White with { A = 0.4f };
                 DrawSetTransform(p.Position, 0f, new Vector2(1f, View3D.Diorama.RingSquash));
                 DrawArc(Vector2.Zero, 16f, 0f, Mathf.Tau, 24, c, 2f);
                 DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
@@ -431,7 +414,7 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
                     if (Pointed() is { } prop)
                     {
                         float r = HideoutCatalog.Prop(prop.Kind)?.PickRadius ?? 24f;
-                        DrawArc(prop.Position + new Vector2(0f, -r * 0.6f), r, 0f, Mathf.Tau, 40, new Color(1f, 0.9f, 0.5f), 2.5f);
+                        DrawArc(prop.Position + new Vector2(0f, -r * 0.6f), r, 0f, Mathf.Tau, 40, Ink.Red.Light, 3f);
                     }
 
                     break;
@@ -439,11 +422,11 @@ public partial class HideoutEditor : CanvasLayer, IClosablePanel
                     Vector2I cell = HideoutTown.CellOf(mouse);
                     bool ok = HideoutTown.Walkable(cell);
                     DrawRect(new Rect2(new Vector2(cell.X, cell.Y) * HideoutTown.CellPx, Vector2.One * HideoutTown.CellPx),
-                        ok ? new Color(1f, 0.9f, 0.5f, 0.9f) : new Color(1f, 0.3f, 0.3f, 0.7f), false, 2f);
+                        ok ? Ink.White : Ink.Red.Light, false, ok ? 3f : 2f);
                     break;
                 case Tool.Decorations when Editor.SelectedDecor is not null:
                     bool valid = Valid(mouse);
-                    DrawCircle(mouse, 12f, valid ? new Color(0.5f, 1f, 0.6f, 0.45f) : new Color(1f, 0.3f, 0.3f, 0.45f));
+                    DrawCircle(mouse, 12f, valid ? UiTheme.GoodInk with { A = 0.6f } : Ink.Red.Light with { A = 0.6f });
                     break;
             }
         }

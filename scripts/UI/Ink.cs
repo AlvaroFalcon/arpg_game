@@ -233,6 +233,39 @@ public static class Ink
         Px(c, x + width - 3f * U, y, 2f * U, U, color);
     }
 
+    /// <summary>A line of pixels between any two points, <paramref name="thick"/> pixels wide.</summary>
+    public static void Line2(Rid c, Vector2 a, Vector2 b, Color color, int thick = 1)
+    {
+        Vector2I p = (Vector2I)(a / U).Round(), q = (Vector2I)(b / U).Round();
+        bool steep = Mathf.Abs(q.Y - p.Y) > Mathf.Abs(q.X - p.X);
+        if (steep)
+        {
+            (p, q) = (new Vector2I(p.Y, p.X), new Vector2I(q.Y, q.X));
+        }
+
+        if (p.X > q.X)
+        {
+            (p, q) = (q, p);
+        }
+
+        // Runs of pixels on the same row (or column) are one rectangle.
+        float slope = q.X == p.X ? 0f : (float)(q.Y - p.Y) / (q.X - p.X);
+        int start = p.X, row = p.Y;
+        for (int x = p.X; x <= q.X + 1; x++)
+        {
+            int y = Mathf.RoundToInt(p.Y + (x - p.X) * slope);
+            if (x <= q.X && y == row)
+            {
+                continue;
+            }
+
+            float along = start * U, across = (row - (thick - 1) / 2) * U, run = (x - start) * U, w = thick * U;
+            Px(c, steep ? across : along, steep ? along : across, steep ? w : run, steep ? run : w, color);
+            start = x;
+            row = y;
+        }
+    }
+
     /// <summary>A dashed line, between things of a list.</summary>
     public static void Dashes(Rid c, float x, float y, float width, Color color)
     {
@@ -302,6 +335,55 @@ public static class Ink
             float half = n - (y < 0 ? -y - 1 : y);
             Px(c, at.X - half * pixel, at.Y + y * pixel, half * 2f * pixel, pixel, color);
         }
+    }
+
+    /// <summary>
+    /// Any small shape, at any angle, made of pixels with a dark edge: arrows that turn. <paramref name="points"/> are
+    /// around <paramref name="at"/>.
+    /// </summary>
+    public static void Shape(Rid c, Vector2 at, Vector2[] points, Color fill, Color edge, float pixel = U)
+    {
+        float reach = 0f;
+        foreach (Vector2 p in points)
+        {
+            reach = Mathf.Max(reach, Mathf.Max(Mathf.Abs(p.X), Mathf.Abs(p.Y)));
+        }
+
+        int n = Mathf.CeilToInt(reach / pixel) + 1;
+        bool In(int x, int y)
+        {
+            var p = new Vector2((x + 0.5f) * pixel, (y + 0.5f) * pixel);
+            bool inside = false;
+            for (int i = 0, j = points.Length - 1; i < points.Length; j = i++)
+            {
+                if (points[i].Y > p.Y != points[j].Y > p.Y && p.X < (points[j].X - points[i].X) * (p.Y - points[i].Y) / (points[j].Y - points[i].Y) + points[i].X)
+                {
+                    inside = !inside;
+                }
+            }
+
+            return inside;
+        }
+
+        at = Snap(at);
+        for (int y = -n; y < n; y++)
+        {
+            for (int x = -n; x < n; x++)
+            {
+                bool inside = In(x, y);
+                if (inside || In(x - 1, y) || In(x + 1, y) || In(x, y - 1) || In(x, y + 1))
+                {
+                    Px(c, at.X + x * pixel, at.Y + y * pixel, pixel, pixel, inside ? fill : edge);
+                }
+            }
+        }
+    }
+
+    /// <summary>An arrow head that points along <paramref name="towards"/>.</summary>
+    public static void Arrow(Rid c, Vector2 at, Vector2 towards, float size, Color fill, Color edge, float pixel = U)
+    {
+        Vector2 f = towards.LengthSquared() > 0.01f ? towards.Normalized() : Vector2.Up, s = new(-f.Y, f.X);
+        Shape(c, at, new[] { f * size, s * size * 0.75f - f * size * 0.75f, -f * size * 0.3f, -s * size * 0.75f - f * size * 0.75f }, fill, edge, pixel);
     }
 
     /// <summary>A bar over a thin line that shows how long it could be.</summary>

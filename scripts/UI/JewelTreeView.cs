@@ -59,15 +59,15 @@ public partial class JewelTreeView : Control
         _ => 11f,
     }) * Mathf.Clamp(Zoom / 0.5f, 0.75f, 1.8f);
 
-    private static Color BranchColor(JewelNode n) =>
-        n.Branch >= 0 ? JewelTree.BranchColors[n.Branch] : new Color(0.85f, 0.7f, 1f);
+    private static Color BranchColor(JewelNode n) => n.Branch >= 0 ? JewelTree.BranchColors[n.Branch] : Ink.White;
 
     public override void _Draw()
     {
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.03f, 0.025f, 0.05f, 0.96f));
-        // A faint mirror ring behind the tree.
-        DrawArc(ToScreen(Vector2.Zero), 540f * Zoom, 0f, Mathf.Tau, 96, new Color(0.5f, 0.4f, 0.8f, 0.12f), 2f, true);
-        DrawArc(ToScreen(Vector2.Zero), 300f * Zoom, 0f, Mathf.Tau, 96, new Color(0.5f, 0.4f, 0.8f, 0.07f), 1f, true);
+        Rid canvas = GetCanvasItem();
+        Ink.Rect(canvas, new Rect2(Vector2.Zero, Size), Ink.Black);
+        // The rings of the Mirror's frame behind the tree.
+        Ink.Ring(canvas, Ink.Snap(ToScreen(Vector2.Zero)), 540f * Zoom, Ink.U, Ink.Line);
+        Ink.Ring(canvas, Ink.Snap(ToScreen(Vector2.Zero)), 300f * Zoom, Ink.U, Ink.Dry);
 
         foreach (JewelNode n in JewelTree.Nodes.Values)
         {
@@ -80,52 +80,51 @@ public partial class JewelTreeView : Control
 
                 JewelNode m = JewelTree.Nodes[l];
                 bool lit = JewelTree.IsActive(Data, n.Id) && JewelTree.IsActive(Data, l);
-                Color c = lit ? BranchColor(n.Kind == JewelNodeKind.Heart ? m : n) : new Color(0.25f, 0.22f, 0.32f);
-                DrawLine(ToScreen(n.Position), ToScreen(m.Position), c, lit ? 3.5f : 1.5f, true);
+                Ink.Line2(canvas, ToScreen(n.Position), ToScreen(m.Position), lit ? BranchColor(n.Kind == JewelNodeKind.Heart ? m : n) : Ink.Knot, lit ? 2 : 1);
             }
         }
 
-        Font font = ThemeDB.FallbackFont;
         foreach (JewelNode n in JewelTree.Nodes.Values)
         {
-            Vector2 p = ToScreen(n.Position);
+            Vector2 p = Ink.Snap(ToScreen(n.Position));
             float r = Radius(n);
-            bool on = JewelTree.IsActive(Data, n.Id);
-            bool can = JewelTree.CanSocket(Data, n.Id);
-            Color branch = BranchColor(n);
+            bool on = JewelTree.IsActive(Data, n.Id), can = JewelTree.CanSocket(Data, n.Id);
             if (n.Kind == JewelNodeKind.Heart)
             {
-                float pulse = 0.5f + 0.5f * Mathf.Sin(_time * 2f);
-                DrawCircle(p, r + 6f + pulse * 3f, new Color(0.6f, 0.45f, 1f, 0.15f));
-                DrawCircle(p, r, new Color(0.12f, 0.08f, 0.2f));
-                DrawArc(p, r, 0f, Mathf.Tau, 48, new Color(0.85f, 0.75f, 1f), 3f, true);
+                Ink.Disc(canvas, p, r + 4f, Ink.Red.Base);
+                Ink.Disc(canvas, p, r, Ink.Black);
                 Run.Pickup.DrawJewel(this, p, r / 14f);
                 continue;
             }
 
-            // Socket: a dark well; a jewel sits in it when filled.
-            DrawCircle(p, r, new Color(0.07f, 0.05f, 0.1f));
-            if (on)
-            {
-                DrawCircle(p, r + 4f, branch with { A = 0.18f });
-                Run.Pickup.DrawJewel(this, p, r / 12f);
-            }
-
-            Color ring = on ? branch : can ? new Color(0.5f, 1f, 0.6f) : branch.Darkened(0.65f);
-            DrawArc(p, r, 0f, Mathf.Tau, 32, ring, on || can ? 2.5f : 1.2f, true);
+            // A hole in the ink; its rim is white when a jewel can go in, and takes its branch's colour with one inside.
+            Ink.Disc(canvas, p, r, on || can ? Ink.Raised : Ink.Dry);
+            Color rim = on ? BranchColor(n) : can ? Ink.White : Ink.Knot;
+            Ink.Ring(canvas, p, r, Ink.U, rim);
             if (n.Kind == JewelNodeKind.Notable)
             {
-                DrawArc(p, r + 4f, 0f, Mathf.Tau, 32, ring with { A = 0.6f }, 1.5f, true);
+                Ink.Ring(canvas, p, r + 6f, Ink.U, rim);
+            }
+
+            if (on)
+            {
+                Run.Pickup.DrawJewel(this, p, r / 12f);
             }
 
             if (n == _hover)
             {
-                DrawArc(p, r + 7f, 0f, Mathf.Tau, 32, Colors.White, 1.5f, true);
+                Ink.Ring(canvas, p, r + 10f, Ink.U, Ink.Red.Light);
             }
 
+        }
+
+        // The names last, over every link and socket.
+        foreach (JewelNode n in JewelTree.Nodes.Values)
+        {
             if (n.Kind == JewelNodeKind.Notable && Zoom > 0.35f)
             {
-                DrawString(font, p + new Vector2(-80f, r + 18f), n.Name, HorizontalAlignment.Center, 160f, 13, on ? branch : new Color(0.7f, 0.66f, 0.78f));
+                Vector2 at = Ink.Snap(ToScreen(n.Position)) + new Vector2(-100f, Radius(n) + 24f);
+                UiTheme.Write(this, at, n.Name, JewelTree.IsActive(Data, n.Id) ? Ink.White : Ink.Quiet, UiTheme.Letter.Text, HorizontalAlignment.Center, 200f, outlined: true);
             }
         }
     }

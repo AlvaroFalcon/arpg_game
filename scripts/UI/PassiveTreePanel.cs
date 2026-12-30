@@ -19,14 +19,14 @@ public partial class PassiveTreePanel : ModalPanel
 
     public Player Player { get; set; } = null!;
 
-    protected override string Title => "Passive Tree";
+    protected override string Title => "Passive tree";
 
-    protected override Vector2 FrameSize => new(1180f, 700f);
+    protected override Vector2 FrameSize => new(1180f, 680f);
 
     private Label _points = null!;
     private Label _status = null!;
     private LineEdit _search = null!;
-    private Button _reset = null!;
+    private InkButton _reset = null!;
     private HoverTooltip _tooltip = null!;
     private TreeView _view = null!;
     private ulong _resetArmedAt;
@@ -35,27 +35,47 @@ public partial class PassiveTreePanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        _points = UiTheme.Label("");
-        body.AddChild(_points);
-
-        HBoxContainer bar = UiTheme.HBox(body, 8);
-        _search = new LineEdit { PlaceholderText = "Search name or effect…", CustomMinimumSize = new Vector2(300f, 0f), ClearButtonEnabled = true };
-        _search.TextChanged += text => { _view.SetSearch(text); };
+        HBoxContainer bar = UiTheme.HBox(body, 12);
+        _search = UiTheme.Field("Search a name or an effect", 280f);
+        _search.ClearButtonEnabled = true;
+        _search.TextChanged += text => _view.SetSearch(text);
         bar.AddChild(_search);
-        bar.AddChild(UiTheme.Button("Fit tree", () => _view.FitAll(), 100f));
-        bar.AddChild(UiTheme.Button("My start", () => _view.CentreOnStart(), 100f));
-        _reset = UiTheme.Button("Reset tree", ResetPressed, 190f);
+        bar.AddChild(UiTheme.Button("Whole tree", () => _view.FitAll(), 120f));
+        bar.AddChild(UiTheme.Button("My start", () => _view.CentreOnStart(), 112f));
+        _reset = UiTheme.Button("Reset tree", ResetPressed, 200f);
         bar.AddChild(_reset);
-        _status = UiTheme.Label("");
+        _status = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _status.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _status.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         _status.ClipText = true;
         bar.AddChild(_status);
+        _points = UiTheme.Label("", align: HorizontalAlignment.Right);
+        _points.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        bar.AddChild(_points);
 
-        _view = new TreeView { Panel = this, CustomMinimumSize = new Vector2(1140f, 520f), ClipContents = true, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        _view = new TreeView { Panel = this, CustomMinimumSize = new Vector2(1140f, 488f), ClipContents = true, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         body.AddChild(_view);
-        body.AddChild(UiTheme.Label("LMB allocate (whole path) · RMB refund (free) · drag pan · wheel zoom · green ring = reachable · gold = allocated · cyan = path preview · yellow glow = search match", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+
+        // What the marks mean, and how the mouse works.
+        HBoxContainer key = UiTheme.HBox(body, 8);
+        Legend(key, "Yours", (c, at) => Ink.Disc(c, at, 6f, Ink.Red.Base));
+        Legend(key, "In reach", (c, at) => Ink.Ring(c, at, 6f, Ink.U, Ink.White));
+        Legend(key, "The way there", (c, at) => Ink.Disc(c, at, 6f, Ink.White));
+        Legend(key, "Found", (c, at) => Ink.Ring(c, at, 8f, Ink.U * 2f, Ink.Ochre.Light));
+        Label how = UiTheme.Label("Left-click takes it, right-click gives it back. Drag to move, wheel to zoom.", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Right);
+        how.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        key.AddChild(how);
         _tooltip = new HoverTooltip();
         Root.AddChild(_tooltip);
+    }
+
+    private static void Legend(Node row, string meaning, System.Action<Rid, Vector2> mark)
+    {
+        var drawn = new Panel { CustomMinimumSize = new Vector2(20f, 20f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        drawn.AddThemeStyleboxOverride("panel", new InkBox((c, r) => mark(c, Ink.Snap(r.GetCenter()))));
+        row.AddChild(drawn);
+        row.AddChild(UiTheme.Label(meaning, UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        UiTheme.Gap(row, 8f);
     }
 
     public override void Refresh()
@@ -65,7 +85,8 @@ public partial class PassiveTreePanel : ModalPanel
             return;
         }
 
-        _points.Text = $"{c.Name} — level {c.Level} {c.Class.Name}   ·   {c.PassivePointsSpent} / {c.PassivePointsTotal} points   ·   {c.PassivePointsFree} free";
+        _points.Text = c.PassivePointsFree > 0 ? $"{c.PassivePointsFree} of {c.PassivePointsTotal} points to spend" : $"All {c.PassivePointsTotal} points spent";
+        UiTheme.SetTone(_points, c.PassivePointsFree > 0 ? UiTheme.Tone.Accent : UiTheme.Tone.Dim);
         _view.Sync(c);
     }
 
@@ -103,6 +124,7 @@ public partial class PassiveTreePanel : ModalPanel
     {
         _resetArmedAt = 0;
         _reset.Text = "Reset tree";
+        _reset.QueueRedraw();
     }
 
     private void ResetPressed()
@@ -116,6 +138,7 @@ public partial class PassiveTreePanel : ModalPanel
         {
             _resetArmedAt = Time.GetTicksMsec();
             _reset.Text = "Click again to confirm";
+            _reset.QueueRedraw();
             return;
         }
 
@@ -123,7 +146,7 @@ public partial class PassiveTreePanel : ModalPanel
         PassiveTree.ResetAll(c);
         Sfx.Play(this, "ui");
         CharacterBuild.Of(Player)?.Rebuild();
-        _status.Text = "Tree reset — all points refunded.";
+        _status.Text = "Tree reset, all points are free again";
         Refresh();
         _tooltip.HideTooltip();
     }
@@ -142,32 +165,25 @@ public partial class PassiveTreePanel : ModalPanel
         _view.SetPath(path);
         int cost = path?.Count ?? 0;
         int free = c.PassivePointsFree;
-        Color title = node.Kind switch
-        {
-            PassiveKind.Keystone => new Color(0.8f, 0.6f, 1f),
-            PassiveKind.Notable => new Color(0.55f, 0.8f, 1f),
-            PassiveKind.Start => UiTheme.Ember,
-            _ => UiTheme.Text,
-        };
-        _tooltip.Begin(node.Name, title);
-        _tooltip.AddLine(node.Kind == PassiveKind.Small ? "Passive" : node.Kind.ToString(), UiTheme.TextDim);
+        _tooltip.Begin(node.Name, Ink.White);
+        _tooltip.AddLine(node.Kind switch { PassiveKind.Small => "Passive", PassiveKind.Start => "Where a class starts", _ => node.Kind.ToString() }, Ink.Quiet);
         foreach (string line in node.Describe().Split('\n'))
         {
-            _tooltip.AddLine(line, new Color(0.62f, 0.75f, 1f));
+            _tooltip.AddLine(line, Ink.White);
         }
 
         if (taken)
         {
-            _tooltip.AddLine(PassiveTree.CanRefund(c, node.Id) ? "Allocated — right-click to refund (free)" : "Allocated", UiTheme.Gold);
+            _tooltip.AddLine(PassiveTree.CanRefund(c, node.Id) ? "Yours. Right-click gives the point back for free." : "Yours", UiTheme.AccentInk);
         }
         else if (cost == 0)
         {
-            _tooltip.AddLine("Not connected to your tree", UiTheme.TextDim);
+            _tooltip.AddLine("Not connected to your tree", Ink.Quiet);
         }
         else
         {
             string pts = $"{cost} point{(cost == 1 ? "" : "s")}";
-            _tooltip.AddLine(cost <= free ? $"Left-click to allocate: {pts} (you have {free})" : $"Needs {pts}, you have {free}", cost <= free ? UiTheme.Experience : new Color(1f, 0.45f, 0.4f));
+            _tooltip.AddLine(cost <= free ? $"Left-click takes it for {pts}, you have {free}" : $"Needs {pts}, you have {free}", cost <= free ? UiTheme.GoodInk : UiTheme.BadInk);
         }
 
         _tooltip.ShowTooltip();
@@ -196,7 +212,7 @@ public partial class PassiveTreePanel : ModalPanel
 
             if (path.Count > c.PassivePointsFree)
             {
-                _status.Text = $"Needs {path.Count} point{(path.Count == 1 ? "" : "s")}, you have {c.PassivePointsFree}.";
+                _status.Text = $"Needs {path.Count} point{(path.Count == 1 ? "" : "s")}, you have {c.PassivePointsFree}";
                 Sfx.Play(this, "ui", -10f);
                 return;
             }
@@ -206,7 +222,7 @@ public partial class PassiveTreePanel : ModalPanel
                 c.Passives.Add(id);
             }
 
-            _status.Text = path.Count > 1 ? $"Allocated {path.Count} nodes." : "";
+            _status.Text = path.Count > 1 ? $"Took {path.Count} nodes" : "";
             Sfx.Play(this, "levelup", -8f);
         }
         else if (PassiveTree.CanRefund(c, node.Id))
@@ -230,14 +246,6 @@ public partial class PassiveTreePanel : ModalPanel
         private const float MinZoom = 0.12f;
         private const float MaxZoom = 2.5f;
 
-        private static readonly Color Gold = new(0.95f, 0.78f, 0.35f);
-        private static readonly Color PathColor = new(0.35f, 0.9f, 1f);
-        private static readonly Color Glow = new(1f, 0.92f, 0.3f);
-        private static readonly Color EdgeIdle = new(0.3f, 0.28f, 0.38f);
-        private static readonly Color Reach = new(0.5f, 1f, 0.6f);
-        private static readonly Color Back = new(0.04f, 0.03f, 0.06f, 0.95f);
-        private static readonly Color LabelDim = new(0.75f, 0.72f, 0.8f);
-
         public PassiveTreePanel Panel = null!;
         public Vector2 Offset;
         public float Zoom = 0.7f;
@@ -247,7 +255,7 @@ public partial class PassiveTreePanel : ModalPanel
         private readonly string[] _search;
         private readonly Dictionary<string, int> _index = new();
         private readonly (int a, int b)[] _edges;
-        private readonly Color[] _fill;
+        private readonly bool[] _otherStart;
         private readonly bool[] _taken;
         private readonly bool[] _can;
         private readonly bool[] _onPath;
@@ -268,7 +276,7 @@ public partial class PassiveTreePanel : ModalPanel
             int n = _nodes.Length;
             _pos = new Vector2[n];
             _search = new string[n];
-            _fill = new Color[n];
+            _otherStart = new bool[n];
             _taken = new bool[n];
             _can = new bool[n];
             _onPath = new bool[n];
@@ -314,17 +322,7 @@ public partial class PassiveTreePanel : ModalPanel
                 PassiveNode node = _nodes[i];
                 _taken[i] = c.Passives.Contains(node.Id);
                 _can[i] = !_taken[i] && PassiveTree.CanAllocate(c, node.Id);
-                _fill[i] = node.Kind switch
-                {
-                    PassiveKind.Start => node.ClassId == c.ClassId ? new Color(0.9f, 0.5f, 0.25f) : new Color(0.35f, 0.3f, 0.3f),
-                    PassiveKind.Keystone => new Color(0.55f, 0.3f, 0.8f),
-                    PassiveKind.Notable => new Color(0.3f, 0.55f, 0.75f),
-                    _ => new Color(0.45f, 0.45f, 0.5f),
-                };
-                if (!_taken[i] && node.Kind != PassiveKind.Start)
-                {
-                    _fill[i] = _fill[i].Darkened(0.55f);
-                }
+                _otherStart[i] = node.Kind == PassiveKind.Start && node.ClassId != c.ClassId;
             }
 
             _start = _index.TryGetValue(c.Class.TreeStart, out int s) ? s : -1;
@@ -435,7 +433,8 @@ public partial class PassiveTreePanel : ModalPanel
 
         public override void _Draw()
         {
-            DrawRect(new Rect2(Vector2.Zero, Size), Back);
+            Rid canvas = GetCanvasItem();
+            Ink.Rect(canvas, new Rect2(Vector2.Zero, Size), Ink.Black);
             if (_needCentre && Size.X > 10f)
             {
                 _needCentre = false;
@@ -454,21 +453,10 @@ public partial class PassiveTreePanel : ModalPanel
                     continue;
                 }
 
-                if ((_onPath[a] && (_onPath[b] || _taken[b])) || (_onPath[b] && _taken[a]))
-                {
-                    DrawLine(pa, pb, PathColor, 3.5f);
-                }
-                else if (_taken[a] && _taken[b])
-                {
-                    DrawLine(pa, pb, Gold, 3f);
-                }
-                else
-                {
-                    DrawLine(pa, pb, EdgeIdle, 1.5f);
-                }
+                bool path = (_onPath[a] && (_onPath[b] || _taken[b])) || (_onPath[b] && _taken[a]), taken = _taken[a] && _taken[b];
+                Ink.Line2(canvas, pa, pb, path ? Ink.White : taken ? Ink.Red.Base : Ink.Line, path || taken ? 2 : 1);
             }
 
-            Font font = ThemeDB.FallbackFont;
             for (int i = 0; i < _nodes.Length; i++)
             {
                 Vector2 p = ToScreen(_pos[i]);
@@ -477,36 +465,51 @@ public partial class PassiveTreePanel : ModalPanel
                     continue;
                 }
 
+                p = Ink.Snap(p);
                 PassiveNode n = _nodes[i];
-                float r = Radius(n) * scale;
-                if (_match[i])
+                float r = Mathf.Max(4f, Ink.Snap(Radius(n) * scale));
+                Color fill = _onPath[i] ? Ink.White : _taken[i] ? Ink.Red.Base : n.Kind == PassiveKind.Start && !_otherStart[i] ? Ink.Red.Base : _can[i] ? Ink.Raised : Ink.Line;
+                Color rim = _onPath[i] || _can[i] ? Ink.White : _taken[i] ? Ink.Red.Light : Ink.Knot;
+                if (n.Kind == PassiveKind.Keystone)
                 {
-                    DrawCircle(p, r + 9f, new Color(Glow, 0.22f));
-                    DrawArc(p, r + 6f, 0f, Mathf.Tau, 24, Glow, 3f);
+                    Ink.Diamond(canvas, p, r + 6f, Ink.Black);
+                    Ink.Diamond(canvas, p, r + 4f, rim);
+                    Ink.Diamond(canvas, p, r, fill);
+                }
+                else
+                {
+                    Ink.Disc(canvas, p, r + 2f, Ink.Black);
+                    Ink.Disc(canvas, p, r, fill);
+                    if (n.Kind != PassiveKind.Small || _can[i])
+                    {
+                        Ink.Ring(canvas, p, r, Ink.U, rim);
+                    }
+
+                    if (n.Kind == PassiveKind.Notable)
+                    {
+                        Ink.Ring(canvas, p, r + 4f, Ink.U, rim);
+                    }
                 }
 
-                DrawCircle(p, r, _fill[i]);
-                if (_onPath[i])
+                if (_match[i])
                 {
-                    DrawArc(p, r + 2f, 0f, Mathf.Tau, 20, PathColor, 3f);
-                }
-                else if (_taken[i])
-                {
-                    DrawArc(p, r + 1.5f, 0f, Mathf.Tau, 20, Gold, 2.5f);
-                }
-                else if (_can[i])
-                {
-                    DrawArc(p, r + 1.5f, 0f, Mathf.Tau, 20, Reach, 2f);
+                    Ink.Ring(canvas, p, r + 10f, Ink.U * 2f, Ink.Ochre.Light);
                 }
 
                 if (i == _hover)
                 {
-                    DrawArc(p, r + 5f, 0f, Mathf.Tau, 24, Colors.White, 1.5f);
+                    Ink.Ring(canvas, p, r + 8f, Ink.U, Ink.Red.Light);
                 }
+            }
 
-                if (n.Kind != PassiveKind.Small && Zoom > 0.35f)
+            // The names last, over every link.
+            for (int i = 0; i < _nodes.Length && Zoom > 0.5f; i++)
+            {
+                Vector2 p = ToScreen(_pos[i]);
+                if (_nodes[i].Kind != PassiveKind.Small && view.HasPoint(p))
                 {
-                    DrawString(font, p + new Vector2(-60f, r + 14f), n.Name, HorizontalAlignment.Center, 120f, 12, _taken[i] ? Gold : LabelDim);
+                    float r = Radius(_nodes[i]) * scale;
+                    UiTheme.Write(this, Ink.Snap(p) + new Vector2(-120f, r + 22f), _nodes[i].Name, _taken[i] || _onPath[i] || _match[i] ? Ink.White : Ink.Quiet, UiTheme.Letter.Text, HorizontalAlignment.Center, 240f, outlined: true);
                 }
             }
         }

@@ -11,8 +11,8 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// The quest toast — docs/design/quests.md -> "The quest toast". One card at a time on layer 15
-/// (above the HUDs and the inventory, under modal panels): "NEW QUEST" with its station when one
-/// unlocks, "QUEST COMPLETE" when its objective is met and "REWARD" when it is claimed. It slides
+/// (above the HUDs and the inventory, under modal panels): "New quest" with its station when one
+/// unlocks, "Quest complete" when its objective is met and "Reward" when it is claimed. It slides
 /// in, stays six seconds (longer while hovered) and fades; clicking it opens the quest log.
 /// With a station's panel open there is no card for that station's quest: the panel's own quest
 /// strip turns green (and the sound plays) where the player acted. Anything else that covers
@@ -22,7 +22,7 @@ namespace ArpgGame.UI;
 public partial class QuestToast : CanvasLayer
 {
     public const float CardWidth = 360f;
-    public const float CardHeight = 76f;
+    public const float CardHeight = 88f;
     public const float Stay = 6f;
     private const float SlideTime = 0.18f;
     private const float FadeTime = 0.4f;
@@ -174,14 +174,7 @@ public partial class QuestToast : CanvasLayer
         _hover = false;
         _card = new PanelContainer { CustomMinimumSize = new Vector2(CardWidth, CardHeight), Size = new Vector2(CardWidth, CardHeight), MouseFilter = Control.MouseFilterEnum.Stop };
         _card.MouseDefaultCursorShape = Control.CursorShape.PointingHand;
-        var box = new StyleBoxFlat { BgColor = new Color(0.05f, 0.04f, 0.08f, 0.92f), BorderColor = entry.Kind == Kind.Done ? UiTheme.Experience : UiTheme.Gold };
-        box.SetBorderWidthAll(1);
-        box.BorderWidthLeft = 4;
-        box.SetCornerRadiusAll(6);
-        box.SetContentMarginAll(10f);
-        box.ShadowColor = new Color(0f, 0f, 0f, 0.4f);
-        box.ShadowSize = 8;
-        _card.AddThemeStyleboxOverride("panel", box);
+        _card.AddThemeStyleboxOverride("panel", UiTheme.Stain(24f, 8f, 107));
         _card.MouseEntered += () => _hover = true;
         _card.MouseExited += () => _hover = false;
         _card.GuiInput += e =>
@@ -193,19 +186,19 @@ public partial class QuestToast : CanvasLayer
             }
         };
 
-        HBoxContainer row = UiTheme.HBox(_card, 10);
+        HBoxContainer row = UiTheme.HBox(_card, 16);
         row.AddChild(new Disc { Kind = entry.Kind });
         VBoxContainer text = UiTheme.VBox(row, 0);
         text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        text.AddChild(UiTheme.Label(entry.Kind switch { Kind.New => "NEW QUEST", Kind.Done => "QUEST COMPLETE", _ => "REWARD" }, UiTheme.Letter.Text, entry.Kind == Kind.Done ? UiTheme.Experience : UiTheme.Gold));
-        Label title = UiTheme.Label(entry.Quest.Title);
+        text.AddChild(UiTheme.Label(entry.Kind switch { Kind.New => "New quest", Kind.Done => "Quest complete", _ => "Reward" }, UiTheme.Letter.Text, entry.Kind == Kind.Done ? UiTheme.Tone.Good : UiTheme.Tone.Accent));
+        Label title = UiTheme.Label(entry.Quest.Title, UiTheme.Letter.Lead);
         title.ClipText = true;
-        title.CustomMinimumSize = new Vector2(CardWidth - 90f, 0f);
+        title.CustomMinimumSize = new Vector2(CardWidth - 104f, 0f);
         text.AddChild(title);
         // A long reward line wraps rather than being cut: the card grows by a line.
         _lineLabel = UiTheme.Label(entry.Line, UiTheme.Letter.Text, UiTheme.Tone.Dim);
         _lineLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _lineLabel.CustomMinimumSize = new Vector2(CardWidth - 90f, 0f);
+        _lineLabel.CustomMinimumSize = new Vector2(CardWidth - 104f, 0f);
         text.AddChild(_lineLabel);
         AddChild(_card);
         Place();
@@ -272,7 +265,7 @@ public partial class QuestToast : CanvasLayer
         }
     }
 
-    /// <summary>The glyph disc: a gold "!" for a new quest, a green check mark for a done one, the coin for a reward.</summary>
+    /// <summary>The glyph disc: a red "!" for a new quest, a green check mark for a done one, the coin for a reward.</summary>
     private sealed partial class Disc : Control
     {
         public Kind Kind;
@@ -290,19 +283,15 @@ public partial class QuestToast : CanvasLayer
             switch (Kind)
             {
                 case Kind.New:
-                    QuestGlyphs.DrawMarker(this, c, 17f, QuestMarker.New, 24f);
+                    QuestGlyphs.DrawMarker(this, c, 17f, QuestMarker.New);
                     break;
                 case Kind.Done:
-                    DrawCircle(c, 17f, QuestGlyphs.Disc);
-                    DrawArc(c, 16f, 0f, Mathf.Tau, 32, UiTheme.Experience, 2f, true);
-                    QuestGlyphs.DrawCheck(this, new Rect2(c - new Vector2(10f, 10f), new Vector2(20f, 20f)), UiTheme.Experience, 3f);
+                    QuestGlyphs.DrawCheck(this, new Rect2(c - new Vector2(10f, 10f), new Vector2(20f, 20f)), UiTheme.GoodInk);
                     break;
                 default:
-                    DrawCircle(c, 17f, QuestGlyphs.Disc);
-                    DrawArc(c, 16f, 0f, Mathf.Tau, 32, UiTheme.Gold, 2f, true);
                     if (ItemArt.ForCurrency("gold") is { } coin)
                     {
-                        DrawTextureRect(ItemArt.Fit(coin, 24) ?? coin, new Rect2(c - new Vector2(12f, 12f), new Vector2(24f, 24f)), false);
+                        DrawTextureRect(ItemArt.Fit(coin, 32) ?? coin, new Rect2(c - new Vector2(16f, 16f), new Vector2(32f, 32f)), false);
                     }
 
                     break;

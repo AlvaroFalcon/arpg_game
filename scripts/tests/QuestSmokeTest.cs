@@ -430,7 +430,7 @@ public partial class QuestSmokeTest : Node2D
         HideoutHud hud = hideout.Hud;
         QuestToast toast = hideout.GetNode<QuestToast>("QuestToast");
         string banner = hud.BannerSub;
-        Check("QUEST-ARRIVAL", QuestService.StatusOf(hideout, QuestCatalog.AscendId) == QuestStatus.New && banner == "1 new quest · J opens your quests"
+        Check("QUEST-ARRIVAL", QuestService.StatusOf(hideout, QuestCatalog.AscendId) == QuestStatus.New && banner == "1 new quest. J opens your quests."
             && toast.Showing is null && toast.Queued == 0 && hud.Tracker.RowIds.Contains(QuestCatalog.AscendId) && Sfx.RequestCount("quest_new") > newSounds,
             $"entering the hideout with 4 ascendancy points: ascend is {QuestService.StatusOf(hideout, QuestCatalog.AscendId)}, banner '{banner}', no new-quest card (showing {toast.Showing?.Kind} '{toast.Showing?.Title}', {toast.Queued} queued), in the tracker={hud.Tracker.RowIds.Contains(QuestCatalog.AscendId)}, quest_new requested={Sfx.RequestCount("quest_new") > newSounds}");
 
@@ -583,7 +583,7 @@ public partial class QuestSmokeTest : Node2D
         profile.Quests[QuestCatalog.JewelId] = new QuestProgress { Status = QuestStatus.Ready };
         log.Open();
         await Process(1);
-        string[] expected = { "READY TO TURN IN (1)", QuestCatalog.JewelId, "ACTIVE (2)", QuestCatalog.AscendId, QuestCatalog.ArehucazId, "COMPLETED (1)" };
+        string[] expected = { "Ready to turn in (1)", QuestCatalog.JewelId, "Active (2)", QuestCatalog.AscendId, QuestCatalog.ArehucazId, "Completed (1)" };
         bool sections = log.Listing.SequenceEqual(expected) && log.SelectedId == QuestCatalog.JewelId;
         log.OpenOn(QuestCatalog.AscendId);
         await Process(1);

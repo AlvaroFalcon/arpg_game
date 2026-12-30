@@ -69,6 +69,12 @@ public partial class InkButton : Button
     /// <summary>A second text at the right end, quiet: a price, a count, a key.</summary>
     public string Note { get; set; } = "";
 
+    /// <summary>The colour of the note when it says something of its own (a price out of reach).</summary>
+    public Color? NoteColor { get; set; }
+
+    /// <summary>A second line under the words, quiet: what kind of thing it is.</summary>
+    public string Sub { get; set; } = "";
+
     private void Dress()
     {
         ThemeTypeVariation = _look switch
@@ -127,18 +133,23 @@ public partial class InkButton : Button
         }
 
         Color color = Words(IsHovered() || HasFocus());
+        Color quiet = Disabled || !_chosen ? color.Lerp(OnPaper ? Ink.Paper : Ink.Black, 0.32f) : color with { A = 0.85f };
         string[] lines = Text.Split('\n');
-        float line = UiTheme.LineHeight, y = (Size.Y - line * lines.Length) / 2f + UiTheme.Ascent();
+        float line = UiTheme.LineHeight, y = (Size.Y - line * (lines.Length + (Sub.Length > 0 ? 1 : 0))) / 2f + UiTheme.Ascent();
         foreach (string words in lines)
         {
             UiTheme.Write(this, new Vector2(left, y), words, color, UiTheme.Letter.Text, Alignment, right - left);
             y += line;
         }
 
+        if (Sub.Length > 0)
+        {
+            UiTheme.Write(this, new Vector2(left, y), Sub, WordColor is null || _chosen ? quiet : OnPaper ? Ink.OnPaperDim : Ink.Quiet, UiTheme.Letter.Text, Alignment, right - left);
+        }
+
         if (Note.Length > 0)
         {
-            Color quiet = Disabled || !_chosen ? color with { A = color.A * 0.75f } : color;
-            UiTheme.Write(this, new Vector2(left, (Size.Y - line) / 2f + UiTheme.Ascent()), Note, quiet, UiTheme.Letter.Text, HorizontalAlignment.Right, right - left);
+            UiTheme.Write(this, new Vector2(left, (Size.Y - line) / 2f + UiTheme.Ascent()), Note, _chosen ? Ink.OnRed : NoteColor ?? quiet, UiTheme.Letter.Text, HorizontalAlignment.Right, right - left);
         }
     }
 }

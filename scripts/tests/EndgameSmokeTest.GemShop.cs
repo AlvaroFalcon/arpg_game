@@ -130,7 +130,7 @@ public partial class EndgameSmokeTest
         merchant.ShowTab(UI.EscaldonTab.BuySkills);
         bool cleared = !merchant.GemsTabDot && c.GemShopSeenLevel == 16;
         view.SetKind(false);
-        bool newTag = view.RowStateText("meteor").Contains("NEW");
+        bool newTag = view.RowStateText("meteor").Contains("New,");
         Check("GEMSHOP-NEW-DOT", quiet && dot && cleared && newTag, $"no dot when seen={quiet}, dot after levelling to 16={dot}, cleared by opening={cleared}, NEW tag on Meteor={newTag}");
 
         // Saved: closing the panel captures the profile, which keeps the gem.

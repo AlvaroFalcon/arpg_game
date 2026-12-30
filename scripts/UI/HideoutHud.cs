@@ -20,7 +20,7 @@ namespace ArpgGame.UI;
 /// <item>a <b>menu bar</b> of key caps (I, C, K, P, H, ?, Esc) that also work as buttons;</item>
 /// <item>the <b>town directory</b>: every station, what quarter it's in, which way and
 /// how far — click one to walk there;</item>
-/// <item>a floating <b>E prompt</b> over the station you're next to, saying what it does;</item>
+/// <item>a floating <b>F prompt</b> over the station you're next to, saying what it does;</item>
 /// <item>the same life/mana cluster and skill row as in realities.</item>
 /// </list>
 /// </summary>
@@ -44,8 +44,8 @@ public partial class HideoutHud : CanvasLayer
         }
 
         Rect2 area = _bigMap.MapArea;
-        float x = Mathf.Min(area.End.X + 10f, _root.Size.X - _directoryPanel.Size.X - 8f);
-        _directoryPanel.Position = new Vector2(x, area.Position.Y);
+        float x = Mathf.Min(area.End.X + 56f, _root.Size.X - _directoryPanel.Size.X - 16f);
+        _directoryPanel.Position = new Vector2(x, area.Position.Y - 44f);
     }
 
     /// <summary>The town directory shows (only with the big map; tests).</summary>
@@ -55,16 +55,13 @@ public partial class HideoutHud : CanvasLayer
     private PanelContainer _prompt = null!;
     private Label _promptName = null!;
     private Label _promptVerb = null!;
-    private Label _banner = null!;
-    private Label _bannerSub = null!;
-    private float _bannerTime;
+    private InkBanner _banner = null!;
     private SkillBar _skillRow = null!;
     private QuestTracker _tracker = null!;
     private QuestBadge _promptBadge = null!;
-    private string _promptQuestSuffix = "";
 
     /// <summary>The prompt's text while it shows (tests).</summary>
-    public string PromptText => _prompt.Visible ? $"{_promptName.Text} — {_promptVerb.Text}" : "";
+    public string PromptText => _prompt.Visible ? $"{_promptName.Text}: {_promptVerb.Text}" : "";
 
     /// <summary>The marker on the E prompt's card (tests).</summary>
     public QuestMarker PromptMarker => _prompt.Visible ? _promptBadge.Marker : QuestMarker.None;
@@ -81,7 +78,7 @@ public partial class HideoutHud : CanvasLayer
     public TownMap BigMap => _bigMap!;
 
     /// <summary>The arrival banner's second line (tests).</summary>
-    public string BannerSub => _bannerSub.Text;
+    public string BannerSub => _banner.Sub;
 
     /// <summary>The badge on a menu-bar chip by its key ("J"), 0 when it has none (tests).</summary>
     public int ChipBadge(string key) => _chips.FirstOrDefault(c => c.Key == key)?.Badge?.Invoke() ?? 0;
@@ -100,22 +97,6 @@ public partial class HideoutHud : CanvasLayer
         // The big map's veil goes over the whole HUD (vitals, skills, menu bar); its legend over the map.
         BuildBigMap();
         BuildDirectory();
-    }
-
-    private static StyleBoxFlat Glass(Color accent, int top = 2)
-    {
-        var box = new StyleBoxFlat
-        {
-            BgColor = new Color(0.05f, 0.04f, 0.08f, 0.82f),
-            BorderColor = accent,
-        };
-        box.SetBorderWidthAll(1);
-        box.BorderWidthTop = top;
-        box.SetCornerRadiusAll(6);
-        box.SetContentMarginAll(10f);
-        box.ShadowColor = new Color(0f, 0f, 0f, 0.35f);
-        box.ShadowSize = 6;
-        return box;
     }
 
     private CharacterPanels? Panels => Hideout.GetNodeOrNull<CharacterPanels>("CharacterPanels");
@@ -158,17 +139,15 @@ public partial class HideoutHud : CanvasLayer
     private void BuildMenuBar()
     {
         var bar = new PanelContainer { Name = "MenuBar" };
-        // Bottom right, a little off the edges, a touch shorter than the flask boxes (owner, 2026-10-29).
-        StyleBoxFlat glass = Glass(UiTheme.PanelBorder, 1);
-        glass.SetContentMarginAll(2f);
-        bar.AddThemeStyleboxOverride("panel", glass);
+        // Bottom right, a little off the edges (owner, 2026-10-29).
+        bar.AddThemeStyleboxOverride("panel", UiTheme.Stain(12f, 6f, 61));
         _root.AddChild(bar);
         bar.SetAnchorsPreset(Control.LayoutPreset.BottomRight, true);
         bar.GrowHorizontal = Control.GrowDirection.Begin;
         bar.GrowVertical = Control.GrowDirection.Begin;
         bar.OffsetRight = -12f;
         bar.OffsetBottom = -12f;
-        HBoxContainer row = UiTheme.HBox(bar, 2);
+        HBoxContainer row = UiTheme.HBox(bar, 4);
         AddChip(row, "I", "Inventory", () => ToggleInventory());
         AddChip(row, "C", "Character", () => Panels?.Sheet.Toggle());
         AddChip(row, "K", "Skills", () => Panels?.Skills.Toggle());
@@ -212,26 +191,18 @@ public partial class HideoutHud : CanvasLayer
         _directoryHost = new Control { Name = "TownDirectoryHost", MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
         _root.AddChild(_directoryHost);
         var panel = new PanelContainer { Name = "TownDirectory" };
-        StyleBoxFlat glass = Glass(new Color(0.55f, 0.75f, 1f));
-        glass.SetContentMarginAll(6f);
-        panel.AddThemeStyleboxOverride("panel", glass);
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Blot(12f, 20f, 67));
         _directoryHost.AddChild(panel);
         _directoryPanel = panel;
-        VBoxContainer column = UiTheme.VBox(panel, 1);
-        HBoxContainer head = UiTheme.HBox(column, 6);
-        Label title = UiTheme.Label("TOWN", UiTheme.Letter.Text, new Color(0.65f, 0.8f, 1f));
-        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        head.AddChild(title);
-        head.AddChild(UiTheme.Label("click to walk", UiTheme.Letter.Text, UiTheme.Tone.Dim));
-        _directory = UiTheme.VBox(column, 2);
+        VBoxContainer column = UiTheme.VBox(panel, 4);
+        UiTheme.Caption(column, "Places", "Click to walk");
+        _directory = UiTheme.VBox(column, 0);
         foreach (PropDef def in HideoutCatalog.Props.Where(p => p.Station))
         {
             var row = new DirectoryRow { Kind = def.Id, Def = def, Hud = this };
             _directory.AddChild(row);
             _rows.Add(row);
         }
-
-
     }
 
     // --- big map (M / Tab) -----------------------------------------------------------
@@ -318,14 +289,13 @@ public partial class HideoutHud : CanvasLayer
     private void BuildPrompt()
     {
         _prompt = new PanelContainer { Name = "Prompt", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _prompt.AddThemeStyleboxOverride("panel", UiTheme.Stain(16f, 8f, 71));
         _root.AddChild(_prompt);
-        HBoxContainer row = UiTheme.HBox(_prompt, 10);
-        PanelContainer key = UiTheme.KeyCap("F");
-        key.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        row.AddChild(key);
+        HBoxContainer row = UiTheme.HBox(_prompt, 12);
+        row.AddChild(UiTheme.KeyCap("F"));
         VBoxContainer text = UiTheme.VBox(row, 0);
         _promptName = UiTheme.Label("");
-        _promptVerb = UiTheme.Label("");
+        _promptVerb = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         text.AddChild(_promptName);
         text.AddChild(_promptVerb);
         _promptBadge = new QuestBadge { Visible = false };
@@ -343,18 +313,16 @@ public partial class HideoutHud : CanvasLayer
 
         (PlacedProp prop, PropDef def) = near;
         _promptName.Text = def.Name;
-        _promptName.AddThemeColorOverride("font_color", def.Accent);
         QuestMarker marker = QuestService.MarkerAt(Hideout, prop.Uid);
-        _promptVerb.Text = (def.Id == "portal" ? $"{def.Verb} — {def.Blurb}" : def.Verb) + marker switch
+        _promptVerb.Text = (def.Id == "portal" ? def.Blurb.TrimEnd('.') : def.Verb) + marker switch
         {
-            QuestMarker.New => " · New quest",
-            QuestMarker.Ready => " · Quest ready to turn in",
-            QuestMarker.Active => " · Quest in progress",
+            QuestMarker.New => "  ·  New quest",
+            QuestMarker.Ready => "  ·  Quest ready to turn in",
+            QuestMarker.Active => "  ·  Quest in progress",
             _ => "",
         };
         _promptBadge.Marker = marker;
         _promptBadge.Visible = marker != QuestMarker.None;
-        _prompt.AddThemeStyleboxOverride("panel", Glass(def.Accent));
         _prompt.Visible = true;
         _prompt.ResetSize();
         Vector2 anchor = View3D.Diorama.ToScreen(GetViewport(), prop.Position, new Vector2(0f, -Hideout.LabelHeightOf(def) - 6f));
@@ -366,33 +334,9 @@ public partial class HideoutHud : CanvasLayer
 
     // --- banner ----------------------------------------------------------------------
 
-    private void BuildBanner()
-    {
-        _banner = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
-        _root.AddChild(_banner);
-        _banner.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _banner.OffsetLeft = -500f;
-        _banner.OffsetRight = 500f;
-        _banner.OffsetTop = -190f;
-        _bannerSub = UiTheme.Label("", align: HorizontalAlignment.Center);
-        _root.AddChild(_bannerSub);
-        _bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _bannerSub.OffsetLeft = -500f;
-        _bannerSub.OffsetRight = 500f;
-        _bannerSub.OffsetTop = -130f;
-        foreach (Label l in new[] { _banner, _bannerSub })
-        {
-            l.AddThemeConstantOverride("outline_size", 6);
-            l.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
-        }
-    }
+    private void BuildBanner() => _banner = new InkBanner().In(_root, -150f, fromCentre: true);
 
-    public void ShowBanner(string title, string sub)
-    {
-        _banner.Text = title;
-        _bannerSub.Text = sub;
-        _bannerTime = 3.2f;
-    }
+    public void ShowBanner(string title, string sub) => _banner.Say(title, sub);
 
     // --- frame -------------------------------------------------------------------------
 
@@ -421,42 +365,17 @@ public partial class HideoutHud : CanvasLayer
             chip.QueueRedraw();
         }
 
-        if (_bannerTime > 0f)
-        {
-            _bannerTime -= dt;
-            float a = Mathf.Clamp(_bannerTime / 0.8f, 0f, 1f);
-            _banner.Modulate = new Color(1f, 1f, 1f, a);
-            _bannerSub.Modulate = new Color(1f, 1f, 1f, a);
-        }
-        else
-        {
-            _banner.Text = "";
-            _bannerSub.Text = "";
-        }
-
-        if (_toastTime > 0f)
-        {
-            _toastTime -= dt;
-            _toast.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(_toastTime / 0.6f, 0f, 1f));
-            _toast.Visible = true;
-        }
-        else
-        {
-            _toast.Visible = false;
-        }
-
         _partyBox.Visible = _partyLine.Text.Length > 0;
     }
 
     // --- party (docs/design/multiplayer.md -> "Shared hideout") ----------------------------
 
-    private Label _toast = null!;
-    private float _toastTime;
+    private InkBanner _toast = null!;
     private PanelContainer _partyBox = null!;
     private Label _partyLine = null!;
 
     /// <summary>The last party toast while it shows (tests).</summary>
-    public string ToastText => _toastTime > 0f ? _toast.Text : "";
+    public string ToastText => _toast.Title;
 
     /// <summary>The standing party line ("Ana's party is in the Survival Rift · 3:12"), "" when hidden.</summary>
     public string PartyLine
@@ -467,35 +386,20 @@ public partial class HideoutHud : CanvasLayer
 
     private void BuildParty()
     {
-        _toast = UiTheme.Label("", align: HorizontalAlignment.Center);
-        _toast.Name = "PartyToast";
-        _toast.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _toast.AddThemeConstantOverride("outline_size", 5);
-        _toast.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.85f));
-        _root.AddChild(_toast);
-        _toast.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
-        _toast.OffsetLeft = -460f;
-        _toast.OffsetRight = 460f;
-        _toast.OffsetTop = 112f;
-        _toast.Visible = false;
+        _toast = new InkBanner(UiTheme.Letter.Text) { Name = "PartyToast" }.In(_root, 124f);
 
         _partyBox = new PanelContainer { Name = "PartyLine", MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        _partyBox.AddThemeStyleboxOverride("panel", Glass(UiTheme.Gold, 1));
+        _partyBox.AddThemeStyleboxOverride("panel", UiTheme.Stain(20f, 8f, 73));
         _root.AddChild(_partyBox);
         _partyBox.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
         _partyBox.GrowHorizontal = Control.GrowDirection.Both;
-        _partyBox.OffsetTop = 66f;
+        _partyBox.OffsetTop = 60f;
         _partyLine = UiTheme.Label("", align: HorizontalAlignment.Center);
         _partyBox.AddChild(_partyLine);
     }
 
     /// <summary>A short party message under the menu bar ("Bo is here").</summary>
-    public void ShowToast(string text, Color colour)
-    {
-        _toast.Text = text;
-        _toast.AddThemeColorOverride("font_color", colour);
-        _toastTime = 3.5f;
-    }
+    public void ShowToast(string text, Color colour) => _toast.Say(text, seconds: 3.5f, color: colour);
 
     /// <summary>A key cap with its action underneath; clicking it does the same as the key.</summary>
     private sealed partial class KeyChip : Control
@@ -512,7 +416,7 @@ public partial class HideoutHud : CanvasLayer
         public override void _Ready()
         {
             // A key cap alone; what it does is its tooltip.
-            CustomMinimumSize = new Vector2(Mathf.Max(26f, Key.Length * 7f + 12f), 26f);
+            CustomMinimumSize = new Vector2(Mathf.Max(28f, Mathf.Ceil(UiTheme.Measure(Key) / 2f) * 2f + 16f), 28f);
             MouseFilter = MouseFilterEnum.Stop;
             MouseDefaultCursorShape = CursorShape.PointingHand;
             MouseEntered += () => { _hover = true; QueueRedraw(); };
@@ -531,17 +435,16 @@ public partial class HideoutHud : CanvasLayer
 
         public override void _Draw()
         {
-            Font font = ThemeDB.FallbackFont;
-            var cap = new Rect2(2f, 2f, Size.X - 4f, Size.Y - 7f);
-            Color face = _hover ? new Color(1f, 0.95f, 0.82f) : new Color(0.88f, 0.84f, 0.75f);
-            DrawRect(new Rect2(cap.Position + new Vector2(0f, 3f), cap.Size), new Color(0.35f, 0.3f, 0.25f));
-            DrawRect(cap, face);
-            DrawString(font, new Vector2(cap.Position.X, cap.Position.Y + 13f), Key, HorizontalAlignment.Center, cap.Size.X, 11, new Color(0.12f, 0.1f, 0.08f));
+            UiTheme.KeyShape(GetCanvasItem(), new Rect2(Vector2.Zero, Size), _hover ? Ink.White : Ink.Faint);
+            UiTheme.Write(this, new Vector2(0f, 3f + UiTheme.Ascent()), Key, Ink.White, UiTheme.Letter.Text, HorizontalAlignment.Center, Size.X);
             if (Badge?.Invoke() is > 0 and var n)
             {
-                Vector2 c = new(cap.End.X - 3f, cap.Position.Y + 3f);
-                DrawCircle(c, 6f, UiTheme.Ember);
-                DrawString(font, c + new Vector2(-6f, 3.5f), n.ToString(), HorizontalAlignment.Center, 12f, 9, Colors.White);
+                // How many wait behind the key, on a drop of red over its corner.
+                string count = n > 9 ? "9+" : n.ToString();
+                Vector2 at = new(Size.X - 3f, 1f);
+                Ink.Disc(GetCanvasItem(), at, 10f, Ink.Black);
+                Ink.Disc(GetCanvasItem(), at, 8f, Ink.Red.Base);
+                UiTheme.Write(this, at + new Vector2(-10f, UiTheme.Ascent() - 10f), count, Ink.OnRed, UiTheme.Letter.Text, HorizontalAlignment.Center, 20f);
             }
         }
     }
@@ -564,7 +467,7 @@ public partial class HideoutHud : CanvasLayer
 
         public override void _Ready()
         {
-            CustomMinimumSize = new Vector2(196f, 27f);
+            CustomMinimumSize = new Vector2(240f, 48f);
             MouseFilter = MouseFilterEnum.Stop;
             MouseDefaultCursorShape = CursorShape.PointingHand;
             UiTheme.InstantTooltip(this, () => $"{Def.Name}\n{Def.Blurb}");
@@ -582,7 +485,7 @@ public partial class HideoutHud : CanvasLayer
 
             Vector2 d = prop.Position - h.Player.GlobalPosition;
             _angle = d.Angle();
-            _where = $"{HideoutTown.QuarterOf(prop.Position)} · {Mathf.RoundToInt(d.Length() / 32f)} m";
+            _where = $"{HideoutTown.QuarterOf(prop.Position)}, {Mathf.RoundToInt(d.Length() / 32f)} m";
             CharacterData? c = CharacterBuild.Of(h.Player)?.Data;
             _alert = Kind == "altar" && c is not null && (c.AscendancyPointsFree > 0 || c is { AscendancyPoints: > 0, Ascendancy: null });
             _quest = QuestService.MarkerAt(h, Kind);
@@ -600,33 +503,29 @@ public partial class HideoutHud : CanvasLayer
 
         public override void _Draw()
         {
-            Font font = ThemeDB.FallbackFont;
+            Rid canvas = GetCanvasItem();
             if (_hover)
             {
-                DrawRect(new Rect2(Vector2.Zero, Size), new Color(1f, 1f, 1f, 0.06f));
+                Ink.Stroke(canvas, new Rect2(Vector2.Zero, Size).Grow(-1f), Ink.Ash, 33, 10f);
             }
 
-            DrawRect(new Rect2(0f, 5f, 3f, Size.Y - 10f), Def.Accent);
-            DrawString(font, new Vector2(9f, 12f), Def.Name, HorizontalAlignment.Left, Size.X - 46f, 12, _hover ? Colors.White : UiTheme.Text);
-            DrawString(font, new Vector2(9f, 24f), _where, HorizontalAlignment.Left, Size.X - 46f, 10, UiTheme.TextDim);
-            // A quest's marker wins over the ascendancy-points dot (the altar has both).
+            float y = (Size.Y - 2f * UiTheme.LineHeight) / 2f + UiTheme.Ascent();
+            UiTheme.Write(this, new Vector2(8f, y), Def.Name, Ink.White);
+            UiTheme.Write(this, new Vector2(8f, y + UiTheme.LineHeight), _where, Ink.Quiet);
+            // A quest's marker wins over the ascendancy points' dot (the altar has both).
+            var mark = new Vector2(Size.X - 44f, Size.Y / 2f);
             if (_quest != QuestMarker.None)
             {
-                QuestGlyphs.DrawMarker(this, new Vector2(Size.X - 38f, Size.Y / 2f), 7f, _quest, 10f);
+                QuestGlyphs.DrawMarker(this, mark, 9f, _quest);
             }
             else if (_alert)
             {
-                DrawCircle(new Vector2(Size.X - 38f, 9f), 4f, UiTheme.Ember);
+                Ink.Disc(canvas, Ink.Snap(mark), 4f, Ink.Red.Light);
             }
 
-            // The arrow: which way to walk (gold and a fifth larger when a quest waits here).
+            // Which way to walk; red when a quest waits here.
             bool waiting = _quest is QuestMarker.New or QuestMarker.Ready;
-            float k = waiting ? 1.05f : 0.85f;
-            Vector2 c = new(Size.X - 14f, Size.Y / 2f);
-            Vector2 f = Vector2.FromAngle(_angle);
-            Vector2 s = new(-f.Y, f.X);
-            DrawCircle(c, 11f * k, new Color(1f, 1f, 1f, 0.06f));
-            DrawColoredPolygon(new[] { c + f * 8f * k, c - f * 5f * k + s * 5f * k, c - f * 2f * k, c - f * 5f * k - s * 5f * k }, waiting ? UiTheme.Gold : Def.Accent);
+            Ink.Arrow(canvas, new Vector2(Size.X - 18f, Size.Y / 2f), Vector2.FromAngle(_angle), 9f, waiting ? Ink.Red.Light : Ink.Quiet, Ink.Black);
         }
     }
 
@@ -652,6 +551,6 @@ public partial class HideoutHud : CanvasLayer
             MouseFilter = MouseFilterEnum.Ignore;
         }
 
-        public override void _Draw() => QuestGlyphs.DrawMarker(this, new Vector2(12f, 12f), 11f, _marker, 16f);
+        public override void _Draw() => QuestGlyphs.DrawMarker(this, new Vector2(12f, 12f), 11f, _marker);
     }
 }

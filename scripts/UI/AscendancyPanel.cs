@@ -20,6 +20,8 @@ public partial class AscendancyPanel : ModalPanel
 
     public override string? StationUid => "altar";
 
+    protected override Vector2 FrameSize => new(1000f, 0f);
+
     private VBoxContainer _content = null!;
 
     /// <summary>How long the first click on "Become a ..." stays armed.</summary>
@@ -37,10 +39,12 @@ public partial class AscendancyPanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(940f, 540f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(960f, 0f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         body.AddChild(scroll);
-        _content = UiTheme.VBox(scroll, 10);
+        _content = UiTheme.VBox(scroll, 12);
         _content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        // As tall as what it shows, up to what fits on the screen.
+        _content.MinimumSizeChanged += () => scroll.CustomMinimumSize = new Vector2(960f, Mathf.Min(552f, _content.GetCombinedMinimumSize().Y));
     }
 
     public override void Refresh()
@@ -53,8 +57,8 @@ public partial class AscendancyPanel : ModalPanel
 
         if (c.AscendancyPoints <= 0)
         {
-            _content.AddChild(UiTheme.Label("The altar is dormant.", UiTheme.Letter.Lead, UiTheme.Tone.Dim));
-            _content.AddChild(Wrap(UiTheme.Label($"Defeat the boss of a tier {AscendancyCatalog.Tier1Unlock} (or higher) Altered Reality to earn your first {AscendancyCatalog.FirstPoints} ascendancy points. A tier {AscendancyCatalog.Tier2Unlock} boss grants {AscendancyCatalog.SecondPoints} more.")));
+            _content.AddChild(UiTheme.Label("The altar is dormant", UiTheme.Letter.Lead));
+            _content.AddChild(UiTheme.Wrapped($"Defeat the boss of an Altered Reality of tier {AscendancyCatalog.Tier1Unlock} or higher to earn your first {AscendancyCatalog.FirstPoints} ascendancy points. A tier {AscendancyCatalog.Tier2Unlock} boss grants {AscendancyCatalog.SecondPoints} more.", 920f, UiTheme.Tone.Dim));
             AddChoices(c, false);
             return;
         }
@@ -62,48 +66,72 @@ public partial class AscendancyPanel : ModalPanel
         if (c.AscendancyDef is null)
         {
             _content.AddChild(UiTheme.Label($"Choose your path, {c.Class.Name}. This choice is permanent.", UiTheme.Letter.Lead));
-            _content.AddChild(Wrap(UiTheme.Label("The altar reflects who you could have been in other realities. Choose one and you become it, face and all.", UiTheme.Letter.Text, UiTheme.Tone.Dim)));
+            _content.AddChild(UiTheme.Wrapped("The altar reflects who you could have been in other realities. Choose one and you become it, face and all.", 920f, UiTheme.Tone.Dim));
             AddChoices(c, true);
             return;
         }
 
         AscendancyDefinition def = c.AscendancyDef;
-        _content.AddChild(UiTheme.Label($"{def.Name} — {c.AscendancyPointsFree} of {c.AscendancyPoints} points free", UiTheme.Letter.Lead));
-        _content.AddChild(Wrap(UiTheme.Label($"{def.Tagline}  Refunding a node costs {RefundCost(c)} gold.", UiTheme.Letter.Text, UiTheme.Tone.Dim)));
+        HBoxContainer columns = UiTheme.HBox(_content, 40);
+        VBoxContainer who = UiTheme.VBox(columns, 8);
+        who.CustomMinimumSize = new Vector2(200f, 0f);
+        Control face = UiTheme.Portrait(def.Sprite, 128f);
+        face.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        who.AddChild(face);
+        UiTheme.Gap(who, 4f);
+        who.AddChild(UiTheme.Label(def.Name, UiTheme.Letter.Head));
+        who.AddChild(UiTheme.Wrapped(def.Tagline.TrimEnd('.'), 200f, UiTheme.Tone.Dim));
+        UiTheme.Rule(who);
+        UiTheme.Pair(who, "Points to spend", $"{c.AscendancyPointsFree} of {c.AscendancyPoints}", c.AscendancyPointsFree > 0 ? UiTheme.Tone.Accent : UiTheme.Tone.Normal);
+        UiTheme.Pair(who, "Taking one back", $"{RefundCost(c):N0} gold");
+        UiTheme.Amount(who, "gold", Player.Wallet.GetBalance(Profile.GoldId));
+
+        VBoxContainer nodes = UiTheme.VBox(columns, 12);
+        nodes.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         foreach (AscendancyNode node in AscendancyCatalog.For(def.Id))
         {
             bool taken = c.AscendancyNodes.Contains(node.Id);
-            HBoxContainer row = UiTheme.HBox(_content, 10);
-            Label text = UiTheme.Label($"{(node.Notable ? "◆ " : "• ")}{node.Name}: {node.Description}", UiTheme.Letter.Text, taken ? UiTheme.Gold : node.Notable ? new Color(0.8f, 0.6f, 1f) : UiTheme.Text);
-            text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            HBoxContainer row = UiTheme.HBox(nodes, 16);
+            row.AddChild(Mark(node.Notable, taken));
+            VBoxContainer text = UiTheme.VBox(row, 0);
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            text.CustomMinimumSize = new Vector2(720f, 0f);
-            row.AddChild(text);
+            text.AddChild(UiTheme.Label(node.Name, UiTheme.Letter.Text, taken ? UiTheme.Tone.Accent : UiTheme.Tone.Normal));
+            text.AddChild(UiTheme.Wrapped(node.Description.TrimEnd('.'), 520f, UiTheme.Tone.Dim));
             string id = node.Id;
-            if (taken)
-            {
-                Button refund = UiTheme.Button("Refund", () => Refund(id), 140f);
-                refund.Disabled = Player.Wallet.GetBalance(Profile.GoldId) < RefundCost(c);
-                row.AddChild(refund);
-            }
-            else
-            {
-                Button take = UiTheme.Button("Allocate", () => Allocate(id), 140f);
-                take.Disabled = c.AscendancyPointsFree <= 0;
-                row.AddChild(take);
-            }
+            InkButton act = taken ? UiTheme.Button("Take back", () => Refund(id), 120f) : UiTheme.Button("Allocate", () => Allocate(id), 120f);
+            act.CustomMinimumSize = new Vector2(120f, 36f);
+            act.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            act.Disabled = taken ? Player.Wallet.GetBalance(Profile.GoldId) < RefundCost(c) : c.AscendancyPointsFree <= 0;
+            row.AddChild(act);
+            UiTheme.Gap(row, 0f);
         }
     }
 
-    private static Label Wrap(Label label)
+    /// <summary>A diamond for what changes how you play, a dot for the rest; red once it is yours.</summary>
+    private static Control Mark(bool notable, bool taken)
     {
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(900f, 0f);
-        return label;
+        var mark = new Panel { CustomMinimumSize = new Vector2(20f, 20f), MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        Color color = taken ? Ink.Red.Light : notable ? Ink.White : Ink.Faint;
+        mark.AddThemeStyleboxOverride("panel", new InkBox((c, r) =>
+        {
+            Vector2 at = Ink.Snap(r.GetCenter());
+            if (notable)
+            {
+                Ink.Diamond(c, at, 10f, color);
+            }
+            else
+            {
+                Ink.Disc(c, at, 4f, color);
+            }
+        }));
+        return mark;
     }
 
+    /// <summary>The two people the class can become, side by side, each on a sheet of its own.</summary>
     private void AddChoices(CharacterData c, bool selectable)
     {
+        HBoxContainer pair = UiTheme.HBox(_content, 32);
+        int seed = 41;
         foreach (string id in c.Class.Ascendancies)
         {
             AscendancyDefinition? def = ClassCatalog.GetAscendancy(id);
@@ -112,31 +140,32 @@ public partial class AscendancyPanel : ModalPanel
                 continue;
             }
 
-            var card = new PanelContainer();
-            _content.AddChild(card);
-            VBoxContainer v = UiTheme.VBox(card, 4);
-            HBoxContainer head = UiTheme.HBox(v, 12);
-            head.AddChild(UiTheme.Portrait(def.Sprite, 96f));
+            VBoxContainer choice = UiTheme.VBox(pair, 16);
+            choice.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            PanelContainer sheet = UiTheme.Sheet(choice, out VBoxContainer page, 20f, 8, seed += 6);
+            sheet.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+            HBoxContainer head = UiTheme.HBox(page, 20);
+            head.AddChild(UiTheme.Portrait(def.Sprite, 112f));
+            VBoxContainer titles = UiTheme.VBox(head, 4);
+            titles.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            titles.AddChild(UiTheme.Label(def.Name, UiTheme.Letter.Head));
+            titles.AddChild(UiTheme.Wrapped(def.Tagline.TrimEnd('.'), 250f, UiTheme.Tone.Dim));
+            UiTheme.Rule(page);
+            foreach (AscendancyNode notable in AscendancyCatalog.For(id).Where(n => n.Notable))
+            {
+                VBoxContainer entry = UiTheme.VBox(page, 0);
+                entry.AddChild(UiTheme.Label(notable.Name));
+                entry.AddChild(UiTheme.Wrapped(notable.Description.TrimEnd('.'), 400f, UiTheme.Tone.Dim));
+            }
 
-            VBoxContainer titles = UiTheme.VBox(head, 2);
-            titles.AddChild(UiTheme.Label(def.Name, UiTheme.Letter.Lead));
-            titles.AddChild(UiTheme.Label(def.Tagline));
-            string notables = string.Join("  ·  ", AscendancyCatalog.For(id).Where(n => n.Notable).Select(n => n.Name));
-            v.AddChild(Wrap(UiTheme.Label($"Notables: {notables}", UiTheme.Letter.Text, UiTheme.Tone.Dim)));
             if (selectable)
             {
+                // Like deleting a character: the first click arms, the second commits.
                 bool armed = _pending == id;
-                string label = $"Become {("AEIOU".Contains(def.Name[0]) ? "an" : "a")} {def.Name}";
-                Button become = UiTheme.Button(armed ? $"{label}: this is permanent. Click again." : label, () => Choose(id), armed ? 560f : 300f);
-                if (armed)
-                {
-                    // Like deleting a character: the first click arms, the second commits.
-                    become.AddThemeColorOverride("font_color", UiTheme.Ember);
-                    become.AddThemeColorOverride("font_hover_color", UiTheme.Ember.Lightened(0.3f));
-                    become.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.2f, 0.09f, 0.04f), UiTheme.Ember, 2));
-                }
-
-                v.AddChild(become);
+                string words = armed ? "This is permanent. Click again." : $"Become {("AEIOU".Contains(def.Name[0]) ? "an" : "a")} {def.Name}";
+                InkButton become = armed ? UiTheme.PrimaryButton(words, () => Choose(id), 280f) : UiTheme.Button(words, () => Choose(id), 280f);
+                become.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+                choice.AddChild(become);
             }
         }
     }

@@ -6,82 +6,81 @@ using ArpgGame.Quests;
 namespace ArpgGame.UI;
 
 /// <summary>
-/// How quests are drawn — docs/design/quests.md -> "Markers". The "!" and "?" are plain
-/// ASCII in the theme font; the check marks, checkboxes and section arrows are drawn,
-/// because the theme's fallback font has no ☐ ☑ ▸ ✓ glyphs (the same reason
-/// <see cref="Spinner"/> is drawn). One place so the world marker, the prompt, the
+/// How quests are drawn — docs/design/quests.md -> "Markers": a drop of ink with a "!" or a "?" in it, red when
+/// there is something to do there and grey while the quest runs. One place so the world marker, the prompt, the
 /// directory, the maps, the tracker, the log and the toast agree.
 /// </summary>
 public static class QuestGlyphs
 {
-    public static readonly Color Disc = new(0.051f, 0.039f, 0.078f, 0.9f);
+    private static readonly string[] New = { "##", "##", "##", "##", "..", "##" };
+    private static readonly string[] Ask = { "####", "..##", ".##.", ".##.", "....", ".##." };
+    private static readonly string[] Right = { "#...", "##..", "###.", "####", "###.", "##..", "#..." };
+    private static readonly string[] Down = { "#######", ".#####.", "..###..", "...#..." };
 
-    /// <summary>Gold for New and Ready, grey for Active.</summary>
-    public static Color ColorOf(QuestMarker marker) => marker == QuestMarker.Active ? UiTheme.TextDim : UiTheme.Gold;
+    /// <summary>Red for New and Ready, grey for Active.</summary>
+    public static Color ColorOf(QuestMarker marker) => marker == QuestMarker.Active ? Ink.Quiet : UiTheme.AccentInk;
 
     /// <summary>"!" for something new, "?" for in progress and ready.</summary>
     public static string GlyphOf(QuestMarker marker) => marker == QuestMarker.New ? "!" : "?";
 
-    /// <summary>A dark disc ringed in the glyph's colour with the glyph in it, outlined in black.</summary>
-    public static void DrawMarker(CanvasItem canvas, Vector2 center, float radius, QuestMarker marker, float glyphSize)
+    /// <summary>The marker, <paramref name="radius"/> units from the middle.</summary>
+    public static void DrawMarker(CanvasItem canvas, Vector2 center, float radius, QuestMarker marker)
     {
         if (marker == QuestMarker.None)
         {
             return;
         }
 
-        Color color = ColorOf(marker);
-        canvas.DrawCircle(center, radius, Disc);
-        canvas.DrawArc(center, radius - 1f, 0f, Mathf.Tau, 32, color, Mathf.Max(1.5f, radius / 8f), true);
-        DrawGlyph(canvas, center, GlyphOf(marker), glyphSize, color);
+        Rid c = canvas.GetCanvasItem();
+        float pixel = radius >= 12f ? 3f : radius >= 8f ? 2f : 1f;
+        center = Ink.Snap(center);
+        Ink.Disc(c, center, radius + 2f, Ink.Black);
+        Ink.Disc(c, center, radius, marker == QuestMarker.Active ? Ink.Knot : Ink.Red.Base);
+        string[] glyph = marker == QuestMarker.New ? New : Ask;
+        Ink.Bitmap(c, center - new Vector2(glyph[0].Length, glyph.Length) * pixel / 2f, Ink.OnRed, pixel, glyph);
     }
 
-    /// <summary>Text centred on a point with a black outline (the theme font's metrics place the baseline).</summary>
-    public static void DrawGlyph(CanvasItem canvas, Vector2 center, string glyph, float size, Color color)
+    /// <summary>A tick in the middle of <paramref name="box"/>.</summary>
+    public static void DrawCheck(CanvasItem canvas, Rect2 box, Color color)
     {
-        Font font = ThemeDB.FallbackFont;
-        int px = Mathf.RoundToInt(size);
-        float width = font.GetStringSize(glyph, HorizontalAlignment.Left, -1, px).X;
-        float baseline = center.Y + (font.GetAscent(px) - font.GetDescent(px)) / 2f;
-        var at = new Vector2(center.X - width / 2f, baseline);
-        canvas.DrawStringOutline(font, at, glyph, HorizontalAlignment.Left, -1, px, Mathf.Max(2, px / 6), Colors.Black);
-        canvas.DrawString(font, at, glyph, HorizontalAlignment.Left, -1, px, color);
+        Ink.Bitmap(canvas.GetCanvasItem(), Ink.Snap(box.GetCenter() - new Vector2(12f, 11f)), color, Ink.U, Ink.Tick);
     }
 
-    /// <summary>A check mark inside <paramref name="box"/>.</summary>
-    public static void DrawCheck(CanvasItem canvas, Rect2 box, Color color, float width = 2.5f)
-    {
-        Vector2 a = box.Position + box.Size * new Vector2(0.18f, 0.55f);
-        Vector2 b = box.Position + box.Size * new Vector2(0.42f, 0.78f);
-        Vector2 c = box.Position + box.Size * new Vector2(0.84f, 0.24f);
-        canvas.DrawPolyline(new[] { a, b, c }, color, width, true);
-    }
-
-    /// <summary>An empty or ticked checkbox.</summary>
+    /// <summary>An empty or ticked box.</summary>
     public static void DrawCheckbox(CanvasItem canvas, Rect2 box, bool ticked, Color color)
     {
-        canvas.DrawRect(box, new Color(0.05f, 0.04f, 0.08f, 0.9f));
-        canvas.DrawRect(box, color, false, 1.5f);
+        Rid c = canvas.GetCanvasItem();
+        Ink.Frame(c, box, color);
         if (ticked)
         {
-            DrawCheck(canvas, box.Grow(-2f), UiTheme.Experience);
+            Ink.Bitmap(c, Ink.Snap(box.Position + new Vector2(2f, -4f)), Ink.Red.Light, box.Size.X >= 20f ? 2f : 1.5f, Ink.Tick);
         }
     }
 
     /// <summary>A section arrow: pointing right when collapsed, down when open.</summary>
-    public static void DrawDisclosure(CanvasItem canvas, Vector2 center, bool open, Color color, float size = 5f)
+    public static void DrawDisclosure(CanvasItem canvas, Vector2 center, bool open, Color color)
     {
-        Vector2[] points = open
-            ? new[] { center + new Vector2(-size, -size * 0.6f), center + new Vector2(size, -size * 0.6f), center + new Vector2(0f, size * 0.7f) }
-            : new[] { center + new Vector2(-size * 0.6f, -size), center + new Vector2(-size * 0.6f, size), center + new Vector2(size * 0.8f, 0f) };
-        canvas.DrawColoredPolygon(points, color);
+        string[] shape = open ? Down : Right;
+        Ink.Bitmap(canvas.GetCanvasItem(), Ink.Snap(center - new Vector2(shape[0].Length, shape.Length)), color, Ink.U, shape);
     }
 
     private static readonly Regex Emphasis = new(@"\*\*(.+?)\*\*", RegexOptions.Compiled);
 
-    /// <summary>The copy's <c>**emphasis**</c> as gold BBCode (the theme font has no bold face).</summary>
+    /// <summary>The copy's <c>**emphasis**</c> in red ink, for a sheet of paper.</summary>
     public static string Rich(string text) =>
-        Emphasis.Replace(text, "[color=#e8b84a]$1[/color]").Replace("\n\n", "\n[font_size=7] [/font_size]\n");
+        Emphasis.Replace(text, $"[color=#{UiTheme.ToneColor(UiTheme.Tone.Accent, paper: true).ToHtml(false)}]$1[/color]").Replace("\n\n", "\n[font_size=7] [/font_size]\n");
+
+    /// <summary>A text with its emphasis, <paramref name="width"/> wide, for a sheet of paper.</summary>
+    public static RichTextLabel Page(string text, float width) => new()
+    {
+        BbcodeEnabled = true,
+        FitContent = true,
+        ScrollActive = false,
+        CustomMinimumSize = new Vector2(width, 0f),
+        SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
+        MouseFilter = Control.MouseFilterEnum.Ignore,
+        Text = Rich(text),
+    };
 
     /// <summary>The same text without the markers.</summary>
     public static string Plain(string text) => Emphasis.Replace(text, "$1");

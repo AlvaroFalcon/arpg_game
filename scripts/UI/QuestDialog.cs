@@ -23,8 +23,8 @@ public partial class QuestDialog : ModalPanel
 
     protected override bool ShowHeader => false;
 
-    // 640 wide; the height is whatever the text needs (a turn-in is short, an explanation fills the screen).
-    protected override Vector2 FrameSize => new(640f, 0f);
+    // 680 wide; the height is whatever the text needs (a turn-in is short, an explanation fills the screen).
+    protected override Vector2 FrameSize => new(680f, 0f);
 
     /// <summary>The quest shown (null when closed).</summary>
     public QuestDef? Quest { get; private set; }
@@ -42,7 +42,7 @@ public partial class QuestDialog : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        _content = UiTheme.VBox(body, 10);
+        _content = UiTheme.VBox(body, 16);
         _content.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
     }
 
@@ -93,57 +93,46 @@ public partial class QuestDialog : ModalPanel
             return;
         }
 
-        Color accent = HideoutCatalog.Prop(q.Station)?.Accent ?? UiTheme.Gold;
-
-        HBoxContainer head = UiTheme.HBox(_content, 14);
+        HBoxContainer head = UiTheme.HBox(_content, 20);
         head.AddChild(Portrait(q));
-        VBoxContainer titles = UiTheme.VBox(head, 2);
+        VBoxContainer titles = UiTheme.VBox(head, 0);
         titles.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        titles.AddChild(UiTheme.Label(TurnInMode ? "QUEST COMPLETE" : "NEW QUEST", UiTheme.Letter.Text, TurnInMode ? UiTheme.Experience : UiTheme.Gold));
-        titles.AddChild(UiTheme.Label(q.Title, UiTheme.Letter.Lead));
-        titles.AddChild(UiTheme.Label(HideoutCatalog.Prop(q.Station)?.Name ?? q.Speaker, UiTheme.Letter.Text, accent));
+        titles.AddChild(UiTheme.Label(TurnInMode ? "Quest complete" : "New quest", UiTheme.Letter.Text, TurnInMode ? UiTheme.Tone.Good : UiTheme.Tone.Accent));
+        titles.AddChild(UiTheme.Label(q.Title, UiTheme.Letter.Head));
+        titles.AddChild(UiTheme.Label(HideoutCatalog.Prop(q.Station)?.Name ?? q.Speaker, UiTheme.Letter.Text, UiTheme.Tone.Dim));
 
-        _content.AddChild(new HSeparator());
-
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(600f, TurnInMode ? 70f : 246f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _content.AddChild(scroll);
+        // What the station says, on its sheet; it scrolls when it is longer than the screen allows.
+        UiTheme.Sheet(_content, out VBoxContainer page, 24f, 8, 103);
         string text = TurnInMode ? q.TurnIn : q.Explain(_context ?? new QuestContext { Character = Characters.CharacterData.Create("", "warrior") });
-        var rich = new RichTextLabel
-        {
-            BbcodeEnabled = true,
-            FitContent = true,
-            ScrollActive = false,
-            CustomMinimumSize = new Vector2(580f, 0f),
-            SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-            Text = QuestGlyphs.Rich(text),
-        };
-        rich.AddThemeFontSizeOverride("normal_font_size", 15);
-        rich.AddThemeConstantOverride("line_separation", 2);
-        scroll.AddChild(rich);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(TextWidth, 0f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        page.AddChild(scroll);
+        RichTextLabel said = QuestGlyphs.Page(text, TextWidth - 12f);
+        said.MinimumSizeChanged += () => scroll.CustomMinimumSize = new Vector2(TextWidth, Mathf.Min(280f, said.GetCombinedMinimumSize().Y));
+        scroll.AddChild(said);
 
+        var facts = new GridContainer { Columns = 2 };
+        facts.AddThemeConstantOverride("h_separation", 24);
+        facts.AddThemeConstantOverride("v_separation", 12);
+        _content.AddChild(facts);
         if (!TurnInMode)
         {
-            HBoxContainer objective = UiTheme.HBox(_content, 12);
-            Label caps = UiTheme.Label("OBJECTIVE", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-            caps.CustomMinimumSize = new Vector2(78f, 0f);
-            objective.AddChild(caps);
-            VBoxContainer lines = UiTheme.VBox(objective, 0);
+            Label what = UiTheme.Label("Objective", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+            what.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+            facts.AddChild(what);
+            VBoxContainer lines = UiTheme.VBox(facts, 0);
             lines.AddChild(UiTheme.Label(q.Objective));
-            lines.AddChild(UiTheme.Label(q.Hint, UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            lines.AddChild(UiTheme.Wrapped(q.Hint, 520f, UiTheme.Tone.Dim));
         }
 
-        HBoxContainer reward = UiTheme.HBox(_content, 12);
-        Label rewardCaps = UiTheme.Label("REWARD", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        rewardCaps.CustomMinimumSize = new Vector2(78f, 0f);
-        rewardCaps.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        reward.AddChild(rewardCaps);
-        QuestRewardRow.Build(reward, q, _context, TurnInMode ? 32f : 24f);
+        Label earned = UiTheme.Label("Reward", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        earned.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        facts.AddChild(earned);
+        QuestRewardRow.Build(facts, q, _context, TurnInMode ? 32f : 24f);
 
-        HBoxContainer buttons = UiTheme.HBox(_content, 10);
+        HBoxContainer buttons = UiTheme.HBox(_content, 16);
         buttons.Alignment = BoxContainer.AlignmentMode.End;
         PrimaryText = TurnInMode ? "Claim reward" : q.OpenText;
-        Button later = UiTheme.Button("Later (Esc)", Close, 140f);
+        Button later = UiTheme.Button("Later", Close, 120f);
         later.FocusMode = Control.FocusModeEnum.None;
         buttons.AddChild(later);
         Button primary = UiTheme.PrimaryButton(PrimaryText, PressPrimary, 260f);
@@ -151,7 +140,7 @@ public partial class QuestDialog : ModalPanel
         buttons.AddChild(primary);
     }
 
-    private const float PortraitSize = 96f;
+    private const float PortraitSize = 112f, TextWidth = 592f;
 
     private static Control Portrait(QuestDef q)
     {
@@ -168,9 +157,13 @@ public partial class QuestDialog : ModalPanel
         }
 
         Texture2D? tex = ResourceLoader.Exists($"res://assets/ui/mapicons/map_{q.Station}.png") ? GD.Load<Texture2D>($"res://assets/ui/mapicons/map_{q.Station}.png") : null;
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(PortraitSize, PortraitSize) };
-        frame.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.1f, 0.08f, 0.14f), HideoutCatalog.Prop(q.Station)?.Accent ?? UiTheme.Gold, 2, 4, 2));
-        frame.AddChild(UiTheme.PixelIcon(tex, 64f));
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(PortraitSize, PortraitSize), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
+        frame.AddThemeStyleboxOverride("panel", new InkBox((c, r) =>
+        {
+            Ink.Rect(c, r, Ink.Raised);
+            Ink.Frame(c, r, Ink.Knot);
+        }));
+        frame.AddChild(UiTheme.PixelIcon(tex, 80f));
         return frame;
     }
 

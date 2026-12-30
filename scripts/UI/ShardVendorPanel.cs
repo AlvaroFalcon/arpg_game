@@ -24,11 +24,12 @@ public partial class ShardVendorPanel : ModalPanel
 
     public override string? StationUid => "arehucaz";
 
-    protected override Vector2 FrameSize => new(900f, 560f);
+    protected override Vector2 FrameSize => new(900f, 0f);
 
-    private static readonly Color Violet = new(0.68f, 0.45f, 1f);
+    private const float LeftWidth = 304f;
 
     private HBoxContainer _stock = null!;
+    private Label _stockTitle = null!;
     private Label _restockInfo = null!;
     private Button _restock = null!;
     private VBoxContainer _rows = null!;
@@ -39,40 +40,37 @@ public partial class ShardVendorPanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        TitleLabel.AddThemeColorOverride("font_color", Violet);
-        Label quote = UiTheme.Label("\"Shards... for those who have already walked through. Only those. Never more than I have.\"", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        quote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        body.AddChild(quote);
-
-        HBoxContainer columns = UiTheme.HBox(body, 24);
-        VBoxContainer left = UiTheme.VBox(columns, 10);
-        left.CustomMinimumSize = new Vector2(280f, 0f);
-        var portraitBox = new PanelContainer();
-        portraitBox.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.05f, 0.03f, 0.08f), Violet with { A = 0.6f }, 2, 6, 8));
-        TextureRect portrait = UiTheme.PixelIcon(ItemArt.ForProp("props/arehucaz"), 176f);
-        portrait.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        portraitBox.AddChild(portrait);
-        left.AddChild(portraitBox);
-        left.AddChild(UiTheme.Label("On the cloth", UiTheme.Letter.Text, Violet));
-        _stock = UiTheme.HBox(left, 6);
-        _restockInfo = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        _restockInfo.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _restockInfo.CustomMinimumSize = new Vector2(270f, 0f);
+        HBoxContainer columns = UiTheme.HBox(body, 40);
+        VBoxContainer left = UiTheme.VBox(columns, 8);
+        left.CustomMinimumSize = new Vector2(LeftWidth, 0f);
+        HBoxContainer him = UiTheme.HBox(left, 20);
+        him.AddChild(UiTheme.Portrait("arehucaz", 128f));
+        PanelContainer said = UiTheme.Sheet(him, out VBoxContainer words, 12f, 0, 5);
+        said.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        said.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        words.AddChild(UiTheme.Wrapped("\"Shards, for those who have already walked through. Never more than I have.\"", 128f));
+        UiTheme.Gap(left, 8f);
+        _stockTitle = UiTheme.Caption(left, "On the cloth");
+        _stock = UiTheme.HBox(left, 8);
+        _restockInfo = UiTheme.Wrapped("", LeftWidth, UiTheme.Tone.Dim);
         left.AddChild(_restockInfo);
-        _restock = UiTheme.Button($"Restock now ({ShardVendor.RestockGold:N0} gold)", Restock, 270f);
+        UiTheme.Gap(left, 4f);
+        _restock = UiTheme.Button($"Restock now for {ShardVendor.RestockGold:N0} gold", Restock, LeftWidth);
         left.AddChild(_restock);
-        _gold = UiTheme.Label("");
-        left.AddChild(_gold);
 
-        VBoxContainer right = UiTheme.VBox(columns, 6);
+        VBoxContainer right = UiTheme.VBox(columns, 8);
         right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        right.AddChild(UiTheme.Label("Mirror Shards"));
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0f, 330f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        UiTheme.Caption(right, "Mirror Shards");
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0f, 368f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         right.AddChild(scroll);
-        _rows = UiTheme.VBox(scroll, 4);
+        _rows = UiTheme.VBox(scroll, 8);
         _rows.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+
+        HBoxContainer foot = UiTheme.HBox(body, 40);
+        _gold = UiTheme.Amount(foot, "gold", 0);
+        _gold.GetParent<Control>().CustomMinimumSize = new Vector2(LeftWidth, 0f);
         _message = UiTheme.Label("");
-        right.AddChild(_message);
+        foot.AddChild(_message);
     }
 
     public override void Refresh()
@@ -85,32 +83,32 @@ public partial class ShardVendorPanel : ModalPanel
 
         if (ShardVendor.Update(c))
         {
-            _message.Text = "New shards glint on the cloth.";
+            _message.Text = "New shards glint on the cloth";
         }
 
         ClearChildren(_stock);
         for (int i = 0; i < ShardVendor.StockSize; i++)
         {
             TextureRect mark = UiTheme.PixelIcon(ItemArt.ForShard(10), 30f);
-            mark.Modulate = i < c.ShardVendorStock ? Colors.White : new Color(0.25f, 0.2f, 0.3f, 0.6f);
+            // An empty place on the cloth is a shadow of a shard.
+            mark.SelfModulate = i < c.ShardVendorStock ? Colors.White : new Color(0f, 0f, 0f, 0.55f);
             _stock.AddChild(mark);
         }
 
         int until = ShardVendor.ClearsUntilRestock(c);
+        _stockTitle.Text = $"On the cloth, {c.ShardVendorStock} of {ShardVendor.StockSize}";
         _restockInfo.Text = c.ShardVendorStock >= ShardVendor.StockSize
-            ? $"{c.ShardVendorStock} of {ShardVendor.StockSize} left. He restocks after you clear {ShardVendor.RestockClears} realities once his cloth is bare."
-            : $"{c.ShardVendorStock} of {ShardVendor.StockSize} left. Restocks after {until} more cleared {(until == 1 ? "reality" : "realities")} — or now, for a price.";
+            ? $"Once it is bare he restocks after you clear {ShardVendor.RestockClears} realities"
+            : $"He restocks after {until} more cleared {(until == 1 ? "reality" : "realities")}, or now for a price";
         long gold = Player.Wallet.GetBalance(Profile.GoldId);
         _restock.Disabled = c.ShardVendorStock >= ShardVendor.StockSize || gold < ShardVendor.RestockGold;
-        _gold.Text = $"Gold: {gold:N0}";
+        _gold.Text = $"{gold:N0}";
 
         ClearChildren(_rows);
         int max = ShardVendor.MaxTier(c);
         if (max < 2)
         {
-            Label none = UiTheme.Label("\"Come back when you have cleared a reality beyond the first tier.\"\nTier 1 is always free at the Mirror.", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-            none.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            _rows.AddChild(none);
+            _rows.AddChild(UiTheme.Wrapped("\"Come back when you have cleared a reality beyond the first tier.\"\n\nTier 1 is always free at the Mirror.", 480f, UiTheme.Tone.Dim));
             return;
         }
 
@@ -122,24 +120,26 @@ public partial class ShardVendorPanel : ModalPanel
 
     private Control TierRow(CharacterData c, int tier)
     {
-        var row = new PanelContainer();
-        row.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.07f, 0.05f, 0.1f), RealityTiers.ShardColor(tier) with { A = 0.35f }, 1, 4, 6));
-        HBoxContainer line = UiTheme.HBox(row, 10);
-        line.AddChild(UiTheme.PixelIcon(ItemArt.ForShard(tier), 32f));
+        HBoxContainer line = UiTheme.HBox(_rows, 12);
+        _rows.RemoveChild(line);
+        line.CustomMinimumSize = new Vector2(0f, 44f);
+        TextureRect picture = UiTheme.PixelIcon(ItemArt.ForShard(tier), 32f);
+        picture.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        line.AddChild(picture);
         VBoxContainer text = UiTheme.VBox(line, 0);
         text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        text.AddChild(UiTheme.Label($"Tier {tier} Mirror Shard", UiTheme.Letter.Text, RealityTiers.ShardColor(tier)));
-        text.AddChild(UiTheme.Label($"You own {c.ShardCount(tier)}  ·  monster level {RealityTiers.MonsterLevel(tier)}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
-        Label price = UiTheme.Label($"{ShardVendor.Price(tier):N0} gold");
-        price.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        line.AddChild(price);
+        text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        text.AddChild(UiTheme.Label($"Tier {tier}"));
+        text.AddChild(UiTheme.Label($"Monster level {RealityTiers.MonsterLevel(tier)}  ·  you have {c.ShardCount(tier)}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         int t = tier;
-        Button buy = UiTheme.Button("Buy", () => Buy(t), 80f);
-        buy.Disabled = ShardVendor.CannotBuy(c, Player.Wallet, tier) is not null;
+        InkButton buy = UiTheme.Button($"{ShardVendor.Price(tier):N0} gold", () => Buy(t), 128f);
+        buy.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         string? why = ShardVendor.CannotBuy(c, Player.Wallet, tier);
+        buy.Disabled = why is not null;
         UiTheme.InstantTooltip(buy, () => why is null ? "" : "Can't buy yet\n" + why);
         line.AddChild(buy);
-        return row;
+        UiTheme.Gap(line, 4f);
+        return line;
     }
 
     public bool Buy(int tier)

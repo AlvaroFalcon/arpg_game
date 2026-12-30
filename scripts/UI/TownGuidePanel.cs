@@ -25,44 +25,40 @@ public partial class TownGuidePanel : ModalPanel
 
     protected override string Title => "Your hideout";
 
-    protected override Vector2 FrameSize => new(1060f, 600f);
+    protected override Vector2 FrameSize => new(1160f, 0f);
 
-    private GridContainer _cards = null!;
+    private VBoxContainer _cards = null!;
 
     protected override void Build(VBoxContainer body)
     {
-        Label intro = UiTheme.Label("Your town between realities. Walk up to a station and press F — or click a place in the Town list (left) to walk there.", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        intro.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        body.AddChild(intro);
-        HBoxContainer columns = UiTheme.HBox(body, 20);
-        _cards = new GridContainer { Columns = 2 };
-        _cards.AddThemeConstantOverride("h_separation", 10);
-        _cards.AddThemeConstantOverride("v_separation", 8);
-        columns.AddChild(_cards);
+        body.AddChild(UiTheme.Wrapped("Your town between realities. Walk up to a station and press F, or press Tab and click a place on the map to walk there.", 960f, UiTheme.Tone.Dim));
+        HBoxContainer columns = UiTheme.HBox(body, 40);
+        _cards = UiTheme.VBox(columns, 4);
+        _cards.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 
-        VBoxContainer keys = UiTheme.VBox(columns, 6);
-        keys.CustomMinimumSize = new Vector2(250f, 0f);
-        keys.AddChild(UiTheme.Label("Controls"));
-        foreach ((string key, string what) in new[]
+        PanelContainer sheet = UiTheme.Sheet(columns, out VBoxContainer keys, 20f, 8, 17);
+        sheet.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        keys.AddChild(UiTheme.Label("Controls", UiTheme.Letter.Head));
+        foreach ((string caps, string what) in new[]
         {
-            ("Click", "walk there"), ("F", "use the station you're next to"), ("I", "inventory · Crafting tab for orbs"),
-            ("C · K · P", "character · skills · passive tree"), ("J", "quest log"), ("H", "edit your town"), ("1 · 2", "life and mana flasks"),
-            ("Space · Shift", "dodge · sprint"), ("Tab", "town map (click a place to walk there)"), ("Esc", "menu (settings, Edit HUD)"),
+            ("Click", "Walk there"), ("F", "Use the station you're next to"), ("I", "Inventory and crafting orbs"), ("C", "Character"), ("K", "Skills"), ("P", "Passive tree"),
+            ("J", "Quest log"), ("H", "Edit your town"), ("1 2", "Life and mana flasks"), ("Space", "Dodge"), ("Shift", "Sprint"), ("Tab", "Town map"), ("Esc", "Menu, settings and Edit HUD"),
         })
         {
-            HBoxContainer row = UiTheme.HBox(keys, 8);
-            PanelContainer capBox = UiTheme.KeyCap(key, 100f);
-            capBox.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-            row.AddChild(capBox);
-            Label text = UiTheme.Label(what);
-            text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            text.CustomMinimumSize = new Vector2(150f, 0f);
-            row.AddChild(text);
+            HBoxContainer row = UiTheme.HBox(keys, 12);
+            HBoxContainer place = UiTheme.HBox(row, 4);
+            place.CustomMinimumSize = new Vector2(64f, 0f);
+            place.Alignment = BoxContainer.AlignmentMode.End;
+            foreach (string cap in caps.Split(' '))
+            {
+                place.AddChild(UiTheme.KeyCap(cap, 26f, paper: true));
+            }
+
+            row.AddChild(UiTheme.Label(what));
         }
 
-        HBoxContainer footer = UiTheme.HBox(body, 10);
-        footer.Alignment = BoxContainer.AlignmentMode.End;
-        footer.AddChild(UiTheme.Button("Let's go", Close, 160f));
+        body.AddChild(UiTheme.PrimaryButton("Let's go", Close, 160f));
+        body.GetChild<Control>(body.GetChildCount() - 1).SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
     }
 
     public override void Refresh()
@@ -70,31 +66,21 @@ public partial class TownGuidePanel : ModalPanel
         ClearChildren(_cards);
         foreach (PropDef def in HideoutCatalog.Props.Where(p => p.Station))
         {
-            var card = new PanelContainer { CustomMinimumSize = new Vector2(370f, 0f) };
-            var style = new StyleBoxFlat { BgColor = new Color(0.08f, 0.065f, 0.12f), BorderColor = def.Accent };
-            style.BorderWidthLeft = 3;
-            style.SetCornerRadiusAll(4);
-            style.SetContentMarginAll(7f);
-            card.AddThemeStyleboxOverride("panel", style);
-            HBoxContainer row = UiTheme.HBox(card, 8);
-            // Altar and rift are drawn in code; an orb stands in for their picture.
-            Texture2D? picture = def.Sprite.Length > 0 ? ItemArt.ForProp(def.Sprite)
-                : ItemArt.ForCurrency(def.Id == "altar" ? "ascendant_orb" : "tempest_orb");
-            row.AddChild(UiTheme.PixelIcon(picture, 40f));
+            HBoxContainer row = UiTheme.HBox(_cards, 16);
+            row.CustomMinimumSize = new Vector2(0f, 44f);
+            TextureRect picture = UiTheme.PixelIcon(TownMap.Icon(def.Id), 32f);
+            picture.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            row.AddChild(picture);
             VBoxContainer text = UiTheme.VBox(row, 0);
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            text.AddChild(UiTheme.Label(def.Name, UiTheme.Letter.Text, def.Accent));
-            Label blurb = UiTheme.Label(def.Blurb);
-            blurb.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            blurb.CustomMinimumSize = new Vector2(230f, 0f);
-            text.AddChild(blurb);
-            string where = Data.Find(def.Id) is { } p ? HideoutTown.QuarterOf(p.Position) : "—";
-            text.AddChild(UiTheme.Label($"In the {where.ToLowerInvariant()}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            UiTheme.Caption(text, def.Name, Data.Find(def.Id) is { } p ? HideoutTown.QuarterOf(p.Position) : "");
+            text.AddChild(UiTheme.Wrapped(def.Blurb.TrimEnd('.'), 520f, UiTheme.Tone.Dim));
             string id = def.Id;
-            Button go = UiTheme.Button("Show me", () => { Close(); ShowMe?.Invoke(id); }, 80f);
+            InkButton go = UiTheme.Button("Show me", () => { Close(); ShowMe?.Invoke(id); }, 104f);
+            go.CustomMinimumSize = new Vector2(104f, 36f);
             go.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             row.AddChild(go);
-            _cards.AddChild(card);
         }
     }
 
