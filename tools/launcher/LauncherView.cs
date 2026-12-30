@@ -47,11 +47,18 @@ namespace ArpgGameLauncher
         private static readonly PointF Mirror = new PointF(558f, 234f);
         private const float Glass = 184f;
 
+        /// <summary>Where the people of the cover stand: what flies passes behind them.</summary>
+        private static readonly RectangleF[] People =
+        {
+            new RectangleF(130, 200, 90, 72), new RectangleF(116, 272, 122, 170), new RectangleF(290, 216, 66, 56), new RectangleF(256, 266, 154, 176),
+            new RectangleF(698, 190, 80, 100), new RectangleF(682, 270, 126, 172),
+        };
+
         /// <summary>Points of the cover that catch the light: edges of the glass and of the pieces in the air.</summary>
         private static readonly PointF[] Glints =
         {
-            new PointF(236, 136), new PointF(860, 232), new PointF(552, 60), new PointF(412, 122), new PointF(808, 346),
-            new PointF(214, 278), new PointF(700, 124), new PointF(276, 318), new PointF(784, 400), new PointF(396, 356),
+            new PointF(236, 136), new PointF(864, 232), new PointF(552, 60), new PointF(412, 122), new PointF(818, 350),
+            new PointF(204, 158), new PointF(700, 124), new PointF(78, 352), new PointF(836, 264), new PointF(476, 266),
         };
 
         private readonly Image _art;
@@ -193,6 +200,11 @@ namespace ArpgGameLauncher
 
             foreach (Mote m in _slivers)
             {
+                if (Hidden(m.X, m.Y))
+                {
+                    continue;
+                }
+
                 // It turns as it flies: now its edge, now its face.
                 float part = m.Age / m.Life, turn = (float)Math.Sin(m.Age * 2.2f + m.Life * 9f);
                 Color face = part > 0.8f || part < 0.08f ? Deep : turn > 0.55f ? Shine : turn > -0.3f ? Pale : Deep;
@@ -218,6 +230,19 @@ namespace ArpgGameLauncher
                 _ink.Px(g, p.X, p.Y - arm * Ink.U, Ink.U, (arm * 2 + 1) * Ink.U, Pale);
                 _ink.Px(g, p.X, p.Y, Ink.U, Ink.U, Shine);
             }
+        }
+
+        private static bool Hidden(float x, float y)
+        {
+            foreach (RectangleF person in People)
+            {
+                if (person.Contains(x, y))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static readonly Color Shine = Color.FromArgb(255, 255, 255), Pale = Color.FromArgb(131, 198, 255), Deep = Color.FromArgb(63, 143, 224);

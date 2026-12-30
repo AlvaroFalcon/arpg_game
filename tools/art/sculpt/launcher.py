@@ -35,8 +35,13 @@ def cover() -> Image.Image:
     art = lab(np.asarray(Image.open(PICTURE).convert("RGB").crop((0, 0, W * CELL, H * CELL))))
     cells = art.reshape(H, CELL, W, CELL, 3).swapaxes(1, 2).reshape(H * W, CELL * CELL, 3)
     colours = np.array([OUTLINE] + [c for r in RAMPS if r not in BARRED for c in RAMPS[r]], np.uint8)
-    space = np.array([1.0, 1.7, 1.7])
-    known, main = lab(colours) * space, np.array([main_colour(c) for c in cells]) * space
+    main = np.array([main_colour(c) for c in cells])
+    # The model paints dark cloth nearly black. Lifted a little where there is colour, and matched by hue more than by
+    # light, a dark blue coat finds a blue instead of a violet.
+    hue = np.clip((np.hypot(main[:, 1], main[:, 2]) - .015) / .04, 0, 1)
+    main[:, 0] += .08 * np.exp(-(main[:, 0] / .32) ** 2) * hue
+    space = np.array([1.0, 2.6, 2.6])
+    known, main = lab(colours) * space, main * space
     pick = np.concatenate([((main[i:i + 4096, None] - known[None]) ** 2).sum(-1).argmin(1) for i in range(0, len(main), 4096)]).reshape(H, W)
     lone = _lonely(pick, known)
     pick[lone >= 0] = lone[lone >= 0]

@@ -64,19 +64,27 @@ EDITS = {
                           "the violet orb, pose, plain dark background and pixel art style."),
 }
 
-# The launcher's cover, 960x544: painted first with the first prompt, then changed with the second one.
-COVER = (11, "Pixel art key art for a 16-bit dark fantasy action RPG, wide cinematic scene, crisp large square pixels, dark outlines, limited palette, "
-             "strong rim light. Three small heroes seen from behind stand on the left before a gigantic round broken mirror with an ornate golden frame; "
-             "through the cracked glass a swirling blue and violet world shines, and a horned colossus of black rock and lava steps out of it. Ruined "
-             "stone hall, glass shards floating in the air. The lowest quarter of the picture is plain dark stone floor in shadow. No text, no letters, "
-             "no frame.")
-COVER_EDIT = (11, "Replace the three people on the left with three fantasy heroes seen from behind, about twice as tall, standing side by side and "
-                  "looking at the mirror: a woman wizard with a very large pointed blue wizard hat with gold trim, long wavy brown hair and a long "
-                  "dark blue coat, holding a wooden staff; a broad warrior man with wild spiky orange red hair, a red headband, steel shoulder "
-                  "armour, a red cape and a sword in his hand; and a slim woman rogue in a green hood and green cape with a dagger. Blue light from"
-                  " the mirror on the edges of their bodies. The mirror glass is bursting: many more sharp pieces of glass fly out of it. Keep "
-                  "everything else exactly the same: the golden mirror, the blue and violet world, the black horned colossus with lava, the dark "
-                  "stone hall and the pixel art style.")
+# The launcher's cover, 960x544: the first line paints it, each of the others changes the picture before it. (seed, prompt)
+COVER = [
+    (11, "Pixel art key art for a 16-bit dark fantasy action RPG, wide cinematic scene, crisp large square pixels, dark outlines, "
+          "limited palette, strong rim light. Three small heroes seen from behind stand on the left before a gigantic round broken "
+          "mirror with an ornate golden frame; through the cracked glass a swirling blue and violet world shines, and a horned colossus "
+          "of black rock and lava steps out of it. Ruined stone hall, glass shards floating in the air. The lowest quarter of the "
+          "picture is plain dark stone floor in shadow. No text, no letters, no frame."),
+    (11, "Replace the three people on the left with three fantasy heroes seen from behind, about twice as tall, standing side by side "
+          "and looking at the mirror: a woman wizard with a very large pointed blue wizard hat with gold trim, long wavy brown hair and "
+          "a long dark blue coat, holding a wooden staff; a broad warrior man with wild spiky orange red hair, a red headband, steel "
+          "shoulder armour, a red cape and a sword in his hand; and a slim woman rogue in a green hood and green cape with a dagger. "
+          "Blue light from the mirror on the edges of their bodies. The mirror glass is bursting: many more sharp pieces of glass fly "
+          "out of it. Keep everything else exactly the same: the golden mirror, the blue and violet world, the black horned colossus "
+          "with lava, the dark stone hall and the pixel art style."),
+    (11, "Add a third hero on the right side of the mirror, in front of the right wall, seen from behind and as tall as the other two: "
+          "a slim young woman rogue with a green hood over her head, a long green cape, brown leather boots and a steel dagger in her "
+          "hand, looking at the mirror. Remove the small green creature next to the wizard woman, and remove the wooden stick on her "
+          "right side, so that she holds only one staff, in her left hand. Keep everything else exactly the same: the wizard woman with "
+          "the blue hat, the warrior with the red cape, the golden mirror, the blue and violet world, the black horned colossus with "
+          "lava, the pieces of glass in the air, the dark stone hall and the pixel art style."),
+]
 
 
 def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None, size: tuple[int, int] = (512, 512)) -> None:
@@ -96,10 +104,14 @@ def main() -> int:
     for s in a.seed or [None]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
         if a.name == "launcher":
-            first = out.with_name(f"{out.stem}_first.png")
-            paint(a.sd, COVER[0], COVER[1], first, size=(960, 544))
-            paint(a.sd, s or COVER_EDIT[0], COVER_EDIT[1], out, first, size=(960, 544))
-            first.unlink()
+            before = None
+            for i, (seed, prompt) in enumerate(COVER):
+                last = i == len(COVER) - 1
+                step = out if last else out.with_name(f"{out.stem}_step{i}.png")
+                paint(a.sd, s if s and last else seed, prompt, step, before, (960, 544))
+                if before:
+                    before.unlink()
+                before = step
         elif base:
             paint(a.sd, s or edit_seed, change, out, PICTURES / f"{base}.png")
         else:
