@@ -206,7 +206,7 @@ arpg_game/
 │   ├── View3D/                 HdView, VoxelStage, Diorama, DioramaOverlay, VoxelActor, VoxelLibrary, CaveWalls, TownHouses, VoxelDebris
 │   ├── Core/                   Profile (+Validate, Quests), GameSettings, GameEvents, Scenes, Sfx, CameraShake
 │   ├── tests/                  one C# driver per test scene (+ CoopTestDriver for multi-process tests)
-│   ├── tools/                  RunCapture*, AutoplayBot*, CoopBench, RiftBench, ExplosionBench, captures, seeders
+│   ├── tools/                  RunCapture*, UiLab/ (interface proposals), AutoplayBot*, CoopBench, RiftBench, ExplosionBench, captures, seeders
 │   └── *.sh                    run_headless, run_editor, run_all_tests, autoplay, coop_local, capture helpers
 │
 ├── resources/                  .tres data

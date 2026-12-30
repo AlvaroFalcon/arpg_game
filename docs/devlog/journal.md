@@ -967,3 +967,13 @@ The first one had two causes on top of each other. Figures lean back so that the
 For the second, everything that stands in the town now has a base as wide as its foot, corners cut so you slide along it, and clicked walks go around. The test does not trust the numbers: it measures the drawn models and tries to stand inside each one. Against the old code it found eighteen things you could stand in, Odran among them. He was inside his own stall, so he now waits beside it.
 
 ![Before and after: at the foot of a wall](screenshots/diorama-walls.png)
+
+## 2026-12-30: four ways to dress the interface
+
+The world has new art and a new camera, and the menus still wear the engine's default font inside violet boxes. The owner asked for something modern, with several options to pick from.
+
+Instead of drawing pictures of menus, there is a small laboratory in the engine: one menu with a bit of everything (tabs, a portrait, the item grid, a comparison card, buttons in every state, a slider, a list) and four looks for it. A plate of mirror over the blurred game; the same plate broken into slabs; ink and paper, after the brush of the title screen; and a workshop of timber and iron in pixels. The content never moves, so the eye compares only the look.
+
+Building them for real caught what a mock-up would have hidden. The pixel font turned 29% into 28% at 720p, because its size did not fall on its own grid.
+
+![Four looks for one menu](screenshots/ui-proposals.jpg)

@@ -312,6 +312,8 @@ ARPGs keep a pointer and the target frame and telegraphs already show aim.
 
 ## Look
 
+A new look is being chosen: [`ui-proposals.md`](ui-proposals.md). Until then, this is the one in the game.
+
 `UI/UiTheme.cs` builds one theme in code (deep violet panels, gold for selectable
 things, ember for warnings) and the screens are assembled from its helpers rather
 than hand-laid `.tscn` files — consistent, resolution-independent, one place to
