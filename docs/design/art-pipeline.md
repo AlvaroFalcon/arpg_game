@@ -39,7 +39,7 @@ light, outline and palette are the same for everything.
 | Mouse pointers | `cursors` | about 26×36, shown ×2 in windows taller than 1500 px | - |
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
 | The town's houses | `town` | bays of 32×80, roof tiles of 32×32 | put together by `View3D/TownHouses.cs` ("Town houses" below) |
-| Launcher art | `launcher.py`, beside `build.py` | 480×270 and the icon | - |
+| Launcher art | `launcher.py`, beside `build.py` | cover of 480×270 from a painted picture, the letters and the icon | - |
 
 The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
 drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py` adds her long hair to it (she is a woman
@@ -55,7 +55,7 @@ pip install numpy pillow                                  # once
 python3 tools/art/sculpt/build.py brute --try /tmp/art     # quick look, writes nothing in the game
 python3 tools/art/sculpt/build.py brute --preview /tmp/art # writes the game files and an enlarged sheet
 python3 tools/art/sculpt/build.py --stale                  # everything whose source changed
-python3 tools/art/sculpt/launcher.py                       # the launcher's cover and icon
+python3 tools/art/sculpt/launcher.py                       # the launcher's cover, letters and icon
 ```
 
 It writes the PNG, the `.tres` and `.tscn` with the animations and, for props, the `.glb` in
@@ -114,6 +114,11 @@ python3 tools/art/sculpt/build.py portraits --preview /tmp/art
 
 **A picture from anywhere else works the same** (ChatGPT, a drawing, a commission): square, a plain dark backdrop, saved as
 `pictures/<name>.png`, then `build.py portraits`. The palette is what makes them match.
+
+**The launcher's cover** (since 2026-12-30) is painted by the same model and cut the same way by `launcher.py`, with two
+differences: the picture is wide (960×544) and its "pixels" are 2×2, half a portrait's, because the scene is full of small
+things; and it may use every ramp but the greens of slimes and water, which would turn the dark stone mossy. A wide picture takes about 7
+minutes, and one that starts from another about 13; three small references together took 30, so say the change in words instead.
 
 ### Decisions of the migration (2026-12-27)
 

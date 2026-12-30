@@ -25,17 +25,19 @@ namespace ArpgGameLauncher
             string baseUrl = args.Length > 0 ? args[0] : ReleasesUrl;
             string apiUrl = args.Length > 0 ? null : ApiUrl;
             var http = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("ArpgGameLauncher/2.0");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("ArpgGameLauncher/3.0");
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             System.Reflection.Assembly self = typeof(Program).Assembly;
             using (Stream art = self.GetManifestResourceStream("background.png"))
+            using (Stream letters = self.GetManifestResourceStream("letters.png"))
+            using (Stream index = self.GetManifestResourceStream("letters.txt"))
             using (Stream iconStream = self.GetManifestResourceStream("icon.ico"))
             using (var image = Image.FromStream(art))
             using (var icon = new Icon(iconStream))
             {
-                Application.Run(new LauncherForm(new Updater(apiUrl, baseUrl, root, http), image, icon));
+                Application.Run(new LauncherForm(new Updater(apiUrl, baseUrl, root, http), image, letters, index, icon));
             }
         }
     }

@@ -51,3 +51,15 @@ Use [scripts/run_headless.sh](../../scripts/run_headless.sh) so agents can launc
 ```
 
 It auto-detects the Mono/.NET Godot binary (checks `$GODOT_BIN`, `godot4`/`godot` on PATH, then `~/Applications/Godot_mono.app`), sets `DOTNET_ROOT`/`PATH` to the correct `~/.dotnet` SDK (see Toolchain above), and runs `--headless --path .` against the project. Use `--quit-after <N>` style args or a dedicated headless test scene/autoload for automated checks. Remember: exit code 1 on quit is normal here, not a failure.
+
+## Launcher preview
+
+The launcher is Windows only, but its window is drawn by `LauncherView` with plain System.Drawing, so it can be looked at from
+Linux or macOS: `scripts/launcher_preview.sh OUT` draws every state (ready, downloading, choosing a folder, refused, failed) and
+four DPI scales into PNGs. Verified on 2026-12-30 in a cloud session:
+
+- It needs mono: `apt-get update && apt-get install -y mono-runtime mono-mcs libmono-system-drawing4.0-cil libgdiplus` (about a minute).
+- The launcher itself builds on Linux: `dotnet build tools/launcher/ArpgGameLauncher.csproj -c Release` (7 s; `global.json` aside
+  without a .NET 6 SDK, as for the game). It cannot be *run* here: input, dragging and the updater need Windows.
+- libgdiplus and Windows' GDI+ are two programs. The drawing sticks to what both do alike: filled rectangles and pictures copied
+  with nearest-neighbour. Text through `DrawString` would come out different in each.

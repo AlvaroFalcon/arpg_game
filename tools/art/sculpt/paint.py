@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Paints the portraits' pictures (pictures/) with a free image model on this machine, no GPU needed.
+"""Paints the portraits' pictures and the launcher's cover (pictures/) with a free image model on this machine, no GPU needed.
 
   python3 tools/art/sculpt/paint.py warlock --sd DIR             # its picture again: same prompt, same seed
   python3 tools/art/sculpt/paint.py warlock --sd DIR --seed 7 8  # other tries, into --to (default: the current folder)
+  python3 tools/art/sculpt/paint.py launcher --sd DIR            # the launcher's cover, then launcher.py
 
 DIR holds stable-diffusion.cpp's `sd-cli` and the model's three files; where they come from, how long it takes and
 how a picture becomes a portrait: docs/design/art-pipeline.md -> "Portraits".
@@ -63,16 +64,30 @@ EDITS = {
                           "the violet orb, pose, plain dark background and pixel art style."),
 }
 
+# The launcher's cover, 960x544: painted first with the first prompt, then changed with the second one.
+COVER = (11, "Pixel art key art for a 16-bit dark fantasy action RPG, wide cinematic scene, crisp large square pixels, dark outlines, limited palette, "
+             "strong rim light. Three small heroes seen from behind stand on the left before a gigantic round broken mirror with an ornate golden frame; "
+             "through the cracked glass a swirling blue and violet world shines, and a horned colossus of black rock and lava steps out of it. Ruined "
+             "stone hall, glass shards floating in the air. The lowest quarter of the picture is plain dark stone floor in shadow. No text, no letters, "
+             "no frame.")
+COVER_EDIT = (11, "Replace the three people on the left with three fantasy heroes seen from behind, about twice as tall, standing side by side and "
+                  "looking at the mirror: a woman wizard with a very large pointed blue wizard hat with gold trim, long wavy brown hair and a long "
+                  "dark blue coat, holding a wooden staff; a broad warrior man with wild spiky orange red hair, a red headband, steel shoulder "
+                  "armour, a red cape and a sword in his hand; and a slim woman rogue in a green hood and green cape with a dagger. Blue light from"
+                  " the mirror on the edges of their bodies. The mirror glass is bursting: many more sharp pieces of glass fly out of it. Keep "
+                  "everything else exactly the same: the golden mirror, the blue and violet world, the black horned colossus with lava, the dark "
+                  "stone hall and the pixel art style.")
 
-def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None) -> None:
+
+def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None, size: tuple[int, int] = (512, 512)) -> None:
     subprocess.run([sd / "sd-cli", "--diffusion-model", sd / "flux-2-klein-4b-Q8_0.gguf", "--llm", sd / "Qwen3-4B-Q8_0.gguf",
                     "--vae", sd / "flux2-vae.safetensors", "--diffusion-fa", "--cfg-scale", "1", "--steps", "4", "--sampling-method", "euler",
-                    "-W", "512", "-H", "512", "-s", str(seed), "-p", prompt, "-o", out, *(["-r", over] if over else [])], check=True)
+                    "-W", str(size[0]), "-H", str(size[1]), "-s", str(seed), "-p", prompt, "-o", out, *(["-r", over] if over else [])], check=True)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("name", choices=sorted(CAST | EDITS))
+    ap.add_argument("name", choices=[*sorted(CAST | EDITS), "launcher"])
     ap.add_argument("--sd", type=Path, required=True, metavar="DIR")
     ap.add_argument("--seed", type=int, nargs="*", help="try these instead of the chosen one")
     ap.add_argument("--to", type=Path, default=Path("."))
@@ -80,7 +95,12 @@ def main() -> int:
     edit_seed, base, change = EDITS.get(a.name, (None, None, None))
     for s in a.seed or [None]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
-        if base:
+        if a.name == "launcher":
+            first = out.with_name(f"{out.stem}_first.png")
+            paint(a.sd, COVER[0], COVER[1], first, size=(960, 544))
+            paint(a.sd, s or COVER_EDIT[0], COVER_EDIT[1], out, first, size=(960, 544))
+            first.unlink()
+        elif base:
             paint(a.sd, s or edit_seed, change, out, PICTURES / f"{base}.png")
         else:
             seed, who, look = CAST[a.name]
