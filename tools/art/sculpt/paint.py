@@ -4,6 +4,7 @@
   python3 tools/art/sculpt/paint.py warlock --sd DIR             # its picture again: same prompt, same seed
   python3 tools/art/sculpt/paint.py warlock --sd DIR --seed 7 8  # other tries, into --to (default: the current folder)
   python3 tools/art/sculpt/paint.py launcher --sd DIR            # the launcher's cover, then launcher.py
+  python3 tools/art/sculpt/paint.py mirror --sd DIR              # the icon, then icon.py
 
 DIR holds stable-diffusion.cpp's `sd-cli` and the model's three files; where they come from, how long it takes and
 how a picture becomes a portrait: docs/design/art-pipeline.md -> "Portraits".
@@ -64,7 +65,7 @@ EDITS = {
                           "the violet orb, pose, plain dark background and pixel art style."),
 }
 
-# The launcher's cover, 960x544: the first line paints it, each of the others changes the picture before it. (seed, prompt)
+# Wide pictures, 960x544: the first line paints it, each of the others changes the picture before it. (seed, prompt)
 COVER = [
     (11, "Pixel art key art for a 16-bit dark fantasy action RPG, wide cinematic scene, crisp large square pixels, dark outlines, "
           "limited palette, strong rim light. Three small heroes seen from behind stand on the left before a gigantic round broken "
@@ -84,7 +85,17 @@ COVER = [
           "right side, so that she holds only one staff, in her left hand. Keep everything else exactly the same: the wizard woman with "
           "the blue hat, the warrior with the red cape, the golden mirror, the blue and violet world, the black horned colossus with "
           "lava, the pieces of glass in the air, the dark stone hall and the pixel art style."),
+    (11, "The wizard woman in the blue hat holds one tall wooden staff upright in her raised right hand, with a glowing blue crystal on "
+          "top of the staff, above her hand. Remove the other staff, the one that leans to the left, and let her left arm hang empty at "
+          "her side. Keep everything else exactly the same: the wizard woman, the warrior with the red cape, the rogue with the green "
+          "hood, the golden mirror, the blue and violet world, the black horned colossus with lava, the pieces of glass in the air, the "
+          "dark stone hall and the pixel art style."),
 ]
+# The same hall with nobody in it: the icon, and what is behind the people of the cover.
+MIRROR = [COVER[0], (11, "Remove the three people completely, leaving the dark stone floor and wall in their place. The mirror glass is bursting: many "
+          "more sharp pieces of glass fly out of it into the hall. Keep everything else exactly the same: the golden mirror, the blue "
+          "and violet world, the black horned colossus with lava, the dark stone hall and the pixel art style.")]
+WIDE = {"launcher": COVER, "mirror": MIRROR}
 
 
 def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None, size: tuple[int, int] = (512, 512)) -> None:
@@ -95,7 +106,7 @@ def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None,
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("name", choices=[*sorted(CAST | EDITS), "launcher"])
+    ap.add_argument("name", choices=[*sorted(CAST | EDITS), *WIDE])
     ap.add_argument("--sd", type=Path, required=True, metavar="DIR")
     ap.add_argument("--seed", type=int, nargs="*", help="try these instead of the chosen one")
     ap.add_argument("--to", type=Path, default=Path("."))
@@ -103,10 +114,10 @@ def main() -> int:
     edit_seed, base, change = EDITS.get(a.name, (None, None, None))
     for s in a.seed or [None]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
-        if a.name == "launcher":
+        if a.name in WIDE:
             before = None
-            for i, (seed, prompt) in enumerate(COVER):
-                last = i == len(COVER) - 1
+            for i, (seed, prompt) in enumerate(WIDE[a.name]):
+                last = i == len(WIDE[a.name]) - 1
                 step = out if last else out.with_name(f"{out.stem}_step{i}.png")
                 paint(a.sd, s if s and last else seed, prompt, step, before, (960, 544))
                 if before:

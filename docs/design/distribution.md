@@ -30,7 +30,7 @@
     Colossus head-on; this one; the Colossus alone, looming): it says what this
     game is about, and no other game could use it. It is painted by the portraits'
     image model (`paint.py launcher`; the picture is `pictures/launcher.png`) and
-    `launcher.py` cuts it into 480×270 pixels of the game's palette, shown at twice
+    `launcher.py` mends two things the model would not change (`mend`) and cuts it into 480×270 pixels of the game's palette, shown at twice
     their size.
   - **The controls** are the game's pixel ink ([menus](menus.md) -> "Look"): an ink
     foot torn along the top, a green stroke for the progress, a red one for the
@@ -48,6 +48,16 @@
     which the owner found too on the nose.
   - To look at it without Windows: "Launcher preview" in
     [toolchain](../knowledge/toolchain.md).
+- **Icon** (2026-12-30, the owner's choice): the broken Mirror with the Colossus in it, the same for the launcher and
+  the game. Before, the launcher had the Thaumaturge's portrait, a smudge in the taskbar, and the game had Godot's logo.
+  `tools/art/sculpt/icon.py` writes it to `assets/ui/icon.png`, `assets/ui/icon.ico` and the launcher's `Assets/icon.ico`.
+  Every size is made for itself: 128, 64 and 48 are the painted picture cut straight to that size, 256 is the one of 128
+  doubled, and 32, 24 and 16 are drawn with only the Colossus's head, because the whole figure is not readable there.
+  - The window takes it from `config/icon` and, on Windows, `config/windows_native_icon` (the `.ico` is in the preset's
+    `include_filter`; without that it does not reach the game's package). macOS takes the PNG.
+  - The `.exe` file has its own. Godot sets it with rcedit, a Windows program that on Linux needs Wine; without it the
+    export goes on and the old icon stays. `scripts/set_exe_icon.py`, a step of `release.yml`, writes
+    ours over the icons of Godot's program instead, byte for byte in the same place. It stops the release if one does not fit.
 - An optional first argument (a folder URL serving `version.txt` and the zip)
   skips the API; it is how the updater was tested against a local server.
 

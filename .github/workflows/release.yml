@@ -84,6 +84,7 @@ jobs:
           test -f build/windows/ArpgGame.exe
           test -f build/windows/ArpgGame.pck
           test -d build/windows/data_ArpgGame_x86_64
+          python3 scripts/set_exe_icon.py build/windows/ArpgGame.exe assets/ui/icon.ico
           find build/windows -name '*.pdb' -delete
           echo "$RELEASE_VERSION" > build/windows/version.txt
           (cd build/windows && zip -qr ../ArpgGame-windows.zip .)

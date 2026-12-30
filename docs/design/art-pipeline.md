@@ -39,11 +39,12 @@ light, outline and palette are the same for everything.
 | Mouse pointers | `cursors` | about 26×36, shown ×2 in windows taller than 1500 px | - |
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
 | The town's houses | `town` | bays of 32×80, roof tiles of 32×32 | put together by `View3D/TownHouses.cs` ("Town houses" below) |
-| Launcher art | `launcher.py`, beside `build.py` | cover of 480×270 from a painted picture, the letters and the icon | - |
+| Launcher art | `launcher.py`, beside `build.py` | cover of 480×270 from a painted picture, and the letters | - |
+| Icon of the game and the launcher | `icon.py`, beside `build.py` | 256 to 16 px, each made for its size ([distribution](distribution.md) -> "Icon") | - |
 
 The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
 drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py` adds her long hair to it (she is a woman
-since 2026-12-28), following the head in every frame; edit the hair there and rerun it, then `launcher.py`.
+since 2026-12-28), following the head in every frame; edit the hair there and rerun it.
 Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code.
 
 ### Adding or changing something
@@ -55,7 +56,8 @@ pip install numpy pillow                                  # once
 python3 tools/art/sculpt/build.py brute --try /tmp/art     # quick look, writes nothing in the game
 python3 tools/art/sculpt/build.py brute --preview /tmp/art # writes the game files and an enlarged sheet
 python3 tools/art/sculpt/build.py --stale                  # everything whose source changed
-python3 tools/art/sculpt/launcher.py                       # the launcher's cover, letters and icon
+python3 tools/art/sculpt/launcher.py                       # the launcher's cover and letters
+python3 tools/art/sculpt/icon.py                           # the icon of the game and the launcher
 ```
 
 It writes the PNG, the `.tres` and `.tscn` with the animations and, for props, the `.glb` in
@@ -120,7 +122,8 @@ differences: the picture is wide (960×544) and its "pixels" are 2×2, half a po
 things; and it may use every ramp but the greens of slimes and water, which would turn the dark stone mossy. A wide picture takes about 7
 minutes, and one that starts from another about 13; three small references together took 30, so say the change in words instead.
 Its recipe is a chain (`COVER` in `paint.py`): paint the scene, then change one or two things at a time. Asked for three heroes at
-once, the model drew two and a green smudge; asked for the third alone, on free ground, it got her right.
+once, the model drew two and a green smudge; asked for the third alone, on free ground, it got her right. What it refuses to change after two tries is quicker to fix in code: `mend` in `launcher.py`
+covers a second staff with the wall of the same hall painted empty (`pictures/mirror.png`, which is also the icon).
 
 ### Decisions of the migration (2026-12-27)
 

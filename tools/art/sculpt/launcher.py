@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The launcher's cover, letters and icon (docs/design/distribution.md -> "Look").
+"""The launcher's cover and letters (docs/design/distribution.md -> "Look").
 
   python3 tools/art/sculpt/launcher.py          # writes tools/launcher/Assets/
   python3 tools/art/sculpt/launcher.py --to DIR # somewhere else, to look at it first
@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 from picture import _lonely, lab, main_colour  # noqa: E402
 from sculpt import OUTLINE, RAMPS  # noqa: E402
 
-PICTURE = HERE / "pictures" / "launcher.png"
+PICTURE, HALL = HERE / "pictures" / "launcher.png", HERE / "pictures" / "mirror.png"  # the second: nobody in it
 FONTS = HERE.parents[2] / "assets/fonts/ui"
 W, H, CELL = 480, 270, 2
 # The greens belong to slimes and leaves; without them the dark stone doesn't turn mossy. The Rogue's hood keeps `leaf`.
@@ -31,21 +31,46 @@ FACES = [("text", "InkText10", 18), ("text", "InkText15", 27), ("title", "InkTit
 CHARS = [chr(c) for c in range(0x20, 0x7F)] + [chr(c) for c in range(0xA1, 0x100) if c != 0xAD] + list("–‘’“”…")
 
 
-def cover() -> Image.Image:
-    art = lab(np.asarray(Image.open(PICTURE).convert("RGB").crop((0, 0, W * CELL, H * CELL))))
-    cells = art.reshape(H, CELL, W, CELL, 3).swapaxes(1, 2).reshape(H * W, CELL * CELL, 3)
-    colours = np.array([OUTLINE] + [c for r in RAMPS if r not in BARRED for c in RAMPS[r]], np.uint8)
-    main = np.array([main_colour(c) for c in cells])
+def cut(art: np.ndarray, w: int, h: int) -> Image.Image:
+    """A painted picture (rows of RGB) as w x h pixels of the game's palette."""
+    rows, cols = (np.linspace(0, side, n + 1).round().astype(int) for side, n in ((art.shape[0], h), (art.shape[1], w)))
+    colour = lab(art)
+    main = np.array([main_colour(colour[t:b, l:r].reshape(-1, 3)) for t, b in zip(rows, rows[1:]) for l, r in zip(cols, cols[1:])])
     # The model paints dark cloth nearly black. Lifted a little where there is colour, and matched by hue more than by
     # light, a dark blue coat finds a blue instead of a violet.
     hue = np.clip((np.hypot(main[:, 1], main[:, 2]) - .015) / .04, 0, 1)
     main[:, 0] += .08 * np.exp(-(main[:, 0] / .32) ** 2) * hue
     space = np.array([1.0, 2.6, 2.6])
+    colours = np.array([OUTLINE] + [c for r in RAMPS if r not in BARRED for c in RAMPS[r]], np.uint8)
     known, main = lab(colours) * space, main * space
-    pick = np.concatenate([((main[i:i + 4096, None] - known[None]) ** 2).sum(-1).argmin(1) for i in range(0, len(main), 4096)]).reshape(H, W)
+    pick = np.concatenate([((main[i:i + 4096, None] - known[None]) ** 2).sum(-1).argmin(1) for i in range(0, len(main), 4096)]).reshape(h, w)
     lone = _lonely(pick, known)
     pick[lone >= 0] = lone[lone >= 0]
     return Image.fromarray(colours[pick])
+
+
+def mend(art: np.ndarray) -> np.ndarray:
+    """What the model would not change however it was asked: the Thaumaturge kept a second staff, and a piece of glass touched
+    the first one like the blade of an axe. Each patch is a shape and where its pixels come from."""
+    hall, before = np.asarray(Image.open(HALL).convert("RGB")), art.copy()
+
+    def patch(source: np.ndarray, dx: int, dy: int, *points: tuple[float, float]) -> None:
+        shape = Image.new("1", art.shape[1::-1])
+        ImageDraw.Draw(shape).polygon(points, fill=1)
+        y, x = np.nonzero(np.asarray(shape))
+        art[y, x] = source[y + dy, x + dx]
+
+    glass = [(190, 160), (197, 167), (223, 160), (242, 145), (242, 127), (229, 128), (211, 137), (201, 149)]
+    patch(before, -38, 0, *[(min(x, 217), y) for x, y in glass])  # the ledge goes on
+    patch(before, -12, 40, (217, 167), (242, 147), (242, 126), (217, 132))
+    patch(before, 40, 45, *[(x - 40, y - 45) for x, y in glass])  # and the glass flies further up
+    patch(hall, 0, 0, (112, 393), (119, 396), (125, 398), (128, 399), (127, 406), (104, 435), (66, 490), (50, 493), (50, 480), (86, 440), (93, 425))
+    patch(before, 20, 40, (146, 339), (154, 341), (139, 376), (132, 375), (135, 367))  # her coat, where the staff crossed it
+    return art
+
+
+def cover() -> Image.Image:
+    return cut(mend(np.array(Image.open(PICTURE).convert("RGB")))[:H * CELL], W, H)
 
 
 def letters(to: Path) -> None:
@@ -78,27 +103,6 @@ def letters(to: Path) -> None:
     (to / "letters.txt").write_text("\n".join(index) + "\n")
 
 
-def icon(to: Path) -> None:
-    """The Arcanist's portrait on a dark plate: whole in the big sizes, only the face in the small one."""
-    face = Image.open(HERE.parents[2] / "assets/portraits/player.png").convert("RGBA")
-
-    def plate(side: int, left: int, top: int) -> Image.Image:
-        a = np.zeros((side, side, 4), np.uint8)
-        a[:] = (*RAMPS["violet"][0], 255)
-        out = Image.fromarray(a)
-        out.alpha_composite(face.crop((left, top, left + side - 6, top + side - 6)), (3, 3))
-        a = np.array(out)
-        for k, tone in ((0, 1), (1, 3), (2, 1)):
-            edge = np.zeros((side, side), bool)
-            edge[k:side - k, k:side - k] = True
-            edge[k + 1:side - 1 - k, k + 1:side - 1 - k] = False
-            a[edge] = (*RAMPS["gold"][tone], 255)
-        return Image.fromarray(a)
-
-    whole = plate(128, 3, 1)
-    whole.resize((256, 256), 0).save(to, sizes=[(64, 64), (128, 128), (256, 256)], append_images=[plate(64, 31, 33), whole])
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--to", type=Path, default=HERE.parents[2] / "tools/launcher/Assets")
@@ -106,7 +110,6 @@ def main() -> None:
     to.mkdir(parents=True, exist_ok=True)
     cover().save(to / "background.png", optimize=True)
     letters(to)
-    icon(to / "icon.ico")
 
 
 if __name__ == "__main__":

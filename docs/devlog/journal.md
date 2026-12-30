@@ -1001,3 +1001,7 @@ With the game in ink, the launcher still had its glass bar and its golden button
 The first version had three boys nobody knows. Describing our heroes from scratch would have painted another scene, so the picture was handed back to the model with the change in words: these three out, these three in, the rest the same. Then the palette did its job, as with the portraits: the picture becomes 480×270 pixels of the game's own colours and stops looking like a guest.
 
 The buttons were the longer half. The launcher is a Windows program that does not know what Godot is, so it got a copy of the game's brush, and its letters travel as a sheet of pictures, because Windows softens a font this small. They are drawn at whole multiples of their pixels, so they are sharp on a screen at 125% or 150%. And since the window can only run on Windows, a small script draws it in every state on Linux, to look at it before it reaches anybody.
+
+The game had no icon at all, only the engine's logo, so the same Mirror became one. Shrinking it did not work: at 16 pixels it was a smudge. Cutting the painting again for each size did, down to 48, and the three smallest are drawn with nothing but the horns, the eyes and the ring.
+
+![The launcher](screenshots/launcher-mirror.png)
