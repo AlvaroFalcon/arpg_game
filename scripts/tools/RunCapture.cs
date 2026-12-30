@@ -689,7 +689,7 @@ public partial class RunCapture : Node
 
         // The loading screen as the Mirror opens a reality.
         RealityLaunch.Tier = 10;
-        UI.LoadingScreen.Go(GetTree(), ArpgGame.Core.Scenes.Reality, "The Mirror opens", "A new reality takes shape…");
+        UI.LoadingScreen.Go(GetTree(), ArpgGame.Core.Scenes.Reality, "The Mirror opens", "A new reality takes shape");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await Snap("loading-screen.png");
         await Wait(1.5f);

@@ -287,8 +287,8 @@ public partial class MirrorPanel : ModalPanel
         foreach ((string name, string value) in new[]
         {
             ("Monster level", $"{RealityTiers.MonsterLevel(t2)}"),
-            ("Monster life", $"+{(RealityTiers.LifeMultiplier(t2) - 1f) * 100f:0}%"),
-            ("Monster damage", $"+{(RealityTiers.DamageMultiplier(t2) - 1f) * 100f:0}%"),
+            ("Monster life", $"{RealityTiers.LifeMultiplier(t2):0.#} times"),
+            ("Monster damage", $"{RealityTiers.DamageMultiplier(t2):0.#} times"),
             ("Magic packs", $"{RealityTiers.MagicPackChance(t2) * 100f:0}%"),
             ("Rare packs", $"{RealityTiers.RarePackChance(t2) * 100f:0}%"),
             ("Unique-rare chance", $"{RealityTiers.UniqueChance(t2) * 100f:0}%"),

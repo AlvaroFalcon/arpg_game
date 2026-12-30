@@ -63,7 +63,11 @@ public partial class MainMenu : Node2D
 		{
 			Characters.CharacterData c = profile.Active;
 			UiTheme.Gap(_menu, 20f);
-			_menu.AddChild(UiTheme.OverWorld(UiTheme.Label($"{profile.Characters.Count} character{(profile.Characters.Count == 1 ? "" : "s")}, last played {c.Name}, level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}, best tier {c.HighestTierCleared}", UiTheme.Letter.Text, UiTheme.Tone.Normal, HorizontalAlignment.Center)));
+			// On ink of its own: the creatures of the background walk under it.
+			var ground = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+			ground.AddThemeStyleboxOverride("panel", UiTheme.Stain(20f, 8f));
+			ground.AddChild(UiTheme.Label($"{profile.Characters.Count} character{(profile.Characters.Count == 1 ? "" : "s")}, last played {c.Name}, level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}, best tier {c.HighestTierCleared}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+			_menu.AddChild(ground);
 		}
 
 		Label version = UiTheme.OverWorld(UiTheme.Label(Feedback.GameVersion(), UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Right));

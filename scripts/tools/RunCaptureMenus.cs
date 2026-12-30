@@ -156,6 +156,12 @@ public partial class RunCapture
         await Snap("menus-main.png");
         if (GetTree().CurrentScene is MainMenu menu)
         {
+            menu.SkipTitle();
+            await Wait(0.4f);
+            await Snap("menus-start.png");
+            menu.OpenPlayChooser();
+            await Wait(0.4f);
+            await Snap("menus-play.png");
             menu.OpenCharactersForCapture();
             await Wait(0.4f);
             await Snap("menus-characters.png");
@@ -196,6 +202,9 @@ public partial class RunCapture
         Run()?.State.EndRun(false);
         await Wait(1.5f);
         await Snap("menus-results.png");
+        ArpgGame.Core.Scenes.Go(this, ArpgGame.Core.Scenes.Hideout);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await Snap("menus-loading.png");
 
         GD.Print("[CAPTURE] done");
         GetTree().Quit();

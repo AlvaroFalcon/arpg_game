@@ -981,3 +981,15 @@ Building them for real caught what a mock-up would have hidden. The pixel font t
 The owner went for the ink, but in pixels. The second round redraws it on the sprites' grid: strokes in three tones that end in steps, a sheet torn the same way, and the blackletter of the titles run through a small script that turns a smooth font into a pixel one. Two traps on the way: a button that said "Sor" because the engine rounds the width of its text down, and paper fibres that looked like minus signs next to the numbers.
 
 ![Ink in pixels](screenshots/ui-proposal-5.jpg)
+
+## 2026-12-30 (later): the whole interface in ink
+
+The owner picked number five, and every screen now wears it: title, characters, the bag, the stations, the trees, the quests, the HUD, the Rift and co-op. No violet boxes and no engine font left.
+
+It went panel by panel with the same nine questions each time (spacing, colour, icons, words, letters, layout, details, pictures, motion). Three rules came out of that and they do most of the work. Ink is where you act and paper is what you read. Red is what is chosen, and nothing else gets to be that red, so money and rarity had to give up their gold borders. And each screen has one main button.
+
+Half of the work was words. Labels were in capitals, facts were strung together with dots and long dashes, and numbers came as "×1.33". Now they read as sentences: "3 of 5", "+40%". Going through every text also caught a lie: co-op told you to hold E to revive a friend, and the key is F.
+
+The engine had its own opinions. Godot 4.1 cuts a button's text to whole units, so pixel letters lost their last column; the buttons draw their own letters now. And it never asks a C# button how big it wants to be, so a card that holds text has to measure itself. The letters stay sharp because there are only six sizes, and the file used changes with the window: a pixel of a letter is a pixel of the screen at 720p, 1080p and 1440p.
+
+![Six screens in ink](screenshots/ui-ink-screens.jpg)

@@ -345,7 +345,8 @@ never says what a text means: a **tone** does (`Normal`, `Dim`, `Good`, `Bad`, `
 has its own colour for it, so the same line can move from ink to paper.
 
 **Words.** Sentence case, no capitals for labels, no exclamation marks, no long dashes or dots between
-facts: a comma or a full stop. "3 of 5", not "3/5"; "+40%", not "×1.4". A line on its own takes no full
+facts: a comma or a full stop. "3 of 5", not "3/5"; "+40%", not "×1.4", and
+"11.3 times" where a percentage would run to thousands. A line on its own takes no full
 stop. The key that closes a panel is drawn in its corner instead of a Close button.
 
 **Rarity** is a colour, and also a word in the tooltip and a stroke under the item that grows with the rarity,

@@ -821,7 +821,7 @@ public partial class CoopPanel : PanelContainer
 
         foreach (string line in s.IsHost ? s.SecurityLog.TakeLast(2) : Enumerable.Empty<string>())
         {
-            party.AddChild(Wrapped(line, UiTheme.Letter.Text, Ink.Quiet, 400f));
+            party.AddChild(Wrapped(char.ToUpperInvariant(line[0]) + line[1..], UiTheme.Letter.Text, Ink.Quiet, 400f));
         }
 
         HBoxContainer buttons = UiTheme.HBox(_view, 16);
@@ -1057,7 +1057,7 @@ public partial class CoopPanel : PanelContainer
 
         if (you)
         {
-            tags.Add("You");
+            tags.Add(tags.Count == 0 ? "You" : "you");
         }
 
         Label who = UiTheme.Label(string.Join(", ", tags), UiTheme.Letter.Text, UiTheme.Tone.Dim);

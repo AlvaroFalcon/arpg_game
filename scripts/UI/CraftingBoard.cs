@@ -48,14 +48,17 @@ public partial class CraftingBoard : Control
         column.Size = CustomMinimumSize;
 
         var grid = new GridContainer { Columns = 3 };
-        grid.AddThemeConstantOverride("h_separation", 6);
+        grid.AddThemeConstantOverride("h_separation", 0);
         grid.AddThemeConstantOverride("v_separation", 2);
         column.AddChild(grid);
         foreach (CraftingCurrency orb in Crafting.Orbs)
         {
             CraftingCurrency picked = orb;
             InkButton b = UiTheme.Row("", () => Arm(picked), 46f);
-            b.CustomMinimumSize = new Vector2(124f, 46f);
+            // A third of the board each, whatever its name measures: a long one must not push the board off the screen.
+            b.CustomMinimumSize = new Vector2(WidthPx / 3f, 46f);
+            b.ClipText = true;
+            b.AddThemeConstantOverride("h_separation", 4);
             b.Icon = ItemArt.Fit(ItemArt.ForCurrency(orb.Id), 32);
             UiTheme.InstantTooltip(b, tip => OrbTooltip(tip, picked));
             grid.AddChild(b);
