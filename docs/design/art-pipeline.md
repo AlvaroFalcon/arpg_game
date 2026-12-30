@@ -122,8 +122,9 @@ differences: the picture is wide (960×544) and its "pixels" are 2×2, half a po
 things; and it may use every ramp but the greens of slimes and water, which would turn the dark stone mossy. A wide picture takes about 7
 minutes, and one that starts from another about 13; three small references together took 30, so say the change in words instead.
 Its recipe is a chain (`COVER` in `paint.py`): paint the scene, then change one or two things at a time. Asked for three heroes at
-once, the model drew two and a green smudge; asked for the third alone, on free ground, it got her right. What it refuses to change after two tries is quicker to fix in code: `mend` in `launcher.py`
+once, the model drew two and a green smudge; asked for the third alone, on free ground, it got her right. What it refuses to change after two tries is quicker to fix in code: `mend` in `paint.py`
 covers two unwanted staffs with the wall of the same hall painted empty (`pictures/mirror.png`, which is also the icon).
+To change one person, give the model only the piece around them (`PIECE`): 4 minutes instead of 15, and nothing else can move.
 
 ### Decisions of the migration (2026-12-27)
 

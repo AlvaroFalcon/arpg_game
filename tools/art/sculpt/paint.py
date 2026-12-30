@@ -16,6 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
+from PIL import Image, ImageDraw
+
 PICTURES = Path(__file__).resolve().parent / "pictures"
 STYLE = ("Pixel art bust portrait of {} for a 16-bit fantasy RPG dialogue box. Three-quarter view facing left, {}. Strong light from the "
          "upper left, dark outline, limited palette, crisp large square pixels, plain dark background.")
@@ -96,12 +99,53 @@ MIRROR = [COVER[0], (11, "Remove the three people completely, leaving the dark s
           "more sharp pieces of glass fly out of it into the hall. Keep everything else exactly the same: the golden mirror, the blue "
           "and violet world, the black horned colossus with lava, the dark stone hall and the pixel art style.")]
 WIDE = {"launcher": COVER, "mirror": MIRROR}
+# Last, only the piece of the cover where the Thaumaturge stands, once `mend` has taken her staffs away: left, top, right,
+# bottom. A piece this small takes 4 minutes instead of 15.
+PIECE = (64, 176, 320, 544)
+PIECE_EDIT = (11, "Change the pose of the wizard woman seen from behind: she lowers her raised right arm, and now both of her arms hang down relaxed at "
+                  "her sides, with empty hands next to her long blue coat. No raised hand. Keep everything else exactly the same: her blue hat, her "
+                  "long brown hair, her blue coat with bright blue light on its right edge, the man with the red cape, the dark stone wall and the "
+                  "pixel art style.")
 
 
 def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None, size: tuple[int, int] = (512, 512)) -> None:
     subprocess.run([sd / "sd-cli", "--diffusion-model", sd / "flux-2-klein-4b-Q8_0.gguf", "--llm", sd / "Qwen3-4B-Q8_0.gguf",
                     "--vae", sd / "flux2-vae.safetensors", "--diffusion-fa", "--cfg-scale", "1", "--steps", "4", "--sampling-method", "euler",
                     "-W", str(size[0]), "-H", str(size[1]), "-s", str(seed), "-p", prompt, "-o", out, *(["-r", over] if over else [])], check=True)
+
+
+def mend(art: np.ndarray) -> np.ndarray:
+    """Takes the Thaumaturge's two staffs away (the owner's decision), which the model would not do however it was asked. Each
+    patch is a shape and where its pixels come from: the same hall with nobody in it, or another place of this picture."""
+    hall, before = np.array(Image.open(PICTURES / "mirror.png").convert("RGB"), float), art.copy()
+    wall = np.s_[350:420, 240:252]  # bare in both: the empty hall is a little bluer
+    hall = np.clip(hall * (art[wall].mean((0, 1)) / hall[wall].mean((0, 1))), 0, 255).astype(np.uint8)
+
+    def patch(source: np.ndarray, dx: int, dy: int, *points: tuple[float, float]) -> None:
+        shape = Image.new("1", art.shape[1::-1])
+        ImageDraw.Draw(shape).polygon(points, fill=1)
+        y, x = np.nonzero(np.asarray(shape))
+        art[y, x] = source[y + dy, x + dx]
+
+    # The one in her raised hand, with its crystal and the light around it.
+    patch(hall, 0, 0, (186, 70), (300, 70), (300, 190), (278, 230), (240, 262), (221, 262), (221, 240), (205, 215), (186, 190))
+    # The rest of it, below her arm.
+    patch(hall, 0, 0, (201, 338), (215, 341), (219, 360), (227, 390), (243, 450), (258, 505), (240, 505), (231, 450), (225, 425), (217, 391), (207, 358), (200, 348))
+    # The other one: the piece below her hand, and the one that crossed her coat.
+    patch(hall, 0, 0, (112, 393), (119, 396), (125, 398), (128, 399), (127, 406), (104, 435), (66, 490), (50, 493), (50, 480), (86, 440), (93, 425))
+    patch(before, 20, 40, (146, 339), (154, 341), (139, 376), (132, 375), (135, 367))
+    return art
+
+
+def finish(sd: Path, picture: Path) -> None:
+    whole = Image.fromarray(mend(np.array(Image.open(picture).convert("RGB"))))
+    before, after = picture.with_name("piece_before.png"), picture.with_name("piece_after.png")
+    whole.crop(PIECE).save(before)
+    paint(sd, PIECE_EDIT[0], PIECE_EDIT[1], after, before, (PIECE[2] - PIECE[0], PIECE[3] - PIECE[1]))
+    whole.paste(Image.open(after).convert("RGB"), PIECE[:2])
+    whole.save(picture)
+    before.unlink()
+    after.unlink()
 
 
 def main() -> int:
@@ -123,6 +167,8 @@ def main() -> int:
                 if before:
                     before.unlink()
                 before = step
+            if a.name == "launcher":
+                finish(a.sd, out)
         elif base:
             paint(a.sd, s or edit_seed, change, out, PICTURES / f"{base}.png")
         else:

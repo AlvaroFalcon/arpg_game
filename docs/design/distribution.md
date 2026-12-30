@@ -26,12 +26,12 @@
   `LauncherForm` handles DPI, dragging and the Win11 rounded corners).
   - **The cover** is the Mirror breaking: the Thaumaturge, the Warrior and the Rogue
     from behind, before a giant mirror that cracks while the Ember Colossus steps
-    out of it. The Rogue stands on the other side, which balances the picture. The owner chose it out of three ideas (the group fighting the
+    out of it. The Rogue stands on the other side, which balances the picture,
+    and the Thaumaturge has no staff and both arms down (the owner's decisions). The owner chose the scene out of three ideas (the group fighting the
     Colossus head-on; this one; the Colossus alone, looming): it says what this
     game is about, and no other game could use it. It is painted by the portraits'
     image model (`paint.py launcher`; the picture is `pictures/launcher.png`) and
-    `launcher.py` takes the Thaumaturge's staffs away (`mend`: the model painted two and
-    would not remove them, and the owner preferred none) and cuts it into 480×270 pixels of the game's palette, shown at twice
+    `launcher.py` cuts it into 480×270 pixels of the game's palette, shown at twice
     their size.
   - **The controls** are the game's pixel ink ([menus](menus.md) -> "Look"): an ink
     foot torn along the top, a green stroke for the progress, a red one for the

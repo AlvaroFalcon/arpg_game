@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 from picture import _lonely, lab, main_colour  # noqa: E402
 from sculpt import OUTLINE, RAMPS  # noqa: E402
 
-PICTURE, HALL = HERE / "pictures" / "launcher.png", HERE / "pictures" / "mirror.png"  # the second: nobody in it
+PICTURE = HERE / "pictures" / "launcher.png"
 FONTS = HERE.parents[2] / "assets/fonts/ui"
 W, H, CELL = 480, 270, 2
 # The greens belong to slimes and leaves; without them the dark stone doesn't turn mossy. The Rogue's hood keeps `leaf`.
@@ -49,31 +49,8 @@ def cut(art: np.ndarray, w: int, h: int) -> Image.Image:
     return Image.fromarray(colours[pick])
 
 
-def mend(art: np.ndarray) -> np.ndarray:
-    """Takes the Thaumaturge's two staffs away (the owner's decision), which the model would not do however it was asked. Each
-    patch is a shape and where its pixels come from: the same hall with nobody in it, or another place of this picture."""
-    hall, before = np.array(Image.open(HALL).convert("RGB"), float), art.copy()
-    wall = np.s_[350:420, 240:252]  # bare in both: the empty hall is a little bluer
-    hall = np.clip(hall * (art[wall].mean((0, 1)) / hall[wall].mean((0, 1))), 0, 255).astype(np.uint8)
-
-    def patch(source: np.ndarray, dx: int, dy: int, *points: tuple[float, float]) -> None:
-        shape = Image.new("1", art.shape[1::-1])
-        ImageDraw.Draw(shape).polygon(points, fill=1)
-        y, x = np.nonzero(np.asarray(shape))
-        art[y, x] = source[y + dy, x + dx]
-
-    # The one in her raised hand, with its crystal and the light around it.
-    patch(hall, 0, 0, (186, 70), (300, 70), (300, 190), (278, 230), (240, 262), (221, 262), (221, 240), (205, 215), (186, 190))
-    # The rest of it, below her arm.
-    patch(hall, 0, 0, (201, 338), (215, 341), (219, 360), (227, 390), (243, 450), (258, 505), (240, 505), (231, 450), (225, 425), (217, 391), (207, 358), (200, 348))
-    # The other one: the piece below her hand, and the one that crossed her coat.
-    patch(hall, 0, 0, (112, 393), (119, 396), (125, 398), (128, 399), (127, 406), (104, 435), (66, 490), (50, 493), (50, 480), (86, 440), (93, 425))
-    patch(before, 20, 40, (146, 339), (154, 341), (139, 376), (132, 375), (135, 367))
-    return art
-
-
 def cover() -> Image.Image:
-    return cut(mend(np.array(Image.open(PICTURE).convert("RGB")))[:H * CELL], W, H)
+    return cut(np.asarray(Image.open(PICTURE).convert("RGB"))[:H * CELL], W, H)
 
 
 def letters(to: Path) -> None:
