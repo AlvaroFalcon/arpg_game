@@ -255,7 +255,7 @@ public static class JewelTree
             string id = $"bridge{b}";
             Add(new JewelNode
             {
-                Id = id, Name = $"{l.Name} · {r.Name}", Kind = JewelNodeKind.Small, Position = At(-90f + b * 60f + 30f, 165f),
+                Id = id, Name = $"{l.Name} and {r.Name}", Kind = JewelNodeKind.Small, Position = At(-90f + b * 60f + 30f, 165f),
                 Effects = new[] { (l.Small, l.SmallAmount * 0.6f), (r.Small, r.SmallAmount * 0.6f) },
             });
             Link($"b{b}s2", id);

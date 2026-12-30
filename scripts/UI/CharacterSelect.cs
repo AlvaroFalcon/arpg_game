@@ -131,7 +131,7 @@ public partial class CharacterSelect : PanelContainer
                 info.Alignment = BoxContainer.AlignmentMode.Center;
                 info.AddChild(UiTheme.Label(c.Name, UiTheme.Letter.Lead));
                 info.AddChild(UiTheme.Label($"Level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}{(last ? ", last played" : "")}"));
-                info.AddChild(UiTheme.Label($"Best tier {c.HighestTierCleared}  ·  {Count(c.RealitiesCleared, "reality", "realities")}  ·  {Count(c.Deaths, "death", "deaths")}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+                info.AddChild(UiTheme.Label($"Best tier {c.HighestTierCleared}, {Count(c.RealitiesCleared, "reality", "realities")}, {Count(c.Deaths, "death", "deaths")}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
                 Button play = last ? UiTheme.PrimaryButton("Play", () => Play(index), 112f) : UiTheme.Button("Play", () => Play(index), 112f);
                 play.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
                 h.AddChild(play);
@@ -278,7 +278,7 @@ public partial class CharacterSelect : PanelContainer
             v.AddChild(UiTheme.Portrait(cls.Sprite, new Vector2(CardWidth, 132f), selected));
             VBoxContainer titles = UiTheme.VBox(v, 0);
             titles.AddChild(UiTheme.Label(cls.Name, UiTheme.Letter.Head));
-            titles.AddChild(UiTheme.Label($"Str {cls.Strength}  ·  Dex {cls.Dexterity}  ·  Int {cls.Intelligence}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            titles.AddChild(UiTheme.Label($"Str {cls.Strength}, Dex {cls.Dexterity}, Int {cls.Intelligence}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
             v.AddChild(UiTheme.Wrapped(cls.Description, CardWidth));
             v.AddChild(UiTheme.Wrapped(cls.Mechanic, CardWidth));
             string skill = GemLoot.NameOf(cls.StartingSkill, false);

@@ -527,7 +527,7 @@ public partial class HideoutCoopHost : CoopTestDriver
             && PartyRules.RealityPortals(5, 1) == RealityTiers.Portals(5) && PartyRules.LootBonusText(1) == "";
         Check("PARTY-RULES-SOLO-ONE", solo, "a party of one gets +0% quantity, +0% rarity, ×1 packs and the tier's portals");
         string table = string.Join(" ", new[] { 2, 3, 4 }.Select(n => $"{n}:{PartyRules.ItemQuantity(n):0.00}/{PartyRules.ItemRarity(n):0.00}/{PartyRules.RealityPackSize(n):0.0}/{PartyRules.RealityPortals(5, n) - RealityTiers.Portals(5)}"));
-        Check("PARTY-RULES-TABLE", table == "2:0.15/0.10/1.2/1 3:0.30/0.20/1.4/2 4:0.45/0.30/1.6/3" && PartyRules.LootBonusText(3) == "+30% item quantity · +20% item rarity",
+        Check("PARTY-RULES-TABLE", table == "2:0.15/0.10/1.2/1 3:0.30/0.20/1.4/2 4:0.45/0.30/1.6/3" && PartyRules.LootBonusText(3) == "+30% item quantity, +20% item rarity",
             $"quantity/rarity/packs/extra portals: {table}; '{PartyRules.LootBonusText(3)}'");
 
         // Seeded rolls through the Rift's own chances: a party of three with the bonus against

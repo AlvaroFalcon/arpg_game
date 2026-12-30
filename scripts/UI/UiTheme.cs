@@ -7,9 +7,8 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// The shared look of every menu and overlay — docs/design/menus.md -> "Look".
-/// Built in code (one place to tune) and matched to the art's palette: deep
-/// violet panels, gold accents for anything selectable, ember orange for
-/// warnings. Screens are assembled from these helpers rather than hand-placed
+/// Built in code (one place to tune): black ink for what is acted on, torn paper for
+/// what is read, one red for what is chosen, pixel letters. Screens are assembled from these helpers rather than hand-placed
 /// .tscn layouts so they stay consistent and survive resolution changes.
 /// </summary>
 public static class UiTheme
@@ -25,21 +24,8 @@ public static class UiTheme
             }
         }).CallDeferred();
 
-    // LEGACY
-    public static readonly Color Background = Ink.Black, Panel = Ink.Black, PanelBorder = Ink.Line, Gold = Ink.White, Ember = new(0.94f, 0.6f, 0.55f), Text = Ink.White, TextDim = Ink.Quiet, Life = Ink.Red.Base, Mana = Ink.Blue.Base, Experience = new(0.56f, 0.71f, 0.45f);
-
-    public static StyleBoxFlat Box(Color bg, Color border, int borderWidth = 2, int radius = 4, int padding = 10)
-    {
-        var box = new StyleBoxFlat { BgColor = bg, BorderColor = border, ContentMarginLeft = padding, ContentMarginRight = padding, ContentMarginTop = padding * 0.6f, ContentMarginBottom = padding * 0.6f };
-        box.SetBorderWidthAll(borderWidth);
-        return box;
-    }
-
-    // END LEGACY
-
-    // Damage numbers (docs/design/menus.md -> "Damage numbers"). Warm gold is the
-    // player's own damage; each element keeps a hue that reads on dark caverns and
-    // stays apart from the gold; crits go brighter and more orange; damage taken is red.
+    // Damage numbers (docs/design/menus.md -> "Damage numbers"): physical is the plain white of the
+    // interface, each element keeps a hue that reads on dark caverns, and a critical is gold on a red stroke.
     public static readonly Color DamagePhysical = Ink.Hex("f1ebe1");
     public static readonly Color DamageFire = Ink.Hex("ee9a52");
     public static readonly Color DamageCold = Ink.Hex("8fc4ea");
@@ -1047,10 +1033,10 @@ public static class UiTheme
             return;
         }
 
-        tip.Begin(lines[0], Gold);
+        tip.Begin(lines[0], Ink.White);
         foreach (string line in lines[1..])
         {
-            tip.AddLine(line, Text);
+            tip.AddLine(line, Ink.White);
         }
     });
 

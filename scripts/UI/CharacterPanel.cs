@@ -160,7 +160,7 @@ public partial class CharacterPanel : ModalPanel
 
         VBoxContainer utility = Column("Utility");
         Row(utility, "Movement speed", N(V(StatId.MovementSpeed)));
-        Row(utility, "Sprint speed", $"×{Player.SprintMultiplier:0.##}");
+        Row(utility, "Sprint speed", $"+{(Player.SprintMultiplier - 1f) * 100f:0}%");
         Row(utility, "Pickup radius", N(V(StatId.PickupRadius)));
         Row(utility, "Experience gain", Pct(V(StatId.ExperienceGain)));
         Row(utility, "Life on kill", N(V(StatId.LifeOnKill)));

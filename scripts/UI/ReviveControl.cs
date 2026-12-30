@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using Godot;
 using ArpgGame.Combat;
 using ArpgGame.Net;
@@ -7,12 +8,12 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// Co-op revives on this machine — docs/design/multiplayer.md -> "Deaths and revives".
-/// Added by the Survival Rift and co-op realities (never offline). It reads E and shows
+/// Added by the Survival Rift and co-op realities (never offline). It reads F and shows
 /// one line above the skill bar:
 /// <list type="bullet">
 /// <item>next to a downed ally: "Hold F to revive Ana" (or "Bob is reviving Ana": one
-/// reviver at a time); while channelling: "Reviving Ana… 3.2 s — stay still";</item>
-/// <item>while down: "Getting up in 7 s… or wait for an ally" (or "Bob is reviving you…").</item>
+/// reviver at a time); while channelling: "Reviving Ana, 3.2 s. Stay still";</item>
+/// <item>while down: "Getting up in 7 s, or wait for an ally" (or "Bob is reviving you, 2.1 s").</item>
 /// </list>
 /// Holding E asks the host to start (and, while refused, asks again every
 /// <see cref="RetrySeconds"/>); releasing it asks to stop. The host decides everything
@@ -33,7 +34,7 @@ public partial class ReviveControl : CanvasLayer
     public bool WantsInteract => Target is not null;
 
     /// <summary>The line on screen ("" when nothing is shown; tests read it).</summary>
-    public string PromptText => _label.Visible ? _label.Text : "";
+    public string PromptText => _strip.Visible ? _label.Text : "";
 
     /// <summary>Intents sent from this machine (tests).</summary>
     public int StartsSent { get; private set; }
@@ -41,26 +42,28 @@ public partial class ReviveControl : CanvasLayer
     public int StopsSent { get; private set; }
 
     private Label _label = null!;
+    private Control _strip = null!;
+    private Control _key = null!;
     private bool _sentStart;
     private float _retry;
 
     public override void _Ready()
     {
         Layer = 6;
-        _label = UiTheme.Label("", UiTheme.Letter.Text, new Color(0.75f, 1f, 0.8f), HorizontalAlignment.Center);
-        _label.AnchorLeft = 0.5f;
-        _label.AnchorRight = 0.5f;
-        _label.AnchorTop = 1f;
-        _label.AnchorBottom = 1f;
-        _label.OffsetLeft = -320f;
-        _label.OffsetRight = 320f;
-        _label.OffsetTop = -196f;
-        _label.OffsetBottom = -168f;
-        _label.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _label.AddThemeConstantOverride("outline_size", 5);
-        _label.Visible = false;
-        AddChild(_label);
+        var strip = new PanelContainer { Theme = UiTheme.Theme, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        strip.AddThemeStyleboxOverride("panel", UiTheme.Stain(24f, 6f, 31));
+        AddChild(strip);
+        strip.SetAnchorsPreset(Control.LayoutPreset.CenterBottom, true);
+        strip.GrowHorizontal = Control.GrowDirection.Both;
+        strip.GrowVertical = Control.GrowDirection.Begin;
+        strip.OffsetLeft = strip.OffsetRight = 0f;
+        strip.OffsetTop = strip.OffsetBottom = -168f;
+        _label = UiTheme.Label("");
+        HBoxContainer row = UiTheme.HBox(strip, 12);
+        _key = UiTheme.KeyCap("F");
+        row.AddChild(_key);
+        row.AddChild(_label);
+        _strip = strip;
     }
 
     private static string NameOf(Player p) => p.NetName.Length > 0 ? p.NetName : "your ally";
@@ -115,12 +118,12 @@ public partial class ReviveControl : CanvasLayer
             Release();
             if (ReviverOf(Local) is { } reviver)
             {
-                text = $"{NameOf(reviver)} is reviving you… {(1f - Local.ReviveProgress) * PartyRules.ReviveChannelSeconds:0.0} s";
+                text = $"{NameOf(reviver)} is reviving you, {(1f - Local.ReviveProgress) * PartyRules.ReviveChannelSeconds:0.0} s";
             }
             else
             {
                 int secs = Mathf.Max(1, Mathf.CeilToInt((1f - Local.GetUpProgress) * PartyRules.RespawnSeconds));
-                text = $"Getting up in {secs} s… or wait for an ally";
+                text = $"Getting up in {secs} s, or wait for an ally";
             }
         }
         else
@@ -130,13 +133,13 @@ public partial class ReviveControl : CanvasLayer
             bool held = Input.IsActionPressed("interact") && !PanelStack.HasOpen && Local.ControlsEnabled && !GetTree().Paused;
             if (channelling is not null)
             {
-                text = $"Reviving {NameOf(channelling)}… {(1f - channelling.ReviveProgress) * PartyRules.ReviveChannelSeconds:0.0} s — stay still";
+                text = $"Reviving {NameOf(channelling)}, {(1f - channelling.ReviveProgress) * PartyRules.ReviveChannelSeconds:0.0} s. Stay still";
             }
             else if (Target is not null)
             {
                 text = ReviverOf(Target) is { } other && other != Local
                     ? $"{NameOf(other)} is reviving {NameOf(Target)}"
-                    : $"Hold F to revive {NameOf(Target)}";
+                    : $"Hold to revive {NameOf(Target)}";
             }
 
             if (held && Target is not null && channelling is null)
@@ -156,7 +159,8 @@ public partial class ReviveControl : CanvasLayer
         }
 
         _label.Text = text;
-        _label.Visible = text.Length > 0;
+        _key.Visible = text.StartsWith("Hold", StringComparison.Ordinal);
+        _strip.Visible = text.Length > 0;
     }
 
     /// <summary>E released (or this player went down): stop the channel once.</summary>

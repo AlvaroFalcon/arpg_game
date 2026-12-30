@@ -37,22 +37,30 @@ public static class ItemTooltipText
     /// reaches an <see cref="EquipmentItem"/> that is already sitting on the
     /// ground or in the grid, both of which require initialization first.
     /// </summary>
-    public static string Build(EquipmentItem item, bool detailed = false, bool hint = true)
+    /// <param name="name">Off where the name is written elsewhere (a reward's card has it on its ink).</param>
+    public static string Build(EquipmentItem item, bool detailed = false, bool hint = true, bool name = true)
     {
         DisplayStyle style = FilterChain.Default.Evaluate(item.Descriptor);
         Color nameColor = style.TextColor ?? Colors.White;
 
         var sb = new StringBuilder();
-        sb.Append("[color=#").Append(OnPaper(nameColor)).Append("][b]").Append(Escape(item.Descriptor.DisplayName)).Append("[/b][/color]");
+        if (name)
+        {
+            sb.Append("[color=#").Append(OnPaper(nameColor)).Append("][b]").Append(Escape(item.Descriptor.DisplayName)).Append("[/b][/color]\n");
+        }
 
         // The base type, unless the name already is the base (common items).
         if (item.Base is not null && !item.Descriptor.DisplayName.Contains(item.Base.DisplayName))
         {
-            sb.Append("\n[color=#").Append(Muted).Append(']').Append(Escape(item.Base.DisplayName)).Append("[/color]");
+            sb.Append("[color=#").Append(Muted).Append(']').Append(Escape(item.Base.DisplayName)).Append("[/color]\n");
         }
 
-        sb.Append('\n').Append(Separator);
-        sb.Append("\n[color=#").Append(Muted).Append(']').Append(item.Rarity).Append("  ·  item level ").Append(item.Descriptor.ItemLevel).Append("[/color]");
+        if (name)
+        {
+            sb.Append(Separator).Append('\n');
+        }
+
+        sb.Append("[color=#").Append(Muted).Append(']').Append(item.Rarity).Append(", item level ").Append(item.Descriptor.ItemLevel).Append("[/color]");
 
         foreach ((Stats.StatId stat, Stats.ModifierType type, float value, _) in item.RolledBaseStats)
         {
@@ -185,9 +193,9 @@ public static class ItemTooltipText
             (float min, float max) = definition.ValueRangeForTier(affix.Tier);
             string range = Mathf.IsEqualApprox(min, max) ? Number(min) : $"{Number(min)}–{Number(max)}";
             sb.Append(" [color=#").Append(Muted).Append("](T").Append(affix.Tier).Append(' ')
-                .Append(definition.Pool).Append(" \"").Append(Escape(definition.DisplayWord)).Append("\" · ")
+                .Append(definition.Pool).Append(" \"").Append(Escape(definition.DisplayWord)).Append("\", ")
                 .Append(range).Append(unit)
-                .Append(affix.Crafted ? " · crafted" : "").Append(")[/color]");
+                .Append(affix.Crafted ? ", crafted" : "").Append(")[/color]");
         }
         else if (affix.Crafted)
         {

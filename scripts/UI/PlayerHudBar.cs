@@ -55,9 +55,6 @@ public partial class PlayerHudBar : Control
     /// <summary>Where the visible mirror ends (the screen's bottom edge): the liquids' floor.</summary>
     private const float BaseY = Height;
 
-    /// <summary>The visible rim runs from the left end (π) over the top to the right end (2π).</summary>
-    private const float ArcFrom = Mathf.Pi;
-    private const float ArcTo = Mathf.Tau;
     private const float RimW = 8f;
 
     /// <summary>Top of the skill slots, in this control's coordinates (they sit on the same line).</summary>

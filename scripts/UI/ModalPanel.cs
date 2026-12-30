@@ -157,7 +157,7 @@ public abstract partial class ModalPanel : CanvasLayer, IClosablePanel
         }
         else
         {
-            SetQuestStrip($"Quest: {quest.Objective} · {quest.Hint}", false);
+            SetQuestStrip($"Quest: {quest.Objective}. {quest.Hint}", false);
         }
     }
 

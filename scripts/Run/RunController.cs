@@ -366,7 +366,7 @@ public partial class RunController : Node2D
         {
             rp.DownedFor = 0f;
             rp.ReviveChannel = 0f;
-            NetHost?.ToastAll($"{RiftHost.NameOf(rp)} is down — back in {Net.PartyRules.RespawnSeconds:0} s, or hold E next to them to revive", new Color(1f, 0.45f, 0.4f));
+            NetHost?.ToastAll($"{RiftHost.NameOf(rp)} is down, back in {Net.PartyRules.RespawnSeconds:0} s, or hold F next to them to revive", new Color(1f, 0.45f, 0.4f));
         }
 
         if (State.AllDown)
@@ -424,8 +424,8 @@ public partial class RunController : Node2D
         Director.Spawning = !NetSessionIsClient;
         string bonus = Net.PartyRules.LootBonusText(State.PartySize);
         Hud.ShowBanner("Survival Rift", Coop
-            ? $"A party of {State.PartySize}{(bonus.Length > 0 ? $" · {bonus}" : "")} — reach the Ember Colossus and break it"
-            : "Reach the Ember Colossus — and break it", UiTheme.Gold);
+            ? $"A party of {State.PartySize}{(bonus.Length > 0 ? $" with {bonus}" : "")}. Reach the Ember Colossus and break it"
+            : "Reach the Ember Colossus and break it", Ink.White);
     }
 
     public override void _Process(double delta)

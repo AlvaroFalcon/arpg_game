@@ -445,7 +445,7 @@ public partial class QuestSmokeTest : Node2D
         hideout.Player.GlobalPosition = altarAt + new Vector2(0f, 40f);
         await Process(3);
         string prompt = hud.PromptText;
-        bool promptCarries = prompt.Contains("New quest") && hud.PromptMarker == QuestMarker.New && !marker.Visible;
+        bool promptCarries = prompt.Contains("new quest") && hud.PromptMarker == QuestMarker.New && !marker.Visible;
         bool tracked = hud.Tracker.Visible && hud.Tracker.RowIds.Count == 1 && hud.Tracker.RowIds[0] == QuestCatalog.AscendId;
         int badge = hud.ChipBadge("J");
         Check("QUEST-HIDEOUT-MARKERS", inWorld && onRow && onMaps && promptCarries && tracked && badge == 1,

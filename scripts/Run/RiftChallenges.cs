@@ -77,7 +77,7 @@ public static class RiftChallenges
             Count = 5, Currency = ("sundering_orb", 2), RewardText = "2 Sundering Orbs" },
         new() { Id = "rift_golden", Title = "Gold beneath the ash", Description = "Open a golden chest.", Event = GameEvents.RiftChestOpened,
             Match = (v, _) => v >= 5, Currency = ("crown_orb", 1), RewardText = "1 Crown Orb" },
-        new() { Id = "rift_greed5", Title = "More, always more", Description = "Reach Greed ×5 in one run.", Event = GameEvents.RiftShrineUsed,
+        new() { Id = "rift_greed5", Title = "More, always more", Description = "Reach Greed 5 in one run.", Event = GameEvents.RiftShrineUsed,
             Match = (v, k) => k.StartsWith("greed") && v >= 5, Currency = ("tuning_orb", 2), RewardText = "2 Tuning Orbs" },
         new() { Id = "rift_level40", Title = "Burning bright", Description = "Reach run level 40.", Event = GameEvents.RiftLevelReached,
             Match = (v, _) => v >= 40, Currency = ("tempest_orb", 1), RewardText = "1 Tempest Orb" },

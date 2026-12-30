@@ -804,13 +804,13 @@ public partial class RunState : Node, IPickupHandler, Net.ICoopWorld
             Color c = size >= 5 ? new Color(1f, 0.8f, 0.3f) : size >= 3 ? new Color(0.8f, 0.86f, 0.95f) : new Color(0.85f, 0.6f, 0.35f);
             foreach ((string line, Texture2D? icon) in lines)
             {
-                UI.LootFeed.Report(new UI.LootEntry($"chest:{line}:{Time.GetTicksMsec()}", icon, "Chest · " + line, c, 1));
+                UI.LootFeed.Report(new UI.LootEntry($"chest:{line}:{Time.GetTicksMsec()}", icon, "Chest, " + line, c, 1));
             }
 
             if (size >= 5)
             {
                 ScreenFlash.Spawn(this, new Color(1f, 0.8f, 0.3f), 0.3f);
-                EmitSignal(SignalName.Toast, "A golden chest!", c);
+                EmitSignal(SignalName.Toast, "A golden chest", c);
             }
 
             Core.GameEvents.Raise(Core.GameEvents.RiftChestOpened, size, Context);
@@ -1062,7 +1062,7 @@ public partial class RunState : Node, IPickupHandler, Net.ICoopWorld
                 {
                     Core.Sfx.Play(this, "boss_warn");
                     ScreenFlash.Spawn(this, new Color(1f, 0.55f, 0.3f));
-                    EmitSignal(SignalName.Toast, $"Cataclysm — {killed} slain", new Color(1f, 0.45f, 0.3f));
+                    EmitSignal(SignalName.Toast, $"Cataclysm, {killed} slain", new Color(1f, 0.45f, 0.3f));
                 }
 
                 break;
@@ -1079,7 +1079,7 @@ public partial class RunState : Node, IPickupHandler, Net.ICoopWorld
                 {
                     Core.Sfx.Play(this, "levelup", -6f);
                     ScreenFlash.Spawn(this, new Color(0.45f, 0.75f, 1f), 0.25f);
-                    EmitSignal(SignalName.Toast, "Lodestone — everything comes to you", new Color(0.55f, 0.8f, 1f));
+                    EmitSignal(SignalName.Toast, "Lodestone, everything comes to you", new Color(0.55f, 0.8f, 1f));
                 }
 
                 break;

@@ -102,7 +102,7 @@ public partial class HideoutParty : Node
         var home = s.Members.Where(m => m.PeerId != s.LocalPeerId && s.PlaceOf(m.PeerId) == MemberPlace.Hideout).Select(m => m.PeerId).ToHashSet();
         foreach (long peer in home.Except(_home))
         {
-            Hideout.Toast($"{s.NameOf(peer)} is here", UiTheme.Experience);
+            Hideout.Toast($"{s.NameOf(peer)} is here", UiTheme.GoodInk);
         }
 
         foreach (long peer in _home.Except(home))
@@ -117,7 +117,7 @@ public partial class HideoutParty : Node
         _home.UnionWith(home);
     }
 
-    private void OnNotice(string text) => Hideout.Toast(text, UiTheme.Ember);
+    private void OnNotice(string text) => Hideout.Toast(text, UiTheme.BadInk);
 
     private void OnProposalClosed(ProposalView view, bool started, string reason)
     {
@@ -129,11 +129,11 @@ public partial class HideoutParty : Node
         if (!started)
         {
             string whose = view.Proposer == s.LocalPeerId ? "Your" : $"{view.ProposerName}'s";
-            Hideout.Toast($"{whose} rift was cancelled — {reason}", new Color(1f, 0.7f, 0.4f));
+            Hideout.Toast($"{whose} rift was cancelled: {reason}", new Color(1f, 0.7f, 0.4f));
         }
         else if (view.Mine != true && view.Proposer != s.LocalPeerId)
         {
-            Hideout.Toast($"The party set off without you: {view.Spec.Short()} — you can join the next one", UiTheme.Gold);
+            Hideout.Toast($"The party set off without you: {view.Spec.Short()}. You can join the next one", Ink.White);
         }
     }
 
@@ -146,7 +146,7 @@ public partial class HideoutParty : Node
             float elapsed = (float)(NetSession.Clock - run.StartedAt);
             line = s.PartyPhase == SessionPhase.Returning
                 ? $"{s.HostName}'s party is coming back from the {run.Spec.Short()}"
-                : $"{s.HostName}'s party is in the {run.Spec.Short()} · {UiTheme.FormatTime(elapsed)} — wait here, you're asked next time";
+                : $"{s.HostName}'s party is in the {run.Spec.Short()}, {UiTheme.FormatTime(elapsed)}. Wait here, you're asked next time";
         }
 
         Hideout.Hud.PartyLine = line;

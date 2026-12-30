@@ -10,7 +10,7 @@ namespace ArpgGame.Enemies;
 ///
 /// Phase 1 (100–65%): Seismic Slam (+ Aftershock ring), Molten Rain, Charge, Fire Fan.
 /// Phase 2 (65–30%): adds Inferno Ring — the in/out check: the boss calls
-///   "GET OUT!" (inner circle burns) or "GET CLOSE!" (outer ring burns), and
+///   "Get out" (inner circle burns) or "Get close" (outer ring burns), and
 ///   summons adds.
 /// Phase 3 (below 30%): enrage — faster cadence, adds Flame Beams (rotating
 ///   lanes from its body; stand between them) and periodic orb rings.
@@ -34,7 +34,7 @@ public partial class EmberColossus : BossEnemy
     private bool _charging;
     private float _orbRingTimer = 4f;
 
-    protected override string PhaseMessage(int phase) => phase == 2 ? "The Colossus roars — the arena burns" : "The Colossus is enraged!";
+    protected override string PhaseMessage(int phase) => phase == 2 ? "The Colossus roars, the arena burns" : "The Colossus is enraged";
 
     protected override float ContactDamageScale() => _charging ? 2.5f : 1f;
 
@@ -175,12 +175,12 @@ public partial class EmberColossus : BossEnemy
         Core.Sfx.Play(this, "boss_warn");
         if (getOut)
         {
-            CallOut("GET OUT!", new Color(1f, 0.35f, 0.25f));
+            CallOut("Get out", new Color(1f, 0.35f, 0.25f));
             Slam(GlobalPosition, inner, 2.0f, 31f);
         }
         else
         {
-            CallOut("GET CLOSE!", new Color(1f, 0.75f, 0.3f));
+            CallOut("Get close", new Color(1f, 0.75f, 0.3f));
             Slam(GlobalPosition, outer, 2.0f, 31f, inner);
         }
 

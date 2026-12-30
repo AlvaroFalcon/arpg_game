@@ -222,7 +222,7 @@ public partial class AscendancyEffects : Node, IDamageHook
         {
             _parryReady = true;
             dodge.AddCharge();
-            FloatingText(Player.GlobalPosition, "Parry!", new Color(1f, 0.85f, 0.4f));
+            FloatingText(Player.GlobalPosition, "Parry", new Color(1f, 0.85f, 0.4f));
             Core.Sfx.Play(this, "ui");
         }
     }

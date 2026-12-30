@@ -156,7 +156,7 @@ public partial class NetSession
     {
         if (PartyPhase != SessionPhase.Hideout || InRun)
         {
-            return "The party is in a rift — wait for them to return";
+            return "The party is in a rift, wait for them to return";
         }
 
         if (PlaceOf(proposer) != MemberPlace.Hideout)

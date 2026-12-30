@@ -190,7 +190,7 @@ public partial class MirrorPanel : ModalPanel
         string source = next == 0 ? "every socket can be filled, no more drop"
             : next == 1 ? $"any reality boss can drop one of the first {JewelTree.EasyJewels}"
             : $"only bosses of tier {next} and above drop more";
-        _jewelSummary.Text = $"{data.Free} jewel{(data.Free == 1 ? "" : "s")} to socket  ·  {data.Socketed.Count} of {JewelTree.Sockets} sockets filled  ·  {data.Found} found, {source}";
+        _jewelSummary.Text = $"{data.Free} jewel{(data.Free == 1 ? "" : "s")} to socket, {data.Socketed.Count} of {JewelTree.Sockets} sockets filled, {data.Found} found, {source}";
         JewelBonuses b = JewelTree.Bonuses(data);
         ClearChildren(_jewelTotals);
         foreach (JewelStat stat in Enum.GetValues<JewelStat>().Where(s => b[s] > 0f))
@@ -287,8 +287,8 @@ public partial class MirrorPanel : ModalPanel
         foreach ((string name, string value) in new[]
         {
             ("Monster level", $"{RealityTiers.MonsterLevel(t2)}"),
-            ("Monster life", $"×{RealityTiers.LifeMultiplier(t2):0.0}"),
-            ("Monster damage", $"×{RealityTiers.DamageMultiplier(t2):0.0}"),
+            ("Monster life", $"+{(RealityTiers.LifeMultiplier(t2) - 1f) * 100f:0}%"),
+            ("Monster damage", $"+{(RealityTiers.DamageMultiplier(t2) - 1f) * 100f:0}%"),
             ("Magic packs", $"{RealityTiers.MagicPackChance(t2) * 100f:0}%"),
             ("Rare packs", $"{RealityTiers.RarePackChance(t2) * 100f:0}%"),
             ("Unique-rare chance", $"{RealityTiers.UniqueChance(t2) * 100f:0}%"),

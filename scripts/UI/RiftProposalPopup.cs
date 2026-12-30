@@ -14,8 +14,8 @@ namespace ArpgGame.UI;
 /// <item><b>Asked</b>: "Ana is opening the Survival Rift", what it is, and
 /// [Join] / [Stay in the hideout] with the 30 s countdown (red from 5 s, a tick
 /// every second). The host's decline reads "Decline (cancels it for everyone)".</item>
-/// <item><b>Waiting</b> (the proposer, or after answering): "Waiting for the party
-/// — 1/3 joined · 0:24", and [Cancel] for the proposer.</item>
+/// <item><b>Waiting</b> (the proposer, or after answering): "Waiting for the party,
+/// 1 of 3 joined" and the clock, and [Cancel] for the proposer.</item>
 /// <item><b>Confirm</b>: a yes/no question before proposing (walking into the portal).</item>
 /// </list>
 /// Buttons take no keyboard focus: Space dodges in the hideout, and must never
@@ -49,7 +49,6 @@ public partial class RiftProposalPopup : CanvasLayer
     public int TicksPlayed { get; private set; }
 
     private PanelContainer _card = null!;
-    private StyleBoxFlat _style = null!;
     private Label _title = null!;
     private Label _info = null!;
     private Label _status = null!;
@@ -66,8 +65,7 @@ public partial class RiftProposalPopup : CanvasLayer
         Control root = UiTheme.FullRect(this);
         root.MouseFilter = Control.MouseFilterEnum.Ignore;
         _card = new PanelContainer { Name = "ProposalCard", CustomMinimumSize = new Vector2(560f, 0f) };
-        _style = UiTheme.Box(new Color(0.08f, 0.065f, 0.12f, 0.96f), UiTheme.Gold, 2, 8, 16);
-        _card.AddThemeStyleboxOverride("panel", _style);
+        _card.AddThemeStyleboxOverride("panel", UiTheme.Blot(20f, 24f, 29));
         root.AddChild(_card);
         _card.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
         _card.GrowHorizontal = Control.GrowDirection.Both;
@@ -80,6 +78,7 @@ public partial class RiftProposalPopup : CanvasLayer
         _title.CustomMinimumSize = new Vector2(420f, 0f);
         head.AddChild(_title);
         _clock = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Right);
+        _clock.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
         _clock.CustomMinimumSize = new Vector2(80f, 0f);
         head.AddChild(_clock);
         _info = UiTheme.Label("");
@@ -88,10 +87,11 @@ public partial class RiftProposalPopup : CanvasLayer
         box.AddChild(_info);
         _status = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         box.AddChild(_status);
+        _status.Visible = false;
+        UiTheme.Gap(box, 4f);
         HBoxContainer buttons = UiTheme.HBox(box, 12);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        _yes = UiTheme.PrimaryButton("Join", PressYes, 200f);
-        _no = UiTheme.Button("Stay in the hideout", PressNo, 260f);
+        _yes = UiTheme.PrimaryButton("Join", PressYes, 160f);
+        _no = UiTheme.Button("Stay in the hideout", PressNo, 160f);
         foreach (Button b in new[] { _yes, _no })
         {
             b.FocusMode = Control.FocusModeEnum.None;
@@ -131,12 +131,11 @@ public partial class RiftProposalPopup : CanvasLayer
         Current = Mode.Confirm;
         _title.Text = title;
         _info.Text = body;
-        _status.Text = "";
+        _status.Visible = false;
         _clock.Text = "";
         _yes.Text = yesText;
         _no.Text = "Not now";
         _yes.Visible = _no.Visible = true;
-        Accent(UiTheme.Gold);
         _card.Visible = true;
     }
 
@@ -201,23 +200,22 @@ public partial class RiftProposalPopup : CanvasLayer
         _confirmYes = null;
         _title.Text = mine ? $"You are opening {view.Spec.Describe()}" : $"{view.ProposerName} is opening {view.Spec.Describe()}";
         _info.Text = Describe(view);
+        _status.Visible = true;
         if (Current == Mode.Asked)
         {
             _yes.Text = "Join";
             _no.Text = host ? "Decline (cancels it for everyone)" : "Stay in the hideout";
             _status.Text = host
-                ? "You are the host: the rift runs on your game, so it only opens if you join."
-                : "Not answering in time counts as staying.";
+                ? "You are the host: the rift runs on your game, so it only opens if you join"
+                : "Not answering in time counts as staying";
             _yes.Visible = _no.Visible = true;
-            Accent(UiTheme.Gold);
         }
         else
         {
-            _status.Text = $"Waiting for the party — {view.Accepted}/{view.Asked} joined{(view.Declined > 0 ? $" · {view.Declined} staying" : "")}";
+            _status.Text = $"Waiting for the party, {view.Accepted} of {view.Asked} joined{(view.Declined > 0 ? $", {view.Declined} staying" : "")}";
             _yes.Visible = false;
             _no.Text = "Cancel";
             _no.Visible = mine;
-            Accent(UiTheme.PanelBorder);
         }
 
         _card.Visible = true;
@@ -228,21 +226,16 @@ public partial class RiftProposalPopup : CanvasLayer
     private string Describe(ProposalView view)
     {
         int players = Math.Max(2, view.Accepted + view.Pending);
-        string party = $"With {players} players: {PartyRules.LootBonusText(players)} · monster life ×{PartyRules.MonsterLife(players):0.0}";
+        string party = $"With {players} players: {PartyRules.LootBonusText(players)}, +{(PartyRules.MonsterLife(players) - 1f) * 100f:0}% monster life";
         if (view.Spec.Kind == RiftKind.Reality)
         {
             int tier = view.Spec.Tier;
             string mods = view.Spec.Modifiers.Count == 0 ? "not empowered"
                 : string.Join(", ", view.Spec.Modifiers.Select(m => RealityModifier.Find(m)?.Text ?? m));
-            return $"Monster level {RealityTiers.MonsterLevel(tier)} · {RealityTiers.Portals(tier)} portals · {mods}\n{party}";
+            return $"Monster level {RealityTiers.MonsterLevel(tier)}, {RealityTiers.Portals(tier)} portals, {mods}\n{party}";
         }
 
-        return $"The endless arena — survive, break the Ember Colossus, take the reward home.\n{party}";
-    }
-
-    private void Accent(Color colour)
-    {
-        _style.BorderColor = colour;
+        return $"The endless arena: survive, break the Ember Colossus, take the reward home\n{party}";
     }
 
     public override void _Process(double delta)
@@ -260,7 +253,7 @@ public partial class RiftProposalPopup : CanvasLayer
         SecondsShown = shown;
         Urgent = shown <= PartyRules.ProposalUrgentSeconds;
         _clock.Text = $"0:{shown:00}";
-        _clock.AddThemeColorOverride("font_color", Urgent ? UiTheme.Life : UiTheme.Text);
+        UiTheme.SetTone(_clock, Urgent ? UiTheme.Tone.Bad : UiTheme.Tone.Normal, UiTheme.Letter.Lead);
         // A tick each second in the red, only for someone who still has to answer.
         if (Urgent && Current == Mode.Asked && shown != _lastTick && shown > 0)
         {

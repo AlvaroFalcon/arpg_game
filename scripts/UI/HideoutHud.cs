@@ -316,9 +316,9 @@ public partial class HideoutHud : CanvasLayer
         QuestMarker marker = QuestService.MarkerAt(Hideout, prop.Uid);
         _promptVerb.Text = (def.Id == "portal" ? def.Blurb.TrimEnd('.') : def.Verb) + marker switch
         {
-            QuestMarker.New => "  ·  New quest",
-            QuestMarker.Ready => "  ·  Quest ready to turn in",
-            QuestMarker.Active => "  ·  Quest in progress",
+            QuestMarker.New => ", new quest",
+            QuestMarker.Ready => ", quest ready to turn in",
+            QuestMarker.Active => ", quest in progress",
             _ => "",
         };
         _promptBadge.Marker = marker;

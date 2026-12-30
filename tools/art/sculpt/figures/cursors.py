@@ -7,6 +7,7 @@ from shapes import Parts, blade, hilt
 
 
 def arrow(ramp, gem_ramp, light):
+    """Bone with a red stone; red over what can be pressed, like the interface's own strokes."""
     def f(anim, i, yaw):
         P = Parts()
         # The canvas is 26x36 with (0, 0) in its middle: the tip is its top left corner.
@@ -29,16 +30,16 @@ def grab(anim, i, yaw):
     P.add(ellipsoid((.6, -3.4, 0), (7.0, 6.4, 3.4)), "leather", "palm", .12)
     for k, (x, top, lean) in enumerate(((-4.6, 8.4, -.8), (-.8, 11.8, -.2), (3.0, 10.4, .4), (6.4, 6.4, 1.2))):
         P.add(capsule((x, -1, .4), (x + lean, top, .4), 1.95, 1.6), "leather", f"finger{k}", .16)
-        P.add(box((x + lean * .4, 3.0 if k < 3 else 1.4, 1.8), (1.5, 1.3, .9), .4), "gold", f"finger{k}", .04)
+        P.add(box((x + lean * .4, 3.0 if k < 3 else 1.4, 1.8), (1.5, 1.3, .9), .4), "silver", f"finger{k}", .04)
     P.add(capsule((-5, -4.6, .8), (-10.6, 2.2, .8), 2.3, 1.7), "leather", "thumb", .18)
-    P.add(box((1, -11.4, 0), (6.4, 2.4, 3.8), .8), "silver", "cuff", .04, ("gold", lambda p: np.abs(p[:, 1] + 9.8) < .6))
+    P.add(box((1, -11.4, 0), (6.4, 2.4, 3.8), .8), "silver", "cuff", .04, ("blood", lambda p: np.abs(p[:, 1] + 9.8) < .6))
     P.add(gem((.8, -3.8, 3.4), 2.0, 2.4, None, 4), "blood", "gem", .2)
     return P, []
 
 
 ASSETS = [
-    Asset("cursor_arrow", "ui/cursors", (26, 36), arrow("gold", "blood", .04), foot=18, pitch=0, frames=False),
-    Asset("cursor_hover", "ui/cursors", (26, 36), arrow("gleam", "frost", .0), foot=18, pitch=0, frames=False),
+    Asset("cursor_arrow", "ui/cursors", (26, 36), arrow("bone", "blood", .20), foot=18, pitch=0, frames=False),
+    Asset("cursor_hover", "ui/cursors", (26, 36), arrow("blood", "bone", .02), foot=18, pitch=0, frames=False),
     Asset("cursor_attack", "ui/cursors", (32, 32), attack, foot=16, pitch=0, frames=False),
     Asset("cursor_grab", "ui/cursors", (32, 32), grab, foot=15, pitch=0, frames=False),
 ]

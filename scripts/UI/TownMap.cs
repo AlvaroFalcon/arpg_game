@@ -258,7 +258,7 @@ public partial class TownMap : Control
             if (hover)
             {
                 // What it does, in the header (under the badge it would cover other names).
-                string questTitle = quest != QuestMarker.None && QuestService.FirstAt(Hideout, prop.Uid) is { } q ? $"  ·  Quest: {q.Title}" : "";
+                string questTitle = quest != QuestMarker.None && QuestService.FirstAt(Hideout, prop.Uid) is { } q ? $". Quest: {q.Title}" : "";
                 info = $"{def.Name}: {def.Verb.ToLowerInvariant()}{questTitle}";
             }
         }

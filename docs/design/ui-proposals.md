@@ -1,19 +1,19 @@
 # Interface look: proposals
 
-**Status (2026-12-30): second round.** The owner likes the colours and the idea of 3 (Ink) and asked for it
-closer to the pixel art of 4: that is 5 and 6 below, waiting for a choice. Nothing in the game has changed. The owner asked
+**Status (2026-12-30): decided, 5 (ink, everything in pixels), and applied to every screen**: how it works
+is in [`menus.md`](menus.md) -> "Look". This page keeps what was compared and why. The owner asked
 for something more modern than the current interface and for several proposals to choose from, tried on a
 small menu that holds every kind of element.
 
-The menu is real Godot, not a drawing: `scenes/tools/UiLab.tscn` (`scripts/tools/UiLab/`). Run the scene and
-press 1 to 6 for the proposals and 0 for today's look; it answers to the mouse. All of them hold the same
-content in the same places, so only the look differs.
+The menu was real Godot, not a drawing: a scene with one menu in each look, answering to the mouse. All of
+them held the same content in the same places, so only the look differed. The scene and the fonts not chosen
+were deleted with the decision (they are in the history, commit `98f5130`).
 
 ![The four proposals](../devlog/screenshots/ui-proposals.jpg)
 
-Today, for comparison: [`ui-proposal-0-today.jpg`](../devlog/screenshots/ui-proposal-0-today.jpg).
+What there was, for comparison: [`ui-proposal-0-today.jpg`](../devlog/screenshots/ui-proposal-0-today.jpg).
 
-## What is wrong today
+## What was wrong
 
 Read from captures of the title, settings, character sheet, inventory, crafting, Odran's shop and the HUD:
 
@@ -90,13 +90,5 @@ fibres stay by its edges.
 Not checked: what the blur costs on a real graphics card (one pass over the panel, only while a menu is
 open); colour-vision simulation; Spanish text, which runs longer than English.
 
-## After choosing
-
-1. The chosen look goes into `scripts/UI/UiTheme.cs`: type, colours, boxes, the shared pieces.
-2. Screens in order of time spent in them: inventory and tooltips, crafting, shops, character sheet and
-   skills, settings and pause, title. The layouts the owner drew (title, the mirror HUD, minimap, loot feed) stay.
-3. Rarity gets a sign besides colour (a shape or a count), as `.claude/rules/ui.md` asks.
-4. The laboratory, the backdrop and the fonts not chosen are deleted.
-
-All fonts are under the SIL Open Font License, which allows shipping them; each licence is beside its font in
-`assets/fonts/lab/`.
+All fonts tried are under the SIL Open Font License, which allows shipping them; the licences of the two in the
+game are beside them in `assets/fonts/ui/`.

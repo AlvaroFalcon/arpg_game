@@ -237,7 +237,7 @@ public partial class SkillTreePanel : ModalPanel
 
         SkillDefinition? def = UpgradeCatalog.FindSkill(_gem.Id)?.Definition;
         _name.Text = def?.DisplayName ?? _gem.Id;
-        _level.Text = $"Level {_gem.Level} of {GemData.MaxLevel}  ·  {_gem.TreePointsFree} point{(_gem.TreePointsFree == 1 ? "" : "s")} to spend, {_gem.TreePointsSpent} spent";
+        _level.Text = $"Level {_gem.Level} of {GemData.MaxLevel}, {_gem.TreePointsFree} point{(_gem.TreePointsFree == 1 ? "" : "s")} to spend, {_gem.TreePointsSpent} spent";
         _desc.Text = def?.Description ?? "";
         _raise.Visible = true;
         string? why = CannotRaiseLevel(_gem);

@@ -99,6 +99,23 @@ public partial class RunCapture
         await Wait(0.4f);
         await Snap("coop-failed.png");
 
+        // An ally down next to you, and the card a rift is proposed on.
+        profile.Hideout.GuideSeen = true;
+        GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
+        await Wait(1.2f);
+        var town = (Hideout)GetTree().CurrentScene;
+        Player ally = PartySpawner.Build(town.Player.GetParent(), new LobbyMember { PeerId = 2, Name = "Nyx" }, true, false, town.Player.GlobalPosition + new Vector2(60f, 10f));
+        ally.Health!.Kill();
+        ally.ReviveProgress = 0.4f;
+        town.AddChild(new ReviveControl { Local = town.Player });
+        await Wait(0.4f);
+        await Snap("coop-revive.png");
+        var popup = new RiftProposalPopup();
+        town.AddChild(popup);
+        popup.Confirm("Open the Survival Rift?", "The endless arena: survive, break the Ember Colossus, take the reward home\nYour friends are asked if they join", "Ask the party", () => { });
+        await Wait(0.3f);
+        await Snap("coop-proposal.png");
+
         GD.Print("[CAPTURE] done");
         GetTree().Quit();
     }

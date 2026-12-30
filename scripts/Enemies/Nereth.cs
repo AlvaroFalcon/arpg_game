@@ -34,7 +34,7 @@ public partial class Nereth : BossEnemy
 
     private float Cadence => Phase >= 3 ? 0.75f : 1f;
 
-    protected override string PhaseMessage(int phase) => phase == 2 ? "Nereth splits into reflections" : "The tide rises!";
+    protected override string PhaseMessage(int phase) => phase == 2 ? "Nereth splits into reflections" : "The tide rises";
 
     protected override void Move(float delta)
     {
@@ -189,7 +189,7 @@ public partial class Nereth : BossEnemy
     private async Task RisingTide()
     {
         Announce("Rising Tide");
-        CallOut("FIND THE LIGHT!", new Color(1f, 0.9f, 0.5f));
+        CallOut("Find the light", new Color(1f, 0.9f, 0.5f));
         Core.Sfx.Play(this, "boss_warn");
         Pose("windup");
         const float safeRadius = 70f;

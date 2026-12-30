@@ -47,7 +47,7 @@ public partial class Playground : Node
     private MonsterPortrait _portrait = null!;
     private Label _cardTitle = null!;
     private Label _card = null!;
-    private readonly Dictionary<string, Button> _picks = new();
+    private readonly Dictionary<string, InkButton> _picks = new();
 
     /// <summary>The picked monster or boss (null = a mixed horde).</summary>
     public string? Picked { get; private set; }
@@ -151,7 +151,8 @@ public partial class Playground : Node
 
         _layer = new CanvasLayer { Layer = 6, Name = "PlaygroundUi" };
         AddChild(_layer);
-        _prompt = UiTheme.Label("", align: HorizontalAlignment.Center);
+        _prompt = UiTheme.OverWorld(UiTheme.Label("", align: HorizontalAlignment.Center));
+        _prompt.Theme = UiTheme.Theme;
         _prompt.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
         _prompt.Position = new Vector2(-200f, -170f);
         _prompt.Size = new Vector2(400f, 30f);
@@ -162,7 +163,7 @@ public partial class Playground : Node
         _layer.AddChild(_prompt);
         BuildConsole();
         // Right edge, under the quest tracker.
-        Meter = new DpsMeter { Owner = player, Name = "DpsMeter", AnchorLeft = 1f, AnchorRight = 1f, OffsetLeft = -276f, OffsetRight = -16f, OffsetTop = 350f };
+        Meter = new DpsMeter { Owner = player, Name = "DpsMeter", AnchorLeft = 1f, AnchorRight = 1f, OffsetLeft = -276f, OffsetRight = -16f, OffsetTop = 384f, Theme = UiTheme.Theme };
         _layer.AddChild(Meter);
         KeepKeyboardForTheGame(Meter);
         _console.Visible = true;
@@ -175,7 +176,8 @@ public partial class Playground : Node
         body.Position = new Vector2(0f, -6f);
         npc.AddChild(body);
         body.Play("idle");
-        Label tag = UiTheme.Label(name, UiTheme.Letter.Text, SkillTreePanel.Accent, HorizontalAlignment.Center);
+        Label tag = UiTheme.OverWorld(UiTheme.Label(name, align: HorizontalAlignment.Center));
+        tag.Theme = UiTheme.Theme;
         tag.Position = new Vector2(-70f, -58f);
         tag.Size = new Vector2(140f, 20f);
         npc.AddChild(tag);
@@ -200,7 +202,7 @@ public partial class Playground : Node
     public override void _Process(double delta)
     {
         var near = PanelStack.HasOpen ? null : Near();
-        _prompt.Text = near is { } n ? $"F — talk to {n.Name}" : "";
+        _prompt.Text = near is { } n ? $"[F] Talk to {n.Name}" : "";
         if (near is { } open && !GetTree().Paused && Input.IsActionJustPressed("interact"))
         {
             open.Panel.Open();
@@ -235,17 +237,21 @@ public partial class Playground : Node
 
     private void BuildConsole()
     {
-        _console = new PanelContainer { Name = "Spawner", MouseFilter = Control.MouseFilterEnum.Stop };
-        _console.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.06f, 0.05f, 0.09f, 0.94f), SkillTreePanel.Accent, 2, 6, 12));
+        _console = new PanelContainer { Name = "Spawner", MouseFilter = Control.MouseFilterEnum.Stop, Theme = UiTheme.Theme };
+        _console.AddThemeStyleboxOverride("panel", UiTheme.Blot(16f, 12f, 47));
         // Left edge: the right one holds the minimap, the clock and the quest tracker.
         _console.OffsetLeft = 16f;
-        _console.OffsetTop = 70f;
+        _console.OffsetTop = 40f;
         _layer.AddChild(_console);
-        HBoxContainer columns = UiTheme.HBox(_console, 14);
+        HBoxContainer columns = UiTheme.HBox(_console, 20);
         VBoxContainer box = UiTheme.VBox(columns, 6);
         box.CustomMinimumSize = new Vector2(260f, 0f);
-        box.AddChild(UiTheme.Label("Playground · F2", UiTheme.Letter.Text, SkillTreePanel.Accent));
-        box.AddChild(Dim("Nothing here is saved. Escaldón and the Artificer are in the camp (F)."));
+        HBoxContainer top = UiTheme.HBox(box, 8);
+        Label name = UiTheme.Label("Playground", UiTheme.Letter.Lead);
+        name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        top.AddChild(name);
+        top.AddChild(UiTheme.KeyCap("F2"));
+        box.AddChild(Dim("Nothing here is saved. Escaldón and the Artificer are in the camp"));
 
         _tier = Spin(box, "Mirror tier", 1, RealityTiers.MaxTier, 1);
         _tier.ValueChanged += v =>
@@ -259,7 +265,7 @@ public partial class Playground : Node
         _rarity.ItemSelected += _ => ShowCard();
         _spawn = UiTheme.PrimaryButton("Spawn", () => SpawnPicked(), 260f);
         box.AddChild(_spawn);
-        box.AddChild(UiTheme.Button("Training dummy (never dies)", () => SpawnDummy(), 260f));
+        box.AddChild(UiTheme.Button("Training dummy", () => SpawnDummy(), 260f));
         box.AddChild(UiTheme.Button("Clear monsters", ClearMonsters, 260f));
 
         BuildPicker(columns);
@@ -268,8 +274,7 @@ public partial class Playground : Node
         box.AddChild(UiTheme.Button("Full life, mana and cooldowns", Refill, 260f));
         _still = Toggle(box, "Monsters stand still", on => Enemy.HoldStill = on);
         _pacified = Toggle(box, "Monsters don't attack", on => Enemy.Pacified = on);
-        _god = new CheckBox { Text = "Can't die", FocusMode = Control.FocusModeEnum.None };
-        _god.AddThemeColorOverride("font_color", UiTheme.Text);
+        _god = UiTheme.Check("Can't die", false, null);
         _god.Toggled += on =>
         {
             if (!on && Reality.Player.Health is { } h)
@@ -279,7 +284,7 @@ public partial class Playground : Node
         };
         box.AddChild(_god);
         _log = Dim("");
-        box.AddChild(_log);
+        columns.GetChild(1).AddChild(_log);
         KeepKeyboardForTheGame(_console);
         Pick(null);
     }
@@ -290,7 +295,7 @@ public partial class Playground : Node
     {
         VBoxContainer side = UiTheme.VBox(columns, 6);
         side.CustomMinimumSize = new Vector2(250f, 0f);
-        side.AddChild(UiTheme.Label("Enemies", UiTheme.Letter.Text, SkillTreePanel.Accent));
+        side.AddChild(UiTheme.Label("Enemies", UiTheme.Letter.Lead));
         var grid = new GridContainer { Columns = 4 };
         grid.AddThemeConstantOverride("h_separation", 4);
         grid.AddThemeConstantOverride("v_separation", 4);
@@ -301,7 +306,8 @@ public partial class Playground : Node
             AddPick(grid, type, Pretty(type));
         }
 
-        HBoxContainer card = UiTheme.HBox(side, 8);
+        UiTheme.Gap(side, 4f);
+        HBoxContainer card = UiTheme.HBox(side, 12);
         _portrait = new MonsterPortrait { CustomMinimumSize = new Vector2(84f, 84f) };
         card.AddChild(_portrait);
         _cardTitle = UiTheme.Label("");
@@ -317,7 +323,9 @@ public partial class Playground : Node
 
     private void AddPick(GridContainer grid, string? type, string name)
     {
-        var b = new Button { CustomMinimumSize = new Vector2(58f, 58f), FocusMode = Control.FocusModeEnum.None, ClipContents = true };
+        InkButton b = InkButton.Create("", InkButton.Look.Row, null, new Vector2(58f, 58f));
+        b.Alignment = HorizontalAlignment.Center;
+        b.FocusMode = Control.FocusModeEnum.None;
         if (type is null)
         {
             b.Text = "Any";
@@ -327,7 +335,7 @@ public partial class Playground : Node
             b.AddChild(new MonsterPortrait { Type = type, MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(3f, 3f), Size = new Vector2(52f, 52f) });
         }
 
-        UiTheme.InstantTooltip(b, type is null ? "Any: a mixed horde from every reality" : name);
+        UiTheme.InstantTooltip(b, type is null ? "A mixed horde from every reality" : name);
         b.Pressed += () => Pick(type);
         grid.AddChild(b);
         _picks[type ?? ""] = b;
@@ -337,10 +345,9 @@ public partial class Playground : Node
     public void Pick(string? type)
     {
         Picked = type;
-        foreach ((string key, Button b) in _picks)
+        foreach ((string key, InkButton b) in _picks)
         {
-            bool on = key == (type ?? "");
-            b.AddThemeStyleboxOverride("normal", UiTheme.Box(on ? new Color(0.1f, 0.2f, 0.18f) : new Color(0.08f, 0.07f, 0.11f), on ? SkillTreePanel.Accent : UiTheme.PanelBorder, on ? 2 : 1, 4, 2));
+            b.Chosen = key == (type ?? "");
         }
 
         ShowCard();
@@ -361,25 +368,25 @@ public partial class Playground : Node
         }
 
         int count = (int)_count.Value;
-        _spawn.Text = Picked is null ? $"Spawn {count} mixed" : PickedIsBoss ? $"Spawn {Pretty(Picked)}" : $"Spawn {count} × {Pretty(Picked)}";
+        _spawn.Text = Picked is null ? $"Spawn {count} mixed" : PickedIsBoss ? $"Spawn {Pretty(Picked)}" : $"Spawn {count} {Pretty(Picked)}";
         _portrait.Type = Picked;
         if (Picked is null)
         {
             _cardTitle.Text = "A mixed horde";
-            _card.Text = $"Every reality's monsters, at tier {(int)_tier.Value} (monster level {Reality.MonsterLevel}). Pick one for its numbers.";
+            _card.Text = $"Every reality's monsters, at tier {(int)_tier.Value} (monster level {Reality.MonsterLevel}). Pick one for its numbers";
             return;
         }
 
         Reality.SetPlaygroundTier((int)_tier.Value);
         RealityController.MonsterCard m = Reality.Preview(Picked, RarityPicked);
         string rarity = m.Boss ? "Boss" : m.Rarity == MonsterRarity.Normal ? (_rarity.Selected == 0 ? "Normal (reality mix)" : "Normal") : m.Rarity.ToString();
-        _cardTitle.Text = $"{m.Name}\n{rarity} · level {m.Level}";
+        _cardTitle.Text = $"{m.Name}\n{rarity}, level {m.Level}";
         var lines = new List<string>
         {
             m.Behaviour,
             $"Life {m.Life:N0}",
             $"Armour {m.Armour:N0}: a 100 physical hit deals {m.PhysicalTaken:0}",
-            $"Resistances: fire {m.Fire:0}% · cold {m.Cold:0}% · lightning {m.Lightning:0}%",
+            $"Resistances: fire {m.Fire:0}%, cold {m.Cold:0}%, lightning {m.Lightning:0}%",
             $"Speed {m.Speed:0} px/s",
         };
         if (m.ContactDamage > 0f)
@@ -455,9 +462,7 @@ public partial class Playground : Node
 
     private static CheckBox Toggle(VBoxContainer box, string text, System.Action<bool> set)
     {
-        var check = new CheckBox { Text = text, FocusMode = Control.FocusModeEnum.None };
-        check.AddThemeColorOverride("font_color", UiTheme.Text);
-        check.Toggled += on => set(on);
+        CheckBox check = UiTheme.Check(text, false, set);
         box.AddChild(check);
         return check;
     }
@@ -498,12 +503,8 @@ public partial class Playground : Node
     private static OptionButton Options(VBoxContainer box, string label, IEnumerable<string> items)
     {
         box.AddChild(UiTheme.Label(label, UiTheme.Letter.Text, UiTheme.Tone.Dim));
-        var opt = new OptionButton { CustomMinimumSize = new Vector2(260f, 30f), FocusMode = Control.FocusModeEnum.None };
-        foreach (string i in items)
-        {
-            opt.AddItem(i);
-        }
-
+        OptionButton opt = UiTheme.Options(items, 0, null);
+        opt.CustomMinimumSize = new Vector2(260f, 36f);
         box.AddChild(opt);
         return opt;
     }
@@ -539,7 +540,7 @@ public partial class Playground : Node
         {
             _log.Text = $"{boss.DisplayName} (tier {Reality.Tier}) died in {_bossSince:0.0} s";
             _bossAlive = null;
-            Reality.EmitSignal(RealityController.SignalName.Toast, $"{boss.DisplayName} slain in {_bossSince:0.0} s", SkillTreePanel.Accent);
+            Reality.EmitSignal(RealityController.SignalName.Toast, $"{boss.DisplayName} slain in {_bossSince:0.0} s", Ink.White);
         };
         _log.Text = $"{boss.DisplayName} at tier {Reality.Tier}: {Mathf.RoundToInt(boss.Stats.Life?.Max ?? 0f):N0} life";
         return boss;

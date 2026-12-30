@@ -67,9 +67,9 @@ public static class PartyRules
     /// <summary>Co-op realities (phase B): one shared pool of portals, the tier's plus one per extra player.</summary>
     public static int RealityPortals(int tier, int players) => World.RealityTiers.Portals(tier) + Extra(players);
 
-    /// <summary>"+30% item quantity · +20% item rarity" for a party of <paramref name="players"/> ("" alone).</summary>
+    /// <summary>"+30% item quantity, +20% item rarity" for a party of <paramref name="players"/> ("" alone).</summary>
     public static string LootBonusText(int players) => players > 1
-        ? $"+{ItemQuantity(players) * 100f:0}% item quantity · +{ItemRarity(players) * 100f:0}% item rarity"
+        ? $"+{ItemQuantity(players) * 100f:0}% item quantity, +{ItemRarity(players) * 100f:0}% item rarity"
         : "";
 
     /// <summary>Each player's share of a kill's experience and of the chance-based

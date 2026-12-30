@@ -387,7 +387,7 @@ public partial class Hideout : Node2D
     {
         if (_session is { Active: true })
         {
-            Toast("In a party, rifts open for everyone: choose one at the Mirror or walk into the portal", UiTheme.Ember);
+            Toast("In a party, rifts open for everyone: choose one at the Mirror or walk into the portal", UiTheme.BadInk);
             return;
         }
 
@@ -426,13 +426,13 @@ public partial class Hideout : Node2D
 
         if (s.PartyPhase != SessionPhase.Hideout)
         {
-            Toast("The party is in a rift: wait for them to return", UiTheme.Ember);
+            Toast("The party is in a rift: wait for them to return", UiTheme.BadInk);
             return;
         }
 
         if (s.OpenProposal is { } open)
         {
-            Toast($"{open.ProposerName} is already opening a rift", UiTheme.Ember);
+            Toast($"{open.ProposerName} is already opening a rift", UiTheme.BadInk);
             return;
         }
 
@@ -729,7 +729,7 @@ public partial class Hideout : Node2D
             // docs/design/hideout.md -> "Edit permission": the host's lock, the host's town.
             if (EditBlockedReason is { } why)
             {
-                Toast(why, UiTheme.Ember);
+                Toast(why, UiTheme.BadInk);
                 return;
             }
 
@@ -737,7 +737,7 @@ public partial class Hideout : Node2D
             {
                 _askedToEdit = true;
                 _session!.RequestEdit();
-                Toast($"Asking {_session.HostName} for the editor…", UiTheme.TextDim);
+                Toast($"Asking {_session.HostName} for the editor", Ink.Quiet);
             }
 
             return;
@@ -745,7 +745,7 @@ public partial class Hideout : Node2D
 
         if (_session is { IsHost: true } host && !host.TryHostEditLock(out string holder))
         {
-            Toast($"{holder} is editing the town. Wait until they're done.", UiTheme.Ember);
+            Toast($"{holder} is editing the town. Wait until they're done.", UiTheme.BadInk);
             return;
         }
 
@@ -802,7 +802,7 @@ public partial class Hideout : Node2D
     private void OnEditEnded(string why)
     {
         _askedToEdit = false;
-        Toast(why, UiTheme.Ember);
+        Toast(why, UiTheme.BadInk);
         if (Editing)
         {
             _discardEdit = true;
@@ -1198,7 +1198,7 @@ public partial class Hideout : Node2D
 
         if (World.Playground.Enter(this, _player) is { } why)
         {
-            Toast(why, UiTheme.Ember);
+            Toast(why, UiTheme.BadInk);
             return;
         }
 

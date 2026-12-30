@@ -96,7 +96,7 @@ public partial class StashPanel : ModalPanel
         }
 
         int waiting = _pending!.Placements.Count;
-        InkButton pendingTab = UiTheme.Tab($"Pending {waiting}/{Core.Profile.OverflowCap}", () => { _current = PendingTab; Refresh(); });
+        InkButton pendingTab = UiTheme.Tab($"Pending, {waiting} of {Core.Profile.OverflowCap}", () => { _current = PendingTab; Refresh(); });
         pendingTab.Name = "PendingTab";
         UiTheme.InstantTooltip(pendingTab, "Pending items\nRewards that arrived while your inventory was full");
         pendingTab.WordColor = waiting > 0 ? UiTheme.AccentInk : null;

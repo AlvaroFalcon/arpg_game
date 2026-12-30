@@ -195,7 +195,7 @@ public static class Crafting
         {
             // The seal holds for one orb only.
             Unseal(item);
-            message += " — the seal breaks";
+            message += ", the seal breaks";
         }
 
         return true;

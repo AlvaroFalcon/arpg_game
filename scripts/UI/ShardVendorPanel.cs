@@ -130,7 +130,7 @@ public partial class ShardVendorPanel : ModalPanel
         text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         text.AddChild(UiTheme.Label($"Tier {tier}"));
-        text.AddChild(UiTheme.Label($"Monster level {RealityTiers.MonsterLevel(tier)}  ·  you have {c.ShardCount(tier)}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        text.AddChild(UiTheme.Label($"Monster level {RealityTiers.MonsterLevel(tier)}, you have {c.ShardCount(tier)}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         int t = tier;
         InkButton buy = UiTheme.Button($"{ShardVendor.Price(tier):N0} gold", () => Buy(t), 128f);
         buy.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;

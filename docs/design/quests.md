@@ -20,6 +20,11 @@ Skill gems tab"), the Rift's cash-out offer (run.md -> "Cash-out offer"), the
 crafting orb tooltip (crafting.md -> "Orb tooltips"). menus.md -> "UX review
 2026-10-18" lists all the findings.
 
+
+> **Look, since 2026-12-30:** the explanations are read on a sheet of paper and everything else is ink
+> ([`menus.md`](menus.md) -> "Look"). The sizes, capitals, gold and dark glass in the drawings below are those of
+> the first version; the flow, the places and the behaviour are current.
+
 ## Why (findings)
 
 | # | Severity | What a player says | Where |
@@ -41,10 +46,10 @@ Q6 is fixed with the quest work (see "The altar's confirmation").
   thing is done).
 - **Status**: `Locked → New → Active → Ready → Done` (plus `Skipped` for veterans,
   see "Migration").
-  - **New**: unlocked, explanation not read yet. The station shows a gold **"!"**.
+  - **New**: unlocked, explanation not read yet. The station shows **"!"** on a red disc.
   - **Active**: explanation read, objective not met. The station shows a grey
     **"?"** (small, still).
-  - **Ready**: objective met, reward not claimed. The station shows a gold **"?"**
+  - **Ready**: objective met, reward not claimed. The station shows **"?"** on a red disc
     (pulsing).
   - **Done**: claimed. No marker. Listed under Completed in the log.
 - **Scope**: `Character` (per character: ascendancy, Arehucaz, Odran's gems) or
@@ -252,9 +257,8 @@ reality" quest would), the station shows the gold "?" and E opens the turn-in.
 ## Markers
 
 One query decides every marker: `QuestBook.MarkerAt(stationUid)`, priority
-Ready > New > Active > None. Colours: gold `UiTheme.Gold` for New and Ready, grey
-`UiTheme.TextDim` for Active; the glyph is drawn in the theme font with a black
-outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
+Ready > New > Active > None. Colours (since 2026-12-30): white on a red disc for New and
+Ready, grey for Active. The glyphs are drawn in pixels (`UI/QuestGlyphs.cs`).
 
 | Where | Size and placement | Behaviour |
 |---|---|---|
@@ -654,7 +658,7 @@ the log, the migration and the co-op caps. Where things live:
 | Godot facade and the hideout's reward sink | `scripts/Quests/QuestService.cs` (`QuestService`, `PlayerRewardSink`) |
 | Saves | `CharacterData.Quests`, `Profile.Quests`, `scripts/Core/Profile.Quests.cs`; caps in `Profile.Validate.cs` (`NetLimits.MaxQuests` 32, `MaxQuestCount` 999) |
 | Events | `GameEvents` (new: `boss_killed`, `jewel_found`, `shard_found`, `hideout_entered`); `Profile` listens in `_EnterTree` and feeds `QuestService.Raise` |
-| World marker, drawing helpers | `UI/QuestMarker2D.cs`, `UI/QuestGlyphs.cs` (marker disc, check mark, checkbox, section arrow, `**gold**` markup) |
+| World marker, drawing helpers | `UI/QuestMarker2D.cs`, `UI/QuestGlyphs.cs` (marker disc, check mark, checkbox, section arrow, `**word**` markup) |
 | Dialogue, toast, tracker, log | `UI/QuestDialog.cs`, `QuestToast.cs`, `QuestTracker.cs`, `QuestLogPanel.cs`, `QuestRewardRow.cs` |
 | Station panels | `ModalPanel.StationUid`, `SetQuestStrip`, `RefreshQuestStrip` (each station panel overrides `StationUid`) |
 | Hideout glue | `Hideout.Interact`, `TryAutoTurnIn`, `OpenStation`, the arrival banner; `HideoutHud` (prompt, directory, J chip, tracker); `TownMap` (markers, `Highlight` mode) |
@@ -684,7 +688,7 @@ How it behaves, in short:
   shared (a second character is never offered it again).
 - **`QuestDef.OpenText`** (the dialogue's primary button text) was added to the model; `Toast` is
   the place line and the card appends " · J for details" when it fits in 36 characters.
-- **The copy's `**word**` is gold, not bold** (the theme font has no bold face): `QuestGlyphs.Rich`.
+- **The copy's `**word**` is red, not bold** (the pixel font has no bold face): `QuestGlyphs.Page`.
   Paragraph breaks are short gaps. The dialogue's text area is 270 px, so all six explanations fit
   at 720p without scrolling (the plan allowed scrolling past 220).
 - **Log detail**: the explanation scrolls (about 130 px are left beside the 190 px map). Done
