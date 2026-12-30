@@ -33,17 +33,15 @@ public partial class RealityHud : CanvasLayer
     private Label _infoLabel = null!;
     private Label _modsLabel = null!;
     private SkillBar _skillRow = null!;
-    private Label _banner = null!;
-    private Label _bannerSub = null!;
-    private Label _callout = null!;
-    private VBoxContainer _toasts = null!;
+    private InkBanner _banner = null!;
+    private InkBanner _callout = null!;
+    private ToastList _toasts = null!;
+    private Control _info = null!;
     private Minimap _minimap = null!;
     private HudCorner _corner = null!;
 
     /// <summary>The top-right corner: minimap, clock, quests (tests).</summary>
     public HudCorner Corner => _corner;
-    private float _bannerTime;
-    private float _calloutTime;
     private BossEnemy? _boss;
     private TargetFrame _target = null!;
 
@@ -61,19 +59,17 @@ public partial class RealityHud : CanvasLayer
         // Only while the Tab map is open, over it (owner, 2026-10-30); the character's name
         // and level left the HUD (they are in the character panel, C).
         _infoHost = new Control { Name = "RealityInfoHost", MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
-        var info = new VBoxContainer { Name = "RealityInfo", MouseFilter = Control.MouseFilterEnum.Ignore };
-        info.AddThemeConstantOverride("separation", 2);
+        var info = new PanelContainer { Name = "RealityInfo", MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(16f, 16f) };
+        info.AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Blot(c, r, 25, 12f), 16f, 12f));
         _infoHost.AddChild(info);
-        info.Position = new Vector2(16f, 16f);
-        _titleLabel = UiTheme.Label("", UiTheme.Letter.Text, RealityTiers.ShardColor(Reality.Tier));
-        info.AddChild(_titleLabel);
+        VBoxContainer facts = UiTheme.VBox(info, 4);
+        facts.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _titleLabel = UiTheme.Label("", UiTheme.Letter.Lead, Ink.Calm(RealityTiers.ShardColor(Reality.Tier)));
+        facts.AddChild(_titleLabel);
         _infoLabel = UiTheme.Label("");
-        _infoLabel.CustomMinimumSize = new Vector2(330f, 0f);
-        info.AddChild(_infoLabel);
-        _modsLabel = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Accent);
-        _modsLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _modsLabel.CustomMinimumSize = new Vector2(330f, 0f);
-        info.AddChild(_modsLabel);
+        facts.AddChild(_infoLabel);
+        _modsLabel = UiTheme.Wrapped("", 330f, UiTheme.Tone.Dim);
+        facts.AddChild(_modsLabel);
 
         // --- top-right: the minimap, the local time, the quests (docs/design/menus.md -> "HUD: top-right corner") ---
         _minimap = new Minimap { Reality = Reality };
@@ -112,40 +108,19 @@ public partial class RealityHud : CanvasLayer
         _skillRow = PlayerHudBar.CreateSkillRow(root);
         if (Flasks.Of(Player) is { } flasks)
         {
-            flasks.Refused += reason => ShowToast(reason, UiTheme.TextDim);
+            flasks.Refused += reason => ShowToast(reason, Ink.White);
         }
 
-        // --- toasts (left, under the level) ---
-        _toasts = new VBoxContainer();
-        _toasts.AddThemeConstantOverride("separation", 2);
+        // --- toasts (top left; under the reality's info while that shows) ---
+        _toasts = new ToastList { Name = "Toasts", Position = new Vector2(16f, 16f) };
         root.AddChild(_toasts);
-        _toasts.Position = new Vector2(16f, 16f);
-        _toasts.CustomMinimumSize = new Vector2(520f, 0f);
 
         // --- loot feed (left, mid-height) ---
         LootFeedView feed = AddLootFeed(root);
 
-        // --- banners ---
-        _banner = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
-        root.AddChild(_banner);
-        _banner.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _banner.OffsetLeft = -560f;
-        _banner.OffsetRight = 560f;
-        _banner.OffsetTop = -200f;
-        _bannerSub = UiTheme.Label("", align: HorizontalAlignment.Center);
-        _bannerSub.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        root.AddChild(_bannerSub);
-        _bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _bannerSub.OffsetLeft = -520f;
-        _bannerSub.OffsetRight = 520f;
-        _bannerSub.OffsetTop = -140f;
-
-        _callout = UiTheme.Label("", UiTheme.Letter.Title, UiTheme.Tone.Accent, HorizontalAlignment.Center);
-        root.AddChild(_callout);
-        _callout.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _callout.OffsetLeft = -500f;
-        _callout.OffsetRight = 500f;
-        _callout.OffsetTop = 90f;
+        // --- words over the world ---
+        _banner = new InkBanner { Name = "Banner" }.In(root, -150f, fromCentre: true);
+        _callout = new InkBanner(UiTheme.Letter.Head, warning: true) { Name = "Callout" }.In(root, 116f, fromCentre: true);
 
         // Movable in the HUD editor (pause menu → Edit HUD).
         HudLayout.Register(info, "reality_info", "Reality info (Tab map)", on => _infoHost.Visible = on || _corner.BigMapOpen(), HudAvoid.Hide);
@@ -153,7 +128,7 @@ public partial class RealityHud : CanvasLayer
         HudLayout.Register(_target, "boss", "Target / boss life", _target.Preview, HudAvoid.Slide);
         HudLayout.Register(_bar, "vitals", "Life, mana & flasks");
         HudLayout.Register(_skillRow, "skills", "Skills");
-        HudLayout.Register(_toasts, "toasts", "Notifications", on => PreviewToasts(_toasts, on));
+        HudLayout.Register(_toasts, "toasts", "Notifications", _toasts.Preview);
         HudLayout.Register(feed, "loot_feed", "Loot picked up", feed.SetPreview);
 
         Reality.Announced += ShowBanner;
@@ -163,13 +138,15 @@ public partial class RealityHud : CanvasLayer
         _build = CharacterBuild.Of(Player);
         if (_build is not null)
         {
-            _build.LevelledUp += level => ShowToast($"Level {level}! A passive point is waiting (P)", UiTheme.Gold);
-            _build.GemLevelled += (name, level) => ShowToast($"{name} reached gem level {level}", new Color(1f, 0.6f, 0.35f));
+            _build.LevelledUp += level => ShowToast($"Level {level}. A passive point is waiting (P)", Ink.White);
+            _build.GemLevelled += (name, level) => ShowToast($"{name} is now level {level}", Ink.Ochre.Light);
         }
 
+        _info = info;
         string mods = string.Join("\n", Reality.Modifiers.Select(m => RealityModifier.Find(m)?.Text ?? m));
         _modsLabel.Text = mods;
-        _titleLabel.Text = $"{Reality.Layout.Name}  ·  T{Reality.Tier}";
+        _modsLabel.Visible = mods.Length > 0;
+        _titleLabel.Text = $"{Reality.Layout.Name}, tier {Reality.Tier}";
     }
 
     /// <summary>The loot feed on the left edge, a little above mid-height (docs/design/menus.md -> "Loot feed").</summary>
@@ -185,45 +162,12 @@ public partial class RealityHud : CanvasLayer
         return feed;
     }
 
-    /// <summary>A placeholder line so the (usually empty) notification list has something to grab.</summary>
-    public static void PreviewToasts(VBoxContainer toasts, bool on)
-    {
-        if (on && toasts.GetNodeOrNull("Preview") is null)
-        {
-            Label sample = UiTheme.Label("Notifications appear here", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-            sample.Name = "Preview";
-            sample.SetMeta("t", 9999f);
-            toasts.AddChild(sample);
-        }
-        else if (!on && toasts.GetNodeOrNull("Preview") is { } preview)
-        {
-            preview.QueueFree();
-        }
-    }
-
-    public void ShowBanner(string title, string subtitle, Color color)
-    {
-        _banner.Text = title;
-        _banner.AddThemeColorOverride("font_color", color);
-        _bannerSub.Text = subtitle;
-        _bannerTime = 3.2f;
-    }
+    public void ShowBanner(string title, string subtitle, Color color) => _banner.Say(title, subtitle, 3.2f, color);
 
     /// <summary>Where the quest toast's card goes: under the loot toasts' lines, wherever Edit HUD put them.</summary>
-    public Vector2 QuestToastAnchor() => _toasts.GlobalPosition + new Vector2(0f, 158f);
+    public Vector2 QuestToastAnchor() => _toasts.Below;
 
-    public void ShowToast(string text, Color color)
-    {
-        Label label = UiTheme.Label(text, UiTheme.Letter.Text, color);
-        label.SetMeta("t", 5f);
-        _toasts.AddChild(label);
-        while (_toasts.GetChildCount() > 6)
-        {
-            Node oldest = _toasts.GetChild(0);
-            _toasts.RemoveChild(oldest);
-            oldest.QueueFree();
-        }
-    }
+    public void ShowToast(string text, Color color) => _toasts.Say(text, color);
 
     private void OnBossStarted(Node2D boss)
     {
@@ -233,71 +177,21 @@ public partial class RealityHud : CanvasLayer
         }
 
         _boss = b;
-        b.MechanicCalled += (text, color) =>
-        {
-            _callout.Text = text;
-            _callout.AddThemeColorOverride("font_color", color);
-            _calloutTime = 2.2f;
-        };
-        b.PhaseChanged += (_, message) => ShowBanner($"Phase {b.Phase}", message, UiTheme.Ember);
+        b.MechanicCalled += (text, _) => _callout.Say(text, seconds: 2.2f, color: Ink.OnRed);
+        b.PhaseChanged += (_, message) => ShowBanner($"Phase {b.Phase}", message, Ink.White);
     }
 
     public override void _Process(double delta)
     {
-        float dt = (float)delta;
         _infoHost.Visible = _corner.BigMapOpen();
+        _toasts.Shift = _infoHost.Visible && _info.GetGlobalRect().Intersects(new Rect2(_toasts.GlobalPosition, _toasts.Size)) ? _info.GetGlobalRect().End.Y - _toasts.GlobalPosition.Y + 12f : 0f;
 
         int portals = Reality.PortalsLeft;
-        string cleared = Reality.MonstersTotal > 0 ? $"{Mathf.RoundToInt(100f * Reality.Kills / Reality.MonstersTotal)}%" : "-";
-        _infoLabel.Text = $"Monster level {Reality.MonsterLevel}  ·  {portals} portal{(portals == 1 ? "" : "s")} left\nCleared {cleared}  ·  {UiTheme.FormatTime(Reality.Elapsed)}";
+        string cleared = Reality.MonstersTotal > 0 ? $"{Mathf.RoundToInt(100f * Reality.Kills / Reality.MonstersTotal)}%" : "0%";
+        _infoLabel.Text = $"Monster level {Reality.MonsterLevel}, {portals} portal{(portals == 1 ? "" : "s")} left\n{cleared} cleared in {UiTheme.FormatTime(Reality.Elapsed)}";
 
         UpdateSkills();
-        UpdateToasts(dt);
         _minimap.QueueRedraw();
-
-        if (_bannerTime > 0f)
-        {
-            _bannerTime -= dt;
-            float a = Mathf.Clamp(_bannerTime / 0.6f, 0f, 1f);
-            _banner.Modulate = new Color(1f, 1f, 1f, a);
-            _bannerSub.Modulate = new Color(1f, 1f, 1f, a);
-        }
-        else
-        {
-            _banner.Text = "";
-            _bannerSub.Text = "";
-        }
-
-        if (_calloutTime > 0f)
-        {
-            _calloutTime -= dt;
-            float pulse = 1f + 0.06f * Mathf.Sin((float)Time.GetTicksMsec() * 0.02f);
-            _callout.Scale = Vector2.One * pulse;
-            _callout.PivotOffset = _callout.Size / 2f;
-        }
-        else
-        {
-            _callout.Text = "";
-        }
-    }
-
-    private void UpdateToasts(float dt)
-    {
-        foreach (Node n in _toasts.GetChildren())
-        {
-            if (n is not Label label)
-            {
-                continue;
-            }
-
-            float t = (float)label.GetMeta("t") - dt;
-            label.SetMeta("t", t);
-            label.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(t / 0.8f, 0f, 1f));
-            if (t <= 0f)
-            {
-                label.QueueFree();
-            }
-        }
     }
 
     private void UpdateSkills()
@@ -324,11 +218,9 @@ public partial class RealityHud : CanvasLayer
         public override void _Draw()
         {
             RasterLayout r = Reality.Raster;
-            DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.02f, 0.01f, 0.04f, 0.72f));
+            Rid canvas = GetCanvasItem();
             float px = Mathf.Min(Size.X / r.Width, Size.Y / r.Height);
             Vector2 origin = (Size - new Vector2(r.Width, r.Height) * px) / 2f;
-            var floor = new Color(0.75f, 0.72f, 0.85f, 0.55f);
-            var boss = new Color(0.9f, 0.3f, 0.25f, 0.6f);
             foreach (Vector2I c in Reality.Explored)
             {
                 if (!r.Walkable(c))
@@ -336,27 +228,24 @@ public partial class RealityHud : CanvasLayer
                     continue;
                 }
 
-                DrawRect(new Rect2(origin + new Vector2(c.X, c.Y) * px, Vector2.One * px), r.BossRegion.Contains(c) ? boss : floor);
+                Ink.Rect(canvas, new Rect2(origin + new Vector2(c.X, c.Y) * px, Vector2.One * px), r.BossRegion.Contains(c) ? Ink.Red.Dark : Ink.Knot);
             }
 
             // Allies (docs/design/multiplayer.md -> "Allies on the maps"), under your own dot.
             foreach (AllyMarker ally in Allies())
             {
                 Vector2I a = Reality.Field.CellOf(ally.Position);
-                PartyMarkers.Draw(this, origin + (new Vector2(a.X, a.Y) + Vector2.One * 0.5f) * px, ally, Mathf.Max(2.5f, px * 0.8f), label: false);
+                PartyMarkers.Draw(this, origin + (new Vector2(a.X, a.Y) + Vector2.One * 0.5f) * px, ally, 4f, label: false);
             }
 
-            Vector2I p = Reality.Field.CellOf(Reality.Player.GlobalPosition);
-            DrawCircle(origin + (new Vector2(p.X, p.Y) + Vector2.One * 0.5f) * px, Mathf.Max(2.5f, px * 0.8f), new Color(0.4f, 1f, 0.5f));
-            Vector2I e = r.Entrance;
-            DrawRect(new Rect2(origin + new Vector2(e.X, e.Y) * px, Vector2.One * px), new Color(0.4f, 0.7f, 1f));
+            MapSigns.Entrance(canvas, At(r.Entrance));
             if (Reality.Completed)
             {
-                Vector2I b = r.BossCell;
-                DrawCircle(origin + (new Vector2(b.X, b.Y) + Vector2.One * 0.5f) * px, Mathf.Max(3f, px), new Color(1f, 0.85f, 0.4f));
+                MapSigns.Exit(canvas, At(r.BossCell));
             }
 
-            DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.35f, 0.28f, 0.62f), false, 1.5f);
+            Vector2 At(Vector2I cell) => origin + (new Vector2(cell.X, cell.Y) + Vector2.One * 0.5f) * px;
+            PartyMarkers.DrawYou(this, At(Reality.Field.CellOf(Reality.Player.GlobalPosition)), Reality.Player.Velocity.LengthSquared() > 25f ? Reality.Player.Velocity : Vector2.Up, 8f);
         }
     }
 }

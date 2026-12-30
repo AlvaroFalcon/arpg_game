@@ -65,15 +65,15 @@ public partial class RarityPlate : Node2D
         {
             Enemy e = Plate._enemy;
             Color c = MonsterRarities.Color(e.Rarity);
-            Font font = ThemeDB.FallbackFont;
-            float top = Mathf.Min(-26f * e.Scale.Y - 8f, -Plate.FlatHeight() - 2f);
-            const float barW = 54f;
+            Rid canvas = GetCanvasItem();
+            float top = Mathf.Round(Mathf.Min(-26f * e.Scale.Y - 8f, -Plate.FlatHeight() - 2f));
+            const float barW = 56f;
             bool showName = e.Rarity >= MonsterRarity.Rare;
 
             if (showName || e.LifeFraction < 0.999f)
             {
-                DrawRect(new Rect2(-barW / 2f - 1f, top - 1f, barW + 2f, 6f), new Color(0f, 0f, 0f, 0.75f));
-                DrawRect(new Rect2(-barW / 2f, top, barW * e.LifeFraction, 4f), c.Lerp(new Color(0.9f, 0.15f, 0.15f), 0.35f));
+                UI.Ink.Rect(canvas, new Rect2(-barW / 2f - 2f, top - 2f, barW + 4f, 8f), UI.Ink.Black);
+                UI.Ink.Px(canvas, -barW / 2f, top, UI.Ink.Snap(barW * e.LifeFraction), 4f, UI.Ink.RedLit.Base);
             }
 
             if (!showName)
@@ -81,11 +81,11 @@ public partial class RarityPlate : Node2D
                 return;
             }
 
-            DrawString(font, new Vector2(-150f, top - 6f), e.ShownName, HorizontalAlignment.Center, 300f, 14, c);
-            string mods = string.Join(" · ", e.Mods.Select(m => m.Name));
+            UI.UiTheme.Write(this, new Vector2(-150f, top - 8f), e.ShownName, c, UI.UiTheme.Letter.Text, HorizontalAlignment.Center, 300f, outlined: true);
+            string mods = string.Join(", ", e.Mods.Select(m => m.Name));
             if (mods.Length > 0)
             {
-                DrawString(font, new Vector2(-150f, top - 22f), mods, HorizontalAlignment.Center, 300f, 11, new Color(0.85f, 0.85f, 0.9f, 0.9f));
+                UI.UiTheme.Write(this, new Vector2(-150f, top - 26f), mods, UI.Ink.Quiet, UI.UiTheme.Letter.Text, HorizontalAlignment.Center, 300f, outlined: true);
             }
         }
     }

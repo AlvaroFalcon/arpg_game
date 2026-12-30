@@ -19,13 +19,15 @@ public partial class InkBanner : PanelContainer
     {
     }
 
-    public InkBanner(UiTheme.Letter letter)
+    /// <param name="letter">How big its first line is.</param>
+    /// <param name="warning">Painted red: something is about to happen to you.</param>
+    public InkBanner(UiTheme.Letter letter, bool warning = false)
     {
         _letter = letter;
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
         bool big = letter is UiTheme.Letter.Title or UiTheme.Letter.Display;
-        AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Stroke(c, r, Ink.Ramp.Flat(Ink.Black), 47, big ? 48f : 20f), big ? 72f : 28f, big ? 12f : 8f));
+        AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Stroke(c, r, warning ? Ink.Red : Ink.Ramp.Flat(Ink.Black), 47, big ? 48f : 20f), big ? 72f : 28f, big ? 12f : 8f));
         VBoxContainer lines = UiTheme.VBox(this, 0);
         lines.MouseFilter = MouseFilterEnum.Ignore;
         _title = UiTheme.Label("", letter, align: HorizontalAlignment.Center);
@@ -58,7 +60,7 @@ public partial class InkBanner : PanelContainer
         _sub.Visible = sub.Length > 0;
         if (color is { } own)
         {
-            _title.AddThemeColorOverride("font_color", own);
+            _title.AddThemeColorOverride("font_color", Ink.Calm(own));
         }
         else
         {

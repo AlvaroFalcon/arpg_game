@@ -302,9 +302,9 @@ public partial class AscendancyEffects : Node, IDamageHook
 
     private void FloatingText(Vector2 at, string text, Color color)
     {
-        var label = new Label { Text = text, ZIndex = 50 };
-        label.AddThemeColorOverride("font_color", color);
-        label.AddThemeFontSizeOverride("font_size", 16);
+        Label label = UI.UiTheme.OverWorld(UI.UiTheme.Label(text, UI.UiTheme.Letter.Text, UI.Ink.Calm(color)));
+        label.Theme = UI.UiTheme.Theme;
+        label.ZIndex = 50;
         GetTree().CurrentScene.AddChild(label);
         label.GlobalPosition = at + new Vector2(-20f, -50f);
         Tween tween = label.CreateTween();

@@ -40,17 +40,16 @@ public static class UiTheme
     // Damage numbers (docs/design/menus.md -> "Damage numbers"). Warm gold is the
     // player's own damage; each element keeps a hue that reads on dark caverns and
     // stays apart from the gold; crits go brighter and more orange; damage taken is red.
-    public static readonly Color DamagePhysical = new(1f, 0.85f, 0.52f);
-    public static readonly Color DamageFire = new(1f, 0.55f, 0.24f);
-    public static readonly Color DamageCold = new(0.55f, 0.85f, 1f);
-    public static readonly Color DamageLightning = new(0.84f, 0.74f, 1f);
-    public static readonly Color DamagePoison = new(0.56f, 0.95f, 0.42f);
-    public static readonly Color DamageShadow = new(0.78f, 0.45f, 1f);
-    public static readonly Color DamageHoly = new(1f, 0.95f, 0.65f);
-    public static readonly Color DamageCrit = new(1f, 0.72f, 0.16f);
-    public static readonly Color DamageStreak = new(1f, 0.74f, 0.22f);
-    public static readonly Color DamageTaken = new(1f, 0.3f, 0.28f);
-    public static readonly Color NumberOutline = new(0.07f, 0.035f, 0.02f, 0.92f);
+    public static readonly Color DamagePhysical = Ink.Hex("f1ebe1");
+    public static readonly Color DamageFire = Ink.Hex("ee9a52");
+    public static readonly Color DamageCold = Ink.Hex("8fc4ea");
+    public static readonly Color DamageLightning = Ink.Hex("c9b6f2");
+    public static readonly Color DamagePoison = Ink.Hex("a3d07c");
+    public static readonly Color DamageShadow = Ink.Hex("c08ce8");
+    public static readonly Color DamageHoly = Ink.Hex("efe2a8");
+    public static readonly Color DamageCrit = Ink.Hex("e6c65a");
+    public static readonly Color DamageTaken = Ink.Hex("f08a7c");
+    public static readonly Color NumberOutline = Ink.Black;
 
     public static Color DamageColor(Combat.DamageType type) => type switch
     {
@@ -61,12 +60,6 @@ public static class UiTheme
         Combat.DamageType.Holy => DamageHoly,
         _ => DamagePhysical,
     };
-
-    /// <summary>Damage numbers and their tags.</summary>
-    public static Font NumberFont => TextFont;
-
-    /// <summary>The big-hit number.</summary>
-    public static Font BigNumberFont => TextFont;
 
     // ---- Letters
 

@@ -30,14 +30,10 @@ public partial class RunHud : CanvasLayer
     private Label _timerLabel = null!;
     private Label _killsLabel = null!;
     private SkillBar _skillRow = null!;
-    private Label _banner = null!;
-    private Label _bannerSub = null!;
-    private Label _callout = null!;
-    private Label _controlsHint = null!;
-    private Label _toast = null!;
-    private float _toastTime;
-    private float _bannerTime;
-    private float _calloutTime;
+    private InkBanner _banner = null!;
+    private InkBanner _callout = null!;
+    private Control _controlsHint = null!;
+    private InkBanner _toast = null!;
     private BossEnemy? _boss;
 
     /// <summary>Points at the current boss while it is alive and off screen (tests).</summary>
@@ -51,7 +47,6 @@ public partial class RunHud : CanvasLayer
     private Label _rwLine2 = null!;
     private ProgressBar _rwBar = null!;
     private Label _rwNext = null!;
-    private StyleBoxFlat _rwStyle = null!;
     private float _rwRefresh;
     private float _rwFlash;
     private int _rwTier;
@@ -61,7 +56,7 @@ public partial class RunHud : CanvasLayer
 
     /// <summary>The reward panel's lines, for tests and captures.</summary>
     public bool RewardPanelVisible => _rewardPanel.Visible;
-    public string ToastText => _toast.Text;
+    public string ToastText => _toast.Title;
     public string RewardTitle => _rwTitle.Text;
     public string RewardNextText => _rwNext.Text;
     public string RewardLine1 => _rwLine1.Text;
@@ -73,29 +68,29 @@ public partial class RunHud : CanvasLayer
         Control root = UiTheme.FullRect(this);
 
         // --- top bar ---
-        _xpBar = UiTheme.Bar(UiTheme.Experience, 12f);
+        _xpBar = UiTheme.Bar(Ink.Green.Base, 8f);
         root.AddChild(_xpBar);
         _xpBar.SetAnchorsPreset(Control.LayoutPreset.TopWide, true);
-        _xpBar.OffsetBottom = 12f;
+        _xpBar.OffsetBottom = 8f;
 
-        _levelLabel = UiTheme.Label("Lv 1", UiTheme.Letter.Lead);
+        _levelLabel = UiTheme.OverWorld(UiTheme.Label("Level 1", UiTheme.Letter.Lead));
         root.AddChild(_levelLabel);
         _levelLabel.Position = new Vector2(16f, 16f);
 
-        _timerLabel = UiTheme.Label("00:00", UiTheme.Letter.Head, align: HorizontalAlignment.Center);
+        _timerLabel = UiTheme.OverWorld(UiTheme.Label("00:00", UiTheme.Letter.Figure, align: HorizontalAlignment.Center));
         root.AddChild(_timerLabel);
         _timerLabel.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
         _timerLabel.OffsetLeft = -100f;
         _timerLabel.OffsetRight = 100f;
         _timerLabel.OffsetTop = 14f;
 
-        // Kills under the timer; the top right holds the local time like every HUD.
-        _killsLabel = UiTheme.Label("0 kills", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
+        // Kills beside the timer (the target's name is under it); the top right holds the local time like every HUD.
+        _killsLabel = UiTheme.OverWorld(UiTheme.Label("0 kills", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         root.AddChild(_killsLabel);
         _killsLabel.SetAnchorsPreset(Control.LayoutPreset.CenterTop, true);
-        _killsLabel.OffsetLeft = -110f;
-        _killsLabel.OffsetRight = 110f;
-        _killsLabel.OffsetTop = 50f;
+        _killsLabel.OffsetLeft = 76f;
+        _killsLabel.OffsetRight = 236f;
+        _killsLabel.OffsetTop = 26f;
         var corner = new HudCorner();
         root.AddChild(corner);
         corner.Dock();
@@ -136,43 +131,29 @@ public partial class RunHud : CanvasLayer
         HudLayout.Register(_skillRow, "skills", "Skills");
         HudLayout.Register(feed, "loot_feed", "Loot picked up", feed.SetPreview);
 
-        // --- banners ---
-        _banner = UiTheme.Label("", UiTheme.Letter.Title, align: HorizontalAlignment.Center);
-        root.AddChild(_banner);
-        _banner.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _banner.OffsetLeft = -500f;
-        _banner.OffsetRight = 500f;
-        _banner.OffsetTop = -190f;
-        _bannerSub = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
-        root.AddChild(_bannerSub);
-        _bannerSub.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _bannerSub.OffsetLeft = -500f;
-        _bannerSub.OffsetRight = 500f;
-        _bannerSub.OffsetTop = -130f;
+        // --- words over the world ---
+        _banner = new InkBanner { Name = "Banner" }.In(root, -150f, fromCentre: true);
+        _callout = new InkBanner(UiTheme.Letter.Head, warning: true) { Name = "Callout" }.In(root, 116f, fromCentre: true);
+        // Pickups (orbs, power-ups), above the life cluster.
+        _toast = new InkBanner(UiTheme.Letter.Text) { Name = "Toast" }.In(root, 200f, fromCentre: true);
 
-        _callout = UiTheme.Label("", UiTheme.Letter.Title, UiTheme.Tone.Accent, HorizontalAlignment.Center);
-        root.AddChild(_callout);
-        _callout.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        _callout.OffsetLeft = -500f;
-        _callout.OffsetRight = 500f;
-        _callout.OffsetTop = 90f;
+        // First-seconds controls reminder, between the pickups and the skills.
+        var hint = new PanelContainer { Name = "ControlsHint", MouseFilter = Control.MouseFilterEnum.Ignore };
+        hint.AddThemeStyleboxOverride("panel", UiTheme.Stain(24f, 6f, 9));
+        root.AddChild(hint);
+        hint.SetAnchorsPreset(Control.LayoutPreset.Center, true);
+        hint.GrowHorizontal = Control.GrowDirection.Both;
+        hint.OffsetLeft = hint.OffsetRight = 0f;
+        hint.OffsetTop = hint.OffsetBottom = 140f;
+        HBoxContainer keys = UiTheme.HBox(hint, 8);
+        foreach ((string key, string does) in new[] { ("WASD", "move"), ("Space", "dodge"), ("Esc", "pause") })
+        {
+            keys.AddChild(UiTheme.KeyCap(key));
+            keys.AddChild(UiTheme.Label(does + " ", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        }
 
-        // First-seconds controls reminder, above the skill bar.
-        _controlsHint = UiTheme.Label("WASD move  ·  Space dodge (charges refill)  ·  skills fire on their own timers  ·  Esc pause", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Center);
-        root.AddChild(_controlsHint);
-        _controlsHint.SetAnchorsPreset(Control.LayoutPreset.CenterBottom, true);
-        _controlsHint.OffsetLeft = -480f;
-        _controlsHint.OffsetRight = 480f;
-        // Above the life cluster (it used to sit across the bars).
-        _controlsHint.OffsetTop = -252f;
-
-        // Pickup toasts (orbs, power-ups), just above the hint's spot.
-        _toast = UiTheme.Label("", align: HorizontalAlignment.Center);
-        root.AddChild(_toast);
-        _toast.SetAnchorsPreset(Control.LayoutPreset.CenterBottom, true);
-        _toast.OffsetLeft = -400f;
-        _toast.OffsetRight = 400f;
-        _toast.OffsetTop = -284f;
+        keys.AddChild(UiTheme.Label("Skills fire on their own", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        _controlsHint = hint;
         State.Toast += ShowToast;
 
         Director.Announced += ShowBanner;
@@ -180,7 +161,7 @@ public partial class RunHud : CanvasLayer
 
         // Evolutions (docs/design/survival-roadmap.md -> M5): the slot's mark, and a banner.
         SkillSlotView.EvolutionReady = skill => IsInstanceValid(Build) && Build.EvolutionReady(skill);
-        Build.Evolved += (skill, evo) => ShowBanner($"{skill.Definition.DisplayName} evolves", $"{evo.Name}: {evo.Description}", new Color(1f, 0.7f, 0.3f));
+        Build.Evolved += (skill, evo) => ShowBanner($"{skill.Definition.DisplayName} evolves", $"{evo.Name}: {evo.Description}", Ink.Ochre.Light);
     }
 
     public override void _EnterTree() => RiftChallenges.Completed += OnChallenge;
@@ -192,28 +173,31 @@ public partial class RunHud : CanvasLayer
     }
 
     /// <summary>A Rift challenge completed (docs/design/survival-roadmap.md -> M7).</summary>
-    private void OnChallenge(ChallengeDef c) => ShowToast($"Challenge complete: {c.Title} — {c.RewardText}", new Color(0.55f, 1f, 0.6f));
+    private void OnChallenge(ChallengeDef c) => ShowToast($"Challenge complete: {c.Title}. {c.RewardText}", UiTheme.GoodInk);
 
 
     private void BuildRewardPanel(Control root)
     {
-        _rewardPanel = new PanelContainer { Name = "RewardPanel", Position = new Vector2(1006f, 56f), CustomMinimumSize = new Vector2(260f, 92f), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-        _rwStyle = UiTheme.Box(new Color(0.06f, 0.05f, 0.09f, 0.9f), UiTheme.PanelBorder with { A = 0.6f }, 1, 4, 8);
-        _rwStyle.BorderWidthTop = 3;
-        _rwStyle.BorderColor = UiTheme.Gold;
-        _rewardPanel.AddThemeStyleboxOverride("panel", _rwStyle);
+        _rewardPanel = new PanelContainer { Name = "RewardPanel", Position = new Vector2(1000f, 60f), CustomMinimumSize = new Vector2(260f, 0f), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _rewardPanel.AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Blot(c, r, 35, 12f), 16f, 12f));
         root.AddChild(_rewardPanel);
-        VBoxContainer box = UiTheme.VBox(_rewardPanel, 1);
-        _rwTitle = UiTheme.Label("");
+        VBoxContainer box = UiTheme.VBox(_rewardPanel, 0);
+        _rwTitle = UiTheme.Label("", UiTheme.Letter.Lead);
         _rwLine1 = UiTheme.Label("");
         _rwLine2 = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        _rwBar = UiTheme.Bar(UiTheme.Gold, 6f);
-        _rwBar.CustomMinimumSize = new Vector2(240f, 6f);
+        _rwBar = UiTheme.Bar(Ink.Bone.Base, 8f);
         _rwNext = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
-        foreach (Control c in new Control[] { _rwTitle, _rwLine1, _rwLine2, _rwBar, _rwNext, UiTheme.Label("Leave: walk into the portal, or Esc", UiTheme.Letter.Text, UiTheme.Tone.Dim) })
+        box.AddChild(_rwTitle);
+        box.AddChild(_rwLine1);
+        box.AddChild(_rwLine2);
+        UiTheme.Gap(box, 8f);
+        box.AddChild(_rwBar);
+        UiTheme.Gap(box, 4f);
+        box.AddChild(_rwNext);
+        box.AddChild(UiTheme.Label("Leave through the portal, or with Esc", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        foreach (Node node in box.GetChildren())
         {
-            c.MouseFilter = Control.MouseFilterEnum.Ignore;
-            box.AddChild(c);
+            ((Control)node).MouseFilter = Control.MouseFilterEnum.Ignore;
         }
     }
 
@@ -226,9 +210,9 @@ public partial class RunHud : CanvasLayer
         if (on)
         {
             RunRewards sample = RunRewards.Preview(600f, 3, 300, true);
-            _rwTitle.Text = $"REWARD · TIER {RunRewards.Roman(sample.Tier)}";
-            _rwLine1.Text = $"{sample.Gold:N0} gold · {sample.OrbCount} orbs";
-            _rwLine2.Text = $"{sample.Choices} cards · keep {sample.Keep} · item level {sample.ItemLevel}";
+            _rwTitle.Text = $"Reward tier {RunRewards.Roman(sample.Tier)}";
+            _rwLine1.Text = $"{sample.Gold:N0} gold, {sample.OrbCount} orbs";
+            _rwLine2.Text = $"{sample.Choices} cards, keep {sample.Keep}, item level {sample.ItemLevel}";
             _rwNext.Text = sample.NextTierText;
             _rwBar.Value = 0.6f;
         }
@@ -239,7 +223,7 @@ public partial class RunHud : CanvasLayer
     private string GaugeRewardLine()
     {
         RunRewards r = CurrentReward();
-        return $"Reward tier {RunRewards.Roman(Mathf.Max(1, r.Tier))} · next at {UiTheme.FormatTime(r.NextTierAt)}";
+        return $"Reward tier {RunRewards.Roman(Mathf.Max(1, r.Tier))}, next at {UiTheme.FormatTime(r.NextTierAt)}";
     }
 
     private RunRewards CurrentReward() => RunRewards.Preview(State.Elapsed, State.BossesKilled, State.Kills, Director.ColossusDefeated, State.Difficulty);
@@ -251,8 +235,7 @@ public partial class RunHud : CanvasLayer
         if (_rwFlash > 0f)
         {
             _rwFlash -= dt;
-            _rwStyle.BorderColor = _rwFlash > 0f ? new Color(1f, 0.95f, 0.6f) : UiTheme.Gold;
-            _rwStyle.BorderWidthTop = _rwFlash > 0f ? 4 : 3;
+            UiTheme.SetTone(_rwTitle, _rwFlash > 0f ? UiTheme.Tone.Accent : UiTheme.Tone.Normal, UiTheme.Letter.Lead);
         }
 
         _rwRefresh -= dt;
@@ -263,36 +246,25 @@ public partial class RunHud : CanvasLayer
 
         _rwRefresh = 0.25f;
         RunRewards r = CurrentReward();
-        _rwTitle.Text = $"REWARD · TIER {RunRewards.Roman(Mathf.Max(1, r.Tier))}";
-        _rwLine1.Text = $"{r.Gold:N0} gold · {r.OrbCount} orbs";
-        _rwLine2.Text = r.ItemsEarned ? $"{r.Choices} cards · keep {r.Keep} · item level {r.ItemLevel}" : $"no item yet · item level {r.ItemLevel}";
+        _rwTitle.Text = $"Reward tier {RunRewards.Roman(Mathf.Max(1, r.Tier))}";
+        _rwLine1.Text = $"{r.Gold:N0} gold, {r.OrbCount} orbs";
+        _rwLine2.Text = r.ItemsEarned ? $"{r.Choices} cards, keep {r.Keep}, item level {r.ItemLevel}" : $"No item yet, item level {r.ItemLevel}";
         float from = Mathf.Max(RunRewards.TierStart(Mathf.Max(1, r.Tier)), r.Tier <= 1 ? Director.ColossusTime : 0f);
         _rwBar.Value = Mathf.Clamp((State.Elapsed - from) / Mathf.Max(1f, r.NextTierAt - from), 0f, 1f);
         _rwNext.Text = r.NextTierText;
         if (_rwTier > 0 && r.Tier > _rwTier)
         {
-            ShowToast(RunRewards.TierToast(r.Tier), UiTheme.Gold);
+            ShowToast(RunRewards.TierToast(r.Tier), Ink.White);
             Core.Sfx.Play(this, "levelup", -8f);
-            _rwFlash = 0.6f;
+            _rwFlash = 1.2f;
         }
 
         _rwTier = r.Tier;
     }
 
-    public void ShowBanner(string title, string subtitle, Color color)
-    {
-        _banner.Text = title;
-        _banner.AddThemeColorOverride("font_color", color);
-        _bannerSub.Text = subtitle;
-        _bannerTime = 3f;
-    }
+    public void ShowBanner(string title, string subtitle, Color color) => _banner.Say(title, subtitle, 3f, color);
 
-    public void ShowToast(string text, Color color)
-    {
-        _toast.Text = text;
-        _toast.AddThemeColorOverride("font_color", color);
-        _toastTime = 2.2f;
-    }
+    public void ShowToast(string text, Color color) => _toast.Say(text, seconds: 2.2f, color: color);
 
     /// <summary>The right-hand bar of the life-only cluster: the danger level,
     /// filling towards the next one, and what is coming.</summary>
@@ -301,19 +273,19 @@ public partial class RunHud : CanvasLayer
         float t = State.Elapsed;
         int danger = RunDirector.Danger(t);
         float frac = t / 60f - Mathf.Floor(t / 60f);
-        string next = Director.Surging ? "Surge! The horde presses in"
-            : Director.InOnslaught ? "The Onslaught! Hold until the Colossus wakes"
-            : Director.ColossusDefeated ? GaugeRewardLine() + (Director.EndlessStarted && Director.NextMilestone > 0 ? $" · chest at {Director.NextMilestone} min deep" : "")
+        string next = Director.Surging ? "A surge: the horde presses in"
+            : Director.InOnslaught ? "The Onslaught: hold until the Colossus wakes"
+            : Director.ColossusDefeated ? GaugeRewardLine() + (Director.EndlessStarted && Director.NextMilestone > 0 ? $", chest at {Director.NextMilestone} min deep" : "")
             : t < Director.HeraldTime ? $"Bone Herald in {UiTheme.FormatTime(Director.HeraldTime - t)}"
             : t < Director.ColossusTime ? $"Ember Colossus in {UiTheme.FormatTime(Director.ColossusTime - t)}"
             : "The Ember Colossus";
         // Amber early, blood red as it climbs.
         float heat = Mathf.Clamp((danger - 1) / 10f, 0f, 1f);
-        Color top = new Color(1f, 0.75f, 0.25f).Lerp(new Color(0.85f, 0.15f, 0.35f), heat);
+        Color color = Ink.Ochre.Base.Lerp(Ink.Red.Base, heat);
         // Tier, Fear cards and Greed (docs/design/survival-roadmap.md -> M3, M4): the gauge says why it is harder.
         string extra = State.Difficulty.Describe();
-        string title = extra.Length > 0 ? $"Danger {danger} · {extra}" : $"Danger {danger}";
-        return new PlayerHudBar.SideGauge(title, next, frac, top, top.Darkened(0.55f));
+        string title = extra.Length > 0 ? $"Danger {danger}, {extra}" : $"Danger {danger}";
+        return new PlayerHudBar.SideGauge(title, next, frac, Ink.Ramp.Of(color));
     }
 
     private void OnBossSpawned(Node2D boss)
@@ -324,24 +296,19 @@ public partial class RunHud : CanvasLayer
         }
 
         _boss = b;
-        b.MechanicCalled += (text, color) =>
-        {
-            _callout.Text = text;
-            _callout.AddThemeColorOverride("font_color", color);
-            _calloutTime = 2.2f;
-        };
-        b.PhaseChanged += (_, message) => ShowBanner($"Phase {b.Phase}", message, UiTheme.Ember);
+        b.MechanicCalled += (text, _) => _callout.Say(text, seconds: 2.2f, color: Ink.OnRed);
+        b.PhaseChanged += (_, message) => ShowBanner($"Phase {b.Phase}", message, Ink.White);
     }
 
     public override void _Process(double delta)
     {
         float dt = (float)delta;
         _xpBar.Value = State.ExperienceFraction;
-        _levelLabel.Text = $"Lv {State.Level}";
+        _levelLabel.Text = $"Level {State.Level}";
         _timerLabel.Text = UiTheme.FormatTime(State.Elapsed);
         float toBoss = (Director.ColossusTime - State.Elapsed);
-        _timerLabel.AddThemeColorOverride("font_color", toBoss is > 0f and < 30f ? UiTheme.Ember : UiTheme.Text);
-        _killsLabel.Text = $"{State.Kills} kills";
+        UiTheme.SetTone(_timerLabel, toBoss is > 0f and < 30f ? UiTheme.Tone.Bad : UiTheme.Tone.Normal, UiTheme.Letter.Figure);
+        _killsLabel.Text = $"{State.Kills:N0} {(State.Kills == 1 ? "kill" : "kills")}";
 
         float hintAlpha = Mathf.Clamp((25f - State.Elapsed) / 3f, 0f, 1f);
         _controlsHint.Visible = hintAlpha > 0f;
@@ -349,41 +316,6 @@ public partial class RunHud : CanvasLayer
 
         UpdateSkills();
         UpdateReward(dt);
-
-        if (_toastTime > 0f)
-        {
-            _toastTime -= dt;
-            _toast.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(_toastTime / 0.5f, 0f, 1f));
-        }
-        else
-        {
-            _toast.Text = "";
-        }
-
-        if (_bannerTime > 0f)
-        {
-            _bannerTime -= dt;
-            float a = Mathf.Clamp(_bannerTime / 0.6f, 0f, 1f);
-            _banner.Modulate = new Color(1f, 1f, 1f, a);
-            _bannerSub.Modulate = new Color(1f, 1f, 1f, a);
-        }
-        else
-        {
-            _banner.Text = "";
-            _bannerSub.Text = "";
-        }
-
-        if (_calloutTime > 0f)
-        {
-            _calloutTime -= dt;
-            float pulse = 1f + 0.06f * Mathf.Sin((float)Time.GetTicksMsec() * 0.02f);
-            _callout.Scale = Vector2.One * pulse;
-            _callout.PivotOffset = _callout.Size / 2f;
-        }
-        else
-        {
-            _callout.Text = "";
-        }
     }
 
     private void UpdateSkills()

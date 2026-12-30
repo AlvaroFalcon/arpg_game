@@ -49,19 +49,19 @@ public struct DamageHit
     /// <summary>Colour override (ticks: the ailment's colour).</summary>
     public Color? Tint;
 
-    /// <summary>Text instead of a number ("AVOIDED").</summary>
+    /// <summary>Text instead of a number ("Avoided").</summary>
     public string? Word;
 }
 
 /// <summary>
 /// One line of a damage-number column (docs/design/menus.md -> "Damage numbers"): an
-/// optional skill icon, an optional tag line in caps ("CRITICAL IGNITE"), and the
-/// number, with a golden streak behind it when the hit is big. Drawn in screen
+/// optional skill icon, an optional tag line ("Critical Ignite"), and the number, on a
+/// red brush stroke when it is a big crit (an ink one when it is only big). Drawn in screen
 /// pixels by <see cref="_Draw"/>; <see cref="DamageNumberLayer"/> owns every row,
 /// moves them, scales them against the camera zoom and pools them (a finished row
 /// hides and waits to be reused: docs/design/performance.md -> "Mass deaths").
 /// No Label, no theme lookups: one canvas item per row, redrawn only while its
-/// flash animates.
+/// stroke is being laid.
 /// </summary>
 [GlobalClass]
 public partial class DamageNumber : Node2D
@@ -74,10 +74,10 @@ public partial class DamageNumber : Node2D
     public string Text { get; private set; } = "";
     public string TagText { get; private set; } = "";
 
-    /// <summary>Big style: huge number, punch, golden streak.</summary>
+    /// <summary>Big style: huge number, punch, brush stroke.</summary>
     public bool Big { get; private set; }
 
-    /// <summary>A crit shown without the streak (Compact, or too many big hits at once).</summary>
+    /// <summary>A crit shown without the stroke (Compact, or too many big hits at once).</summary>
     public bool Medium { get; private set; }
 
     public Texture2D? Icon { get; private set; }
@@ -102,14 +102,17 @@ public partial class DamageNumber : Node2D
     internal float Height;
 
     private Color _color;
+    private UiTheme.Letter _letter;
     private float _size;
     private float _textWidth;
     private bool _showTags;
     private bool _rightAlign;
     private float _flash;
 
-    private const float TagSize = 14f;
-    private const float StreakTime = 0.7f;
+    private const float TagHeight = UiTheme.LineHeight;
+
+    /// <summary>How long the brush takes to cross.</summary>
+    private const float StrokeTime = 0.1f;
 
     internal void Configure(in DamageHit hit, bool big, bool medium, bool full, bool crowd = false)
     {
@@ -127,27 +130,29 @@ public partial class DamageNumber : Node2D
 
         _color = hit.Kind switch
         {
-            DamageNumberKind.Incoming => hit.Word is null ? UiTheme.DamageTaken : UiTheme.TextDim,
-            DamageNumberKind.Tick => hit.Tint ?? UiTheme.DamagePhysical.Darkened(0.15f),
-            _ => crit ? UiTheme.DamageCrit : big ? UiTheme.DamageColor(hit.Type).Lightened(0.15f) : UiTheme.DamageColor(hit.Type),
+            DamageNumberKind.Incoming => hit.Word is null ? UiTheme.DamageTaken : Ink.White,
+            DamageNumberKind.Tick => hit.Tint ?? Ink.Quiet,
+            _ => crit && big ? Ink.OnRed : crit ? UiTheme.DamageCrit : UiTheme.DamageColor(hit.Type),
         };
 
-        _size = hit.Kind switch
+        // Only the letters' own sizes: a pixel of a number is as big as any other pixel.
+        _letter = hit.Kind switch
         {
-            DamageNumberKind.Incoming => hit.Heavy ? 28f : hit.Word is null ? 22f : 17f,
-            DamageNumberKind.Tick => 16f,
-            _ => big ? 40f : Medium ? (crowd ? 24f : 28f) : crowd ? 19f : 22f,
+            DamageNumberKind.Incoming => hit.Heavy ? UiTheme.Letter.Figure : hit.Word is null ? UiTheme.Letter.Lead : UiTheme.Letter.Text,
+            DamageNumberKind.Tick => UiTheme.Letter.Text,
+            _ => big ? UiTheme.Letter.Figure : Medium || !crowd ? UiTheme.Letter.Lead : UiTheme.Letter.Text,
         };
+        _size = _letter switch { UiTheme.Letter.Figure => UiTheme.FigureSize, UiTheme.Letter.Lead => UiTheme.LeadSize, _ => UiTheme.TextSize };
 
         Life = big ? 1.35f : hit.Kind == DamageNumberKind.Tick ? 0.9f : hit.Kind == DamageNumberKind.Incoming ? 0.95f : 1.0f;
         TagText = _showTags ? TagLine(hit.Tags) : "";
         SetText(hit.Word ?? Format(hit.Amount));
-        Height = _size + 4f + (_showTags ? TagSize + 2f : 0f);
+        Height = _size + 4f + (_showTags ? TagHeight - 4f : 0f);
         Age = 0f;
         Since = 0f;
         LeaveAge = 0f;
         Leaving = false;
-        _flash = big ? StreakTime : 0f;
+        _flash = big ? StrokeTime : 0f;
         QueueRedraw();
     }
 
@@ -164,12 +169,10 @@ public partial class DamageNumber : Node2D
     private void SetText(string text)
     {
         Text = text;
-        _textWidth = FontFor().GetStringSize(text, HorizontalAlignment.Left, -1, (int)_size).X;
+        _textWidth = UiTheme.Measure(text, _letter);
     }
 
-    private Font FontFor() => Big ? UiTheme.BigNumberFont : UiTheme.NumberFont;
-
-    /// <summary>"CRITICAL IGNITE CHILL" — in the order a player reads importance.</summary>
+    /// <summary>"Critical Ignite Chill" — in the order a player reads importance.</summary>
     public static string TagLine(HitTag tags)
     {
         if (tags == HitTag.None)
@@ -180,26 +183,26 @@ public partial class DamageNumber : Node2D
         var parts = new System.Collections.Generic.List<string>(4);
         if ((tags & HitTag.Critical) != 0)
         {
-            parts.Add("CRITICAL");
+            parts.Add("Critical");
         }
 
         if ((tags & HitTag.Freeze) != 0)
         {
-            parts.Add("FREEZE");
+            parts.Add("Freeze");
         }
         else if ((tags & HitTag.Chill) != 0)
         {
-            parts.Add("CHILL");
+            parts.Add("Chill");
         }
 
         if ((tags & HitTag.Ignite) != 0)
         {
-            parts.Add("IGNITE");
+            parts.Add("Ignite");
         }
 
         if ((tags & HitTag.Shock) != 0)
         {
-            parts.Add("SHOCK");
+            parts.Add("Shock");
         }
 
         return string.Join(" ", parts);
@@ -261,14 +264,14 @@ public partial class DamageNumber : Node2D
 
     public override void _Draw()
     {
-        Font font = FontFor();
+        Rid c = GetCanvasItem();
         float x = 0f;
         if (Icon is not null)
         {
-            float side = Big ? 30f : Medium ? 22f : 18f;
-            DrawRect(new Rect2(-1f, -side / 2f - 1f, side + 2f, side + 2f), UiTheme.NumberOutline);
+            float side = Big ? 32f : Medium ? 24f : 20f;
+            Ink.Rect(c, new Rect2(-2f, -side / 2f - 2f, side + 4f, side + 4f), UiTheme.NumberOutline);
             DrawTextureRect(Items.ItemArt.Fit(Icon, (int)side) ?? Icon, new Rect2(0f, -side / 2f, side, side), false);
-            x = side + 6f;
+            x = side + 8f;
         }
 
         if (_rightAlign)
@@ -276,67 +279,36 @@ public partial class DamageNumber : Node2D
             x = -_textWidth;
         }
 
-        float baseline = _size * 0.36f;
         if (Big)
         {
-            DrawStreak(x);
+            // One stroke, laid from the left as the number lands: red for a crit, ink for any other big hit.
+            bool crit = (Tags & HitTag.Critical) != 0;
+            float across = 1f - _flash / StrokeTime;
+            Ink.Stroke(c, new Rect2(x - 14f, -20f, Mathf.Max(20f, (_textWidth + 44f) * across), 40f), crit ? Ink.Red : Ink.Ramp.Flat(Ink.Black), 5 + Text.Length, 14f);
         }
 
-        int size = (int)_size;
-        DrawStringOutline(font, new Vector2(x, baseline), Text, HorizontalAlignment.Left, -1, size, Big ? 9 : 6, UiTheme.NumberOutline);
-        DrawString(font, new Vector2(x, baseline), Text, HorizontalAlignment.Left, -1, size, _color);
-
+        UiTheme.Write(this, new Vector2(x, Ink.Snap(_size * 0.34f)), Text, _color, _letter, outlined: !Big);
         if (_showTags)
         {
-            DrawTags(new Vector2(x + 2f, -_size * 0.5f - 3f));
+            DrawTags(new Vector2(x + 2f, Big ? -26f : -_size * 0.5f - 4f));
         }
-    }
-
-    /// <summary>The horizontal golden flash behind a big number: bright at first, then
-    /// settling to a faint band before it goes.</summary>
-    private void DrawStreak(float x)
-    {
-        float t = 1f - _flash / StreakTime; // 0 → 1
-        float a = t < 0.12f ? 1f : Mathf.Lerp(0.85f, 0f, (t - 0.12f) / 0.88f);
-        if (a <= 0.01f)
-        {
-            return;
-        }
-
-        float h = _size * (0.95f - 0.3f * t);
-        float left = x - 26f;
-        float mid = x + _textWidth * 0.35f;
-        float right = x + _textWidth + 90f + 60f * (1f - t);
-        Color c = UiTheme.DamageStreak;
-        var clear = new Color(c, 0f);
-        var solid = new Color(c, 0.7f * a);
-        float top = -h / 2f;
-        float bot = h / 2f;
-        DrawPolygon(new[] { new Vector2(left, top), new Vector2(mid, top), new Vector2(mid, bot), new Vector2(left, bot) }, new[] { clear, solid, solid, clear });
-        DrawPolygon(new[] { new Vector2(mid, top), new Vector2(right, top), new Vector2(right, bot), new Vector2(mid, bot) }, new[] { solid, clear, clear, solid });
-        var core = new Color(1f, 0.95f, 0.75f, 0.9f * a);
-        var coreClear = new Color(core, 0f);
-        float ch = 1.5f + 2f * (1f - t);
-        DrawPolygon(new[] { new Vector2(left, -ch), new Vector2(right, -ch), new Vector2(right, ch), new Vector2(left, ch) }, new[] { core, coreClear, coreClear, core });
     }
 
     private void DrawTags(Vector2 at)
     {
-        Font font = UiTheme.NumberFont;
         float x = at.X;
         foreach (string word in TagText.Split(' '))
         {
-            Color c = word switch
+            Color color = word switch
             {
-                "CRITICAL" => UiTheme.DamageCrit.Lightened(0.15f),
-                "IGNITE" => UiTheme.DamageFire,
-                "CHILL" or "FREEZE" => UiTheme.DamageCold,
-                "SHOCK" => UiTheme.DamageLightning,
-                _ => UiTheme.Text,
+                "Critical" => UiTheme.DamageCrit,
+                "Ignite" => UiTheme.DamageFire,
+                "Chill" or "Freeze" => UiTheme.DamageCold,
+                "Shock" => UiTheme.DamageLightning,
+                _ => Ink.White,
             };
-            DrawStringOutline(font, new Vector2(x, at.Y), word, HorizontalAlignment.Left, -1, (int)TagSize, 4, UiTheme.NumberOutline);
-            DrawString(font, new Vector2(x, at.Y), word, HorizontalAlignment.Left, -1, (int)TagSize, c);
-            x += font.GetStringSize(word + " ", HorizontalAlignment.Left, -1, (int)TagSize).X;
+            UiTheme.Write(this, new Vector2(x, at.Y), word, color, outlined: true);
+            x += UiTheme.Measure(word) + 8f;
         }
     }
 }

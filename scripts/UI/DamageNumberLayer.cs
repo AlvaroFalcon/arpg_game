@@ -10,8 +10,8 @@ namespace ArpgGame.UI;
 /// Damage numbers as columns (docs/design/menus.md -> "Damage numbers"). Every hit on a
 /// target joins one column anchored just right of the target's head: the newest line at
 /// the bottom, older lines pushed up, the oldest fading out at the top. A crit or a hit
-/// far above the recent average is big (huge slanted number, a punch, a golden streak
-/// behind it); ordinary hits are compact lines; another player's hits get no number at all;
+/// far above the recent average is big (huge number, a punch, a brush stroke behind
+/// it, red for a crit); ordinary hits are compact lines; another player's hits get no number at all;
 /// damage over time sums into one small line per target; damage the player takes floats
 /// up in red on the other side of the character, never in a column.
 ///
@@ -171,7 +171,7 @@ public partial class DamageNumberLayer : Node2D
 
         Color tint = ailments is { IsIgnited: true } ? UiTheme.DamageFire
             : ailments is { PoisonStacks: > 0 } ? UiTheme.DamagePoison
-            : UiTheme.DamagePhysical.Darkened(0.15f);
+            : Ink.Quiet;
         return layer.Hit(target, offset, new DamageHit { Amount = amount, Kind = DamageNumberKind.Tick, Tint = tint });
     }
 
@@ -255,7 +255,7 @@ public partial class DamageNumberLayer : Node2D
     public static DamageNumber? ShowAvoided(Node2D player)
     {
         return Get(player) is { } layer
-            ? layer.Float(player.GlobalPosition + new Vector2(-24f, -18f), new DamageHit { Kind = DamageNumberKind.Incoming, Word = "AVOIDED" })
+            ? layer.Float(player.GlobalPosition + new Vector2(-24f, -18f), new DamageHit { Kind = DamageNumberKind.Incoming, Word = "Avoided" })
             : null;
     }
 
@@ -342,7 +342,7 @@ public partial class DamageNumberLayer : Node2D
             return null;
         }
 
-        // In a crowd only elites, bosses and heavy hits keep the flash; a trash crit is
+        // In a crowd only elites, bosses and heavy hits keep the stroke; a trash crit is
         // a medium gold line, so overlapping columns never stack huge digits.
         bool crowd = busy && !hit.Important;
         bool big = wantBig && !crowd;
@@ -399,7 +399,7 @@ public partial class DamageNumberLayer : Node2D
     public DamageNumber? Float(Vector2 at, in DamageHit hit)
     {
         if (hit.Word is null && _lastIncoming is { } last && IsInstanceValid(last) && last.Visible && last.Column is null
-            && last.Kind == DamageNumberKind.Incoming && last.Age < 0.12f && last.Text != "AVOIDED")
+            && last.Kind == DamageNumberKind.Incoming && last.Age < 0.12f && last.Text != "Avoided")
         {
             last.Add(hit.Amount, 0f);
             MergedHits++;

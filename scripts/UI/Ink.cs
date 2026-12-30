@@ -454,6 +454,13 @@ public static class Ink
         return (Mathf.Max(x, y) + 0.05f) / (Mathf.Min(x, y) + 0.05f);
     }
 
+    /// <summary>The same hue at the strength of the interface's own colours, light enough to be read on ink.</summary>
+    public static Color Calm(Color c)
+    {
+        c.ToHsv(out float h, out float s, out float v);
+        return Color.FromHsv(h, Mathf.Min(s, 0.55f), Mathf.Clamp(v, 0.82f, 0.94f), c.A);
+    }
+
     /// <summary>The same hue, dark enough to be read on paper.</summary>
     public static Color ForPaper(Color c)
     {

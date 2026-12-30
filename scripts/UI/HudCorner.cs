@@ -16,6 +16,9 @@ public partial class HudCorner : VBoxContainer
     public const float MapSize = 196f;
     public const float Margin = 18f;
 
+    /// <summary>The ink around the minimap.</summary>
+    private const float Edge = 6f;
+
     /// <summary>The minimap control (any size; it is drawn into a square frame).</summary>
     public Control? Map { get; init; }
 
@@ -43,12 +46,7 @@ public partial class HudCorner : VBoxContainer
         if (Map is not null)
         {
             _frame = new PanelContainer { Name = "MinimapFrame", MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ShrinkEnd };
-            var box = new StyleBoxFlat { BgColor = new Color(0.02f, 0.01f, 0.04f, 0.55f), BorderColor = new Color(0.62f, 0.52f, 0.9f, 0.9f) };
-            box.SetBorderWidthAll(2);
-            box.SetContentMarginAll(3f);
-            box.ShadowColor = new Color(0f, 0f, 0f, 0.4f);
-            box.ShadowSize = 6;
-            _frame.AddThemeStyleboxOverride("panel", box);
+            _frame.AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Blot(c, r, 21, 8f), Edge, Edge));
             AddChild(_frame);
             Map.CustomMinimumSize = new Vector2(MapSize, MapSize);
             Map.SizeFlagsHorizontal = SizeFlags.Fill;
@@ -57,9 +55,8 @@ public partial class HudCorner : VBoxContainer
 
         _clock = UiTheme.Label("", align: HorizontalAlignment.Center);
         _clock.Name = "Clock";
-        _clock.AddThemeConstantOverride("outline_size", 5);
-        _clock.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
-        _clock.CustomMinimumSize = new Vector2(MapSize + 10f, 0f);
+        UiTheme.OverWorld(_clock);
+        _clock.CustomMinimumSize = new Vector2(MapSize + 2f * Edge, 0f);
         _clock.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         AddChild(_clock);
 
@@ -70,7 +67,7 @@ public partial class HudCorner : VBoxContainer
             // As wide as the minimap's frame (owner, 2026-10-29).
             if (Map is not null)
             {
-                Tracker.PanelWidth = MapSize + 2f * 3f + 2f * 2f;
+                Tracker.PanelWidth = MapSize + 2f * Edge;
             }
             AddChild(Tracker);
         }

@@ -27,7 +27,7 @@ public static class LootFeed
     {
         if (amount > 0)
         {
-            Report(new LootEntry("gold", ItemArt.ForCurrency("gold"), "Gold", UiTheme.Gold, amount));
+            Report(new LootEntry("gold", ItemArt.ForCurrency("gold"), "Gold", Ink.Ochre.Light, amount));
         }
     }
 
@@ -41,12 +41,12 @@ public static class LootFeed
 
     /// <summary>A piece of gear (not wired yet: the bag shows it; kept for when the feed should).</summary>
     public static void Item(Node context, EquipmentItem item) =>
-        Report(new LootEntry($"item:{item.GetInstanceId()}", ItemArt.ForItem(item), item.Descriptor.DisplayName, ResultsScreen.RarityColor(item.Rarity), 1));
+        Report(new LootEntry($"item:{item.GetInstanceId()}", ItemArt.ForItem(item), item.Descriptor.DisplayName, UiTheme.RarityColor(item.Rarity), 1));
 }
 
 /// <summary>
 /// The loot feed on the left of the screen (the owner's sketch, 2026-10-29): one line per
-/// pickup, an icon in a small frame and the name, sliding in from the left edge, staying a
+/// pickup, its icon and its name on a stroke of ink, sliding in from the left edge, staying a
 /// few seconds and sliding back out to the left. Lines under a leaving one move up to close
 /// the gap. A repeat of a showing line (more gold) adds to its count and starts its timer again.
 /// </summary>
@@ -96,8 +96,8 @@ public partial class LootFeedView : Control
         _preview = on;
         if (on && _rows.Count == 0)
         {
-            Add(new LootEntry("preview_gold", ItemArt.ForCurrency("gold"), "Gold", UiTheme.Gold, 120));
-            Add(new LootEntry("preview_orb", ItemArt.ForCurrency("ash_orb"), "Picked-up loot shows here", UiTheme.TextDim, 1));
+            Add(new LootEntry("preview_gold", ItemArt.ForCurrency("gold"), "Gold", Ink.Ochre.Light, 120));
+            Add(new LootEntry("preview_orb", ItemArt.ForCurrency("ash_orb"), "Picked-up loot shows here", Ink.Quiet, 1));
         }
     }
 
@@ -191,7 +191,7 @@ public partial class LootFeedView : Control
 
         public string Text => Entry.Count > 1 || Entry.Key == "gold" ? $"{Entry.Name} {CountText}" : Entry.Name;
 
-        private string CountText => Entry.Key == "gold" ? $"+{Entry.Count:N0}" : $"×{Entry.Count:N0}";
+        private string CountText => Entry.Key == "gold" ? $"+{Entry.Count:N0}" : $"{Entry.Count:N0}";
 
         /// <summary>Where the line sits along x: sliding in from the left, then back out.</summary>
         public float SlideX
@@ -247,33 +247,25 @@ public partial class LootFeedView : Control
 
         public override void _Draw()
         {
-            Font font = ThemeDB.FallbackFont;
-            // A dark band fading out to the right, so the line reads on any floor.
-            var band = new[] { Vector2.Zero, new Vector2(Size.X, 0f), new Vector2(Size.X, Size.Y), new Vector2(0f, Size.Y) };
-            var bg = new Color(0.03f, 0.02f, 0.05f, 0.78f);
-            DrawPolygon(band, new[] { bg, bg with { A = 0f }, bg with { A = 0f }, bg });
-            DrawRect(new Rect2(0f, 0f, 2f, Size.Y), Entry.Color with { A = 0.9f });
-
-            // The icon in a small frame, like the sketch.
-            var frame = new Rect2(8f, 3f, Size.Y - 6f, Size.Y - 6f);
-            DrawRect(frame, new Color(0.08f, 0.06f, 0.12f, 0.95f));
+            Rid c = GetCanvasItem();
+            Color name = Ink.Calm(Entry.Color);
+            bool counted = Entry.Count > 1 || Entry.Key == "gold";
+            const float side = 28f, words = 12f + side + 12f;
+            float wide = UiTheme.Measure(Entry.Name), end = words + wide + (counted ? 8f + UiTheme.Measure(CountText) : 0f);
+            // Ink from the edge of the screen, as long as the words need.
+            Ink.Stroke(c, new Rect2(-24f, 0f, end + 24f + 28f, Size.Y), Ink.Ramp.Flat(Ink.Black), 41 + Entry.Name.Length, 20f);
+            var frame = new Rect2(12f, (Size.Y - side) / 2f, side, side);
+            Ink.Rect(c, frame, Ink.Raised);
             if (Entry.Icon is { } icon)
             {
-                ItemArt.DrawFitted(this, ItemArt.Fit(icon, (int)frame.Size.X - 6) ?? icon, frame.Grow(-3f));
+                ItemArt.DrawFitted(this, ItemArt.Fit(icon, (int)side - 4) ?? icon, frame.Grow(-2f));
             }
 
-            DrawRect(frame, (_pulse > 0f ? Entry.Color.Lerp(Colors.White, _pulse) : Entry.Color) with { A = 0.9f }, false, 1.5f);
-
-            float x = frame.End.X + 10f;
             float baseline = Size.Y / 2f + 6f;
-            DrawStringOutline(font, new Vector2(x, baseline), Entry.Name, HorizontalAlignment.Left, -1, 16, 4, new Color(0f, 0f, 0f, 0.8f));
-            DrawString(font, new Vector2(x, baseline), Entry.Name, HorizontalAlignment.Left, -1, 16, Entry.Color.Lightened(0.15f));
-            if (Entry.Count > 1 || Entry.Key == "gold")
+            UiTheme.Write(this, new Vector2(words, baseline), Entry.Name, name.Lerp(Ink.White, _pulse));
+            if (counted)
             {
-                float w = font.GetStringSize(Entry.Name, HorizontalAlignment.Left, -1, 16).X;
-                Color c = _pulse > 0f ? UiTheme.Text.Lerp(Colors.White, _pulse) : UiTheme.Text;
-                DrawStringOutline(font, new Vector2(x + w + 8f, baseline), CountText, HorizontalAlignment.Left, -1, 15, 4, new Color(0f, 0f, 0f, 0.8f));
-                DrawString(font, new Vector2(x + w + 8f, baseline), CountText, HorizontalAlignment.Left, -1, 15, c);
+                UiTheme.Write(this, new Vector2(words + wide + 8f, baseline), CountText, Ink.White);
             }
         }
     }

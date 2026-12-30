@@ -23,15 +23,10 @@ public partial class FpsOverlay : CanvasLayer
     {
         Layer = 128;
         ProcessMode = ProcessModeEnum.Always;
-        _label = new Label
-        {
-            Position = new Vector2(8f, 4f),
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        _label.AddThemeFontSizeOverride("font_size", 14);
-        _label.AddThemeColorOverride("font_color", new Color(0.75f, 1f, 0.75f));
-        _label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        _label.AddThemeConstantOverride("outline_size", 4);
+        _label = UiTheme.OverWorld(UiTheme.Label(""));
+        _label.Theme = UiTheme.Theme;
+        _label.Position = new Vector2(8f, 4f);
+        _label.MouseFilter = Control.MouseFilterEnum.Ignore;
         AddChild(_label);
     }
 
@@ -49,8 +44,8 @@ public partial class FpsOverlay : CanvasLayer
 
         float fps = _frames / _window;
         float avg = _sum / _frames;
-        _label.Text = $"{fps:0} FPS  ·  {avg:0.0} ms  ·  worst {_worst:0.0} ms";
-        _label.AddThemeColorOverride("font_color", _worst > 50f ? new Color(1f, 0.45f, 0.4f) : _worst > 25f ? new Color(1f, 0.85f, 0.4f) : new Color(0.75f, 1f, 0.75f));
+        _label.Text = $"{fps:0} FPS, {avg:0.0} ms, worst {_worst:0.0} ms";
+        UiTheme.SetTone(_label, _worst > 50f ? UiTheme.Tone.Bad : _worst > 25f ? UiTheme.Tone.Normal : UiTheme.Tone.Good);
         _window = 0f;
         _frames = 0;
         _sum = 0f;
