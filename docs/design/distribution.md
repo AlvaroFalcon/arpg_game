@@ -24,7 +24,7 @@
 - **Look** (launcher 3.0, 2026-12-30): a borderless, custom-drawn 960×540 window
   (`LauncherView`, pure System.Drawing so it renders off-screen for previews;
   `LauncherForm` handles DPI, dragging and the Win11 rounded corners).
-  - **The cover** is the Mirror breaking: the Taumaturge, the Warrior and the Rogue
+  - **The cover** is the Mirror breaking: the Thaumaturge, the Warrior and the Rogue
     from behind, before a giant mirror that cracks while the Ember Colossus steps
     out of it. The owner chose it out of three ideas (the group fighting the
     Colossus head-on; this one; the Colossus alone, looming): it says what this

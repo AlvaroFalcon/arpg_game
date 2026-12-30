@@ -993,3 +993,11 @@ Half of the work was words. Labels were in capitals, facts were strung together 
 The engine had its own opinions. Godot 4.1 cuts a button's text to whole units, so pixel letters lost their last column; the buttons draw their own letters now. And it never asks a C# button how big it wants to be, so a card that holds text has to measure itself. The letters stay sharp because there are only six sizes, and the file used changes with the window: a pixel of a letter is a pixel of the screen at 720p, 1080p and 1440p.
 
 ![Six screens in ink](screenshots/ui-ink-screens.jpg)
+
+## 2026-12-30 (night): the launcher breaks the mirror
+
+With the game in ink, the launcher still had its glass bar and its golden button. The owner asked whether the free model that painted the portraits could paint a whole scene, and it can. It made three covers: the heroes facing the Colossus, the heroes from behind before a cracking mirror, and the Colossus alone. The second one won. It is also the only one that no other game could use.
+
+The first version had three boys nobody knows. Describing our heroes from scratch would have painted another scene, so the picture was handed back to the model with the change in words: these three out, these three in, the rest the same. Then the palette did its job, as with the portraits: the picture becomes 480×270 pixels of the game's own colours and stops looking like a guest.
+
+The buttons were the longer half. The launcher is a Windows program that does not know what Godot is, so it got a copy of the game's brush, and its letters travel as a sheet of pictures, because Windows softens a font this small. They are drawn at whole multiples of their pixels, so they are sharp on a screen at 125% or 150%. And since the window can only run on Windows, a small script draws it in every state on Linux, to look at it before it reaches anybody.
