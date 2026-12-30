@@ -1,11 +1,12 @@
 # Interface look: proposals
 
-**Status (2026-12-30): waiting for the owner to choose.** Nothing in the game has changed. The owner asked
+**Status (2026-12-30): second round.** The owner likes the colours and the idea of 3 (Ink) and asked for it
+closer to the pixel art of 4: that is 5 and 6 below, waiting for a choice. Nothing in the game has changed. The owner asked
 for something more modern than the current interface and for several proposals to choose from, tried on a
 small menu that holds every kind of element.
 
 The menu is real Godot, not a drawing: `scenes/tools/UiLab.tscn` (`scripts/tools/UiLab/`). Run the scene and
-press 1 to 4 for the proposals and 5 for today's look; it answers to the mouse. All of them hold the same
+press 1 to 6 for the proposals and 0 for today's look; it answers to the mouse. All of them hold the same
 content in the same places, so only the look differs.
 
 ![The four proposals](../devlog/screenshots/ui-proposals.jpg)
@@ -50,17 +51,40 @@ an ARPG makes people read long lists of numbers.
 | Weak at | The quietest of the four | Slanted cuts waste space in dense lists | Bright paper in a dark fight; ragged edges need care at small sizes | The least modern; pixel type reads worst in long lists |
 | Work to apply | Lowest | Medium | Highest | High (frames come from the art pipeline) |
 
-**Recommended: 1, Mirror.** The game is about mirrors, so it belongs to this game and no other; it is the easiest
+**Recommended in the first round: 1, Mirror.** The game is about mirrors, so it belongs to this game and no other; it is the easiest
 to read in the screens where players spend their time (inventory, crafting, skill trees); and it lets the new
 art be seen behind. Its weakness, being quiet, can be mended by borrowing from 2 for the few big moments
 (level-up, results, the death screen).
 
+## Second round: ink in pixels
+
+![5, everything in pixels](../devlog/screenshots/ui-proposal-5.jpg)
+![6, pixels with smooth text](../devlog/screenshots/ui-proposal-6.jpg)
+
+The ink, the paper and the one red of 3, drawn on the grid of 4: every drawn pixel is two units of the interface
+(two screen pixels at 720p, three at 1080p, four at 1440p). Strokes have three tones, light above and dark below,
+like the sprites; the sheet is torn in steps and lit from the top left.
+
+- **Titles** are the letters of 3 redrawn in pixels by `tools/art/pixelfont.py` from Grenze Gotisch. Jacquard, a
+  ready-made pixel blackletter, was tried first and dropped: "Quests" could not be read.
+- **5** sets everything in pixel letters (Jersey). Closest to the request and to the sprites. The family comes
+  drawn 10 and 15 pixels tall, and the size that lands on whole pixels is picked from the window: 10 at 720p and
+  1440p, 15 at 1080p.
+- **6** keeps smooth letters (Sofia Sans) for what is read. Easier in long lists, less of a piece.
+
+**Recommended: 5**, trying it first on the item tooltips, which have the longest texts. If they tire, 6 is the
+same drawing with another font.
+
+Traps found: Godot 4.1 cuts a button's text to a whole number of units, and pixel letters at 1.5× lost the last
+one ("Sort" became "Sor"); and short strokes scattered on the paper read as minus signs next to numbers, so the
+fibres stay by its edges.
+
 ## Checked
 
-- Captured at 1920×1080 and 1280×720; nothing clipped. Jersey 15 at body size turned "29%" into "28%" at 720p,
+- Captured at 1920×1080 and 1280×720 (5 also at 2560×1440); nothing clipped. Jersey 15 at body size turned "29%" into "28%" at 720p,
   so Workshop uses Jersey 10 for body text.
-- Normal, hover, keyboard focus and disabled buttons are told apart in all four.
-- Text contrast is about 4.5 to 1 at the lowest in all four; for Mirror, computed over a pure white world.
+- Normal, hover, keyboard focus and disabled buttons are told apart in all six.
+- Text contrast is about 4.5 to 1 at the lowest in all six; for Mirror, computed over a pure white world.
 - Mirror and Shards were also opened inside the running town with the real renderer (Vulkan), over the HUD: the blur works on the 3D view.
 
 Not checked: what the blur costs on a real graphics card (one pass over the panel, only while a menu is

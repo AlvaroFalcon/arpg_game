@@ -20,6 +20,7 @@ public sealed class PixelLook : LabLook
         Strong = LoadPixel("Jersey10");
         Title = LoadPixel("Jersey15");
         TitleSize = 54;
+        OneSize = true;
         BodySize = 19;
         SmallSize = 19;
         ItemSize = 28;

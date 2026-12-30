@@ -63,17 +63,17 @@ public sealed class BrushLook : LabLook
         Color fill = (kind, state) switch
         {
             (_, State.Disabled) => Ink.Hex("231d1f"),
-            (Kind.Primary, State.Hover) => Ink.Hex("cf4a3a"),
+            (Kind.Primary, State.Hover) => Ink.Hex("bf3f31"),
             (Kind.Primary, State.Pressed) => Ink.Hex("8c281f"),
             (Kind.Primary, _) => Red,
-            (_, State.Hover) => Ink.Hex("6a5f5c"),
+            (_, State.Hover) => Ink.Hex("645855"),
             (_, State.Pressed) => Ink.Hex("2c2425"),
             _ => Ink.Hex("3a3131"),
         };
         Ink.Brush(c, r.GrowIndividual(4f, 0f, 4f, 0f), fill, (int)(r.Size.X * 7f) + (int)kind, 0.3f);
     });
 
-    public override Color ButtonText(Kind kind, State state, Part part) => state == State.Disabled ? Ink.Hex("6e6563") : kind == Kind.Danger ? Ink.Hex("f0998c") : Ink.Hex("fbf3ea");
+    public override Color ButtonText(Kind kind, State state, Part part) => state == State.Disabled ? Ink.Hex("6e6563") : kind == Kind.Danger ? Ink.Hex(state == State.Normal ? "f0998c" : "ffc4b8") : Ink.Hex("fbf3ea");
 
     public override StyleBox Tab(State state, bool selected) => new ShapeBox((c, r) =>
     {

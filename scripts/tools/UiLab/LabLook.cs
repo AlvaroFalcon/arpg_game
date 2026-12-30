@@ -18,6 +18,9 @@ public abstract class LabLook
 
     public Font Title = ThemeDB.FallbackFont, Body = ThemeDB.FallbackFont, Strong = ThemeDB.FallbackFont;
     public Font? Head;
+
+    /// <summary>Pixel letters only fall on their grid at one size: no half steps up or down.</summary>
+    public bool OneSize;
     public int TitleSize = 34, BodySize = 17, SmallSize = 14, HeadSize = 17, ItemSize = 22;
     public Rect2 Header = new(168f, 74f, 944f, 52f), Left = new(168f, 148f, 480f, 468f), Right = new(688f, 148f, 424f, 468f), Footer = new(168f, 630f, 944f, 26f);
 

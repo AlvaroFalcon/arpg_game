@@ -8,12 +8,12 @@ using Godot;
 namespace ArpgGame.Tools;
 
 /// <summary>
-/// The same small menu in every proposed look, to choose one (docs/design/ui-proposals.md). Keys 1 to 4 change
-/// the look and 5 shows today's; everything answers to the mouse. `-- --out=DIR` saves a picture of each and quits.
+/// The same small menu in every proposed look, to choose one (docs/design/ui-proposals.md). Keys 1 to 6 change
+/// the look and 0 shows today's; everything answers to the mouse. `-- --out=DIR` saves a picture of each and quits.
 /// </summary>
 public partial class UiLab : Control
 {
-    private static readonly Func<LabLook>[] Looks = { () => new TodayLook(), () => new GlassLook(), () => new ShardLook(), () => new BrushLook(), () => new PixelLook() };
+    private static readonly Func<LabLook>[] Looks = { () => new TodayLook(), () => new GlassLook(), () => new ShardLook(), () => new BrushLook(), () => new PixelLook(), () => new PixelInkLook(false), () => new PixelInkLook(true) };
 
     private sealed record Thing(string Art, int X, int Y, int W, int H, int Rarity);
 
@@ -76,9 +76,9 @@ public partial class UiLab : Control
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
-        if (e is InputEventKey { Pressed: true } key && key.Keycode is >= Key.Key1 and <= Key.Key5)
+        if (e is InputEventKey { Pressed: true } key && key.Keycode is >= Key.Key0 and <= Key.Key6)
         {
-            Show((int)(key.Keycode - Key.Key1 + 1) % Looks.Length);
+            Show((int)(key.Keycode - Key.Key0));
         }
     }
 
@@ -147,7 +147,7 @@ public partial class UiLab : Control
 
     private Button Press(Node parent, string text, Kind kind, Part part, float width = 0f, bool disabled = false)
     {
-        var b = new Button { Text = text, Disabled = disabled, CustomMinimumSize = new Vector2(width, 40f), FocusMode = FocusModeEnum.All };
+        var b = new Button { Text = Whole(text), Disabled = disabled, CustomMinimumSize = new Vector2(width, 40f), FocusMode = FocusModeEnum.All };
         b.AddThemeFontOverride("font", _look.Strong);
         foreach ((string name, State s) in new[] { ("normal", State.Normal), ("hover", State.Hover), ("pressed", State.Pressed), ("disabled", State.Disabled), ("focus", State.Focus) })
         {
@@ -184,7 +184,7 @@ public partial class UiLab : Control
         line.AddChild(new Control { CustomMinimumSize = new Vector2(24f, 0f) });
         foreach ((string name, bool on, int badge) in new[] { ("Gear", true, 0), ("Crafting", false, 2), ("Settings", false, 0) })
         {
-            var tab = new Button { Text = name, SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(104f, 38f), FocusMode = FocusModeEnum.None };
+            var tab = new Button { Text = Whole(name), SizeFlagsVertical = SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(104f, 38f), FocusMode = FocusModeEnum.None };
             tab.AddThemeFontOverride("font", _look.Strong);
             foreach ((string box, State s) in new[] { ("normal", State.Normal), ("hover", State.Hover), ("pressed", State.Pressed) })
             {
@@ -206,7 +206,7 @@ public partial class UiLab : Control
 
         line.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
         line.AddChild(UI.UiTheme.PixelIcon(Items.ItemArt.ForCurrency("gold"), 24f));
-        Say(line, "2,100", _look.Text(Part.Left), _look.BodySize + 1, _look.Strong);
+        Say(line, "2,100", _look.Text(Part.Left), Step(1), _look.Strong);
         line.AddChild(new Control { CustomMinimumSize = new Vector2(12f, 0f) });
         Cap(line, "Esc", null, Part.Left);
     }
@@ -225,9 +225,9 @@ public partial class UiLab : Control
         about.AddThemeConstantOverride("separation", 2);
         who.AddChild(about);
         HBoxContainer name = Line(about, 0f);
-        Say(name, "Kaelen", _look.Text(Part.Left), _look.BodySize + 3, _look.Strong, true);
+        Say(name, "Kaelen", _look.Text(Part.Left), Step(3), _look.Strong, true);
         Say(name, "4,136 / 6,462", _look.Dim(Part.Left), _look.SmallSize);
-        Say(about, "Level 24 Juggernaut", _look.Dim(Part.Left), _look.BodySize - 1);
+        Say(about, "Level 24 Juggernaut", _look.Dim(Part.Left), Step(-1));
         Gap(about, 4f);
         Draw(about, new Vector2(0f, 8f), d => _look.Bar(d.GetCanvasItem(), new Rect2(Vector2.Zero, d.Size), 0.64f, Part.Left));
         Gap(box, 20f);
@@ -284,7 +284,7 @@ public partial class UiLab : Control
         card.AddChild(info);
         Say(info, "Frost Reach", _look.RarityText(2), _look.ItemSize, _look.Strong);
         HBoxContainer kind = Line(info, 0f);
-        Say(kind, "Rare bone dagger", _look.Dim(Part.Right), _look.SmallSize + 1, null, true);
+        Say(kind, "Rare bone dagger", _look.Dim(Part.Right), _look.SmallSize + (_look.OneSize ? 0 : 1), null, true);
         Say(kind, "Equipped: Void Ember", _look.Dim(Part.Right), _look.SmallSize);
         Gap(info, 6f);
         Draw(info, new Vector2(0f, 8f), d => _look.Divider(d.GetCanvasItem(), new Rect2(Vector2.Zero, d.Size), Part.Right));
@@ -339,9 +339,15 @@ public partial class UiLab : Control
             line.OffsetLeft = 14f;
             line.OffsetRight = -14f;
             Say(line, quest, RowText(chosen), _look.BodySize, chosen ? _look.Strong : null, true);
-            Say(line, at, chosen ? RowText(true) : _look.Dim(Part.Right), _look.BodySize - 1);
+            Say(line, at, chosen ? RowText(true) : _look.Dim(Part.Right), Step(-1));
         }
     }
+
+    /// <summary>Godot 4.1 cuts a button's text to a whole number of units, and with pixel letters at one and a half
+    /// times the size the last one fell off ("Sor"): what is cut now is a space.</summary>
+    private string Whole(string text) => _look.OneSize ? $" {text} " : text;
+
+    private int Step(int by) => _look.BodySize + (_look.OneSize ? 0 : by);
 
     private Color RowText(bool chosen) => _look.RowText(chosen);
 

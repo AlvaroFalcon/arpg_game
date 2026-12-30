@@ -977,3 +977,7 @@ Instead of drawing pictures of menus, there is a small laboratory in the engine:
 Building them for real caught what a mock-up would have hidden. The pixel font turned 29% into 28% at 720p, because its size did not fall on its own grid.
 
 ![Four looks for one menu](screenshots/ui-proposals.jpg)
+
+The owner went for the ink, but in pixels. The second round redraws it on the sprites' grid: strokes in three tones that end in steps, a sheet torn the same way, and the blackletter of the titles run through a small script that turns a smooth font into a pixel one. Two traps on the way: a button that said "Sor" because the engine rounds the width of its text down, and paper fibres that looked like minus signs next to the numbers.
+
+![Ink in pixels](screenshots/ui-proposal-5.jpg)
