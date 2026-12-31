@@ -1039,3 +1039,27 @@ An effect is made of three things: a mark on the floor, computed on the world's 
 The same night the skills got new icons, painted by the free model that did the portraits: one style, one seed and one line for each skill, then cut to 48 pixels of the palette. A set of thirty-one takes it about an hour and a half on a processor. The palette did its job again and once got in the way: pure red became pink and an emerald came out olive, so those pictures are told which colours they may use. One mistake was only visible in the game. The iron boot of Leap Slam was fine on a white page and vanished in the bar as soon as the cooldown darkened it, so it is steel now.
 
 ![The skill icons](screenshots/skill-icons.png)
+
+## 2026-12-31 (late): fire, oil and blood
+
+The second group of skills: Douse, Combust, Exsanguinate and the burst of Fireball, which were four coloured discs.
+
+Oil was the hard one. The first pool had bright lines all over it and everybody would have called it lava. Oil is dark, and only shines where a ripple turns to the light, so now the glints are short and there are few of them. The fire had the opposite problem: its front was a perfect ring, the kind of ring only a computer draws. It is made of tongues now, and what is left of it at the end breaks into pieces.
+
+Making the area three times bigger showed a mistake. The edges were ragged by a share of the radius, so a big Combust seemed to stop a quarter short of what it really hit. The raggedness is a fixed number of pixels now.
+
+Combust with Chain Reaction was the other surprise: four bodies bursting together were a wall of white with the monsters lost inside. Blasts no longer come up on top of each other, and a pack leaves a handful of burnt marks, not one for each body.
+
+![Fire, oil and blood](screenshots/skills-fire-oil-blood.png)
+
+## 2026-12-31 (last): curses and auras
+
+Ten skills that were circles of colour. The six auras were the same ring in six colours, one on top of another if you had several, and Immolation was a red filled disc, exactly what a boss draws before it hits you.
+
+They all speak one language now: rings with small signs on medallions of ink. The caster has a single ring at the feet and the auras share its six places, so one look says which are up. Curse of Elements is a seal that cracks, Curse of the World a clock that stops, and Corruption puts its roots under the body it catches and not where the mouse was, which is how nobody knew whom it had caught. Over the head of a cursed monster there is a skull, three broken stones or an hourglass, where a turning arc used to cross its horns.
+
+The sign of the shield was the slow one. Seven pixels a side, and the first shield had two holes in it: a skull, to anybody who looked. The second was a window. The drop of blood was a row of teeth that read as a table.
+
+Two things turned up on the way. In co-op a client never saw an aura, not even its own, because nothing sent them; they travel with the snapshot now. And the life bars of monsters floated a hand above their horns, because the sheets have empty rows over the head for the poses with raised arms; they are measured now.
+
+![Curses and auras](screenshots/skills-curses-auras.png)

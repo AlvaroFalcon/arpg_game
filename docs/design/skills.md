@@ -2164,7 +2164,8 @@ holds while its gem sits in any slot (rebuilt on every loadout change from the g
 resolved cast context, so its level and tree apply); its **active** is the button: a
 stronger dose for a few seconds, then the cooldown. Every modifier carries its own
 source object, so unequipping removes exactly what it granted. Numbers scale 3% per gem
-level (`AuraCatalog.EffectPerLevel`). The slot glows green while an active runs.
+level (`AuraCatalog.EffectPerLevel`). The slot glows green while an active runs, and a ring
+at the caster's feet carries the sign of each ([skill-art.md](skill-art.md) -> "Auras").
 
 | Aura (level) | Passive | Active (duration / cooldown) |
 |---|---|---|

@@ -5,6 +5,7 @@ using Godot;
 using ArpgGame.Combat;
 using ArpgGame.Enemies;
 using ArpgGame.Run;
+using ArpgGame.Skills;
 
 namespace ArpgGame.Net;
 
@@ -501,6 +502,7 @@ public abstract partial class CoopClient : Node, IRunLink
             float max = enemy.Stats.Life?.Max ?? 0f;
             enemy.Health.SetNetState(max * life / 255f, false);
             enemy.ReplicaTint = (byte)((flags >> 1) & 7);
+            CurseSigns.Show(enemy, (byte)(flags >> RiftProtocol.EnemyCurses & 7));
             if ((flags & RiftProtocol.EnemyHurt) != 0)
             {
                 enemy.ReplicaFlash();
@@ -525,6 +527,8 @@ public abstract partial class CoopClient : Node, IRunLink
             float revive = r.U8() / 255f;
             float getUp = r.U8() / 255f;
             byte reviving = r.U8();
+            byte auras = r.U8();
+            float burning = (auras & 1 << (int)AuraKind.Immolation) != 0 ? r.U8() * RiftProtocol.AuraRadiusStep : 0f;
             _players.TryGetValue(peer, out Player? p);
             _snapshotPlayers.Add(p is not null && IsInstanceValid(p) ? p : null);
             _revivingIndex.Add(reviving);
@@ -536,6 +540,7 @@ public abstract partial class CoopClient : Node, IRunLink
             bool dead = (pflags & RiftProtocol.PlayerDead) != 0;
             p.ReviveProgress = revive;
             p.GetUpProgress = getUp;
+            AuraShow.Of(p).Read(auras, burning);
             if (p == Local)
             {
                 myHostPos = at;

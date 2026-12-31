@@ -750,7 +750,7 @@ public partial class SecurityTestHost : CoopTestDriver
         await Seconds(1.5f);
 
         // Snapshots: a NaN clock (ignored), then a run clock of infinity and negative kills.
-        // (then a finite but absurd 1e10 s, which must be clamped, not turned into 10^8 orbs).
+        // (then a finite but absurd 1e10 s, which must be clamped, not turned into 10^8 orbs), with auras that don't exist.
         foreach ((float hostTime, float elapsed) in new[] { (float.NaN, 5f), (1f, float.PositiveInfinity), (2f, 1e10f) })
         {
             w.Clear();
@@ -762,7 +762,12 @@ public partial class SecurityTestHost : CoopTestDriver
             w.U16(0);
             w.U16(0);
             w.U8(0);
-            w.U8(0);
+            w.U8(1);
+            w.I32((int)client);
+            w.Pos(Vector2.Zero);
+            w.U16(100);
+            w.U16(100);
+            w.Bytes(new byte[] { 0, 0, 0, 255, 255, 255 }); // flags, revive, getting up, reviving, auras, Immolation's radius
             w.U16(0);
             w.U8(0);
             w.Bytes(new byte[6]);

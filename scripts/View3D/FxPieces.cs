@@ -6,7 +6,7 @@ namespace ArpgGame.View3D;
 
 /// <summary>
 /// The loose pieces skills throw up (docs/design/skill-art.md): ice, slabs of floor, stones, dust, fire. Sprites sculpted
-/// like everything else (tools/art/sculpt/figures/impacts.py) that stand in the 3D world, so figures and walls hide them and
+/// like everything else (tools/art/sculpt/figures/impacts.py, auras.py) that stand in the 3D world, so figures and walls hide them and
 /// they hide what is behind. All the pieces of a sheet are one MultiMesh: a Frost Nova has some thirty, and a build can
 /// have several out.
 /// </summary>
@@ -28,7 +28,22 @@ public partial class FxPieces : Node3D
     public static readonly Kind Dust = new("dust", 2, new(28, 24), 4, 6, 0, 0, 0.075f);
     public static readonly Kind Fire = new("fire", 2, new(20, 26), 4, 2, 4, 2, 0.08f, 1f);
     public static readonly Kind Blast = new("blast", 1, new(80, 72), 6, 8, 0, 0, 0.055f, 1f);
+    public static readonly Kind Pop = new("pop", 1, new(52, 46), 6, 8, 0, 0, 0.05f, 1f);
+    public static readonly Kind Spark = new("spark", 1, new(6, 6), 3, 5, 0, 0, 0.085f, 1f);
+    public static readonly Kind Oil = new("oil", 2, new(68, 44), 13, 6, 0, 0, 0.06f, 0.3f);
+    public static readonly Kind OilDrop = new("oil_drop", 2, new(10, 10), 5, 0, 4, 0, 0.07f, 0.3f);
+    public static readonly Kind Blood = new("blood", 2, new(68, 44), 13, 6, 0, 0, 0.055f);
+    public static readonly Kind BloodDrop = new("blood_drop", 2, new(10, 10), 5, 0, 4, 0, 0.07f);
     public static readonly Kind Meteor = new("meteor", 1, new(64, 84), 4, 0, 4, 0, 0.07f, 1f);
+
+    // The auras' and curses' (tools/art/sculpt/figures/auras.py).
+    public static readonly Kind Ward = new("ward", 3, new(22, 30), 4, 3, 1, 3, 0.065f, 0.35f);
+    public static readonly Kind Fang = new("fang", 2, new(22, 28), 4, 7, 0, 0, 0.065f, 0.15f);
+    public static readonly Kind Sprout = new("sprout", 2, new(24, 28), 4, 4, 2, 3, 0.075f, 0.2f);
+    public static readonly Kind Petal = new("petal", 1, new(10, 10), 5, 0, 4, 0, 0.12f, 0.3f);
+    public static readonly Kind Glint = new("glint", 1, new(20, 20), 10, 6, 0, 0, 0.055f, 1f);
+    public static readonly Kind Zap = new("zap", 2, new(20, 48), 4, 4, 0, 0, 0.055f, 1f);
+    public static readonly Kind Wisp = new("wisp", 2, new(20, 34), 4, 6, 0, 0, 0.09f, 0.8f);
 
     /// <summary>Pieces of one sheet at a time: past it the new ones are left out.</summary>
     private const int Most = 256;
@@ -59,11 +74,11 @@ public partial class FxPieces : Node3D
     /// <summary>
     /// Puts a piece on the floor at <paramref name="at"/> (2D world), <paramref name="wait"/> seconds from now, for
     /// <paramref name="life"/> seconds. With <paramref name="velocity"/> (pixels a second), <paramref name="rise"/> (upwards)
-    /// and <paramref name="fall"/> (gravity) it flies.
+    /// and <paramref name="fall"/> (gravity) it flies. <paramref name="variant"/>: which of its sheets, any if left out.
     /// </summary>
-    public void Add(Kind kind, Vector2 at, float wait = 0f, float life = 0f, float height = 0f, Vector2 velocity = default, float rise = 0f, float fall = 0f, bool? flip = null)
+    public void Add(Kind kind, Vector2 at, float wait = 0f, float life = 0f, float height = 0f, Vector2 velocity = default, float rise = 0f, float fall = 0f, bool? flip = null, int? variant = null)
     {
-        Sheet sheet = SheetOf(kind, _rng.RandiRange(0, kind.Variants - 1));
+        Sheet sheet = SheetOf(kind, variant ?? _rng.RandiRange(0, kind.Variants - 1));
         if (sheet.Pieces.Count < Most)
         {
             sheet.Pieces.Add(new Piece
@@ -72,6 +87,26 @@ public partial class FxPieces : Node3D
                 Age = -wait, Life = Mathf.Max(life, kind.Least), Flip = flip ?? _rng.Randf() < 0.5f,
             });
         }
+    }
+
+    /// <summary>Whether one of these has just come up within <paramref name="near"/> pixels: another there would only hide who stands behind.</summary>
+    public bool Crowded(Kind kind, Vector2 at, float near)
+    {
+        for (int v = 0; v < kind.Variants; v++)
+        {
+            if (_sheets.TryGetValue((kind, v), out Sheet? sheet))
+            {
+                foreach (Piece p in sheet.Pieces)
+                {
+                    if (p.Age < 0.15f && p.At.DistanceSquaredTo(at) < near * near)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     private Sheet SheetOf(Kind kind, int variant)

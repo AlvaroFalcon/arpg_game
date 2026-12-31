@@ -299,6 +299,15 @@ Possible next steps, measured but not proposed yet:
 - `RunState.SpawnExperience` calls `GetNodesInGroup` (which allocates an array)
   for every gem, to check the 300-gem cap. A counter would remove that.
 
+### Bursts with a picture (2026-12-31)
+
+A burst that has its own look leaves a mark on the floor (a node with its material) and pieces
+(instances of a shared MultiMesh, 256 a sheet at most). When a pack bursts at once most of them fall
+on the same spot, so a burst leaves no mark where one as big has just been drawn
+(`FloorMark.Covered`): 30 bursts of 80 px over 100 x 80 px left 30 marks and now leave about 10
+(`PACK-BURST-MARKS` in `SkillKitTest`). Counted, not timed: the 3D stage needs a real GPU for that. The
+bursts of keystones, the ones that cascade, are still plain rings.
+
 ### Damage numbers as columns (2026-10-24)
 
 The redesign (docs/design/menus.md -> "Damage numbers") replaced the pooled

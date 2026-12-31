@@ -325,6 +325,8 @@ public partial class CoopTestHost : CoopTestDriver
             Check($"ENEMY-REPLICATED-{m.Name.ToUpperInvariant()}", F(f, "count") == 1f && F(f, "dist") < 6f, answer ?? "no answer");
         }
 
+        await SignsReach(slime, alphaRp.Player!, alpha, beta);
+
         // --- client input moves its player on the host -----------------------------------
         Vector2 before = alphaRp.Player!.GlobalPosition;
         string? moved = await Ask(alpha.PeerId, "move_right");
@@ -564,19 +566,53 @@ public partial class CoopTestHost : CoopTestDriver
         await BuildsMatch("LEVEL-UP-SAME-BUILD-BOTH-SIDES", run, alpha, beta);
     }
 
-    /// <summary>The 13 run skills and the visual each one leaves: (resource, kind, how many).</summary>
+    /// <summary>Every skill that leaves a visual of its own, and which: (resource, kind, how many).</summary>
     private static readonly (string Skill, string Kind, int Count)[] RunSkills =
     {
         ("cleave", "slash", 1), ("double_strike", "slash", 2), ("glacial_hammer", "slash", 1), ("storm_strike", "slash", 1),
         ("sunder", "line", 1), ("frost_nova", "burst", 1), ("ground_slam", "burst", 1), ("meteor", "burst", 1),
         ("blades", "orbit", 1), ("fireball", "projectile", 1), ("frost_shards", "projectile", 1), ("spark", "projectile", 1),
-        ("throwing_knives", "projectile", 1),
+        ("throwing_knives", "projectile", 1), ("douse", "burst", 1), ("combust", "burst", 1), ("exsanguinate", "burst", 1),
+        ("corruption", "burst", 1), ("curse_elements", "burst", 1), ("curse_time", "burst", 1),
     };
+
+    /// <summary>The auras a player has up and the curses on a monster are seen on every machine while they last
+    /// (docs/design/skill-art.md): neither was sent until protocol 10.</summary>
+    private async Task SignsReach(Enemy monster, Player caster, LobbyMember alpha, LobbyMember beta)
+    {
+        const byte both = 1 << (int)CurseKind.Elements | 1 << (int)CurseKind.Time;
+        const byte auras = 1 << (int)AuraKind.Immolation | 1 << (int)AuraKind.Precision;
+        foreach (CurseKind kind in new[] { CurseKind.Elements, CurseKind.Time })
+        {
+            Curses.On(monster)!.Apply(new CurseEffect { Kind = kind, Duration = 60f, Potency = 10f });
+        }
+
+        AuraShow.Of(caster).Set(AuraKind.Immolation, true, 132f);
+        AuraShow.Of(caster).Set(AuraKind.Precision, true);
+        await Seconds(0.4f);
+        string[] during = await Task.WhenAll(new[] { alpha, beta }.Select(async m => await Ask(m.PeerId, $"signs peer={alpha.PeerId}") ?? ""));
+        foreach (CurseEffect c in Curses.On(monster)!.Active.Values)
+        {
+            c.Left = 0.01f;
+        }
+
+        AuraShow.Of(caster).Set(AuraKind.Immolation, false);
+        AuraShow.Of(caster).Set(AuraKind.Precision, false);
+        await Seconds(1f);
+        string[] after = await Task.WhenAll(new[] { alpha, beta }.Select(async m => await Ask(m.PeerId, $"signs peer={alpha.PeerId}") ?? ""));
+        for (int i = 0; i < 2; i++)
+        {
+            Dictionary<string, string> on = Fields(during[i]), off = Fields(after[i]);
+            Check($"AURAS-AND-CURSES-ON-CLIENT-{(i == 0 ? alpha : beta).Name.ToUpperInvariant()}",
+                F(on, "auras") == auras && F(on, "burning") == 132f && F(on, "curses") == both && F(on, "marks") == 2f && F(off, "auras") == 0f && F(off, "curses") == 0f && F(off, "marks") == 0f,
+                $"while they last: {during[i]} (sent: auras={auras} burning=132 curses={both}); then: {after[i]}");
+        }
+    }
 
     /// <summary>
     /// Every skill's visual reaches the clients (the owner's report 2026-10-23: "my
     /// friend was a warrior and the slash showed for me, but not for him"). The host's
-    /// copy of alpha casts each of the 13 run skills through its real SkillUser, and the
+    /// copy of alpha casts each of these skills through its real SkillUser, and the
     /// host casts Cleave: alpha must replay its own casts, beta alpha's, and both the
     /// host's, each swing at its real arc (it used to arrive clamped to 6.3°).
     /// </summary>
@@ -657,6 +693,8 @@ public partial class CoopTestHost : CoopTestDriver
             {
                 AreaSkillDefinition a => a.Look,
                 MeleeSkillDefinition b => b.Look,
+                AfflictionSkillDefinition f => f.Look,
+                CurseSkillDefinition c => c.Look,
                 MovementSkillDefinition { LandRadius: > 0f } => EffectLook.Slam,
                 _ => EffectLook.Plain,
             }));
@@ -1129,6 +1167,15 @@ public partial class CoopTestClient : CoopTestDriver
             {
                 string counts = string.Join(" ", new[] { "slash", "line", "burst", "bullet", "orbit", "projectile" }.Select(k => $"{k}={client.Replayed.GetValueOrDefault(k)}"));
                 return $"{counts} arc={Num(client.LastSlashArc)} looks={client.LooksSeen}";
+            }
+
+            case "signs":
+            {
+                Player? p = run.State.PlayerByPeer(long.TryParse(f.GetValueOrDefault("peer"), out long whose) ? whose : 0)?.Player;
+                AuraShow? show = p is null ? null : AuraShow.Find(p);
+                int curses = client.Enemies.Where(e => IsInstanceValid(e)).Aggregate(0, (bits, e) => bits | (CurseSigns.Find(e)?.Shown ?? 0));
+                int marks = GetTree().CurrentScene.GetChildren().OfType<FloorMark>().Count(m => m.Shape is FloorMark.Look.Aura or FloorMark.Look.Immolation);
+                return $"auras={show?.Up ?? 0} burning={Num(show?.Burning ?? 0f)} curses={curses} marks={marks}";
             }
 
             case "downed":

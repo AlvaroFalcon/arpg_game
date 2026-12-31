@@ -36,9 +36,9 @@ Offline play doesn't change. Without an active session, no net node is added, `C
 | What | How | Rate / channel |
 |---|---|---|
 | Party numbers (time, kills, elites, bosses, surge, victory) | snapshot header | 20 Hz, unreliable |
-| Every player: position, life, max life, downed, warded, invulnerable, an ally's revive channel on them, their get-up timer, whom they are reviving (protocol 7) | snapshot | 20 Hz, unreliable |
+| Every player: position, life, max life, downed, warded, invulnerable, an ally's revive channel on them, their get-up timer, whom they are reviving (protocol 7), the auras they have up and Immolation's radius (protocol 10) | snapshot | 20 Hz, unreliable |
 | The receiver's own extras: input ack, flask charges, the six cast timers | snapshot | 20 Hz, unreliable |
-| Monsters near the receiver's player (1400 px; bosses always): id, position, life byte, hurt flash + ailment tint | snapshot | 20 Hz; far ones 5 Hz |
+| Monsters near the receiver's player (1400 px; bosses always): id, position, life byte, hurt flash + ailment tint + the curses on it (protocol 10, in the same byte) | snapshot | 20 Hz; far ones 5 Hz |
 | Monster spawn (scene, rarity, mods, name, scale, max life) / despawn (died or removed) | event | reliable |
 | Projectiles: spawn (position, heading, speed, range, scale, sprite), turn (chain/ricochet), end | event + local flight | reliable |
 | Telegraphs and hits: `AreaBurst`, `LineStrike`, `BossBullet`, `SlashEffect`, `OrbitBlades` | event + local playback (no damage) | reliable, within 1800 px |

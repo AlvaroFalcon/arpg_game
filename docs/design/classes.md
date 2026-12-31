@@ -253,7 +253,7 @@ skill and to favour new-skill cards — a rift-only rule.)
 
 A new archetype, `CurseSkillDefinition`: a cast marks the enemies inside a circle at
 the cursor (or the one nearest it) with an effect for a few seconds, kept on the enemy
-(`Curses` node, a small turning sigil over its head in the curse's colour). One curse
+(`Curses` node, with a sign over its head: [skill-art.md](skill-art.md) -> "Curses"). One curse
 of each kind per enemy; a new one refreshes it and keeps the stronger numbers. Any
 class can buy them from Odran.
 

@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using Godot;
 using ArpgGame.View3D;
 
@@ -16,12 +17,42 @@ public partial class FloorMark : Node2D
         Frost,
         Falling,
         Burnt,
+        Oil,
+        FireWave,
+        Scorch,
+        Blood,
+        Bolts,
+        /// <summary>The ring at the feet of someone with auras up (<see cref="Runes"/>).</summary>
+        Aura,
+        Immolation,
+        Rot,
+        Elements,
+        Clock,
     }
 
+    /// <summary>The signs an aura's ring can carry, in the shader's order.</summary>
+    public enum Rune
+    {
+        Flame,
+        Flake,
+        Bolt,
+        Shield,
+        Eye,
+        Drop,
+        Fist,
+        Leaf,
+        Hourglass,
+    }
+
+    /// <summary>Where a flat figure's feet are seen: a little behind the spot it stands on.</summary>
+    public static readonly Vector2 Feet = new(0f, -5f);
+
+    private const float Forever = 1e8f;
     private static readonly StringName AgeName = "age";
+    private static readonly List<FloorMark> Alive = new();
 
     /// <summary>Radius of the mark, or length of the crack, in pixels.</summary>
-    public float Reach { get; private init; }
+    public float Reach { get; private set; }
 
     public Look Shape { get; private init; }
 
@@ -29,15 +60,18 @@ public partial class FloorMark : Node2D
     private float _age;
     private float _life;
     private float _side;
+    private Node2D? _who;
+    private Vector2 _from;
 
     /// <param name="reach">Radius of the mark; for a crack, its length from <paramref name="at"/> along <paramref name="way"/>.</param>
     /// <param name="width">Of the crack's lane.</param>
     public static FloorMark Spawn(Node parent, Look look, Vector2 at, float reach, float life, Vector2 way = default, float width = 0f)
     {
-        float side = 2f * Mathf.Ceil(reach + (look == Look.SplitGround ? width / 2f : 0f) + 2f);
+        float side = SideOf(reach + (look == Look.SplitGround ? width / 2f : 0f));
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/floor_mark.gdshader") };
         material.SetShaderParameter("look", (int)look);
         material.SetShaderParameter("life", life);
+        material.SetShaderParameter("leaves", life * 0.7f);
         material.SetShaderParameter("reach", reach);
         material.SetShaderParameter("width", width);
         material.SetShaderParameter("way", way == default ? Vector2.Right : way.Normalized());
@@ -49,13 +83,74 @@ public partial class FloorMark : Node2D
         return mark;
     }
 
+    /// <summary>A mark that goes with <paramref name="who"/>, <paramref name="from"/> them, until <see cref="Leave"/>.</summary>
+    public static FloorMark Follow(Node2D who, Look look, float reach, Vector2 from = default)
+    {
+        FloorMark mark = Spawn(who.GetTree().CurrentScene ?? who.GetParent(), look, who.GlobalPosition + from, reach, Forever);
+        mark._who = who;
+        mark._from = from;
+        return mark;
+    }
+
+    /// <summary>It breaks up and goes.</summary>
+    public void Leave()
+    {
+        _life = _age + 0.4f;
+        _material.SetShaderParameter("leaves", _age);
+        _material.SetShaderParameter("life", _life);
+    }
+
+    public void Resize(float reach)
+    {
+        if (Mathf.IsEqualApprox(reach, Reach))
+        {
+            return;
+        }
+
+        Reach = reach;
+        _side = SideOf(reach);
+        _material.SetShaderParameter("reach", reach);
+        _material.SetShaderParameter("side", _side);
+        QueueRedraw();
+    }
+
+    /// <summary>The six signs of an aura's ring.</summary>
+    public void Runes(Rune[] six) => _material.SetShaderParameter("runes", System.Array.ConvertAll(six, r => (int)r));
+
+    private static float SideOf(float reach) => 2f * Mathf.Ceil(reach + 2f);
+
+    /// <summary>Whether one like it has just been drawn on almost the same spot. A pack that bursts at once would
+    /// otherwise lay thirty of them on top of each other (docs/design/performance.md -> "Mass deaths").</summary>
+    public static bool Covered(Look look, Vector2 at, float reach)
+    {
+        foreach (FloorMark m in Alive)
+        {
+            if (m.Shape == look && m._age < 0.2f && m.Reach >= reach && m.GlobalPosition.DistanceSquaredTo(at) < reach * reach * 0.16f)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public override void _EnterTree() => Alive.Add(this);
+
+    public override void _ExitTree() => Alive.Remove(this);
+
     public override void _Process(double delta)
     {
         _age += (float)delta;
-        if (_age >= _life)
+        if (_age >= _life || (_who is not null && !(IsInstanceValid(_who) && _who.IsInsideTree())))
         {
             QueueFree();
             return;
+        }
+
+        if (_who is not null && GlobalPosition != (_who.GlobalPosition + _from).Round())
+        {
+            GlobalPosition = (_who.GlobalPosition + _from).Round();
+            QueueRedraw(); // which of its tiles are over the void has changed
         }
 
         _material.SetShaderParameter(AgeName, _age);

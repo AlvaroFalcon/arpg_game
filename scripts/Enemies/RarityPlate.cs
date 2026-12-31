@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -13,6 +14,8 @@ namespace ArpgGame.Enemies;
 /// </summary>
 public partial class RarityPlate : Node2D
 {
+    public const float BarWidth = 56f;
+
     private Enemy _enemy = null!;
     private Header _header = null!;
 
@@ -51,11 +54,29 @@ public partial class RarityPlate : Node2D
         DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 
+    /// <summary>Where a monster's life bar goes: clear of its head, in pixels over its feet (negative is up).</summary>
+    public static float TopOf(Enemy enemy) => Mathf.Round(Mathf.Min(-26f * enemy.Scale.Y - 8f, -FlatHeight(enemy) - 2f));
+
     /// <summary>How tall a flat figure stands on screen (it faces the camera, feet on the monster's
-    /// origin), so the header clears its head; 0 for voxel models and plain 2D.</summary>
-    private float FlatHeight() =>
-        _enemy.Sprite is { } sprite && sprite.HasMeta(View3D.VoxelActor.FlatMeta) && View3D.DeathBurst.FrameOf(sprite) is { } frame
-            ? frame.GetHeight() * Mathf.Abs(sprite.GlobalScale.Y) : 0f;
+    /// origin), so the header clears its head in every pose; 0 for voxel models and plain 2D.</summary>
+    private static float FlatHeight(Enemy enemy) =>
+        enemy.Sprite is { } sprite && sprite.HasMeta(View3D.VoxelActor.FlatMeta) && View3D.DeathBurst.FrameOf(sprite) is { } frame
+            ? (frame.GetHeight() - Spare(frame)) * Mathf.Abs(sprite.GlobalScale.Y) : 0f;
+
+    private static readonly Dictionary<ulong, int> Spares = new();
+
+    /// <summary>The rows of a sheet (its frames go side by side) that are empty over the head in all its poses.</summary>
+    private static int Spare(Texture2D frame)
+    {
+        Texture2D sheet = (frame as AtlasTexture)?.Atlas ?? frame;
+        if (!Spares.TryGetValue(sheet.GetInstanceId(), out int rows))
+        {
+            rows = sheet.GetHeight() == frame.GetHeight() && sheet.GetImage() is { } image ? image.GetUsedRect().Position.Y : 0;
+            Spares[sheet.GetInstanceId()] = rows;
+        }
+
+        return rows;
+    }
 
     private sealed partial class Header : Node2D, View3D.IUpright
     {
@@ -66,8 +87,8 @@ public partial class RarityPlate : Node2D
             Enemy e = Plate._enemy;
             Color c = MonsterRarities.Color(e.Rarity);
             Rid canvas = GetCanvasItem();
-            float top = Mathf.Round(Mathf.Min(-26f * e.Scale.Y - 8f, -Plate.FlatHeight() - 2f));
-            const float barW = 56f;
+            float top = TopOf(e);
+            const float barW = BarWidth;
             bool showName = e.Rarity >= MonsterRarity.Rare;
 
             if (showName || e.LifeFraction < 0.999f)

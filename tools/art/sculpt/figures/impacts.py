@@ -1,9 +1,9 @@
-"""What a skill throws up around it: ice, broken floor, fire, dust and the meteor's rock. Loose pieces, one row of frames
+"""What a skill throws up around it: ice, broken floor, fire, oil, blood, dust and the meteor's rock. Loose pieces, one row of frames
 each; scripts/View3D/FxPieces.cs stands them in the 3D world and says which frame goes when (docs/design/skill-art.md)."""
 import numpy as np
 
 from asset import Asset
-from sculpt import V, ball, box, capsule, ellipsoid, melt, rough, turned
+from sculpt import V, ball, box, capsule, ellipsoid, melt, ring, rough, turned
 from shapes import Parts, crystal, flame
 
 # --- ice: it shoots up, holds, cracks and falls to pieces
@@ -93,11 +93,12 @@ def fire(v):
 BLAST = [(11, .2, 1.0, 1), (20, .55, .9, 1), (26, .75, .75, 1), (29, .9, .55, 1), (31, 1.0, .32, .9), (32, 1.08, .12, .74), (33, 1.16, 0, .54), (34, 1.24, 0, .34)]
 
 
-def blast(anim, i, yaw):
+def blast(anim, i, yaw, scale=1.0, lobes=24, thrown=11):
     """A burst of fire that turns into smoke from the outside in."""
     P = Parts()
     size, out, hot, left = BLAST[i]
-    c = V(0, 25 + i, 0)
+    size *= scale
+    c = V(0, (25 + i) * scale, 0)
 
     def glow(p):
         d = p - c
@@ -105,8 +106,8 @@ def blast(anim, i, yaw):
         far = np.hypot(d[:, 0], d[:, 1]) / size
         return .34 * hot - .62 * far ** 1.4 + .16 * np.sin(a * 7 + i) * np.sin(p[:, 0] * .5 + p[:, 1] * .4 + i)
 
-    for k in range(24):
-        a, ring_ = k * 2.39996 + .4, np.sqrt((k + .5) / 24)
+    for k in range(lobes):
+        a, ring_ = k * 2.39996 + .4, np.sqrt((k + .5) / lobes)
         far = size * ring_ * .8 * out
         r = size * (.36 - .12 * ring_ + .05 * np.sin(k * 5.1)) * left * (1 if ring_ > .45 or hot > .3 else .55)
         at = c + V(np.cos(a) * far, np.sin(a) * far * .88, 7 * (1 - ring_) + 2 * np.sin(k * 3.7))
@@ -117,12 +118,59 @@ def blast(anim, i, yaw):
         elif r > .8:
             P.add(lobe, "ash", f"smoke{k % 5}", .02 + .1 * hot, ("ember", lambda p, n=k: np.sin(p[:, 0] * .9 + n) * np.sin(p[:, 1] * .8 + n) > 1.05 - hot * 1.6))
     if i <= 4:
-        for k in range(11):  # thrown out: long at first, then loose embers
-            a = k * 2 * np.pi / 11 + .3
+        for k in range(thrown):  # thrown out: long at first, then loose embers
+            a = k * 2 * np.pi / thrown + .3
             far = size * (1.02 + .1 * ((k * 4) % 5) / 4)
             d = V(np.cos(a), np.sin(a) * .9, 0)
             P.add(capsule(c + d * far * (.6 if i < 3 else .97) + V(0, 0, -3), c + d * far * (1.12 if i < 3 else 1.0) + V(0, 0, -3), (2.4, 2.8, 2.2, 1.2, .9)[i], .4), "ember", "sparks", .12)
     return P, []
+
+
+def pop(anim, i, yaw):
+    """The same burst for one body: a small one is drawn small, never a big one shrunk."""
+    return blast(anim, i, yaw, .6, 15, 8)
+
+
+def spark(anim, i, yaw):
+    """An ember that flies and cools."""
+    P = Parts()
+    P.add(ball((0, 0, 0), (1.7, 1.6, 1.5, 1.3, 1.0)[i]), "ember", "spark", (.42, .28, .1, -.1, -.3)[i])
+    return P, []
+
+
+# --- liquids: a crown that jumps, opens and falls, and loose drops
+
+LIQUIDS = {"oil": ("gleam", -.55), "blood": ("blood", -.08)}  # ramp, light
+CROWN = [(5, 6, 1), (9, 15, 1), (13, 20, .95), (16.5, 18, .8), (19.5, 11, .62), (22, 4, .45)]  # how wide, how tall, how thick
+
+
+def crown(ramp, light, v):
+    def f(anim, i, yaw):
+        P = Parts()
+        wide, tall, thick = CROWN[i]
+        jets = []
+        for k in range(9):
+            a = k * 2 * np.pi / 9 + .35 + v * .4
+            d, up = V(np.cos(a), 0, np.sin(a)), .45 + .55 * np.sin(k * 2.3 + v * 2) ** 2
+            # each jet bends outwards as it rises
+            foot, knee = d * wide * .72 + V(0, 1.4, 0), d * wide * .92 + V(0, tall * up * .55, 0)
+            tip = d * (wide + tall * .3) + V(0, tall * up, 0)
+            jets += [capsule(foot, knee, 3.1 * thick, 2.0 * thick), capsule(knee, tip, 2.0 * thick, .9 * thick)]
+            if i > 0 and k % 2 == v:
+                far = 1.6 + 1.5 * i
+                P.add(ball(tip + d * far * .5 + V(0, far * (1.0 - .27 * i), 0), 1.8 - .16 * i), ramp, f"drop{k % 3}", light + .1)
+        P.add(melt(2.6, ring((0, 1.4, 0), wide * .74, 2.4 * thick), *jets), ramp, "crown", light)
+        return P, []
+    return f
+
+
+def bead(ramp, light, v):
+    def f(anim, i, yaw):
+        P = Parts()
+        r = (1.9, 2.5)[v]
+        P.add(ellipsoid((0, 0, 0), (r * (.8, 1, 1.15, 1)[i], r * (1.35, 1, .85, 1)[i], r)), ramp, "drop", light + .1)
+        return P, []
+    return f
 
 
 def meteor(anim, i, yaw):
@@ -151,5 +199,8 @@ ASSETS = (
     + [piece(f"stone_{v}", (12, 12), stone(v), 4, 15, foot=6) for v in range(2)]
     + [piece(f"dust_{v}", (28, 24), dust(v), 6, 12, outline=False) for v in range(2)]
     + [piece(f"fire_{v}", (20, 26), fire(v), 8, 12) for v in range(2)]
+    + [piece(f"{name}_{v}", (68, 44), crown(*look, v), 6, 15, foot=13) for name, look in LIQUIDS.items() for v in range(2)]
+    + [piece(f"{name}_drop_{v}", (10, 10), bead(*look, v), 4, 15, foot=5) for name, look in LIQUIDS.items() for v in range(2)]
+    + [piece("pop", (52, 46), pop, 8, 15, outline=False), piece("spark", (6, 6), spark, 5, 12, outline=False, foot=3)]
     + [piece("blast", (80, 72), blast, 8, 15, outline=False, foot=6), piece("meteor", (64, 84), meteor, 4, 12)]
 )

@@ -181,59 +181,163 @@
   },
   "sprites/effects/blast": {
     "output": "aeaab4b047c4a09e",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/blood_0": {
+    "output": "3dfd03f59507708b",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/blood_1": {
+    "output": "ad5ee6a1ca567f57",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/blood_drop_0": {
+    "output": "3a84395819c12ac7",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/blood_drop_1": {
+    "output": "4a0ae7c59f383299",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/curse_glass": {
+    "output": "724bf8867fdbc4f7",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/curse_shards": {
+    "output": "819edc3a4c614c09",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/curse_skull": {
+    "output": "39e11beede116ab1",
+    "source": "0a5b867bdecdc1e6"
   },
   "sprites/effects/dust_0": {
     "output": "7d17eaf5e1cae865",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/dust_1": {
     "output": "7a90dbaaed16207f",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/fang_0": {
+    "output": "19bdbc1034b4f4be",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/fang_1": {
+    "output": "d9c06cedfd39f0eb",
+    "source": "0a5b867bdecdc1e6"
   },
   "sprites/effects/fire_0": {
     "output": "2290b95f50ce47ac",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/fire_1": {
     "output": "eab4f10169616e43",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/glint": {
+    "output": "948ecc31b08d1d89",
+    "source": "0a5b867bdecdc1e6"
   },
   "sprites/effects/ice_0": {
     "output": "e4c918e3b4db2ed9",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/ice_1": {
     "output": "bfa3088d39c25a48",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/ice_2": {
     "output": "59a4a1cfbf2d1a58",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/meteor": {
     "output": "064bf8dbd4722d4f",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/oil_0": {
+    "output": "24d9087d9bf18b27",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/oil_1": {
+    "output": "4253b530113a1d6d",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/oil_drop_0": {
+    "output": "570274db66c80f32",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/oil_drop_1": {
+    "output": "c537e769ce4c1928",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/petal": {
+    "output": "8e7da4afa4e71051",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/pop": {
+    "output": "74e2d94b65ca1137",
+    "source": "e624372004a4021e"
   },
   "sprites/effects/slab_0": {
     "output": "7230c7f0ba2a60af",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/slab_1": {
     "output": "41176ba4fbf662e6",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/slab_2": {
     "output": "01cf9716572ccfd7",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/spark": {
+    "output": "8348f7d34484e1cb",
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/sprout_0": {
+    "output": "3d0e00319fd6144f",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/sprout_1": {
+    "output": "a94c3b13ae66533f",
+    "source": "0a5b867bdecdc1e6"
   },
   "sprites/effects/stone_0": {
     "output": "73a688d5f570b5a8",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
   },
   "sprites/effects/stone_1": {
     "output": "ea34ce24fed4afd0",
-    "source": "d129815ad07e9450"
+    "source": "e624372004a4021e"
+  },
+  "sprites/effects/ward_0": {
+    "output": "395ce3032d4f7f9c",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/ward_1": {
+    "output": "f9531e13b8f809fa",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/ward_2": {
+    "output": "aa4b7fd2da310591",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/wisp_0": {
+    "output": "9ca108e160b0807f",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/wisp_1": {
+    "output": "6fc4d49ae489f97f",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/zap_0": {
+    "output": "b707a73a55c86f69",
+    "source": "0a5b867bdecdc1e6"
+  },
+  "sprites/effects/zap_1": {
+    "output": "7b49dd4824e6e6fb",
+    "source": "0a5b867bdecdc1e6"
   },
   "sprites/enemies/bat": {
     "output": "4ee23c305e830c83",

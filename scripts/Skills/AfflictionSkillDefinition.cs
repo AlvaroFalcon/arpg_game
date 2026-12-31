@@ -45,4 +45,8 @@ public partial class AfflictionSkillDefinition : SkillDefinition
 
     [Export]
     public Color Tint = new(0.8f, 0.6f, 0.25f);
+
+    /// <summary>What it looks like (docs/design/skill-art.md).</summary>
+    [Export]
+    public Combat.EffectLook Look = Combat.EffectLook.Plain;
 }

@@ -41,10 +41,10 @@ public sealed class CurseEffect
 /// refreshes the duration and keeps the stronger numbers. Corruption ticks shadow damage
 /// every half second; Elements lowers resistances; Time slows. When the bearer dies, a
 /// curse with <see cref="CurseEffect.Spread"/> jumps to that many enemies nearby (one
-/// fewer jump each time, so it cannot loop forever). A small sigil over the enemy's head
-/// shows each curse in its colour.
+/// fewer jump each time, so it cannot loop forever). <see cref="CurseSigns"/> shows them
+/// over the enemy's head.
 /// </summary>
-public partial class Curses : Node2D, View3D.IUpright
+public partial class Curses : Node
 {
     public const float SpreadRange = 220f;
     private const float Tick = 0.5f;
@@ -57,7 +57,6 @@ public partial class Curses : Node2D, View3D.IUpright
     private ActorStats _stats = null!;
     private Health _health = null!;
     private float _tick = Tick;
-    private float _spin;
 
     public IReadOnlyDictionary<CurseKind, CurseEffect> Active => _active;
 
@@ -78,7 +77,7 @@ public partial class Curses : Node2D, View3D.IUpright
             return null;
         }
 
-        var curses = new Curses { Name = "Curses", Position = new Vector2(0f, -40f), ZIndex = 60 };
+        var curses = new Curses { Name = "Curses" };
         target.AddChild(curses);
         return curses;
     }
@@ -136,7 +135,18 @@ public partial class Curses : Node2D, View3D.IUpright
                 break;
         }
 
-        QueueRedraw();
+        ShowSigns();
+    }
+
+    private void ShowSigns()
+    {
+        byte bits = 0;
+        foreach (CurseKind kind in _active.Keys)
+        {
+            bits |= (byte)(1 << (int)kind);
+        }
+
+        CurseSigns.Show(GetParent(), bits);
     }
 
     private void Remove(CurseEffect curse)
@@ -166,7 +176,6 @@ public partial class Curses : Node2D, View3D.IUpright
         }
 
         float dt = (float)delta;
-        _spin += dt;
         var expired = new List<CurseEffect>();
         foreach (CurseEffect c in _active.Values)
         {
@@ -193,7 +202,10 @@ public partial class Curses : Node2D, View3D.IUpright
             Remove(c);
         }
 
-        QueueRedraw();
+        if (expired.Count > 0)
+        {
+            ShowSigns();
+        }
     }
 
     /// <summary>Curses with a spread jump to enemies around before their bearer goes.</summary>
@@ -253,7 +265,7 @@ public partial class Curses : Node2D, View3D.IUpright
                 Faction = burstSource?.GetNodeOrNull<ActorStats>("Stats")?.Faction ?? Faction.Player,
                 Tags = SkillTags.Shadow | SkillTags.Area | SkillTags.Curse,
             };
-            AreaBurst.SpawnOnKill(GetTree().CurrentScene, bearer.GlobalPosition, 80f, UI.UiTheme.DamageShadow, hit);
+            AreaBurst.SpawnOnKill(GetTree().CurrentScene, bearer.GlobalPosition, 80f, UI.UiTheme.DamageShadow, hit, EffectLook.Rot);
         }
 
         foreach (CurseEffect c in new List<CurseEffect>(_active.Values))
@@ -261,21 +273,6 @@ public partial class Curses : Node2D, View3D.IUpright
             Remove(c);
         }
 
-        QueueRedraw();
-    }
-
-    /// <summary>A small turning sigil per curse over the bearer's head.</summary>
-    public override void _Draw()
-    {
-        int i = 0;
-        foreach (CurseEffect c in _active.Values)
-        {
-            var at = new Vector2((i - (_active.Count - 1) / 2f) * 14f, 0f);
-            float fade = Mathf.Clamp(c.Left / 0.6f, 0f, 1f);
-            Color col = c.Tint with { A = 0.9f * fade };
-            DrawArc(at, 5.5f, _spin * 3f, _spin * 3f + Mathf.Tau * 0.75f, 12, col, 2f, true);
-            DrawCircle(at, 2f, col);
-            i++;
-        }
+        ShowSigns();
     }
 }

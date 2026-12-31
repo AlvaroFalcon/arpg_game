@@ -287,7 +287,7 @@ public partial class Ailments : Node
             CanInflictAilments = payload.CanInflictAilments,
             Skill = payload.Skill,
         };
-        AreaBurst.SpawnOnKill(GetTree().CurrentScene, body.GlobalPosition, payload.KillBlastRadius, UI.UiTheme.DamageColor(hit.Type), hit);
+        AreaBurst.SpawnOnKill(GetTree().CurrentScene, body.GlobalPosition, payload.KillBlastRadius, UI.UiTheme.DamageColor(hit.Type), hit, SkillArt.BurstOf(hit.Type));
     }
 
     public void ApplyChill()

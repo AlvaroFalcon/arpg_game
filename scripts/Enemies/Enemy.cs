@@ -144,6 +144,9 @@ public partial class Enemy : CharacterBody2D
     /// <summary>Co-op client: ailment tint code from the host (see <see cref="Ailments.TintCode"/>).</summary>
     public byte ReplicaTint { get; set; }
 
+    /// <summary>What floats over it while it is cursed; none until its first curse. Kept here because every snapshot asks.</summary>
+    public CurseSigns? CurseSigns { get; set; }
+
     /// <summary>Engine msec of the last time this monster was damaged (hit flash on clients).</summary>
     public ulong LastHurtMsec { get; private set; }
 

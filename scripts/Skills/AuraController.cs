@@ -23,7 +23,6 @@ public sealed class AuraController
         public float Duration;
         public bool Toggle;
         public float Tick;
-        public AuraRing? Ring;
     }
 
     private readonly SkillUser _user;
@@ -134,11 +133,9 @@ public sealed class AuraController
             health.Heal(life.Max * aura.HealFraction * m);
         }
 
-        float radius = definition.IsToggle ? definition.Radius * context.AreaMultiplier * Mathf.Max(0.1f, _stats.Get(StatId.AreaOfEffect).Value) : 46f;
         if (_caster.IsInsideTree())
         {
-            state.Ring = new AuraRing { Radius = radius, Tint = definition.Tint, Pulse = !definition.IsToggle };
-            _caster.AddChild(state.Ring);
+            AuraShow.Of(_caster).Set(definition.Kind, true, RadiusOf(definition, context));
         }
 
         Core.Sfx.Play(_user, "levelup", -8f);
@@ -152,9 +149,9 @@ public sealed class AuraController
         }
 
         _stats.RemoveModifiersFromSource(state.Source);
-        if (state.Ring is not null && GodotObject.IsInstanceValid(state.Ring))
+        if (GodotObject.IsInstanceValid(_caster) && instance.Definition is AuraSkillDefinition aura)
         {
-            state.Ring.QueueFree();
+            AuraShow.Find(_caster)?.Set(aura.Kind, false);
         }
 
         _stats.Life?.ClampToMax();
@@ -208,6 +205,10 @@ public sealed class AuraController
         }
     }
 
+    /// <summary>What Immolation burns around the caster (the other auras reach nobody).</summary>
+    private float RadiusOf(AuraSkillDefinition definition, CastContext context) =>
+        definition.Radius * context.AreaMultiplier * Mathf.Max(0.1f, _stats.Get(StatId.AreaOfEffect).Value);
+
     /// <summary>Immolation, one half-second: fire damage to every hostile in the circle,
     /// and the life it costs (never below 1).</summary>
     private void Burn(SkillInstance instance, AuraSkillDefinition definition, Health? health, float step)
@@ -220,12 +221,8 @@ public sealed class AuraController
         CastContext context = _user.ResolveContext(instance, Vector2.Right);
         HitProfile hit = _user.BuildHitProfile(instance, context);
         hit.Damage *= step;
-        float radius = definition.Radius * context.AreaMultiplier * Mathf.Max(0.1f, _stats.Get(StatId.AreaOfEffect).Value);
-        if (_active.TryGetValue(instance, out ActiveState? state) && state.Ring is not null && GodotObject.IsInstanceValid(state.Ring))
-        {
-            state.Ring.Radius = radius;
-        }
-
+        float radius = RadiusOf(definition, context);
+        AuraShow.Find(_caster)?.Grow(radius);
         foreach (Health target in CombatQuery.HostilesInRadius(_caster.GetTree(), _caster.GlobalPosition, radius, _stats.Faction))
         {
             Vector2 to = target.GetParent<Node2D>().GlobalPosition - _caster.GlobalPosition;
@@ -237,49 +234,6 @@ public sealed class AuraController
         {
             float drain = life.Max * definition.LifeDrainPercent / 100f * step * Mathf.Max(0f, context.Aura?.LifeDrainMultiplier ?? 1f);
             life.Current = Mathf.Max(1f, life.Current - drain);
-        }
-    }
-}
-
-/// <summary>The circle an aura draws around its caster: a steady ring while Immolation
-/// burns, a fading pulse when another aura's active fires.</summary>
-public partial class AuraRing : Node2D
-{
-    public float Radius = 100f;
-    public Color Tint = new(1f, 0.6f, 0.3f);
-    public bool Pulse;
-    private float _t;
-
-    public override void _Ready() => ZIndex = -1;
-
-    public override void _Process(double delta)
-    {
-        _t += (float)delta;
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        if (Pulse)
-        {
-            // A ring that rises off the caster for the first second, then a faint halo.
-            float k = Mathf.Clamp(_t / 0.6f, 0f, 1f);
-            if (k < 1f)
-            {
-                DrawArc(Vector2.Zero, Radius * (0.6f + k), 0f, Mathf.Tau, 40, Tint with { A = 0.7f * (1f - k) }, 3f);
-            }
-
-            DrawArc(Vector2.Zero, 18f, 0f, Mathf.Tau, 24, Tint with { A = 0.35f + 0.15f * Mathf.Sin(_t * 5f) }, 1.5f);
-            return;
-        }
-
-        float flicker = 0.5f + 0.5f * Mathf.Sin(_t * 7f);
-        DrawCircle(Vector2.Zero, Radius, Tint with { A = 0.06f + 0.03f * flicker });
-        DrawArc(Vector2.Zero, Radius, 0f, Mathf.Tau, 48, Tint with { A = 0.45f + 0.2f * flicker }, 2f);
-        for (int i = 0; i < 6; i++)
-        {
-            float a = _t * 1.4f + i * Mathf.Tau / 6f;
-            DrawCircle(Vector2.Right.Rotated(a) * Radius * 0.85f, 3f + 1.5f * flicker, Tint with { A = 0.5f });
         }
     }
 }

@@ -24,5 +24,6 @@ MaxTargets = 1
 Duration = 6.0
 Potency = 0.0
 Tint = Color(0.72, 0.35, 1, 1)
+Look = 12
 Costs = [SubResource("Cost")]
 Icon = ExtResource("i")

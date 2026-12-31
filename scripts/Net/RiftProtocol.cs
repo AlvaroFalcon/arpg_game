@@ -100,6 +100,10 @@ public static class RiftProtocol
     public const byte PlayerWarded = 2;
     public const byte PlayerInvulnerable = 4;
 
-    // snapshot enemy flags (bit 0: hit since the last snapshot; bits 1-3: ailment tint code)
+    /// <summary>A player's auras are a byte (Combat.AuraShow.Up), then, if Immolation is among them, its radius in steps of this many pixels.</summary>
+    public const float AuraRadiusStep = 4f;
+
+    // snapshot enemy flags (bit 0: hit since the last snapshot; bits 1-3: ailment tint code; bits 4-6: the curses on it)
     public const byte EnemyHurt = 1;
+    public const int EnemyCurses = 4;
 }
