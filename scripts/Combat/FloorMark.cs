@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using Godot;
 using ArpgGame.View3D;
 
@@ -16,9 +17,15 @@ public partial class FloorMark : Node2D
         Frost,
         Falling,
         Burnt,
+        Oil,
+        FireWave,
+        Scorch,
+        Blood,
+        Bolts,
     }
 
     private static readonly StringName AgeName = "age";
+    private static readonly List<FloorMark> Alive = new();
 
     /// <summary>Radius of the mark, or length of the crack, in pixels.</summary>
     public float Reach { get; private init; }
@@ -48,6 +55,25 @@ public partial class FloorMark : Node2D
         mark.GlobalPosition = at.Round();
         return mark;
     }
+
+    /// <summary>Whether one like it has just been drawn on almost the same spot. A pack that bursts at once would
+    /// otherwise lay thirty of them on top of each other (docs/design/performance.md -> "Mass deaths").</summary>
+    public static bool Covered(Look look, Vector2 at, float reach)
+    {
+        foreach (FloorMark m in Alive)
+        {
+            if (m.Shape == look && m._age < 0.2f && m.Reach >= reach && m.GlobalPosition.DistanceSquaredTo(at) < reach * reach * 0.16f)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public override void _EnterTree() => Alive.Add(this);
+
+    public override void _ExitTree() => Alive.Remove(this);
 
     public override void _Process(double delta)
     {

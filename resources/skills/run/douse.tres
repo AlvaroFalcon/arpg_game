@@ -25,5 +25,6 @@ MaxRange = 420.0
 Potency = 25.0
 Duration = 6.0
 Tint = Color(0.8, 0.6, 0.25, 1)
+Look = 7
 Costs = [SubResource("Cost")]
 Icon = ExtResource("i")

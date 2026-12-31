@@ -13,7 +13,7 @@ using ArpgGame.World;
 
 namespace ArpgGame.Tools;
 
-/// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36] [--wall]
+/// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36] [--wall] [--tree=power,blast]
 /// [--aim=down|left|up]`: every skill cast in the playground at monsters that stand
 /// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row; with --wall, at a wall and without monsters). Run with `--fixed-fps 30`, so a moment is the same
 /// however slow the machine draws; only the frames that are saved are drawn.</summary>
@@ -131,6 +131,10 @@ public partial class RunCapture
             if (skill is TotemSkillDefinition)
             {
                 instance.Socketed = new SkillInstance(UpgradeCatalog.FindSkill("fireball")!.Definition) { Level = 10 };
+            }
+            else if (Arg("tree") is { } tree)
+            {
+                instance.TreeModifiers.AddRange(SkillTrees.ModifiersFor(entry.Id, tree.Split(',').ToDictionary(n => n, n => SkillTrees.For(entry.Id)!.Node(n)!.MaxRank)));
             }
             else if (entry.Id == "fireball")
             {

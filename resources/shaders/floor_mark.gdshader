@@ -1,5 +1,5 @@
 // What a skill leaves on the floor (scripts/Combat/FloorMark.cs, docs/design/skill-art.md): cracks, frost, a shadow, burnt
-// ground. Drawn on whole pixels of the world, whatever way the skill points.
+// ground, oil, blood. Drawn on whole pixels of the world, whatever way the skill points.
 shader_type canvas_item;
 render_mode unshaded;
 
@@ -17,6 +17,8 @@ uniform float seed = 0.0;
 const vec3 VOID = vec3(0.11, 0.09, 0.11), STONE = vec3(0.49, 0.455, 0.42), STONE_DARK = vec3(0.224, 0.2, 0.22);
 const vec3 E0 = vec3(0.541, 0.141, 0.063), E1 = vec3(0.816, 0.271, 0.102), E2 = vec3(0.961, 0.541, 0.165), E3 = vec3(1.0, 0.788, 0.353), E4 = vec3(1.0, 0.953, 0.722);
 const vec3 F0 = vec3(0.122, 0.31, 0.612), F1 = vec3(0.247, 0.561, 0.878), F2 = vec3(0.514, 0.776, 1.0), F3 = vec3(0.804, 0.933, 1.0);
+const vec3 O0 = vec3(0.271, 0.157, 0.106), O1 = vec3(0.612, 0.353, 0.071), O2 = vec3(0.878, 0.604, 0.141), O3 = vec3(1.0, 0.812, 0.31), O4 = vec3(1.0, 0.941, 0.627);
+const vec3 B0 = vec3(0.173, 0.039, 0.063), B1 = vec3(0.353, 0.071, 0.094), B2 = vec3(0.557, 0.141, 0.133), B3 = vec3(0.737, 0.29, 0.235);
 
 // The colour of something that glows as it cools: 1 white-hot, 0 dead.
 vec3 ember(float heat) {
@@ -164,9 +166,134 @@ vec4 burnt(vec2 p) {
 	return vec4(clouds(p / 3.0 + seed) > 0.62 ? STONE_DARK : (clouds(p / 5.0) > 0.45 ? VOID : INK), 0.92);
 }
 
+// A pool of oil that spreads: dark, with a lit rim and glints that drift over it.
+vec4 oil(vec2 p) {
+	float r = length(p);
+	vec2 d = p / max(r, 0.01);
+	float grown = 1.0 - pow(1.0 - clamp(age / 0.22, 0.0, 1.0), 2.0);
+	float lobes = min(0.24 * reach, 26.0); // a big pool is not more ragged: its edge says how far it reaches
+	float edge = grown * (reach - lobes * (1.0 - smoothstep(0.25, 0.7, clouds(d * max(2.6, reach / 36.0) + seed))));
+	float rim = edge - r;
+	// drops it leaves around it
+	vec2 cell = floor(p / 13.0);
+	vec2 mid = (cell + 0.5 + 0.5 * (vec2(hash2(cell + seed), hash2(cell + seed + 9.0)) - 0.5)) * 13.0;
+	float bead = 1.0 + 2.6 * hash2(cell + seed + 4.0) - length(p - mid);
+	if (rim < 1.0 && bead > 0.0 && length(mid) < reach * grown - 4.0) {
+		rim = bead + 0.6;
+	}
+	if (rim < 0.0) {
+		return vec4(0.0);
+	}
+	if (rim < 1.0) {
+		return vec4(INK, 1.0);
+	}
+	if (rim < 2.2) {
+		return vec4(p.y + p.x * 0.4 > 0.0 ? O2 : O1, 1.0);
+	}
+	// Glints are short: the light catches the crest of a ripple here and there, not all along it.
+	float ripple = clouds(vec2(p.x / 21.0 + p.y / 40.0, p.y / 9.0) + seed + age * 0.4);
+	float crest = abs(ripple - 0.7), lit = clouds(p / 13.0 + seed + 31.0);
+	if (crest < 0.035 && lit > 0.56) {
+		return vec4(crest < 0.014 && lit > 0.66 ? O4 : O3, 1.0);
+	}
+	if (crest < 0.07 && lit > 0.42) {
+		return vec4(O2, 1.0);
+	}
+	float deep = ripple + 0.35 * clouds(p / 26.0 + seed + 7.0) + 0.25 * smoothstep(12.0, 2.0, rim);
+	return deep > 0.62 ? vec4(O1, 0.95) : (deep > 0.5 && dots(p) < (deep - 0.5) / 0.12 ? vec4(O1, 0.95) : vec4(O0, 0.92));
+}
+
+// A front of fire that runs outwards and burns out where it stops.
+vec4 fire_wave(vec2 p) {
+	float r = length(p), a = atan(p.y, p.x);
+	float run = clamp(age / 0.2, 0.0, 1.0);
+	float front = reach * (1.0 - (1.0 - run) * (1.0 - run));
+	float left = 1.0 - clamp((age - 0.2) / 0.3, 0.0, 1.0); // of the fire, once it has stopped
+	// The front is made of tongues: only their tips touch the edge.
+	float licks = clouds(vec2(cos(a), sin(a)) * reach / 11.0 + seed + age * 5.0);
+	float back = front - front / reach * (min(0.2 * reach, 22.0) * licks * licks + min(0.05 * reach, 5.0) * hash1(floor(a * reach / 5.0) + seed)) - r;
+	if (back < 0.0 || left <= 0.0 || clouds(p / 6.0 + seed + 3.0) > 0.25 + left) {
+		return vec4(0.0);
+	}
+	float deep = (0.34 * reach * (1.0 - 0.5 * run) + 6.0) * left; // how far behind the front it still burns
+	float tongues = clouds(vec2(a * reach / 9.0, r / 9.0 + age * 14.0) + seed) * 0.7 + clouds(p / 4.0 + seed) * 0.3;
+	float heat = 0.98 - back / deep * (0.5 + tongues) - 0.22 * tongues - (1.0 - left) * 0.35;
+	if (heat < 0.1) {
+		return vec4(0.0);
+	}
+	return vec4(ember(heat), 1.0);
+}
+
+vec4 scorch(vec2 p) {
+	vec4 ground = length(p) < reach * clamp(age / 0.2, 0.0, 1.0) * 0.8 || age > 0.25 ? burnt(p) : vec4(0.0);
+	return over(ground, fire_wave(p));
+}
+
+// Thrown out from the middle: streaks that end in a drop, never a filled disc (that is a boss's warning).
+vec4 blood(vec2 p) {
+	float r = length(p);
+	float grown = reach * (1.0 - pow(1.0 - clamp(age / 0.16, 0.0, 1.0), 2.0));
+	float n = clamp(floor(reach / 6.5), 9.0, 22.0), sector = 6.2831853 / n;
+	float best = -9.0;
+	for (float i = 0.0; i < n; i += 1.0) {
+		float way_ = (i + 0.75 * hash1(i + seed)) * sector;
+		vec2 d = vec2(cos(way_), sin(way_));
+		float long_ = min(reach * (i < n * 0.5 ? 0.98 : 0.5 + 0.4 * hash1(i + seed + 3.0)), grown);
+		float along = dot(p, d), off = abs(dot(p, vec2(-d.y, d.x)));
+		float u = along / long_, thick = 2.6 + 2.6 * hash1(i + seed + 8.0);
+		float bulb = thick - length(vec2(along - long_ + thick, off));
+		best = max(best, bulb);
+		if (u > 0.0 && u < 1.0 && hash1(floor(along / 11.0) + i * 7.0 + seed) > 0.35 * u) {
+			best = max(best, thick * (1.25 - u) * (0.6 + 0.5 * clouds(vec2(along / 5.0, i * 9.0) + seed)) - off);
+		}
+	}
+	best = max(best, min(grown, reach * 0.2) * (0.35 + 1.0 * clouds(p / 8.0 + seed)) - r);
+	if (best < 0.0) {
+		return vec4(0.0);
+	}
+	float wet = clouds(vec2(p.x / 6.0, p.y / 4.0) + seed + 2.0);
+	return vec4(best < 0.8 ? B0 : (best < 1.7 || wet < 0.35 ? B1 : (best > 2.4 && wet > 0.74 ? B3 : B2)), 1.0);
+}
+
+// Bolts from the middle to the edge, broken anew fifteen times a second like Spark's.
+vec4 bolts(vec2 p) {
+	float beat = floor(age / 0.066), left = 1.0 - age / life;
+	vec4 c = vec4(0.0);
+	float n = clamp(floor(reach / 7.0), 6.0, 14.0);
+	for (float i = 0.0; i < n; i += 1.0) {
+		float way_ = (i + 0.8 * hash1(i + seed + beat * 3.0)) * 6.2831853 / n;
+		vec2 d = vec2(cos(way_), sin(way_));
+		float long_ = reach * (i < 3.0 ? 1.0 : 0.55 + 0.4 * hash1(i + beat + seed)), along = dot(p, d);
+		if (along < 0.0 || along > long_) {
+			continue;
+		}
+		float off = abs(dot(p, vec2(-d.y, d.x)) + zigzag(along / 7.0, seed + i * 5.0 + beat * 11.0) * min(along * 0.4, 5.0));
+		float w = 2.4 * left * (1.0 - 0.7 * along / long_);
+		if (off < w + 1.0) {
+			c = off < w * 0.4 ? vec4(vec3(1.0), 1.0) : (off < w ? vec4(O4, 1.0) : (c.a > 0.0 ? c : vec4(i < 3.0 ? O2 : F2, 1.0)));
+		}
+	}
+	return c;
+}
+
+vec4 mark(vec2 p) {
+	switch (look) {
+		case 0: return split_ground(p);
+		case 1: return broken_ground(p);
+		case 2: return frost(p);
+		case 3: return falling(p);
+		case 4: return burnt(p);
+		case 5: return oil(p);
+		case 6: return fire_wave(p);
+		case 7: return scorch(p);
+		case 8: return blood(p);
+		default: return bolts(p);
+	}
+}
+
 void fragment() {
 	vec2 p = floor((UV - 0.5) * side) + 0.5;
-	vec4 c = look == 0 ? split_ground(p) : (look == 1 ? broken_ground(p) : (look == 2 ? frost(p) : (look == 3 ? falling(p) : burnt(p))));
+	vec4 c = mark(p);
 	// It goes in patches, never by fading: the pictures beside it have no half colours.
 	float gone = clamp((age / life - 0.7) / 0.3, 0.0, 1.0);
 	if (look != 3 && gone > 0.0 && clouds(p / 7.0 + seed + 5.0) * 0.7 + dots(p) * 0.3 < gone * 1.02) {

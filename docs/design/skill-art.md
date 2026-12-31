@@ -7,13 +7,13 @@ Every skill was reviewed on 2026-12-31 (`RunCapture --only=skills`) and most of 
 | Bolt | Spark | **[IMPLEMENTED 2026-12-31]** |
 | Blows | Cleave, Double Strike, Glacial Hammer, Storm Strike | **[IMPLEMENTED 2026-12-31]** |
 | Ground | Sunder, Leap Slam, Frost Nova, Meteor | **[IMPLEMENTED 2026-12-31]** |
-| Fire and oil | Douse, Combust, Exsanguinate, the burst of Fireball | next |
-| Curses and auras | the ten of them | after that |
+| Fire, oil and blood | Douse, Combust, Exsanguinate, the bursts of Fireball and Spark | **[IMPLEMENTED 2026-12-31]** |
+| Curses and auras | the ten of them | next |
 | The rest | Blink, Throwing Knives, Ethereal Blades, Ancestral Totem | last |
 
 ## The rules
 
-1. **What is drawn is what it hits.** A mark on the floor has the radius (or the length) of the damage, with everything that widens it. `DRAWN-IS-HIT-*` in `SkillKitTest` holds the four ground skills to it.
+1. **What is drawn is what it hits.** A mark on the floor has the radius (or the length) of the damage, with everything that widens it. `DRAWN-IS-HIT-*` in `SkillKitTest` holds the ground skills, the bursts and the three that work on ailments to it. A ragged edge eats a fixed number of pixels at most, not a share of the radius, or a grown area would show a quarter less than it reaches.
 2. **Like the sprites**: whole pixels, never scaled or turned; colours of `tools/art/sculpt/palette.json`; hard edges, thinning out in dots or in patches, not by fading. A grown area has more pieces, not bigger ones.
 3. **Nothing on the floor covers a figure.** Marks go under everybody's feet. Pieces stand in the 3D world, so they hide what is behind them and are hidden by what is in front.
 4. **Boss warnings stay as they are**, red and filled. Nothing of the player's may be mistaken for one: where Meteor will fall is a shadow and two thin orange rings, with no colour inside.
@@ -38,6 +38,16 @@ Every skill was reviewed on 2026-12-31 (`RunCapture --only=skills`) and most of 
 - **Leap Slam**: cracks from the feet to the radius, slabs that tip up, stones and dust.
 - **Frost Nova**: a wave of frost, and three rings of crystals that come up as it passes and break one after another.
 - **Meteor**: a shadow and a ring that closes, a burning rock from the upper right, a blast of several fires, and burnt ground with flames on it.
+- **Douse**: a dark pool that spreads to the edge, with short glints on its ripples and a few splashes. The glints are few on purpose: with more of them it was lava.
+- **Combust**: a front of flames that runs from the middle to the edge, and a small blast on every body it sets off.
+- **Exsanguinate**: blood in streaks from the middle to the edge, and a crown of it on every body.
+- **A burst of fire** (Fireball's, the one Chain Reaction adds to Combust, a body that dies of a fire hit): a blast, small ones around it, a ragged ring of flame and burnt ground. Of cold (Frostfire), it is Frost Nova's; of lightning (Spark's Arc Blast), forks of blue light. `SkillArt.BurstOf` picks by the damage.
+
+A body that bursts and hurts nobody else (Combust and Exsanguinate without their splash) marks no floor: a mark says "it reaches this far", and it does not reach.
+
+A pack that bursts at once would lay thirty marks in one spot, so a burst leaves none if one as big has just been drawn there, and no blast comes up on top of another (`FloorMark.Covered`, `FxPieces.Crowded`; `PACK-BURST-MARKS`). It is one node and one draw saved each time, and the monsters inside stay visible.
+
+Still plain rings: the bursts of keystones (`RunState`, `RealityController`), of curses, of the ascendancies, and the ones Blink leaves with two of its nodes.
 
 A skill with its own look throws no coloured cubes (`HdView.OnImpact`).
 

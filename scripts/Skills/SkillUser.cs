@@ -907,7 +907,7 @@ public partial class SkillUser : Node
         float potency = definition.Kind == AfflictionKind.Oil
             ? (definition.Potency + context.AfflictionPotency) * (1f + AuraCatalog.EffectPerLevel * (instance.Level - 1))
             : definition.Potency + context.AfflictionPotency;
-        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, 0f, definition.Tint, hit, harmless: true);
+        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, 0f, definition.Tint, hit, harmless: true, look: definition.Look);
 
         foreach (Health target in CombatQuery.HostilesInRadius(GetTree(), centre, radius, _stats.Faction))
         {
@@ -955,7 +955,11 @@ public partial class SkillUser : Node
         target.ApplyResolvedDamage(burst, _caster, fire ? "Combust" : "Exsanguinate");
         ReportHit(body, burst);
         Color colour = fire ? new Color(1f, 0.5f, 0.15f) : new Color(0.85f, 0.1f, 0.1f);
-        AreaBurst.Spawn(GetTree().CurrentScene, body.GlobalPosition, 26f + Mathf.Min(40f, stacks * 2f), 0f, colour, hit, harmless: true);
+        EffectLook look = fire ? EffectLook.Fire : EffectLook.Blood;
+        if (context.DetonationSplash <= 0f) // else the splash is what is seen
+        {
+            AreaBurst.Spawn(GetTree().CurrentScene, body.GlobalPosition, 26f + Mathf.Min(40f, stacks * 2f), 0f, colour, hit, harmless: true, look: look);
+        }
 
         // Stacks kept back (tree): a fraction of the stacks is re-applied, so the next
         // detonation does not start from zero.
@@ -989,7 +993,7 @@ public partial class SkillUser : Node
             BleedChance = fire ? 0f : 1f,
             Skill = hit.Skill,
         };
-        AreaBurst.SpawnOnKill(GetTree().CurrentScene, body.GlobalPosition, 80f * context.AreaMultiplier, colour, splash);
+        AreaBurst.SpawnOnKill(GetTree().CurrentScene, body.GlobalPosition, 80f * context.AreaMultiplier, colour, splash, look);
     }
 
     private void ExecuteProjectile(SkillInstance instance, CastContext context)

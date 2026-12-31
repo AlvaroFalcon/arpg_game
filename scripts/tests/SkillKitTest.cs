@@ -139,6 +139,7 @@ public partial class SkillKitTest : Node2D
         {
             ("frost_nova", new[] { FloorMark.Look.Frost }), ("meteor", new[] { FloorMark.Look.Falling, FloorMark.Look.Burnt }),
             ("sunder", new[] { FloorMark.Look.SplitGround }), ("ground_slam", new[] { FloorMark.Look.BrokenGround }),
+            ("douse", new[] { FloorMark.Look.Oil }), ("combust", new[] { FloorMark.Look.FireWave }), ("exsanguinate", new[] { FloorMark.Look.Blood }),
         })
         {
             marks.Clear();
@@ -150,7 +151,42 @@ public partial class SkillKitTest : Node2D
                 $"hits {hits:0} px, drawn: {string.Join(", ", marks.Select(m => $"{m.Key} {m.Value:0}"))}");
         }
 
+        // Fireball's burst, and what Combust does to a burning body: a burst that hits nobody else marks no floor,
+        // the one Chain Reaction adds does, as far as it hits.
+        Node2D dummy = Dummy(_player.GlobalPosition + new Vector2(120f, 0f));
+        await Seconds(0.1f);
+        foreach ((string name, string id, string node) in new[] { ("FIREBALL", "fireball", "blast"), ("BODY", "combust", ""), ("SPLASH", "combust", "chain_reaction") })
+        {
+            SkillInstance skill = Equip(id);
+            if (node != "")
+            {
+                skill.TreeModifiers.AddRange(SkillTrees.ModifiersFor(id, new Dictionary<string, int> { [node] = 1 }));
+            }
+
+            Ail(dummy).ApplyIgnite(20f, _player);
+            marks.Clear();
+            hits = 0f;
+            Ready(skill);
+            _skills.TryCast(SkillSlotId.Slot1, Vector2.Right, dummy.GlobalPosition);
+            await Seconds(0.8f);
+            bool scorched = marks.TryGetValue(FloorMark.Look.Scorch, out float burnt);
+            Check($"DRAWN-IS-HIT-{name}", hits > 0f && (name == "BODY" ? !scorched : scorched && Mathf.IsEqualApprox(burnt, hits)),
+                $"last burst {hits:0} px, drawn: {string.Join(", ", marks.Select(m => $"{m.Key} {m.Value:0}"))}");
+        }
+
+        dummy.QueueFree();
         ChildEnteredTree -= Seen;
+
+        // A pack that bursts at once: thirty bodies, 20 px apart, and a handful of marks.
+        var fire = new HitProfile { Damage = 1f, Type = DamageType.Fire, Faction = Faction.Player };
+        for (int i = 0; i < 30; i++)
+        {
+            AreaBurst.SpawnOnKill(this, new Vector2(-9000f + i % 6 * 20f, i / 6 * 20f), 80f, Colors.Orange, fire, EffectLook.Fire);
+        }
+
+        await Seconds(0.15f);
+        int laid = GetChildren().OfType<FloorMark>().Count(m => m.Shape == FloorMark.Look.Scorch);
+        Check("PACK-BURST-MARKS", laid is >= 4 and <= 12, $"30 bursts of fire over 100 x 80 px left {laid} marks on the floor");
         _skills.ClearSlot(SkillSlotId.Slot1);
     }
 

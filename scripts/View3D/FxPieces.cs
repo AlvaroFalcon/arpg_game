@@ -28,6 +28,12 @@ public partial class FxPieces : Node3D
     public static readonly Kind Dust = new("dust", 2, new(28, 24), 4, 6, 0, 0, 0.075f);
     public static readonly Kind Fire = new("fire", 2, new(20, 26), 4, 2, 4, 2, 0.08f, 1f);
     public static readonly Kind Blast = new("blast", 1, new(80, 72), 6, 8, 0, 0, 0.055f, 1f);
+    public static readonly Kind Pop = new("pop", 1, new(52, 46), 6, 8, 0, 0, 0.05f, 1f);
+    public static readonly Kind Spark = new("spark", 1, new(6, 6), 3, 5, 0, 0, 0.085f, 1f);
+    public static readonly Kind Oil = new("oil", 2, new(68, 44), 13, 6, 0, 0, 0.06f, 0.3f);
+    public static readonly Kind OilDrop = new("oil_drop", 2, new(10, 10), 5, 0, 4, 0, 0.07f, 0.3f);
+    public static readonly Kind Blood = new("blood", 2, new(68, 44), 13, 6, 0, 0, 0.055f);
+    public static readonly Kind BloodDrop = new("blood_drop", 2, new(10, 10), 5, 0, 4, 0, 0.07f);
     public static readonly Kind Meteor = new("meteor", 1, new(64, 84), 4, 0, 4, 0, 0.07f, 1f);
 
     /// <summary>Pieces of one sheet at a time: past it the new ones are left out.</summary>
@@ -72,6 +78,26 @@ public partial class FxPieces : Node3D
                 Age = -wait, Life = Mathf.Max(life, kind.Least), Flip = flip ?? _rng.Randf() < 0.5f,
             });
         }
+    }
+
+    /// <summary>Whether one of these has just come up within <paramref name="near"/> pixels: another there would only hide who stands behind.</summary>
+    public bool Crowded(Kind kind, Vector2 at, float near)
+    {
+        for (int v = 0; v < kind.Variants; v++)
+        {
+            if (_sheets.TryGetValue((kind, v), out Sheet? sheet))
+            {
+                foreach (Piece p in sheet.Pieces)
+                {
+                    if (p.Age < 0.15f && p.At.DistanceSquaredTo(at) < near * near)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     private Sheet SheetOf(Kind kind, int variant)

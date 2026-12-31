@@ -363,7 +363,7 @@ public partial class Projectile : Area2D
         {
             if (IsInstanceValid(parent))
             {
-                AreaBurst.Spawn(parent, at, _explodeRadius, 0f, new Color(1f, 0.55f, 0.2f), blast);
+                AreaBurst.Spawn(parent, at, _explodeRadius, 0f, new Color(1f, 0.55f, 0.2f), blast, look: SkillArt.BurstOf(blast.Type));
             }
         }).CallDeferred();
     }

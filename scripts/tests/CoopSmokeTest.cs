@@ -564,19 +564,19 @@ public partial class CoopTestHost : CoopTestDriver
         await BuildsMatch("LEVEL-UP-SAME-BUILD-BOTH-SIDES", run, alpha, beta);
     }
 
-    /// <summary>The 13 run skills and the visual each one leaves: (resource, kind, how many).</summary>
+    /// <summary>Every skill that leaves a visual of its own, and which: (resource, kind, how many).</summary>
     private static readonly (string Skill, string Kind, int Count)[] RunSkills =
     {
         ("cleave", "slash", 1), ("double_strike", "slash", 2), ("glacial_hammer", "slash", 1), ("storm_strike", "slash", 1),
         ("sunder", "line", 1), ("frost_nova", "burst", 1), ("ground_slam", "burst", 1), ("meteor", "burst", 1),
         ("blades", "orbit", 1), ("fireball", "projectile", 1), ("frost_shards", "projectile", 1), ("spark", "projectile", 1),
-        ("throwing_knives", "projectile", 1),
+        ("throwing_knives", "projectile", 1), ("douse", "burst", 1), ("combust", "burst", 1), ("exsanguinate", "burst", 1),
     };
 
     /// <summary>
     /// Every skill's visual reaches the clients (the owner's report 2026-10-23: "my
     /// friend was a warrior and the slash showed for me, but not for him"). The host's
-    /// copy of alpha casts each of the 13 run skills through its real SkillUser, and the
+    /// copy of alpha casts each of these skills through its real SkillUser, and the
     /// host casts Cleave: alpha must replay its own casts, beta alpha's, and both the
     /// host's, each swing at its real arc (it used to arrive clamped to 6.3°).
     /// </summary>
@@ -657,6 +657,7 @@ public partial class CoopTestHost : CoopTestDriver
             {
                 AreaSkillDefinition a => a.Look,
                 MeleeSkillDefinition b => b.Look,
+                AfflictionSkillDefinition f => f.Look,
                 MovementSkillDefinition { LandRadius: > 0f } => EffectLook.Slam,
                 _ => EffectLook.Plain,
             }));

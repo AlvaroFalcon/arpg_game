@@ -95,9 +95,9 @@ public partial class AreaBurst : Node2D
     /// <summary>An on-kill explosion (Chain Reaction, Decay): like a delay-0
     /// <see cref="Spawn"/>, but it detonates on the physics frame after the death
     /// that caused it, so a cascade spreads one hop per frame.</summary>
-    public static AreaBurst SpawnOnKill(Node parent, Vector2 position, float radius, Color tint, HitProfile hit)
+    public static AreaBurst SpawnOnKill(Node parent, Vector2 position, float radius, Color tint, HitProfile hit, EffectLook look = EffectLook.Plain)
     {
-        AreaBurst burst = Spawn(parent, position, radius, 0f, tint, hit);
+        AreaBurst burst = Spawn(parent, position, radius, 0f, tint, hit, look: look);
         burst._holdUntilFrame = Engine.GetPhysicsFrames() + 1;
         return burst;
     }
@@ -222,18 +222,7 @@ public partial class AreaBurst : Node2D
         _detonated = true;
         if (HasArt)
         {
-            switch (Look)
-            {
-                case EffectLook.Frost:
-                    SkillArt.FrostNova(GetParent(), GlobalPosition, Radius);
-                    break;
-                case EffectLook.Slam:
-                    SkillArt.Slam(GetParent(), GlobalPosition, Radius);
-                    break;
-                case EffectLook.Meteor:
-                    SkillArt.MeteorLands(GetParent(), GlobalPosition, Radius);
-                    break;
-            }
+            SkillArt.Burst(GetParent(), Look, GlobalPosition, Radius, Harmless);
         }
 
         int hits = 0;

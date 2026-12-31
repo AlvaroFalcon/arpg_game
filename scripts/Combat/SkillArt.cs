@@ -15,6 +15,13 @@ public enum EffectLook : byte
     Frost,
     Slam,
     Meteor,
+    Oil,
+    /// <summary>Combust: fire that runs over the floor to what it sets off.</summary>
+    FireWave,
+    Fire,
+    /// <summary>Exsanguinate: blood over the whole circle.</summary>
+    BloodWave,
+    Blood,
 }
 
 /// <summary>
@@ -184,6 +191,143 @@ public static class SkillArt
             if (Open(scene, spot))
             {
                 pieces.Add(FxPieces.Fire, spot, 0.12f + Rng.Randf() * 0.15f, Rng.RandfRange(0.7f, 1.5f));
+            }
+        }
+    }
+
+    /// <summary>How a burst of this damage looks: Fireball's, Spark's, a body's that bursts as it dies.</summary>
+    public static EffectLook BurstOf(DamageType type) => type switch
+    {
+        DamageType.Fire => EffectLook.Fire,
+        DamageType.Cold => EffectLook.Frost,
+        DamageType.Lightning => EffectLook.Lightning,
+        _ => EffectLook.Plain,
+    };
+
+    /// <summary>What a burst leaves as it lands. One that hits nobody (<paramref name="harmless"/>) is a body bursting:
+    /// it marks no floor, which would say that it reaches that far.</summary>
+    public static void Burst(Node scene, EffectLook look, Vector2 at, float radius, bool harmless)
+    {
+        switch (look)
+        {
+            case EffectLook.Frost:
+                FrostNova(scene, at, radius);
+                break;
+            case EffectLook.Slam:
+                Slam(scene, at, radius);
+                break;
+            case EffectLook.Meteor:
+                MeteorLands(scene, at, radius);
+                break;
+            case EffectLook.Lightning:
+                FloorMark.Spawn(scene, FloorMark.Look.Bolts, at, radius, 0.27f);
+                break;
+            case EffectLook.Oil:
+                Douse(scene, at, radius);
+                break;
+            case EffectLook.FireWave:
+                CombustRuns(scene, at, radius);
+                break;
+            case EffectLook.Fire:
+                FireBurst(scene, at, radius, harmless);
+                break;
+            case EffectLook.BloodWave:
+                FloorMark.Spawn(scene, FloorMark.Look.Blood, at, radius, 1.4f);
+                Fling(scene, FxPieces.BloodDrop, at, radius, Around(radius, 60f, 6));
+                break;
+            case EffectLook.Blood:
+                BloodBurst(scene, at, radius, harmless);
+                break;
+        }
+    }
+
+    /// <summary>Douse: oil falls in the middle and spreads to the edge, splashing.</summary>
+    private static void Douse(Node scene, Vector2 at, float radius)
+    {
+        FloorMark.Spawn(scene, FloorMark.Look.Oil, at, radius, 1.7f);
+        Ring(scene, FxPieces.Oil, at, 0f, 1, 0f);
+        Ring(scene, FxPieces.Oil, at, radius * 0.58f, Around(radius * 0.58f, 115f, 3), 0.1f);
+        Fling(scene, FxPieces.OilDrop, at, radius, Around(radius, 34f, 8));
+    }
+
+    /// <summary>Combust: a front of fire from the middle to the edge, with flames that stay a moment behind it.</summary>
+    private static void CombustRuns(Node scene, Vector2 at, float radius)
+    {
+        FloorMark.Spawn(scene, FloorMark.Look.FireWave, at, radius, 0.5f);
+        foreach (float ring in new[] { 0.45f, 0.86f })
+        {
+            Ring(scene, FxPieces.Fire, at, radius * ring, Around(radius * ring, 48f, 4), 0.2f * ring, 0.45f);
+        }
+
+        Fling(scene, FxPieces.Spark, at, radius, Around(radius, 40f, 8));
+    }
+
+    /// <summary>A burst of fire: Fireball's, or one body's when Combust sets its burning off.</summary>
+    private static void FireBurst(Node scene, Vector2 at, float radius, bool harmless)
+    {
+        if (!harmless && !FloorMark.Covered(FloorMark.Look.Scorch, at, radius))
+        {
+            FloorMark.Spawn(scene, FloorMark.Look.Scorch, at, radius, 1.5f);
+        }
+
+        // In front of the body that bursts.
+        Vector2 front = at + new Vector2(0f, 5f);
+        Ring(scene, radius < 40f ? FxPieces.Pop : FxPieces.Blast, front, 0f, 1, 0f);
+        if (radius > 60f)
+        {
+            Ring(scene, FxPieces.Pop, front, radius * 0.66f, Around(radius * 0.66f, 80f, 4), 0.06f, clear: FxPieces.Blast);
+        }
+
+        Fling(scene, FxPieces.Spark, at, radius, Around(radius, 34f, 6));
+    }
+
+    /// <summary>A body whose wounds open.</summary>
+    private static void BloodBurst(Node scene, Vector2 at, float radius, bool harmless)
+    {
+        if (!harmless && !FloorMark.Covered(FloorMark.Look.Blood, at, radius))
+        {
+            FloorMark.Spawn(scene, FloorMark.Look.Blood, at, radius, 1.4f);
+        }
+
+        Ring(scene, FxPieces.Blood, at + new Vector2(0f, 5f), 0f, 1, 0f);
+        Fling(scene, FxPieces.BloodDrop, at, radius, Around(radius, 34f, 7));
+    }
+
+    /// <summary>Pieces standing around a circle, or one in its middle; none on top of another, whoever's it is.</summary>
+    private static void Ring(Node scene, FxPieces.Kind kind, Vector2 at, float far, int count, float wait, float life = 0f, FxPieces.Kind? clear = null)
+    {
+        if (FxPieces.Of(scene) is not { } pieces)
+        {
+            return;
+        }
+
+        float turn = Rng.Randf() * Mathf.Tau;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 spot = at + Vector2.Right.Rotated(turn + Mathf.Tau * (i + Rng.RandfRange(-0.2f, 0.2f)) / count) * far;
+            if (Open(scene, spot) && !pieces.Crowded(kind, spot, kind.Size.X * 0.7f) && (clear is null || !pieces.Crowded(clear, spot, 46f)))
+            {
+                pieces.Add(kind, spot, wait + Rng.Randf() * wait * 0.5f, life);
+            }
+        }
+    }
+
+    /// <summary>Small pieces thrown up and out from the middle, that come down inside the circle.</summary>
+    private static void Fling(Node scene, FxPieces.Kind kind, Vector2 at, float radius, int count)
+    {
+        if (FxPieces.Of(scene) is not { } pieces)
+        {
+            return;
+        }
+
+        const float fall = 460f;
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 out_ = Vector2.Right.Rotated(Mathf.Tau * (i + Rng.RandfRange(-0.4f, 0.4f)) / count);
+            float up = Rng.RandfRange(90f, 170f), far = radius * Rng.RandfRange(0.45f, 0.95f);
+            if (Open(scene, at + out_ * far))
+            {
+                pieces.Add(kind, at + out_ * far * Rng.RandfRange(0f, 0.3f), Rng.Randf() * 0.09f, 2f * up / fall, 6f, out_ * far * 0.7f / (2f * up / fall), up, fall);
             }
         }
     }
