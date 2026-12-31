@@ -15,7 +15,7 @@ time."*
   charge refills on its own 2.4 s timer, sped up by `DodgeRecovery` (stat,
   base 1.0). The HUD shows charges as diamonds under the life/mana bars, filling
   while they recharge.
-- Afterimages trail the dash; the sprite does not flicker during a dodge (it does
+- Dark silhouettes with one lit edge trail the dash and break up ([skill-art](skill-art.md) -> "Moving, throwing, turning"); the sprite does not flicker during a dodge (it does
   during other invulnerability, e.g. never at the moment — reserved for a post-hit
   grace window if one is added).
 

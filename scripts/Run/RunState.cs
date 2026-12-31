@@ -604,7 +604,7 @@ public partial class RunState : Node, IPickupHandler, Net.ICoopWorld
                     Tags = SkillTags.Fire | SkillTags.Area,
                     KnockbackForce = 80f,
                 };
-                AreaBurst.SpawnOnKill(GetTree().CurrentScene, at, 70f * enemy.Scale.X, new Color(1f, 0.5f, 0.15f), hit);
+                AreaBurst.SpawnOnKill(GetTree().CurrentScene, at, 70f * enemy.Scale.X, new Color(1f, 0.5f, 0.15f), hit, EffectLook.Fire);
             }
         }
     }

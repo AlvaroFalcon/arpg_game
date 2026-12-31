@@ -95,7 +95,7 @@ public partial class VoxelActor : Node3D
         // a free-standing sprite (props placed in a scene) is its own anchor.
         Node? owner = Sprite.GetParent();
         _stands = Sprite.SpriteFrames?.ResourcePath.StartsWith("res://assets/sprites/props/") == true;
-        _flat = owner is Combat.Projectile or Combat.BossBullet or Combat.OrbitBlades; // the blades stood on end, half under the floor
+        _flat = owner is Combat.Projectile or Combat.BossBullet;
         _height = _flat ? 0.45f : 0f;
         _anchor = owner is CollisionObject2D or Combat.BossBullet ? (Node2D)owner : Sprite;
         _player = owner as Player;

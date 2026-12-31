@@ -6,7 +6,7 @@ namespace ArpgGame.View3D;
 
 /// <summary>
 /// The loose pieces skills throw up (docs/design/skill-art.md): ice, slabs of floor, stones, dust, fire. Sprites sculpted
-/// like everything else (tools/art/sculpt/figures/impacts.py, auras.py) that stand in the 3D world, so figures and walls hide them and
+/// like everything else (tools/art/sculpt/figures/impacts.py, auras.py, moves.py) that stand in the 3D world, so figures and walls hide them and
 /// they hide what is behind. All the pieces of a sheet are one MultiMesh: a Frost Nova has some thirty, and a build can
 /// have several out.
 /// </summary>
@@ -44,6 +44,12 @@ public partial class FxPieces : Node3D
     public static readonly Kind Glint = new("glint", 1, new(20, 20), 10, 6, 0, 0, 0.055f, 1f);
     public static readonly Kind Zap = new("zap", 2, new(20, 48), 4, 4, 0, 0, 0.055f, 1f);
     public static readonly Kind Wisp = new("wisp", 2, new(20, 34), 4, 6, 0, 0, 0.09f, 0.8f);
+
+    // Blink's, the Paladin's and the totem's (tools/art/sculpt/figures/moves.py).
+    public static readonly Kind Flash = new("flash", 1, new(36, 32), 16, 6, 0, 0, 0.045f, 1f);
+    public static readonly Kind Mote = new("mote", 1, new(10, 10), 5, 5, 0, 0, 0.075f, 1f);
+    public static readonly Kind Beam = new("beam", 1, new(24, 52), 4, 5, 0, 0, 0.055f, 1f);
+    public static readonly Kind Splinter = new("splinter", 4, new(18, 18), 9, 0, 4, 0, 0.06f);
 
     /// <summary>Pieces of one sheet at a time: past it the new ones are left out.</summary>
     private const int Most = 256;

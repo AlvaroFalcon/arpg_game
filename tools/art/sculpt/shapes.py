@@ -12,6 +12,16 @@ class Parts(list):
         self.append(Part(sdf, ramp, group, light, vein, shade))
 
 
+def posed(P, back):
+    """The model moved as a whole: `back` takes a point of the space it is moved to back to where it was built."""
+    out = Parts()
+    for q in P:
+        veins = [q.vein] if isinstance(q.vein, tuple) else q.vein or []
+        out.add(lambda p, f=q.sdf: f(back(p)), q.ramp, q.group, q.light, [(r, lambda p, m=m: m(back(p))) for r, m in veins] or None,
+                q.shade and (lambda p, f=q.shade: f(back(p))))
+    return out
+
+
 def _dir(a, b):
     d = V(b[0] - a[0], b[1] - a[1])
     length = np.linalg.norm(d)

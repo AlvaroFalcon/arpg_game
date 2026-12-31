@@ -751,7 +751,6 @@ public partial class SkillUser : Node
             HitRadius = definition.HitRadius * Mathf.Sqrt(area),
             HitCooldown = definition.HitCooldown,
             Hit = BuildHitProfile(instance, context, 60f),
-            Frames = definition.Frames,
         };
         GetTree().CurrentScene.AddChild(blades);
         blades.GlobalPosition = anchor.GlobalPosition;
@@ -772,7 +771,18 @@ public partial class SkillUser : Node
 
         Core.Sfx.Play(this, "dodge");
         float time = Mathf.Max(0.04f, definition.TravelTime);
-        dodge.Travel(point - _caster.GlobalPosition, time, time + 0.15f, new Color(0.75f, 0.6f, 1f), () => { });
+        Vector2 left = _caster.GlobalPosition;
+        dodge.Travel(point - left, time, time + 0.15f, Dodge.RewindRim, () => BlinkLight(left, point - left, definition));
+    }
+
+    /// <summary>The light from where a Blink left to where it has come out: a stroke like a blow's, so co-op shows it too.</summary>
+    private void BlinkLight(Vector2 left, Vector2 meant, MovementSkillDefinition definition)
+    {
+        if (IsInstanceValid(this) && IsInstanceValid(_caster) && _caster.IsInsideTree())
+        {
+            Vector2 way = _caster.GlobalPosition - left; // a wall may have stopped it
+            SlashEffect.Spawn(GetTree().CurrentScene, left, way.LengthSquared() > 1f ? way : meant, way.Length(), 0f, definition.Tint, EffectLook.Blink);
+        }
     }
 
     private void ExecuteMovement(SkillInstance instance, MovementSkillDefinition definition, CastContext context)
@@ -806,21 +816,23 @@ public partial class SkillUser : Node
             wake.Damage *= Mathf.Max(context.DepartBurst, context.ArriveBurst ? 0.6f : 0f);
             if (context.DepartBurst > 0f)
             {
-                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, definition.Tint, wake);
+                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, definition.Tint, wake, look: EffectLook.Blink);
             }
 
             float speed = context.AfterMoveSpeed;
             bool arrive = context.ArriveBurst;
-            dodge.Travel(offset, time, invulnerable, definition.Tint, () =>
+            Vector2 left = _caster.GlobalPosition;
+            dodge.Travel(offset, time, invulnerable, Dodge.BlinkRim, () =>
             {
                 if (!IsInstanceValid(this) || !IsInstanceValid(_caster))
                 {
                     return;
                 }
 
+                BlinkLight(left, offset, definition);
                 if (arrive)
                 {
-                    AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, new Color(0.55f, 0.85f, 1f), wake);
+                    AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, new Color(0.55f, 0.85f, 1f), wake, look: EffectLook.Frost);
                 }
 
                 if (speed > 0f)
@@ -843,7 +855,7 @@ public partial class SkillUser : Node
         float radius = definition.LandRadius * context.AreaMultiplier * Mathf.Max(0.1f, _stats.Get(StatId.AreaOfEffect).Value);
         int aftershocks = context.Aftershocks;
         Color tint = definition.Tint;
-        dodge.Travel(offset, time, invulnerable, tint, () =>
+        dodge.Travel(offset, time, invulnerable, Dodge.LeapRim, () =>
         {
             if (!IsInstanceValid(this) || !IsInstanceValid(_caster) || radius <= 0f)
             {
@@ -890,11 +902,10 @@ public partial class SkillUser : Node
             MaxLife = Mathf.Max(definition.MinLife, (_stats.Life?.Max ?? 0f) * definition.LifeFraction),
             Reach = definition.Reach * context.RangeMultiplier,
             DamageEffectiveness = definition.DamageEffectiveness * instance.LevelDamageMultiplier,
-            Tint = definition.Tint,
             Faction = _stats.Faction,
+            Position = _caster.GlobalPosition + offset,
         };
         GetTree().CurrentScene.AddChild(totem);
-        totem.GlobalPosition = _caster.GlobalPosition + offset;
         Totems.Add(totem);
         Core.Sfx.Play(this, "hit", -6f);
     }

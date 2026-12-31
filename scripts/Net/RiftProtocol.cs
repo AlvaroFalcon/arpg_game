@@ -23,7 +23,7 @@ public static class RiftProtocol
     public const float InterpolationDelay = 0.1f;
 
     // host → client events. Shared by every co-op mode (CoopHost/CoopClient): 1-16,
-    // 18-22, 26-29. Survival Rift only (RiftHost/RiftClient): Progress 17, Portal 23,
+    // 18-22, 26-29, 36. Survival Rift only (RiftHost/RiftClient): Progress 17, Portal 23,
     // RunBegin 24, RunEnded 25, PartyRound 30, PickApplied 31. Altered Realities:
     // RealityProtocol, 64-79 (never reused here).
     public const byte StringDef = 1;
@@ -71,6 +71,10 @@ public static class RiftProtocol
     /// <summary>A shrine placed or changed (M3): u16 id, u8 kind, pos, f32 progress, bool used.
     /// A full state, so a repeated or late one is harmless.</summary>
     public const byte ShrineState = 34;
+
+    /// <summary>A totem (docs/design/skills.md -> "Totems"): u16 id, u8 Totem.Change, pos, f32 seconds it has stood,
+    /// f32 seconds it lasts, u8 life left (255 = all). A full state, so a repeated or late one is harmless.</summary>
+    public const byte TotemState = 36;
 
     // party round kinds
     public const byte RoundNone = 0;

@@ -192,6 +192,8 @@ public partial class SkillKitTest : Node2D
         dummy.QueueFree();
         ChildEnteredTree -= Seen;
         await AuraPictures();
+        await TravelPictures();
+        await TotemPictures();
 
         // A pack that bursts at once: thirty bodies, 20 px apart, and a handful of marks.
         var fire = new HitProfile { Damage = 1f, Type = DamageType.Fire, Faction = Faction.Player };
@@ -247,6 +249,89 @@ public partial class SkillKitTest : Node2D
             $"Titan and Precision: {rings} ring with {string.Join(" ", signs)}; once they end: {(On(FloorMark.Look.Aura) is null ? "gone" : "still there")}");
         _skills.ClearSlot(SkillSlotId.Slot2);
         _player.GlobalPosition = home;
+    }
+
+    /// <summary>Blink's light goes from where it left to where it came out, and its nodes' bursts are drawn as far as they hit; the
+    /// knives show the picture of their heading instead of a turned one; the Ethereal Blades are as long as what they cut.</summary>
+    private async Task TravelPictures()
+    {
+        var bursts = new List<AreaBurst>();
+        var marks = new List<FloorMark>();
+        SlashEffect? light = null;
+        Projectile? knife = null;
+        OrbitBlades? blades = null;
+        void Seen(Node n)
+        {
+            switch (n)
+            {
+                case AreaBurst b: bursts.Add(b); break;
+                case FloorMark m: marks.Add(m); break;
+                case SlashEffect s: light = s; break;
+                case Projectile p: knife = p; break;
+                case OrbitBlades o: blades = o; break;
+            }
+        }
+
+        ChildEnteredTree += Seen;
+        Vector2 left = _player.GlobalPosition;
+        SkillInstance blink = Equip("blink");
+        blink.TreeModifiers.AddRange(SkillTrees.ModifiersFor("blink", new Dictionary<string, int> { ["static_wake"] = 3, ["frozen_arrival"] = 1 }));
+        Ready(blink);
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Down, left + new Vector2(0f, 150f));
+        await Seconds(0.15f);
+        float went = left.DistanceTo(_player.GlobalPosition);
+        Check("BLINK-LIGHT", light is { Look: EffectLook.Blink } && went > 100f && Mathf.Abs(light.Range - went) < 2f && light.GlobalPosition.DistanceTo(left) < 2f,
+            $"moved {went:0} px; a {light?.Look} of {light?.Range:0} px, {light?.GlobalPosition.DistanceTo(left):0} px from where it left");
+        FloorMark? wake = marks.Find(m => m.Shape == FloorMark.Look.Shatter), frost = marks.Find(m => m.Shape == FloorMark.Look.Frost);
+        Check("DRAWN-IS-HIT-BLINK", bursts.Count == 2 && wake is not null && frost is not null && bursts.TrueForAll(b => Mathf.IsEqualApprox(b.Radius, wake.Reach) && Mathf.IsEqualApprox(b.Radius, frost.Reach)),
+            $"{bursts.Count} bursts of {string.Join(", ", bursts.Select(b => $"{b.Radius:0}"))} px, drawn: {string.Join(", ", marks.Select(m => $"{m.Shape} {m.Reach:0}"))}");
+
+        marks.Clear();
+        AreaBurst.Spawn(this, left + new Vector2(0f, -400f), 60f, 0f, Colors.White, new HitProfile { Faction = Faction.Player }, look: SkillArt.BurstOf(DamageType.Holy));
+        await Seconds(0.05f);
+        Check("DRAWN-IS-HIT-HOLY", marks.Count == 1 && marks[0] is { Shape: FloorMark.Look.Sun, Reach: 60f }, $"a burst of light of 60 px, drawn: {string.Join(", ", marks.Select(m => $"{m.Shape} {m.Reach:0}"))}");
+
+        Ready(Equip("throwing_knives"));
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Down, _player.GlobalPosition + new Vector2(0f, 200f));
+        await Seconds(0.05f);
+        AnimatedSprite2D? picture = knife?.GetNodeOrNull<AnimatedSprite2D>("Sprite");
+        int ways = picture?.SpriteFrames.GetFrameCount("turn") ?? 0;
+        float off = picture is null ? 1f : Mathf.Abs(Vector2.Right.Rotated(knife!.Rotation).AngleTo(Vector2.Right.Rotated(Mathf.Tau * picture.Frame / ways)));
+        Check("KNIFE-FACES-ITS-WAY", picture is { Visible: true } && ways == 16 && Mathf.Abs(picture.GlobalRotation) < 0.001f && off <= Mathf.Tau / ways / 2f + 0.001f && picture.Frame is >= 3 and <= 5,
+            $"thrown down: picture {picture?.Frame} of {ways}, {Mathf.RadToDeg(off):0}° off its way, turned {Mathf.RadToDeg(picture?.GlobalRotation ?? 0f):0}°");
+
+        Ready(Equip("blades"));
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Right, _player.GlobalPosition);
+        await Seconds(0.05f);
+        Check("BLADES-AS-LONG-AS-THEY-CUT", blades is not null && Mathf.Abs(blades.Length - 2f * blades.HitRadius) <= 2f, $"cut {2f * blades?.HitRadius:0} px, drawn {blades?.Length:0}");
+        blades?.QueueFree();
+        ChildEnteredTree -= Seen;
+        _player.GlobalPosition = left;
+    }
+
+    /// <summary>A totem comes out of the floor inside its ring, and sinks back into it when its time is up.</summary>
+    private async Task TotemPictures()
+    {
+        SkillInstance totem = Equip("totem");
+        totem.Socketed = new SkillInstance(UpgradeCatalog.FindSkill("frost_shards")!.Definition);
+        Ready(totem);
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Right, _player.GlobalPosition + new Vector2(80f, 0f));
+        await Seconds(0.05f);
+        Totem? there = GetChildren().OfType<Totem>().LastOrDefault(t => !t.IsQueuedForDeletion());
+        FloorMark? ring = GetChildren().OfType<FloorMark>().FirstOrDefault(m => m.Shape == FloorMark.Look.Totem);
+        AnimatedSprite2D? carving = there?.GetChildren().OfType<AnimatedSprite2D>().FirstOrDefault();
+        string first = carving?.Animation ?? "";
+        float apart = ring is null || there is null ? -1f : ring.GlobalPosition.DistanceTo(there.GlobalPosition);
+        await Seconds(0.4f);
+        string then = carving?.Animation ?? "";
+        there?.Expire();
+        await Seconds(0.08f);
+        string last = GetChildren().OfType<AnimatedSprite2D>().LastOrDefault()?.Animation ?? "";
+        await Seconds(0.6f);
+        bool gone = !GetChildren().OfType<AnimatedSprite2D>().Any() && !GetChildren().OfType<FloorMark>().Any(m => m.Shape == FloorMark.Look.Totem);
+        Check("TOTEM-RISES-AND-SINKS", first == "rise" && then == "idle" && last == "fall" && apart is >= 0f and < 8f && gone,
+            $"it shows '{first}', then '{then}', then '{last}'; its ring {apart:0} px from it; nothing left after: {gone}");
+        _skills.ClearSlot(SkillSlotId.Slot1);
     }
 
     // --- the owner's sheet ------------------------------------------------------------------

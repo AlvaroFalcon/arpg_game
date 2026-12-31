@@ -13,6 +13,7 @@ public static class PropArt
         var sprite = GD.Load<PackedScene>($"res://assets/sprites/{path}.tscn").Instantiate<AnimatedSprite2D>();
         float h = sprite.SpriteFrames?.GetFrameTexture(animation, 0)?.GetHeight() ?? 0f;
         sprite.Offset = new Vector2(0f, -h / 2f);
+        sprite.Autoplay = animation; // the scene's own would take over once it is in the tree
         sprite.Play(animation);
         return sprite;
     }

@@ -394,7 +394,7 @@ public partial class RunController : Node2D
             Tags = tags,
             KnockbackForce = 220f,
         };
-        Combat.AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit);
+        Combat.AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit, look: Combat.EffectLook.Frost);
     }
 
     private void ApplyAutoLevels(int count)

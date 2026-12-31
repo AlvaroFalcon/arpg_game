@@ -58,6 +58,12 @@ public partial class Projectile : Area2D
     private float _segmentStart;
     private float _segmentLength = 1f;
     private SparkArc? _arc;
+
+    /// <summary>The picture of something that has one for each heading (frames with this animation): it is never turned,
+    /// the nearest heading is shown (tools/art/sculpt/figures/effects.py).</summary>
+    public static readonly StringName Turns = "turn";
+
+    private AnimatedSprite2D? _turning;
     private readonly RandomNumberGenerator _zigRng = new();
 
     /// <summary>Max distance a chain may jump to its next target.</summary>
@@ -243,11 +249,32 @@ public partial class Projectile : Area2D
         }
 
         sprite.SpriteFrames = frames;
-        sprite.Play();
+        if (frames.HasAnimation(Turns))
+        {
+            sprite.Animation = Turns;
+            sprite.Pause();
+            _turning = sprite;
+            FaceHeading();
+        }
+        else
+        {
+            sprite.Play();
+        }
+
         sprite.Visible = true;
         if (GetNodeOrNull<Polygon2D>("Visual") is { } visual)
         {
             visual.Visible = false;
+        }
+    }
+
+    private void FaceHeading()
+    {
+        if (_turning is { } sprite && sprite.Rotation != -Rotation)
+        {
+            int ways = sprite.SpriteFrames.GetFrameCount(Turns);
+            sprite.Rotation = -Rotation;
+            sprite.Frame = Mathf.PosMod(Mathf.RoundToInt(Rotation / Mathf.Tau * ways), ways);
         }
     }
 
@@ -277,6 +304,7 @@ public partial class Projectile : Area2D
         }
 
         _arc?.Follow(GlobalPosition);
+        FaceHeading();
         _traveled += step;
 
         // Range is the authored, design-facing number (players reason in

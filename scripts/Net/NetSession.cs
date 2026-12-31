@@ -126,8 +126,10 @@ public partial class NetSession : Node
     /// loadout slot, two more bytes.
     /// 9: bursts and blows carry how they look (docs/design/skill-art.md), one more byte each.
     /// 10: the auras each player has up and the curses on each monster (docs/design/skill-art.md):
-    /// a byte or two more per player, and three bits of a monster's flags.</summary>
-    public const int Protocol = 10;
+    /// a byte or two more per player, and three bits of a monster's flags.
+    /// 11: totems (RiftProtocol.TotemState), and an Orbit record says how big its blades are instead of
+    /// which picture they have, and can be a totem's.</summary>
+    public const int Protocol = 11;
 
     /// <summary>First bytes of the authentication message ("ARPG").</summary>
     private static readonly byte[] AuthMagic = { 0x41, 0x52, 0x50, 0x47 };

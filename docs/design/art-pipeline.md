@@ -30,10 +30,10 @@ light, outline and palette are the same for everything.
 | Classes (10) | `classes` | 48×48; `idle` 2, `walk` 4, `attack` 2 frames × 4 views | flat figure |
 | Monsters (8) | `monsters`, `skeleton` | 36×34 to 56×54 | flat figure |
 | Bosses (3) | `bosses` | up to 104×114; `idle`, `move`, `windup` | flat figure |
-| Props, projectiles | `props`, `effects` | by thing | voxel model, from the same shapes |
+| Props, projectiles | `props`, `effects` | by thing | voxel model, from the same shapes; a projectile with an animation `turn` (the knife: one picture for each of 16 headings) is flat |
 | Altar, shrines, totem, portal, boss gate, cavern lights | `landmarks` | by thing | voxel model (the portal is flat) |
 | Pickups | `effects` | 11 to 32 px | flat |
-| Pieces of the skills' effects: ice, slabs, stones, dust, fire | `impacts` | 12 to 80 px, frames in one row | flat, many in one MultiMesh ([skill-art](skill-art.md)) |
+| Pieces of the skills' effects: ice, slabs, stones, dust, fire, flashes, splinters | `impacts`, `auras`, `moves` | 10 to 80 px, frames in one row | flat, many in one MultiMesh ([skill-art](skill-art.md)) |
 | Items and currencies | `items`, `icons` | 32 px per inventory cell, plus a smaller drawing in `ground/` | flat |
 | Skill icons | `icons` | 48×48, from painted pictures ("Skill icons" below) | - |
 | Map marks | `icons` | 32×32 | - |

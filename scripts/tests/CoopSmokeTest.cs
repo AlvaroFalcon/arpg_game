@@ -307,6 +307,7 @@ public partial class CoopTestHost : CoopTestDriver
             $"host's party minimap: {string.Join(", ", hostMap.Select(a => $"{a.Name} {a.Color.ToHtml(false)}"))}, shown={run.Hud.PartyMap.Party}");
 
         await SkillEffectChecks(run, alpha, beta);
+        await TotemReaches(alpha, beta);
 
         await WaitFor(() => _lobbyReports == 2, 5f);
         Check("LOBBY-REPORTED-BY-BOTH-CLIENTS", _lobbyReports == 2, $"{_lobbyReports} of 2 clients reported the lobby");
@@ -574,6 +575,7 @@ public partial class CoopTestHost : CoopTestDriver
         ("blades", "orbit", 1), ("fireball", "projectile", 1), ("frost_shards", "projectile", 1), ("spark", "projectile", 1),
         ("throwing_knives", "projectile", 1), ("douse", "burst", 1), ("combust", "burst", 1), ("exsanguinate", "burst", 1),
         ("corruption", "burst", 1), ("curse_elements", "burst", 1), ("curse_time", "burst", 1),
+        ("totem", "totem", 1), ("blink", "slash", 1),
     };
 
     /// <summary>The auras a player has up and the curses on a monster are seen on every machine while they last
@@ -609,6 +611,24 @@ public partial class CoopTestHost : CoopTestDriver
         }
     }
 
+    /// <summary>A totem stands on every machine with the life it has left, and goes when it breaks (docs/design/skills.md ->
+    /// "Totems"): guests saw only what it cast until protocol 11. It is the one <see cref="SkillEffectChecks"/> placed.</summary>
+    private async Task TotemReaches(LobbyMember alpha, LobbyMember beta)
+    {
+        Totem? totem = GetTree().GetNodesInGroup(Totem.Group).OfType<Totem>().LastOrDefault(t => !t.IsQueuedForDeletion());
+        DamagePayload Hit(float share) => new(share * (totem?.MaxLife ?? 0f), DamageType.Physical, null, Faction.Enemy, SkillTags.Melee, DamageDeliveryKind.Hit);
+        string L(Dictionary<string, string> f) => string.Join(" ", f.Select(kv => $"{kv.Key}={kv.Value}"));
+        totem?.Health.TakeDamage(Hit(0.5f));
+        await Seconds(0.4f);
+        float left = totem?.LifeFraction ?? 0f;
+        var during = new[] { Fields(await Ask(alpha.PeerId, "totems") ?? ""), Fields(await Ask(beta.PeerId, "totems") ?? "") };
+        totem?.Health.TakeDamage(Hit(5f)); // it breaks
+        await Seconds(0.4f);
+        var after = new[] { Fields(await Ask(alpha.PeerId, "totems") ?? ""), Fields(await Ask(beta.PeerId, "totems") ?? "") };
+        Check("TOTEM-ON-CLIENTS", totem is not null && during.All(d => F(d, "count") == 1f && Mathf.Abs(F(d, "life") - 100f * left) < 1f && F(d, "target") == 0f) && after.All(d => F(d, "count") == 0f),
+            $"the host's has {100f * left:0}% of its life; the guests see {string.Join(" / ", during.Select(L))}; once it breaks: {string.Join(" / ", after.Select(L))}");
+    }
+
     /// <summary>
     /// Every skill's visual reaches the clients (the owner's report 2026-10-23: "my
     /// friend was a warrior and the slash showed for me, but not for him"). The host's
@@ -636,7 +656,13 @@ public partial class CoopTestHost : CoopTestDriver
                 continue;
             }
 
-            a.SkillUser.EquipSkill(SkillSlotId.Slot4, new SkillInstance(def));
+            var instance = new SkillInstance(def);
+            if (def is TotemSkillDefinition)
+            {
+                instance.Socketed = new SkillInstance((SkillDefinition)ResourceLoader.Load("res://resources/skills/run/blades.tres"));
+            }
+
+            a.SkillUser.EquipSkill(SkillSlotId.Slot4, instance);
             CastFailure? failure = a.SkillUser.TryCast(SkillSlotId.Slot4, Vector2.Right, a.GlobalPosition + new Vector2(120f, 0f));
             if (failure is null)
             {
@@ -696,6 +722,7 @@ public partial class CoopTestHost : CoopTestDriver
                 AfflictionSkillDefinition f => f.Look,
                 CurseSkillDefinition c => c.Look,
                 MovementSkillDefinition { LandRadius: > 0f } => EffectLook.Slam,
+                MovementSkillDefinition => EffectLook.Blink,
                 _ => EffectLook.Plain,
             }));
             Check($"SKILL-LOOKS-ON-CLIENT-{m.Name.ToUpperInvariant()}-{who}", ((int)F(after, "looks") & looks) == looks, $"looks seen {after.GetValueOrDefault("looks")}, the skills' {looks}");
@@ -1165,10 +1192,12 @@ public partial class CoopTestClient : CoopTestDriver
                 return $"x={Num(run.Player.GlobalPosition.X)} y={Num(run.Player.GlobalPosition.Y)}";
             case "effects":
             {
-                string counts = string.Join(" ", new[] { "slash", "line", "burst", "bullet", "orbit", "projectile" }.Select(k => $"{k}={client.Replayed.GetValueOrDefault(k)}"));
+                string counts = string.Join(" ", new[] { "slash", "line", "burst", "bullet", "orbit", "projectile", "totem" }.Select(k => $"{k}={client.Replayed.GetValueOrDefault(k)}"));
                 return $"{counts} arc={Num(client.LastSlashArc)} looks={client.LooksSeen}";
             }
 
+            case "totems":
+                return $"count={client.Totems.Count()} life={Num(100f * (client.Totems.FirstOrDefault()?.LifeFraction ?? -1f))} target={(client.Totems.Any(t => t.IsInGroup(CombatQuery.PlayerGroup)) ? 1 : 0)}";
             case "signs":
             {
                 Player? p = run.State.PlayerByPeer(long.TryParse(f.GetValueOrDefault("peer"), out long whose) ? whose : 0)?.Player;

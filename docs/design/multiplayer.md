@@ -42,6 +42,7 @@ Offline play doesn't change. Without an active session, no net node is added, `C
 | Monster spawn (scene, rarity, mods, name, scale, max life) / despawn (died or removed) | event | reliable |
 | Projectiles: spawn (position, heading, speed, range, scale, sprite), turn (chain/ricochet), end | event + local flight | reliable |
 | Telegraphs and hits: `AreaBurst`, `LineStrike`, `BossBullet`, `SlashEffect`, `OrbitBlades` | event + local playback (no damage) | reliable, within 1800 px |
+| Totems (protocol 11): number, what happened (stands, casts, hurt, expired, broken), position, seconds it has stood and lasts, life byte; the ones standing are sent to a client that becomes ready | event + local picture | reliable |
 | The client's own drops (instanced): spawn, gone, what was collected; gear as the item's JSON, shown with its icon and filtered label (`EquipmentItem.ShowOnGround`) | event, to that client only | reliable |
 | Party level / experience (the shared bar) / new levels, character experience, gear found | event, to that client only | reliable, throttled |
 | Level-up round: id, start pick or level, level, rounds left, chosen / total, deadline (host clock), "you have chosen" | event (full state, sent on every change) | reliable |

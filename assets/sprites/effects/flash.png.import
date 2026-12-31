@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8tdxq0srr26o"
-path="res://.godot/imported/blade.png-3d4351d5ea980b34f05314986ba8a2c9.ctex"
+uid="uid://b88hqxhsc5mp8"
+path="res://.godot/imported/flash.png-34a225ec2d06cdb18c69ebaa333ce82c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/projectiles/blade.png"
-dest_files=["res://.godot/imported/blade.png-3d4351d5ea980b34f05314986ba8a2c9.ctex"]
+source_file="res://assets/sprites/effects/flash.png"
+dest_files=["res://.godot/imported/flash.png-34a225ec2d06cdb18c69ebaa333ce82c.ctex"]
 
 [params]
 
