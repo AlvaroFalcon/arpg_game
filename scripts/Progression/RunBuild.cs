@@ -81,11 +81,17 @@ public partial class RunBuild : Node, IBuildContext
     public SkillUser SkillUser => Player.SkillUser;
 
     private readonly Dictionary<string, int> _passiveRanks = new();
+    private readonly Dictionary<string, float> _passivePower = new();
     private readonly List<string> _keystones = new();
     private readonly List<string> _history = new();
 
     public IReadOnlyList<string> Keystones => _keystones;
     public IReadOnlyDictionary<string, int> PassiveRanks => _passiveRanks;
+
+    /// <summary>Every upgrade taken, in the order of its first card: how many times, and the sum of the
+    /// cards' multipliers (what <see cref="PassiveDefinition.Describe"/> takes to say the total).</summary>
+    public IEnumerable<(PassiveDefinition Passive, int Rank, float Power)> Upgrades =>
+        _passiveRanks.Select(kv => (UpgradeCatalog.Passives.First(p => p.Id == kv.Key), kv.Value, _passivePower[kv.Key]));
 
     /// <summary>Human-readable log of every pick, for the results screen.</summary>
     public IReadOnlyList<string> History => _history;
@@ -188,6 +194,7 @@ public partial class RunBuild : Node, IBuildContext
     {
         passive.Apply(Stats, multiplier, Source);
         _passiveRanks[passive.Id] = _passiveRanks.GetValueOrDefault(passive.Id) + 1;
+        _passivePower[passive.Id] = _passivePower.GetValueOrDefault(passive.Id) + multiplier;
         Stats.RecomputeAttributeDerivations();
     }
 
@@ -629,7 +636,7 @@ public partial class RunBuild : Node, IBuildContext
                         Rarity = rarity,
                         Id = p.Id,
                         Title = p.Name,
-                        Subtitle = p.Scales ? $"{rarity} power-up" : "Notable power-up",
+                        Subtitle = p.Scales ? $"{rarity} upgrade" : "Notable upgrade",
                         Description = p.Describe(mult) + EvolutionHint(p.Id),
                         Icon = LoadIcon("icon_passive"),
                         Key = $"p:{p.Id}:{(int)rarity}:{(p.Scales ? 1 : 0)}",

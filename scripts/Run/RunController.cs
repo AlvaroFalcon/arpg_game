@@ -125,7 +125,7 @@ public partial class RunController : Node2D
             LeaveText = Session is null ? "Abandon run" : Session.IsHost ? "End the run for everyone" : "Leave the run",
             LeaveTextNow = LeaveLabel,
             OnLeave = OnPauseLeave,
-            Summary = () => LevelUpScreen.BuildSummary(Build),
+            Side = () => RunBuildSheet.Create(Build),
             NoPause = Coop,
         };
         AddChild(Pause);

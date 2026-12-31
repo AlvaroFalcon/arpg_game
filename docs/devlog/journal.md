@@ -1005,3 +1005,9 @@ The buttons were the longer half. The launcher is a Windows program that does no
 The game had no icon at all, only the engine's logo, so the same Mirror became one. Shrinking it did not work: at 16 pixels it was a smudge. Cutting the painting again for each size did, down to 48, and the three smallest are drawn with nothing but the horns, the eyes and the ring.
 
 ![The launcher](screenshots/launcher-mirror.png)
+
+## 2026-12-31: the build moves to the pause menu
+
+The level-up cards carried the whole build under them as a grey line of names. The owner asked to drop it and to see the upgrades in the Rift's pause menu instead. The pause menu had been showing the same line, and it only counted the upgrades. Now a sheet of paper stands beside it: skills, every upgrade with its cards added up, keystones. Cards say "upgrade" where they said "power-up", which is also what the pickups on the floor are called and broke in two at the hyphen.
+
+![The build beside the pause menu](screenshots/pause-build-sheet.png)

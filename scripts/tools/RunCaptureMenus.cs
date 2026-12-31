@@ -198,6 +198,9 @@ public partial class RunCapture
         await Wait(0.4f);
         await Snap("menus-pause.png");
         Run()?.Pause.Close();
+        await PauseBuildShots();
+        Run()?.Pause.Open();
+        Run()?.Pause.Close();
         await Wait(0.3f);
         Run()?.State.EndRun(false);
         await Wait(1.5f);
@@ -231,5 +234,45 @@ public partial class RunCapture
             await Wait(0.1f);
             waited += 0.1f;
         }
+    }
+
+    /// <summary>The pause menu beside a build of 30 levels, then of 75 (longer than the sheet), and the cards over it.</summary>
+    private async Task PauseBuildShots()
+    {
+        if (Run() is not { } run)
+        {
+            return;
+        }
+
+        _autoPick = false;
+        var rng = new RandomNumberGenerator { Seed = 5 };
+        for (int level = 2; level <= 75; level++)
+        {
+            if (run.Build.RollLevelOffers(level, rng) is { Count: > 0 } row)
+            {
+                row[0].Apply();
+            }
+
+            if (level is 30 or 75)
+            {
+                run.Pause.Open();
+                await Wait(0.4f);
+                await Snap($"menus-pause-build-{level}.png");
+                if (run.Pause.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().FirstOrDefault() is { } scroll)
+                {
+                    scroll.ScrollVertical = 100000;
+                    await Wait(0.2f);
+                    await Snap($"menus-pause-build-{level}-end.png");
+                }
+
+                run.Pause.Close();
+            }
+        }
+
+        await LevelTo(run.State.Level + 1);
+        await Snap("menus-levelup.png");
+        PickFirstCard();
+        await Wait(0.3f);
+        _autoPick = true;
     }
 }

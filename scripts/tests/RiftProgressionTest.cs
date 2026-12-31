@@ -88,6 +88,7 @@ public partial class RiftProgressionTest : Node2D
             await StartSkillChecks();
             await RerollChecks();
             await RerollUiChecks();
+            await PauseBuildChecks();
             await MinimumLootChecks();
             await EnergyShieldChecks();
             await NoRegenMaxLifeChecks();
@@ -311,6 +312,30 @@ public partial class RiftProgressionTest : Node2D
 
         Check("REROLL-NEVER-DUPLICATES", distinct, "300 rerolls (ordinary, great and lesser levels): never a card already on screen, keystones stay in their tier");
         build.RerollsLeft = OfferRules.RerollsPerRun;
+        player.QueueFree();
+        await Frames(1);
+    }
+
+    /// <summary>docs/design/menus.md -> "Pause": the build sheet says every upgrade taken, summed over its cards.</summary>
+    private async Task PauseBuildChecks()
+    {
+        (Player player, RunBuild build) = await RunPlayer(CharacterData.Create("Sheet", "warrior"));
+        build.AddPassive(UpgradeCatalog.Passives.First(p => p.Id == "damage"), 1f);
+        build.AddPassive(UpgradeCatalog.Passives.First(p => p.Id == "damage"), OfferRules.RareMultiplier);
+        build.AddPassive(UpgradeCatalog.Passives.First(p => p.Id == "dodge_charge"), 1f);
+        build.AddKeystone(UpgradeCatalog.Keystones.First(k => k.Id == "juggernaut"));
+        var menu = new PauseMenu { NoPause = true, Side = () => RunBuildSheet.Create(build) };
+        AddChild(menu);
+        await Frames(1);
+        menu.Open();
+        menu.Close();
+        menu.Open();
+        await Frames(2);
+        string[] said = menu.FindChildren("*", "Label", true, false).OfType<Label>().Where(l => l.IsVisibleInTree()).Select(l => l.Text).ToArray();
+        Check("PAUSE-BUILD-SHEET", said.Count(t => t == "Might") == 1 && said.Contains("32% increased Damage") && said.Contains("2 times")
+            && said.Contains("Acrobatics") && said.Contains("Juggernaut") && build.Skills.All(s => said.Contains(s.DisplayName)),
+            string.Join(" | ", said));
+        menu.QueueFree();
         player.QueueFree();
         await Frames(1);
     }
