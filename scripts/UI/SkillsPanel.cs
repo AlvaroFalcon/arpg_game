@@ -72,8 +72,8 @@ public partial class SkillsPanel : ModalPanel
 
     private static string KeyName(int slot) => CharacterData.SlotLabels[slot] switch { "LMB" => "Left click", "RMB" => "Right click", var key => key };
 
-    private static Texture2D? IconOf(GemData? g) => g is null ? null
-        : Items.ItemArt.Fit(g.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(g)?.Icon, 48);
+    private static Texture2D? IconOf(GemData? g, int size = 48) => g is null ? null
+        : Items.ItemArt.Fit(g.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(g)?.Icon, size);
 
     public static string GemName(GemData g) => GemLoot.NameOf(g.Id, g.IsSupport);
 
@@ -147,7 +147,7 @@ public partial class SkillsPanel : ModalPanel
                 continue;
             }
 
-            InkButton b = UiTheme.Row(GemName(g), () => Socket(g), 48f);
+            InkButton b = UiTheme.Row(GemName(g), () => Socket(g), 52f);
             b.Icon = IconOf(g);
             b.Sub = g.IsSupport ? "Support" : $"Level {g.Level}";
             string where = WhereSocketed(c, g.Uid);
@@ -176,8 +176,8 @@ public partial class SkillsPanel : ModalPanel
 
     private void AddSlot(GemData? gem, string text, string sub, string note, int slot, int socket)
     {
-        InkButton b = UiTheme.Row(text, () => Target(slot, socket), socket == -1 ? 48f : 36f);
-        b.Icon = IconOf(gem);
+        InkButton b = UiTheme.Row(text, () => Target(slot, socket), socket == -1 ? 52f : 36f);
+        b.Icon = IconOf(gem, socket == -1 ? 48 : 32);
         b.Sub = sub;
         b.Note = note;
         b.NoteColor = Ink.White;

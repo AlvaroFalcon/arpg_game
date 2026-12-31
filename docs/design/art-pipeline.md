@@ -133,7 +133,7 @@ To change one person, give the model only the piece around them (`PIECE`): 4 min
 ### Skill icons **[IMPLEMENTED 2026-12-31]**
 
 Painted by the same model, the owner's idea: a sculpted figure this small only had room for a symbol. Every skill, plus the
-passive, keystone, support and dodge ones, has a line in `ICONS` of `paint.py`, one style and one seed, so that they read as a set:
+passive, keystone and support ones, has a line in `ICONS` of `paint.py`, one style and one seed, so that they read as a set:
 one thing, seen from close, on dark smoke. The picture is 256×256 (about 3 minutes), kept in `pictures/icons/`, and
 `figures/icons.py` cuts it to 48×48 with every ramp but the greens of slimes and water, like the launcher's cover.
 

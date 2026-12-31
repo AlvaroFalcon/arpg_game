@@ -31,7 +31,7 @@ FACES = [("text", "InkText10", 18), ("text", "InkText15", 27), ("title", "InkTit
 CHARS = [chr(c) for c in range(0x20, 0x7F)] + [chr(c) for c in range(0xA1, 0x100) if c != 0xAD] + list("–‘’“”…")
 
 
-def cut(art: np.ndarray, w: int, h: int) -> Image.Image:
+def cut(art: np.ndarray, w: int, h: int, barred: set[str] = BARRED) -> Image.Image:
     """A painted picture (rows of RGB) as w x h pixels of the game's palette."""
     rows, cols = (np.linspace(0, side, n + 1).round().astype(int) for side, n in ((art.shape[0], h), (art.shape[1], w)))
     colour = lab(art)
@@ -41,7 +41,7 @@ def cut(art: np.ndarray, w: int, h: int) -> Image.Image:
     hue = np.clip((np.hypot(main[:, 1], main[:, 2]) - .015) / .04, 0, 1)
     main[:, 0] += .08 * np.exp(-(main[:, 0] / .32) ** 2) * hue
     space = np.array([1.0, 2.6, 2.6])
-    colours = np.array([OUTLINE] + [c for r in RAMPS if r not in BARRED for c in RAMPS[r]], np.uint8)
+    colours = np.array([OUTLINE] + [c for r in RAMPS if r not in barred for c in RAMPS[r]], np.uint8)
     known, main = lab(colours) * space, main * space
     pick = np.concatenate([((main[i:i + 4096, None] - known[None]) ** 2).sum(-1).argmin(1) for i in range(0, len(main), 4096)]).reshape(h, w)
     lone = _lonely(pick, known)

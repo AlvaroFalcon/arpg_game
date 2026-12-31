@@ -79,7 +79,8 @@ ICONS = {
     "glacial_hammer": "a massive war hammer with a head of pale blue ice smashing down, sharp ice shards bursting from the blow.",
     "storm_strike": "a steel sword thrusting towards the upper right, wrapped in jagged bright yellow lightning.",
     "sunder": "stone ground split open by a deep zigzag crack glowing orange inside, broken stone slabs thrown up on both sides.",
-    "ground_slam": "a heavy iron armoured boot stomping down on stone ground that cracks and shatters, stones and dust flying up.",
+    "ground_slam": ("a heavy bright steel armoured boot with gold trim stomping down on stone ground that shatters, big stones and golden "
+        "dust flying up on both sides."),
     "blades": "four ghostly silver curved blades spinning in a circle, with pale blue motion trails.",
     "throwing_knives": "three steel throwing knives flying towards the upper right in a fan, thin white streaks behind them.",
     "fireball": "a blazing round fireball flying to the right, white hot core, long tail of orange flames behind it on the left.",
@@ -104,7 +105,6 @@ ICONS = {
     "titan": "a giant clenched fist made of grey rock, seen from the front, with cracks glowing gold.",
     "vitality": "a big bright red heart held by green vines with leaves.",
     "totem": "a carved wooden totem pole with a fierce animal face, glowing pale blue eyes and mouth.",
-    "dodge": "a cloaked rogue rolling forward low over the ground, white streaks of wind behind.",
     "passive": "an open old leather book with a glowing golden star rising from its pages.",
     "keystone": "a heavy ornate golden key with a red ruby in its bow, glowing.",
     "support": "a cut green gemstone inside a golden ring setting, bright sparkle on one facet.",

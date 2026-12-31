@@ -1035,3 +1035,7 @@ The first job was not a skill. Everything drawn on the floor was laid over the f
 An effect is made of three things: a mark on the floor, computed on the world's own pixels so that it can be any size without stretching; pieces sculpted like the rest of the art, which stand in the world and hide behind things; and the stroke of the weapon in the air. A mark is as big as what it hits, and a test says so. The first captures against a wall had cracks glowing in the void on the other side: the floor's picture does not know where the level ends, so now it asks.
 
 ![Eight skills](screenshots/skills-blows-and-ground.png)
+
+The same night the skills got new icons, painted by the free model that did the portraits: one style, one seed and one line for each skill, then cut to 48 pixels of the palette. A set of thirty-one takes it about an hour and a half on a processor. The palette did its job again and once got in the way: pure red became pink and an emerald came out olive, so those pictures are told which colours they may use. One mistake was only visible in the game. The iron boot of Leap Slam was fine on a white page and vanished in the bar as soon as the cooldown darkened it, so it is steel now.
+
+![The skill icons](screenshots/skill-icons.png)

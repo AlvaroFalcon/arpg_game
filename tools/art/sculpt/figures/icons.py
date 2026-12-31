@@ -12,9 +12,17 @@ N = 32
 ICON = 48
 
 
+GREENS = {"support", "vitality"}  # these may use every green
+LIGHT = {"exsanguinate": .8, "vitality": .8}  # the model's pure red is nearer to a pink of the palette than to its red
+
+
 def painted(picture):
-    from launcher import cut
-    return lambda anim, i, yaw: np.array(cut(np.asarray(Image.open(picture).convert("RGB")), ICON, ICON).convert("RGBA"))
+    from launcher import BARRED, cut
+
+    def d(anim, i, yaw):
+        art = np.asarray(Image.open(picture).convert("RGB")) * LIGHT.get(picture.stem, 1.0)
+        return np.array(cut(art.astype(np.uint8), ICON, ICON, set() if picture.stem in GREENS else BARRED).convert("RGBA"))
+    return d
 
 
 def loose(f, pitch=0, zoom=1.0):
