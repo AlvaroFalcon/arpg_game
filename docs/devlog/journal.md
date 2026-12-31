@@ -1022,6 +1022,6 @@ That started a review of every skill, with a new capture that casts each one at 
 
 ![The new Spark](screenshots/spark-bolt.png)
 
-The Thaumaturge lost her staff the same day. She only ever held it for the four frames of a cast, and its glow was bigger than the frame, so the game cut it in a straight line. Now she raises her hand, or stretches it out, and the spell brings the light.
+The Thaumaturge got a new staff the same day. The old one only existed for the four frames of a cast, and its glow was bigger than the frame, so the game cut it in a straight line. Taking it away left her casting with a bare hand, which was clean, but the owner missed the staff. Her two ascendancies carry one all the time, so now she does too: wood, a gold claw, a red gem like the one on her hat, and no light.
 
-![Casting with her hand, before and after](screenshots/thaumaturge-hand.png)
+![The Thaumaturge and her staff](screenshots/thaumaturge-staff.png)
