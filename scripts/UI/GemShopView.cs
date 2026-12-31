@@ -313,7 +313,7 @@ public partial class GemShopView : VBoxContainer
         row.Name = $"Row_{o.Id}";
         row.FocusMode = FocusModeEnum.None;
         row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        row.Icon = Items.ItemArt.Fit(IconOf(o), 40);
+        row.Icon = Items.ItemArt.Fit(IconOf(o), 48);
         row.Sub = TagText(o);
         row.Chosen = o == Selected;
         if (locked)

@@ -265,7 +265,7 @@ public partial class SkillTreePanel : ModalPanel
     private Control SkillRow(CharacterData c, GemData g)
     {
         InkButton row = UiTheme.Row(GemLoot.NameOf(g.Id, false), () => Select(g), 52f);
-        row.Icon = ItemArt.Fit(UpgradeCatalog.FindSkill(g.Id)?.Definition.Icon, 40);
+        row.Icon = ItemArt.Fit(UpgradeCatalog.FindSkill(g.Id)?.Definition.Icon, 48);
         row.Sub = $"Level {g.Level}" + (Slot(c, g) is { } slot ? $", on {slot}" : "");
         row.Note = g.TreePointsFree > 0 ? $"+{g.TreePointsFree}" : "";
         row.NoteColor = UiTheme.AccentInk;

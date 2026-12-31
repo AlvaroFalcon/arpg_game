@@ -73,7 +73,7 @@ public partial class SkillsPanel : ModalPanel
     private static string KeyName(int slot) => CharacterData.SlotLabels[slot] switch { "LMB" => "Left click", "RMB" => "Right click", var key => key };
 
     private static Texture2D? IconOf(GemData? g) => g is null ? null
-        : Items.ItemArt.Fit(g.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(g)?.Icon, 40);
+        : Items.ItemArt.Fit(g.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(g)?.Icon, 48);
 
     public static string GemName(GemData g) => GemLoot.NameOf(g.Id, g.IsSupport);
 

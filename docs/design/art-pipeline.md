@@ -35,7 +35,8 @@ light, outline and palette are the same for everything.
 | Pickups | `effects` | 11 to 32 px | flat |
 | Pieces of the skills' effects: ice, slabs, stones, dust, fire | `impacts` | 12 to 80 px, frames in one row | flat, many in one MultiMesh ([skill-art](skill-art.md)) |
 | Items and currencies | `items`, `icons` | 32 px per inventory cell, plus a smaller drawing in `ground/` | flat |
-| Skill, curse and map icons | `icons` | 32×32 | - |
+| Skill icons | `icons` | 48×48, from painted pictures ("Skill icons" below) | - |
+| Map marks | `icons` | 32×32 | - |
 | Portraits | `portraits` | 128×128, from a painted picture ("Portraits" below) | - |
 | Mouse pointers | `cursors` | about 26×36, shown ×2 in windows taller than 1500 px | - |
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
@@ -128,6 +129,22 @@ Its recipe is a chain (`COVER` in `paint.py`): paint the scene, then change one 
 once, the model drew two and a green smudge; asked for the third alone, on free ground, it got her right. What it refuses to change after two tries is quicker to fix in code: `mend` in `paint.py`
 covers two unwanted staffs with the wall of the same hall painted empty (`pictures/mirror.png`, which is also the icon).
 To change one person, give the model only the piece around them (`PIECE`): 4 minutes instead of 15, and nothing else can move.
+
+### Skill icons **[IMPLEMENTED 2026-12-31]**
+
+Painted by the same model, the owner's idea: a sculpted figure this small only had room for a symbol. Every skill, plus the
+passive, keystone, support and dodge ones, has a line in `ICONS` of `paint.py`, one style and one seed, so that they read as a set:
+one thing, seen from close, on dark smoke. The picture is 256×256 (about 3 minutes), kept in `pictures/icons/`, and
+`figures/icons.py` cuts it to 48×48 with every ramp but the greens of slimes and water, like the launcher's cover.
+
+```bash
+python3 tools/art/sculpt/paint.py icon_meteor --sd DIR --seed 7 8   # tries; the good one goes to pictures/icons/meteor.png
+python3 tools/art/sculpt/build.py icons
+```
+
+48 pixels because the interface shows them at 32, 48 and 64 units of a 1280×720 screen: at 1920×1080 the bar's small slots are
+one to one and the cards exactly double. The Rift's slots grew from 46 to 52 to show them whole.
+A new skill needs its line in `ICONS`, its picture, and the `.tres` pointing to `icon_<skill>.png`.
 
 ### Decisions of the migration (2026-12-27)
 
