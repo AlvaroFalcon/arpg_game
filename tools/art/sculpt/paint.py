@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Paints the portraits' pictures and the launcher's cover (pictures/) with a free image model on this machine, no GPU needed.
+"""Paints the portraits' pictures, the skills' icons and the launcher's cover (pictures/) with a free image model on this machine, no GPU needed.
 
   python3 tools/art/sculpt/paint.py warlock --sd DIR             # its picture again: same prompt, same seed
   python3 tools/art/sculpt/paint.py warlock --sd DIR --seed 7 8  # other tries, into --to (default: the current folder)
   python3 tools/art/sculpt/paint.py launcher --sd DIR            # the launcher's cover, then launcher.py
+  python3 tools/art/sculpt/paint.py icon_meteor --sd DIR         # a skill's icon, 256x256: about 3 minutes
   python3 tools/art/sculpt/paint.py mirror --sd DIR              # the icon, then icon.py
 
 DIR holds stable-diffusion.cpp's `sd-cli` and the model's three files; where they come from, how long it takes and
@@ -66,6 +67,47 @@ EDITS = {
                           "with a faint pink blush and soft warm shadows, on the face, neck and hand. Make her eyes bright red. Keep everything else exactly the same: the same woman, face shape, cold "
                           "smile, long straight black violet hair with bangs, dark purple robe with gold trim, red scarf, hand holding the staff with "
                           "the violet orb, pose, plain dark background and pixel art style."),
+}
+
+# The skills' icons, all with one style and one seed so that they are a set.
+ICON_STYLE = ("Pixel art skill icon for a 16-bit dark fantasy action RPG. One bold subject that fills the whole square, seen from close: {} Dark "
+              "smoky background, dark outlines, strong rim light, high contrast, limited palette, crisp large square pixels. No text, no letters, "
+              "no border, no frame.")
+ICONS = {
+    "cleave": "a heavy steel battle axe swinging from right to left, leaving a wide glowing orange crescent slash of light behind its blade.",
+    "double_strike": "two slim steel daggers stabbing side by side towards the upper right, each with a sharp white streak of speed behind it.",
+    "glacial_hammer": "a massive war hammer with a head of pale blue ice smashing down, sharp ice shards bursting from the blow.",
+    "storm_strike": "a steel sword thrusting towards the upper right, wrapped in jagged bright yellow lightning.",
+    "sunder": "stone ground split open by a deep zigzag crack glowing orange inside, broken stone slabs thrown up on both sides.",
+    "ground_slam": "a heavy iron armoured boot stomping down on stone ground that cracks and shatters, stones and dust flying up.",
+    "blades": "four ghostly silver curved blades spinning in a circle, with pale blue motion trails.",
+    "throwing_knives": "three steel throwing knives flying towards the upper right in a fan, thin white streaks behind them.",
+    "fireball": "a blazing round fireball flying to the right, white hot core, long tail of orange flames behind it on the left.",
+    "frost_shards": "three long sharp shards of pale blue ice flying towards the upper right in a fan.",
+    "spark": "three jagged bright yellow lightning bolts crackling out of an open human hand, small pale blue sparks around.",
+    "frost_nova": "a ring of long sharp pale blue ice crystals bursting outwards from a bright white centre, seen from above.",
+    "meteor": ("a huge round burning rock crashing down onto cracked dark ground at the lower left, its tail of orange flames stretching up "
+        "to the upper right corner."),
+    "blink": "the dark silhouette of a cloaked mage dissolving into bright blue light streaks and particles, moving to the right.",
+    "douse": "a tipped clay jar pouring thick glossy black oil that splashes into a dark puddle with golden highlights.",
+    "combust": "a violent round explosion of orange fire with a white hot centre, burning pieces flying outwards.",
+    "exsanguinate": "a single huge crimson drop of blood bursting apart, bright red splashes flying outwards.",
+    "corruption": "a pale skull seen from the front, eaten away by thick dark violet tendrils, purple light in its eye sockets.",
+    "curse_elements": ("a big dark crystal cracked into three pieces, one burning with orange fire, one frozen in pale blue ice, one crackling with "
+        "yellow lightning."),
+    "curse_time": "an old golden hourglass with glowing violet sand, wrapped in heavy iron chains.",
+    "immolation": "the black silhouette of a warrior standing with open arms inside tall roaring orange flames.",
+    "elemental_storm": "three glowing orbs circling in a swirl, one of orange fire, one of pale blue ice, one of yellow lightning.",
+    "elemental_ward": "a round silver shield seen from the front with three big gems set in it, one orange, one pale blue, one yellow.",
+    "bloodthirst": "an open monstrous mouth with long white fangs, dripping bright red blood.",
+    "precision": "one sharp golden eye wide open, seen from the front, with a thin crosshair in its pupil.",
+    "titan": "a giant clenched fist made of grey rock, seen from the front, with cracks glowing gold.",
+    "vitality": "a big bright red heart held by green vines with leaves.",
+    "totem": "a carved wooden totem pole with a fierce animal face, glowing pale blue eyes and mouth.",
+    "dodge": "a cloaked rogue rolling forward low over the ground, white streaks of wind behind.",
+    "passive": "an open old leather book with a glowing golden star rising from its pages.",
+    "keystone": "a heavy ornate golden key with a red ruby in its bow, glowing.",
+    "support": "a cut green gemstone inside a golden ring setting, bright sparkle on one facet.",
 }
 
 # Wide pictures, 960x544: the first line paints it, each of the others changes the picture before it. (seed, prompt)
@@ -150,15 +192,19 @@ def finish(sd: Path, picture: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("name", choices=[*sorted(CAST | EDITS), *WIDE])
+    ap.add_argument("name", choices=[*sorted(CAST | EDITS), *(f"icon_{n}" for n in ICONS), *WIDE])
     ap.add_argument("--sd", type=Path, required=True, metavar="DIR")
     ap.add_argument("--seed", type=int, nargs="*", help="try these instead of the chosen one")
     ap.add_argument("--to", type=Path, default=Path("."))
     a = ap.parse_args()
+    icon = ICONS.get(a.name.removeprefix("icon_")) if a.name.startswith("icon_") else None
     edit_seed, base, change = EDITS.get(a.name, (None, None, None))
     for s in a.seed or [None]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
-        if a.name in WIDE:
+        if icon:
+            out = out if a.seed else PICTURES / "icons" / f"{a.name.removeprefix('icon_')}.png"
+            paint(a.sd, s or 11, ICON_STYLE.format(icon), out, size=(256, 256))
+        elif a.name in WIDE:
             before = None
             for i, (seed, prompt) in enumerate(WIDE[a.name]):
                 last = i == len(WIDE[a.name]) - 1

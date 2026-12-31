@@ -29,7 +29,7 @@ class Asset:
     edges: bool = False  # may touch the frame's edges (portraits, tiles)
     tiles: bool = False  # a tileset: its .tres is a TileSet of 32x32 tiles, and `wall` gives the 3D wall
     wall: Optional[Callable] = None
-    source: Optional[Path] = None  # the painted picture it is made from (portraits)
+    source: Optional[Path] = None  # the painted picture it is made from (portraits, skill icons)
 
     @property
     def path(self) -> str:

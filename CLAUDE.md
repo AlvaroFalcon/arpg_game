@@ -96,7 +96,7 @@ One line each; flags, capture modes and procedures are in `docs/knowledge/tools.
 - `tools/skill-tree-editor/` (Escaldón's Workbench): a skill number changed in the game must reach
   its claude.ai page; the refresh procedure is in `docs/knowledge/tools.md`.
 - The hidden playground: Ctrl+Shift+P in the hideout or `-- --playground` (`docs/design/playground.md`).
-- `tools/art/sculpt/build.py`: all the art, sculpted in code from one palette (portraits: painted by a
+- `tools/art/sculpt/build.py`: all the art, sculpted in code from one palette (portraits and skill icons: painted by a
   free local model, `paint.py`, then cut to the same palette); never edit a PNG by hand
   (`docs/design/art-pipeline.md`). Re-import after art changes.
 
