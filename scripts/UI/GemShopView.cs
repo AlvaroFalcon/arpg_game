@@ -309,7 +309,7 @@ public partial class GemShopView : VBoxContainer
     {
         bool locked = GemShop.Locked(c, o);
         int owned = GemShop.Owned(c, o);
-        InkButton row = UiTheme.Row(GemShop.NameOf(o), () => Select(o), 52f);
+        InkButton row = UiTheme.Row(GemShop.NameOf(o), () => Select(o), 60f);
         row.Name = $"Row_{o.Id}";
         row.FocusMode = FocusModeEnum.None;
         row.SizeFlagsHorizontal = SizeFlags.ExpandFill;

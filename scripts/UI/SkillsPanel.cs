@@ -72,6 +72,9 @@ public partial class SkillsPanel : ModalPanel
 
     private static string KeyName(int slot) => CharacterData.SlotLabels[slot] switch { "LMB" => "Left click", "RMB" => "Right click", var key => key };
 
+    /// <summary>A key inside a sentence: "left click", but "Q" and "Space" as they are written on it.</summary>
+    private static string InWords(string key) => key.Contains(' ') ? key.ToLowerInvariant() : key;
+
     private static Texture2D? IconOf(GemData? g, int size = 48) => g is null ? null
         : Items.ItemArt.Fit(g.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(g)?.Icon, size);
 
@@ -122,7 +125,7 @@ public partial class SkillsPanel : ModalPanel
         _listTitle.Text = supports ? $"Supports that fit {targetSkill!.DisplayName}"
             : totem ? "Skills the totem can cast"
             : space ? "Movement skills, for Space"
-            : $"Skills for {KeyName(_targetSlot).ToLowerInvariant()}";
+            : $"Skills for {InWords(KeyName(_targetSlot))}";
         _hint.Text = supports ? "Supports never level up. Rare monsters and bosses drop them."
             : totem ? "A totem casts any skill that hits, with that skill's own level and tree."
             : space ? "While Space is empty it is the dodge roll. Blink and Leap Slam fit here."
@@ -147,11 +150,11 @@ public partial class SkillsPanel : ModalPanel
                 continue;
             }
 
-            InkButton b = UiTheme.Row(GemName(g), () => Socket(g), 52f);
+            InkButton b = UiTheme.Row(GemName(g), () => Socket(g), 60f);
             b.Icon = IconOf(g);
             b.Sub = g.IsSupport ? "Support" : $"Level {g.Level}";
             string where = WhereSocketed(c, g.Uid);
-            b.Note = where.Length > 0 ? $"On {where.ToLowerInvariant()}" : "";
+            b.Note = where.Length > 0 ? $"On {InWords(where)}" : "";
             b.MouseEntered += () => Show(g);
             _gems.AddChild(b);
         }
@@ -176,7 +179,7 @@ public partial class SkillsPanel : ModalPanel
 
     private void AddSlot(GemData? gem, string text, string sub, string note, int slot, int socket)
     {
-        InkButton b = UiTheme.Row(text, () => Target(slot, socket), socket == -1 ? 52f : 36f);
+        InkButton b = UiTheme.Row(text, () => Target(slot, socket), socket == -1 ? 60f : 36f);
         b.Icon = IconOf(gem, socket == -1 ? 48 : 32);
         b.Sub = sub;
         b.Note = note;

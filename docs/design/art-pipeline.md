@@ -145,6 +145,9 @@ python3 tools/art/sculpt/build.py icons
 48 pixels because the interface shows them at 32, 48 and 64 units of a 1280×720 screen: at 1920×1080 the bar's small slots are
 one to one and the cards exactly double. The Rift's slots grew from 46 to 52 to show them whole.
 A new skill needs its line in `ICONS`, its picture, and the `.tres` pointing to `icon_<skill>.png`.
+What to look for before keeping one: a light subject, because the bar darkens it on cooldown (a black boot and black oil
+vanished); a shape no other icon has (two parallel knives were Double Strike again, so Throwing Knives is a fan); and true
+colours after the cut. `GREENS` and `LIGHT` in `figures/icons.py` correct those that turn olive or pink.
 
 ### Decisions of the migration (2026-12-27)
 

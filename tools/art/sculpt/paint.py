@@ -82,7 +82,7 @@ ICONS = {
     "ground_slam": ("a heavy bright steel armoured boot with gold trim stomping down on stone ground that shatters, big stones and golden "
         "dust flying up on both sides."),
     "blades": "four ghostly silver curved blades spinning in a circle, with pale blue motion trails.",
-    "throwing_knives": "three steel throwing knives flying towards the upper right in a fan, thin white streaks behind them.",
+    "throwing_knives": "three short wide steel throwing daggers spread like an open hand fan, points up, red cord on their handles.",
     "fireball": "a blazing round fireball flying to the right, white hot core, long tail of orange flames behind it on the left.",
     "frost_shards": "three long sharp shards of pale blue ice flying towards the upper right in a fan.",
     "spark": "three jagged bright yellow lightning bolts crackling out of an open human hand, small pale blue sparks around.",
@@ -90,7 +90,8 @@ ICONS = {
     "meteor": ("a huge round burning rock crashing down onto cracked dark ground at the lower left, its tail of orange flames stretching up "
         "to the upper right corner."),
     "blink": "the dark silhouette of a cloaked mage dissolving into bright blue light streaks and particles, moving to the right.",
-    "douse": "a tipped clay jar pouring thick glossy black oil that splashes into a dark puddle with golden highlights.",
+    "douse": ("a big round clay jar tipped over at the upper left, pouring a thick stream of shiny golden brown oil that spreads into a "
+        "wide glossy amber puddle at the bottom."),
     "combust": "a violent round explosion of orange fire with a white hot centre, burning pieces flying outwards.",
     "exsanguinate": "a single huge crimson drop of blood bursting apart, bright red splashes flying outwards.",
     "corruption": "a pale skull seen from the front, eaten away by thick dark violet tendrils, purple light in its eye sockets.",

@@ -339,6 +339,26 @@ public partial class RunCapture : Node
         panels.Skills.Open();
         await Wait(0.3f);
         await Snap("panel-skills.png");
+        // Every key taken, one of them by a totem with its own skill: the panel at its tallest.
+        CharacterData full = Profile.Get(this)!.Active!;
+        GemData[] had = full.Gems.ToArray();
+        string?[] keys = full.Loadout.Select(l => l.SkillUid).ToArray();
+        string[] more = { "sunder", "totem", "meteor", "corruption", "blink" };
+        for (int i = 0; i < more.Length; i++)
+        {
+            full.Loadout[i + 2].SkillUid = full.AddGem(more[i], false, 3).Uid;
+        }
+
+        full.Gems.First(g => g.Id == "totem").Socket = full.AddGem("fireball", false, 2).Uid;
+        panels.Skills.Refresh();
+        await Wait(0.3f);
+        await Snap("panel-skills-full.png");
+        full.Gems.RemoveAll(g => !had.Contains(g));
+        for (int i = 0; i < keys.Length; i++)
+        {
+            full.Loadout[i].SkillUid = keys[i];
+        }
+
         panels.Skills.Close();
         panels.Tree.Open();
         await Wait(0.3f);

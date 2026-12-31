@@ -303,6 +303,10 @@
     "output": "ea487a7262508dc8",
     "source": "d007e34f631a107c"
   },
+  "sprites/icons/icon_douse": {
+    "output": "da38ab695e208586",
+    "source": "269859952cce173b"
+  },
   "sprites/icons/icon_elemental_storm": {
     "output": "1530f0c934432dd5",
     "source": "6cb19a884df81b06"
@@ -370,6 +374,10 @@
   "sprites/icons/icon_support": {
     "output": "4dc9a57ee9121ee8",
     "source": "b9d745789eba367b"
+  },
+  "sprites/icons/icon_throwing_knives": {
+    "output": "ac164a6cc7a05c7b",
+    "source": "695f928ccc2e5a29"
   },
   "sprites/icons/icon_titan": {
     "output": "fc4cdac3b94c4c1b",
