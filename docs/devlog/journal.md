@@ -1013,3 +1013,11 @@ The level-up cards carried the whole build under them as a grey line of names. T
 ![The build beside the pause menu](screenshots/pause-build-sheet.png)
 
 The same day, a reroll that did nothing. From level 50 on, every keystone left is already on screen, so there was nothing to swap a card for and the button only changed a grey line of text. Now the reroll gives an ordinary card instead: a reroll always gives something. The old tests never saw it, because their builds had no keystones yet.
+
+## 2026-12-31 (later): a spark is a bolt
+
+The owner looked at Spark and saw a head. Fair: it was a small star with a smooth grey line behind it. Now there is no body at all. The projectile leaves the path it flew and a bolt is drawn over it, pixel by pixel, breaking into a new zigzag about fifteen times a second.
+
+That started a review of every skill, with a new capture that casts each one at monsters that stand still. The characters are detailed pixel art and most effects are flat discs, rings and bands that you can see through. It also found the Ethereal Blades standing on end, half under the floor: two grey points where there should be whole blades. The diorama view only laid projectiles flat, and blades that orbit are not projectiles.
+
+![The new Spark](screenshots/spark-bolt.png)

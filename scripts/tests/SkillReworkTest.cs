@@ -154,6 +154,8 @@ public partial class SkillReworkTest : Node2D
 
         await Seconds(0.3f);
         bool back = GetChildren().OfType<Projectile>().Any(p => p.Direction.X < 0f);
+        Check("SPARK-IS-A-BOLT", GetChildren().OfType<Projectile>().Any() && GetChildren().OfType<Projectile>().All(p => p.GetChildren().OfType<SparkArc>().Any() && !p.GetNode<CanvasItem>("Sprite").Visible),
+            "every spark draws its bolt and hides the projectile's body");
         Check("SPARK-BOUNCES-AND-ZIGZAGS", back, $"a spark is flying back from the wall={back}; sideways spread {maxY - minY:0} px");
         wall.QueueFree();
         foreach (Projectile p in GetChildren().OfType<Projectile>())

@@ -1,0 +1,151 @@
+#nullable enable
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Godot;
+using ArpgGame.Combat;
+using ArpgGame.Core;
+using ArpgGame.Enemies;
+using ArpgGame.Progression;
+using ArpgGame.Skills;
+using ArpgGame.World;
+
+namespace ArpgGame.Tools;
+
+/// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36]`: every skill cast in the playground at monsters that stand
+/// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row). Run with `--fixed-fps 30`, so a moment is the same
+/// however slow the machine draws; only the frames that are saved are drawn.</summary>
+public partial class RunCapture
+{
+    // Seconds after the cast; skills not here use the last line.
+    private static readonly Dictionary<string, float[]> Moments = new()
+    {
+        ["meteor"] = new[] { 0.1f, 0.4f, 0.67f, 0.74f, 0.84f, 1.0f },
+        ["fireball"] = new[] { 0.07f, 0.27f, 0.47f, 0.54f, 0.64f, 0.8f },
+        ["spark"] = new[] { 0.1f, 0.3f, 0.5f, 0.7f, 0.9f, 1.2f },
+        ["frost_shards"] = new[] { 0.04f, 0.1f, 0.17f, 0.24f, 0.34f, 0.5f },
+        ["throwing_knives"] = new[] { 0.04f, 0.1f, 0.17f, 0.24f, 0.3f, 0.4f },
+        ["blades"] = new[] { 0.1f, 0.5f, 1.0f, 1.5f, 2.0f, 3.6f },
+        ["totem"] = new[] { 0.1f, 0.4f, 0.6f, 0.9f, 1.4f, 2.0f },
+        ["immolation"] = new[] { 0.1f, 0.5f, 0.8f, 1.1f, 1.5f, 2.0f },
+        ["ground_slam"] = new[] { 0.07f, 0.17f, 0.27f, 0.37f, 0.44f, 0.6f },
+        ["sunder"] = new[] { 0.04f, 0.1f, 0.14f, 0.2f, 0.3f, 0.4f },
+        [""] = new[] { 0.04f, 0.07f, 0.14f, 0.2f, 0.34f, 0.7f },
+    };
+
+    private async Task SkillsScript()
+    {
+        string[] args = OS.GetCmdlineUserArgs();
+        string? Arg(string name) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
+        SetupDemoProfile();
+        Profile profile = Profile.Get(this)!;
+        Characters.CharacterData who = profile.CreateCharacter("Kaela", Arg("class") ?? "arcanist");
+        who.Level = 30;
+        who.TutorialDone = true;
+        profile.Select(profile.Characters.IndexOf(who));
+        profile.Hideout.GuideSeen = true;
+        GameSettings.Get(this)?.SetDamageNumberMode(DamageNumberMode.Off);
+
+        RenderingServer.RenderLoopEnabled = false; // needs --fixed-fps: waits are then counted in frames nobody draws
+        GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
+        await Wait(1f);
+        GD.Print("[CAPTURE] in the hideout");
+        ((Hideout)GetTree().CurrentScene).EnterPlayground();
+        await Wait(3f);
+        var ground = (RealityController)GetTree().CurrentScene;
+        var pg = ground.GetNode<Playground>("Playground");
+        pg.SetMonsters(true, true);
+        GD.Print("[CAPTURE] in the playground");
+        Player player = ground.Player;
+        player.Health!.IgnoreDamage = true;
+        Vector2 home = RasterLayout.World(ground.Raster.BossCell) + new Vector2(-120f, 0f);
+        ground.SetPlaygroundTier(20);
+        if (Arg("zoom") is { } zoom)
+        {
+            var camera = player.GetNode<Camera2D>("Camera2D");
+            camera.Zoom *= zoom.ToFloat();
+            camera.Offset = new Vector2(90f, 0f);
+        }
+
+        int film = Arg("film")?.ToInt() ?? 0;
+        string[]? only = Arg("skills")?.Split(',');
+        foreach (SkillEntry entry in UpgradeCatalog.Skills.Where(s => only is null || only.Contains(s.Id)))
+        {
+            SkillDefinition skill = entry.Definition;
+            pg.ClearMonsters();
+            player.SkillUser.Auras.EndAll();
+            player.GlobalPosition = home;
+            await Wait(0.8f);
+            foreach (CanvasLayer layer in ground.FindChildren("*", nameof(CanvasLayer), true, false).Where(n => n.GetParent() is not View3D.DioramaOverlay).OfType<CanvasLayer>())
+            {
+                layer.Visible = false;
+            }
+
+            // Near ones for blows, two groups further off for what flies or falls.
+            bool near = skill is MeleeSkillDefinition { Line: false } or OrbitSkillDefinition or AuraSkillDefinition or AreaSkillDefinition { AtTarget: false };
+            Vector2[] spots = near
+                ? new Vector2[] { new(72f, -8f), new(48f, 52f), new(44f, -58f), new(-66f, 28f) }
+                : new Vector2[] { new(168f, -6f), new(206f, 44f), new(212f, -52f), new(140f, 62f) };
+            List<Enemy> monsters = ground.SpawnPlaygroundHorde(spots.Length, "Brute", MonsterRarity.Normal, home + new Vector2(200f, 0f));
+            for (int i = 0; i < spots.Length; i++)
+            {
+                monsters[i].GlobalPosition = home + spots[i];
+            }
+
+            await Wait(0.5f);
+            foreach (Enemy e in monsters)
+            {
+                var ailments = e.GetNodeOrNull<Ailments>("Ailments");
+                for (int i = 0; i < 6; i++)
+                {
+                    if (entry.Id == "combust")
+                    {
+                        ailments?.ApplyIgnite(40f, player);
+                    }
+                    else if (entry.Id == "exsanguinate")
+                    {
+                        ailments?.AddBleed(40f, 4f, player);
+                    }
+                }
+            }
+
+            var instance = new SkillInstance(skill) { Level = 10 };
+            if (skill is TotemSkillDefinition)
+            {
+                instance.Socketed = new SkillInstance(UpgradeCatalog.FindSkill("fireball")!.Definition) { Level = 10 };
+            }
+            else if (entry.Id == "fireball")
+            {
+                instance.TreeModifiers.AddRange(SkillTrees.ModifiersFor("fireball", new Dictionary<string, int> { ["power"] = 3, ["blast"] = 3 }));
+            }
+
+            player.SkillUser.EquipSkill(SkillSlotId.Slot1, instance);
+            if (player.Stats.Mana is { } mana)
+            {
+                mana.Current = mana.Max;
+            }
+
+            Vector2 target = home + (skill is TotemSkillDefinition ? new Vector2(60f, 20f) : skill is MovementSkillDefinition ? new Vector2(120f, 10f) : new Vector2(180f, 0f));
+            float[] moments = film > 0 ? Enumerable.Range(1, film).Select(i => i / 30f).ToArray() : Moments.TryGetValue(entry.Id, out float[]? own) ? own : Moments[""];
+            CastFailure? failure = player.SkillUser.TryCast(SkillSlotId.Slot1, Vector2.Right, target);
+            GD.Print($"[CAPTURE] {entry.Id}: {(failure is null ? "cast" : $"NOT CAST {failure}")}");
+            float clock = 0f;
+            for (int i = 0; i < moments.Length; i++)
+            {
+                while (clock < moments[i] - 1f / 30f)
+                {
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    clock += 1f / 30f;
+                }
+
+                RenderingServer.RenderLoopEnabled = true;
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                clock += 1f / 30f;
+                await Snap(film > 0 ? $"{entry.Id}-{i:00}.png" : $"{entry.Id}-{i}.png");
+                RenderingServer.RenderLoopEnabled = false;
+            }
+        }
+
+        GetTree().Quit();
+    }
+}

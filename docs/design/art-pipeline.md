@@ -45,7 +45,8 @@ light, outline and palette are the same for everything.
 The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
 drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py` adds her long hair to it (she is a woman
 since 2026-12-28), following the head in every frame; edit the hair there and rerun it.
-Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code.
+Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code. Spark is the first one drawn on the
+art's pixel grid with the palette's colours (`scripts/Combat/SparkArc.cs`, 2026-12-31): the whole bolt is one drawing command, not one per pixel.
 
 ### Adding or changing something
 
@@ -138,7 +139,8 @@ To change one person, give the model only the piece around them (`PIECE`): 4 min
 - The fireball and the ashen floors approved in October (ComfyUI) were redrawn too: they had their own colours.
 
 **Open questions.** Whether the Arcanist's colours snap to the palette or the palette keeps adopting her 34. Attack poses for the monsters
-that have none. Whether the combat effects should be drawn on the art's pixel grid too.
+that have none. Whether the other combat effects follow Spark onto the art's pixel
+grid: a review of every skill (`RunCapture --only=skills`, 2026-12-31) found flat translucent discs, rings and bands against detailed sprites.
 
 ### Four directions **[IMPLEMENTED 2026-10-12]**
 

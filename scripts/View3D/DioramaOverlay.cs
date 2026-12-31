@@ -169,6 +169,9 @@ public partial class DioramaOverlay : Node
             case Line2D { TopLevel: true } trail:
                 trail.VisibilityLayer = FloorLayer;
                 break;
+            case Combat.SparkArc arc:
+                arc.VisibilityLayer = FloorLayer; // on its own (TopLevel), so it takes nobody's layer
+                break;
             case Label label when label.GetParent() is Node2D parent:
                 Stand(label, parent == _scene ? null : parent);
                 break;
