@@ -14,11 +14,13 @@ using ArpgGame.World;
 namespace ArpgGame.Tools;
 
 /// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36] [--wall] [--tree=power,blast]
-/// [--aim=down|left|up]`: every skill cast in the playground at monsters that stand
-/// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row; with --wall, at a wall and without monsters). Run with `--fixed-fps 30`, so a moment is the same
+/// [--aim=down|left|up] [--also=titan,precision] [--rarity=Rare]`: every skill cast in the playground at monsters that stand
+/// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row; with --wall, at a wall and without monsters; --also: skills cast just before, at the same place). Run with `--fixed-fps 30`, so a moment is the same
 /// however slow the machine draws; only the frames that are saved are drawn.</summary>
 public partial class RunCapture
 {
+    private static readonly float[] Aura = { 0.1f, 0.24f, 0.4f, 0.6f, 1.0f, 2.0f }, Curse = { 0.1f, 0.24f, 0.44f, 0.7f, 1.0f, 1.6f };
+
     // Seconds after the cast; skills not here use the last line.
     private static readonly Dictionary<string, float[]> Moments = new()
     {
@@ -30,6 +32,8 @@ public partial class RunCapture
         ["blades"] = new[] { 0.1f, 0.5f, 1.0f, 1.5f, 2.0f, 3.6f },
         ["totem"] = new[] { 0.1f, 0.4f, 0.6f, 0.9f, 1.4f, 2.0f },
         ["immolation"] = new[] { 0.1f, 0.5f, 0.8f, 1.1f, 1.5f, 2.0f },
+        ["elemental_ward"] = Aura, ["elemental_storm"] = Aura, ["precision"] = Aura, ["bloodthirst"] = Aura, ["titan"] = Aura, ["vitality"] = Aura,
+        ["corruption"] = Curse, ["curse_elements"] = Curse, ["curse_time"] = Curse,
         ["ground_slam"] = new[] { 0.07f, 0.17f, 0.27f, 0.37f, 0.44f, 0.6f },
         ["sunder"] = new[] { 0.04f, 0.1f, 0.14f, 0.2f, 0.3f, 0.4f },
         [""] = new[] { 0.04f, 0.07f, 0.14f, 0.2f, 0.34f, 0.7f },
@@ -104,7 +108,7 @@ public partial class RunCapture
                 : new Vector2[] { new(168f, -6f), new(206f, 44f), new(212f, -52f), new(140f, 62f) };
             spots = spots.Select(s => s.Rotated(turn)).ToArray();
             spots = wall ? System.Array.Empty<Vector2>() : spots;
-            List<Enemy> monsters = ground.SpawnPlaygroundHorde(spots.Length, "Brute", MonsterRarity.Normal, home + new Vector2(200f, 0f));
+            List<Enemy> monsters = ground.SpawnPlaygroundHorde(spots.Length, "Brute", System.Enum.Parse<MonsterRarity>(Arg("rarity") ?? "Normal"), home + new Vector2(200f, 0f));
             for (int i = 0; i < spots.Length; i++)
             {
                 monsters[i].GlobalPosition = home + spots[i];
@@ -152,6 +156,15 @@ public partial class RunCapture
             GetViewport().WarpMouse(View3D.Diorama.ToScreen(GetViewport(), target));
             await Wait(0.1f);
             float[] moments = film > 0 ? Enumerable.Range(1, film).Select(i => i / 30f).ToArray() : Moments.TryGetValue(entry.Id, out float[]? own) ? own : Moments[""];
+            foreach ((string also, int i) in (Arg("also")?.Split(',') ?? System.Array.Empty<string>()).Select((s, i) => (s, i)))
+            {
+                SkillSlotId slot = SkillSlotId.Slot2 + i;
+                player.SkillUser.EquipSkill(slot, new SkillInstance(UpgradeCatalog.FindSkill(also)!.Definition) { Level = 10 });
+                CastFailure? no = player.SkillUser.TryCast(slot, Vector2.Right.Rotated(turn), target);
+                GD.Print($"[CAPTURE] also {also}: {(no is null ? "cast" : $"NOT CAST {no}")}");
+                await Wait(0.6f);
+            }
+
             CastFailure? failure = player.SkillUser.TryCast(SkillSlotId.Slot1, Vector2.Right.Rotated(turn), target);
             GD.Print($"[CAPTURE] {entry.Id}: {(failure is null ? "cast" : $"NOT CAST {failure}")}");
             float clock = 0f;

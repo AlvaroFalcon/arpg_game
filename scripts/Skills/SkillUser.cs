@@ -631,7 +631,8 @@ public partial class SkillUser : Node
     /// <summary>
     /// Curses (docs/design/classes.md -> "The Witch's curses"): every hostile in the circle
     /// at the target point — or the one nearest it, for a single-target curse — gets the
-    /// curse for its duration. A harmless ring shows where it landed.
+    /// curse for its duration. A harmless burst shows where it landed: the circle, or
+    /// what a single-target curse caught.
     /// </summary>
     private void ExecuteCurse(SkillInstance instance, CurseSkillDefinition definition, CastContext context, Node2D anchor)
     {
@@ -668,7 +669,13 @@ public partial class SkillUser : Node
             });
         }
 
-        AreaBurst.Spawn(GetTree().CurrentScene, centre, definition.MaxTargets > 0 ? 34f : radius, 0f, definition.Tint, hit, harmless: true);
+        IEnumerable<(Vector2 At, float Reach)> shown = definition.MaxTargets == 0 ? new[] { (centre, radius) }
+            : targets.Count == 0 ? new[] { (centre, 20f) }
+            : targets.Select(t => (t.GetParent<Node2D>().GlobalPosition, 34f));
+        foreach ((Vector2 at, float reach) in shown.ToArray())
+        {
+            AreaBurst.Spawn(GetTree().CurrentScene, at, reach, 0f, definition.Tint, hit, harmless: true, look: definition.Look);
+        }
     }
 
     private void ExecuteMelee(SkillInstance instance, MeleeSkillDefinition definition, CastContext context, Node2D anchor)

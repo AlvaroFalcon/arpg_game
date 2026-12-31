@@ -261,6 +261,7 @@ public partial class RunSmokeTest : Node2D
         await Frames(1);
         state.AddExperience(RunState.ExperienceToNext(1) + 0.1f);
         await Frames(1);
+        ulong opens = Time.GetTicksMsec();
         bool opened = screen.IsOpen && UI.LevelUpScreen.BlocksInput;
 
         Key[] stray = { Key.Space, Key.Enter, Key.Escape, Key.I, Key.Key1 };
@@ -273,7 +274,12 @@ public partial class RunSmokeTest : Node2D
         Check("LEVELUP-IGNORES-STRAY-KEYS", opened && screen.IsOpen && state.PendingLevelUps == 1 && _keysSeen >= stray.Length,
             $"opened={opened}, still open={screen.IsOpen}, pending={state.PendingLevelUps} after Space/Enter/Esc/I and an early 1 (screen saw {_keysSeen} presses)");
 
-        await ToSignal(GetTree().CreateTimer(UI.LevelUpScreen.ArmDelay + 0.15f, true, false, true), SceneTreeTimer.SignalName.Timeout);
+        // The cards arm on the wall clock, and a timer of the tree runs ahead of it after a slow frame.
+        for (ulong armed = opens + (ulong)((UI.LevelUpScreen.ArmDelay + 0.15f) * 1000f); Time.GetTicksMsec() < armed;)
+        {
+            await Frames(1);
+        }
+
         PressKey(Key.Space);
         PressKey(Key.Enter);
         await Frames(2);

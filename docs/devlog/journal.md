@@ -1051,3 +1051,15 @@ Making the area three times bigger showed a mistake. The edges were ragged by a 
 Combust with Chain Reaction was the other surprise: four bodies bursting together were a wall of white with the monsters lost inside. Blasts no longer come up on top of each other, and a pack leaves a handful of burnt marks, not one for each body.
 
 ![Fire, oil and blood](screenshots/skills-fire-oil-blood.png)
+
+## 2026-12-31 (last): curses and auras
+
+Ten skills that were circles of colour. The six auras were the same ring in six colours, one on top of another if you had several, and Immolation was a red filled disc, exactly what a boss draws before it hits you.
+
+They all speak one language now: rings with small signs on medallions of ink. The caster has a single ring at the feet and the auras share its six places, so one look says which are up. Curse of Elements is a seal that cracks, Curse of the World a clock that stops, and Corruption puts its roots under the body it catches and not where the mouse was, which is how nobody knew whom it had caught. Over the head of a cursed monster there is a skull, three broken stones or an hourglass, where a turning arc used to cross its horns.
+
+The sign of the shield was the slow one. Seven pixels a side, and the first shield had two holes in it: a skull, to anybody who looked. The second was a window. The drop of blood was a row of teeth that read as a table.
+
+Two things turned up on the way. In co-op a client never saw an aura, not even its own, because nothing sent them; they travel with the snapshot now. And the life bars of monsters floated a hand above their horns, because the sheets have empty rows over the head for the poses with raised arms; they are measured now.
+
+![Curses and auras](screenshots/skills-curses-auras.png)

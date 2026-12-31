@@ -47,4 +47,8 @@ public partial class CurseSkillDefinition : SkillDefinition
 
     [Export]
     public Color Tint = new(0.7f, 0.35f, 1f);
+
+    /// <summary>What it looks like (docs/design/skill-art.md).</summary>
+    [Export]
+    public Combat.EffectLook Look = Combat.EffectLook.Rot;
 }

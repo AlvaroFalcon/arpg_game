@@ -1,5 +1,5 @@
 // What a skill leaves on the floor (scripts/Combat/FloorMark.cs, docs/design/skill-art.md): cracks, frost, a shadow, burnt
-// ground, oil, blood. Drawn on whole pixels of the world, whatever way the skill points.
+// ground, oil, blood, the circles of the auras and curses. Drawn on whole pixels of the world, whatever way the skill points.
 shader_type canvas_item;
 render_mode unshaded;
 
@@ -8,17 +8,38 @@ render_mode unshaded;
 uniform int look = 0; // FloorMark.Look
 uniform float age = 0.0; // seconds
 uniform float life = 1.0;
+uniform float leaves = 0.7; // age at which it starts to break up; it is gone at `life`
 uniform float reach = 100.0; // radius, or length of the crack, in pixels
 uniform float width = 50.0; // of the lane of the crack
 uniform vec2 way = vec2(1.0, 0.0); // where the crack goes
 uniform float side = 100.0; // of the square it is drawn on
 uniform float seed = 0.0;
+uniform int runes[6]; // the signs of the ring at an aura's caster (FloorMark.Rune)
 
 const vec3 VOID = vec3(0.11, 0.09, 0.11), STONE = vec3(0.49, 0.455, 0.42), STONE_DARK = vec3(0.224, 0.2, 0.22);
 const vec3 E0 = vec3(0.541, 0.141, 0.063), E1 = vec3(0.816, 0.271, 0.102), E2 = vec3(0.961, 0.541, 0.165), E3 = vec3(1.0, 0.788, 0.353), E4 = vec3(1.0, 0.953, 0.722);
 const vec3 F0 = vec3(0.122, 0.31, 0.612), F1 = vec3(0.247, 0.561, 0.878), F2 = vec3(0.514, 0.776, 1.0), F3 = vec3(0.804, 0.933, 1.0);
 const vec3 O0 = vec3(0.271, 0.157, 0.106), O1 = vec3(0.612, 0.353, 0.071), O2 = vec3(0.878, 0.604, 0.141), O3 = vec3(1.0, 0.812, 0.31), O4 = vec3(1.0, 0.941, 0.627);
 const vec3 B0 = vec3(0.173, 0.039, 0.063), B1 = vec3(0.353, 0.071, 0.094), B2 = vec3(0.557, 0.141, 0.133), B3 = vec3(0.737, 0.29, 0.235);
+
+const vec3 A0 = vec3(0.294, 0.165, 0.612), A1 = vec3(0.518, 0.314, 0.878), A2 = vec3(0.725, 0.549, 1.0), A3 = vec3(0.886, 0.8, 1.0);
+const vec3 V0 = vec3(0.102, 0.071, 0.141), V1 = vec3(0.188, 0.125, 0.247), V2 = vec3(0.29, 0.192, 0.376);
+
+// The signs, 7x7, a row of bits a number: flame, flake, bolt, shield, eye, drop, fist, leaf, hourglass.
+const int SIGNS[63] = {
+	8, 24, 58, 62, 107, 99, 62,
+	8, 42, 28, 127, 28, 42, 8,
+	6, 12, 24, 62, 12, 24, 48,
+	127, 65, 73, 93, 42, 20, 8,
+	0, 28, 54, 107, 54, 28, 0,
+	8, 8, 28, 62, 46, 62, 28,
+	42, 127, 85, 127, 113, 62, 62,
+	7, 31, 59, 119, 110, 92, 32,
+	127, 62, 28, 8, 20, 42, 127
+};
+// Their colour, and the lit one.
+const vec3 TONES[9] = { E2, F1, O2, vec3(0.518, 0.557, 0.635), O2, vec3(0.847, 0.125, 0.165), vec3(0.694, 0.455, 0.255), vec3(0.227, 0.561, 0.227), A1 };
+const vec3 LIT[9] = { E4, F3, O4, vec3(0.902, 0.922, 0.918), O4, vec3(1.0, 0.478, 0.408), vec3(0.937, 0.816, 0.541), vec3(0.788, 0.941, 0.541), A3 };
 
 // The colour of something that glows as it cools: 1 white-hot, 0 dead.
 vec3 ember(float heat) {
@@ -276,6 +297,139 @@ vec4 bolts(vec2 p) {
 	return c;
 }
 
+// A medallion of ink with a sign on it, always upright.
+vec4 medal(vec2 p, vec2 at, int kind) {
+	vec2 q = p - floor(at) - 0.5;
+	float r = length(q);
+	if (r > 7.3) {
+		return vec4(0.0);
+	}
+	if (r > 6.4) {
+		return vec4(INK, 1.0);
+	}
+	if (r > 5.4) {
+		return vec4(q.y < 0.0 ? LIT[kind] : TONES[kind], 1.0);
+	}
+	ivec2 c = ivec2(q) + 3;
+	bool on = c.x >= 0 && c.x < 7 && c.y >= 0 && c.y < 7 && ((SIGNS[kind * 7 + c.y] >> (6 - c.x)) & 1) == 1;
+	return vec4(on ? (c.y < 4 ? LIT[kind] : TONES[kind]) : INK, 1.0);
+}
+
+// A line one pixel wide with ink on both sides, at distance `d` from its middle.
+vec4 line(float d, vec3 colour) {
+	float a = abs(d);
+	return a < 0.75 ? vec4(colour, 1.0) : (a < 1.75 ? vec4(INK, 1.0) : vec4(0.0));
+}
+
+// The ring at the feet of someone with auras up: the sign of each, going round.
+vec4 aura(vec2 p) {
+	const float SECTOR = 6.2831853 / 6.0;
+	float r = length(p), turn = age * 0.55, opens = 1.0 - pow(1.0 - clamp(age / 0.2, 0.0, 1.0), 2.0);
+	float at = (reach - 7.5) * (0.3 + 0.7 * opens);
+	float k = floor((atan(p.y, p.x) - turn) / SECTOR + 0.5);
+	int kind = runes[int(mod(k, 6.0))];
+	float way_ = k * SECTOR + turn;
+	return over(line(r - at, TONES[kind]), medal(p, vec2(cos(way_), sin(way_)) * at, kind));
+}
+
+// Immolation: tongues of fire around what it burns, and the heat that runs out to them twice a second. Open inside: a filled
+// circle is a boss's warning.
+vec4 immolation(vec2 p) {
+	float r = length(p), a = atan(p.y, p.x), beat = floor(age * 12.0);
+	vec2 round_ = vec2(cos(a), sin(a)) * reach;
+	float licks = clouds(round_ / 9.0 + seed + beat * vec2(0.23, 0.31));
+	float back = reach * min(age / 0.2, 1.0) - 11.0 * licks - 2.0 * hash1(floor(a * reach / 4.0) + beat + seed) - r;
+	float deep = 4.0 + 7.0 * clouds(round_ / 14.0 + seed + 7.0 - beat * 0.17);
+	if (back > 0.0 && back < deep) {
+		return vec4(ember((hash1(floor(a * reach / 6.0) + beat * 5.0) > 0.7 ? 0.95 : 0.78) - 0.7 * back / deep), 1.0);
+	}
+	float run = fract(age * 2.0), wave = (reach - 14.0) * run;
+	if (abs(r - wave) < 1.2 && r > 14.0 && clouds(round_ / 12.0 + seed + floor(age * 2.0) * 3.7) > 0.5 + 0.22 * run) {
+		return vec4(ember(0.75 - 0.45 * run), 1.0);
+	}
+	return vec4(0.0);
+}
+
+// Corruption: roots that come out from under a body.
+vec4 rot(vec2 p) {
+	float r = length(p), grown = reach * (1.0 - pow(1.0 - clamp(age / 0.25, 0.0, 1.0), 2.0));
+	float n = clamp(floor(reach / 4.0), 7.0, 20.0), sector = 6.2831853 / n;
+	vec4 c = vec4(0.0);
+	for (float i = 0.0; i < n; i += 1.0) {
+		float way_ = (i + 0.6 * hash1(i + seed)) * sector;
+		vec2 d = vec2(cos(way_), sin(way_));
+		float along = dot(p, d), long_ = min(grown, reach * (0.62 + 0.36 * hash1(i + seed + 5.0)));
+		if (along < 0.0 || along > long_) {
+			continue;
+		}
+		float curl = (hash1(i + seed + 2.0) - 0.5) * 0.9 * along * along / reach;
+		float off = abs(dot(p, vec2(-d.y, d.x)) + curl + zigzag(along / 8.0, seed + i * 5.0) * min(along * 0.25, 3.0));
+		float w = (1.0 + min(reach / 26.0, 2.4)) * (1.0 - along / long_) + 0.8;
+		if (off < w + 1.0) {
+			float sap = fract(along / 17.0 - age * 1.7 + hash1(i + 3.0)); // light that runs along it
+			c = off > w ? (c.a > 0.0 ? c : vec4(INK, 1.0)) : vec4(off < w * 0.5 && sap < 0.3 ? (sap < 0.12 ? A3 : A2) : (off > w - 1.0 ? A0 : V1), 1.0);
+		}
+	}
+	float pool = min(grown, reach * 0.3) * (0.6 + 0.7 * clouds(p / 6.0 + seed)) - r;
+	return pool > 0.0 ? vec4(pool < 1.0 ? A1 : (clouds(p / 4.0 + seed + age) > 0.6 ? V2 : V0), 1.0) : c;
+}
+
+// Curse of Elements: a seal of the three, that cracks.
+vec4 elements(vec2 p) {
+	float r = length(p), a = atan(p.y, p.x), opens = 1.0 - pow(1.0 - clamp(age / 0.18, 0.0, 1.0), 2.0);
+	float at = (reach - 7.5) * opens, n = 3.0 * clamp(floor(reach / 26.0), 2.0, 10.0), sector = 6.2831853 / n;
+	float turn = -1.5707963 + 0.5 * opens;
+	float k = floor((a - turn) / sector + 0.5);
+	int kind = int(mod(k + n, 3.0));
+	vec4 c = vec4(0.0);
+	// its triangle, a side of each element
+	for (int i = 0; i < 3; i++) {
+		float way_ = turn + (float(i) + 0.5) * 2.0943951;
+		vec2 d = vec2(cos(way_), sin(way_));
+		float along = dot(p, vec2(-d.y, d.x)), crackled = zigzag(along / 9.0, seed + float(i) * 9.0) * 3.0 * smoothstep(0.2, 0.7, age);
+		if (r < at) {
+			c = over(c, line(dot(p, d) - at * 0.5 + crackled, TONES[i]));
+		}
+	}
+	float broken = zigzag(a * reach / 8.0, seed) * 3.5 * smoothstep(0.15, 0.6, age);
+	c = over(c, line(r - at + broken, LIT[kind]));
+	c = over(c, line(r - at + 5.0, TONES[kind]));
+	float way_ = k * sector + turn;
+	return over(c, medal(p, vec2(cos(way_), sin(way_)) * at, kind));
+}
+
+// Curse of the World: a clock whose hands slow down until they stop.
+vec4 stopped_clock(vec2 p) {
+	float r = length(p), a = atan(p.y, p.x), opens = 1.0 - pow(1.0 - clamp(age / 0.18, 0.0, 1.0), 2.0);
+	float at = (reach - 7.5) * opens;
+	const float HOUR = 6.2831853 / 12.0;
+	vec4 c = over(line(r - at, A2), line(r - at + 5.0, A1));
+	float hour = floor(a / HOUR + 0.5), minute = floor(a / HOUR * 5.0 + 0.5);
+	float off = abs(sin(a - minute * HOUR / 5.0)) * r;
+	if (r < at - 6.0 && r > at - 9.0 && off < 0.75) {
+		c = vec4(A1, 1.0);
+	}
+	off = abs(sin(a - hour * HOUR)) * r;
+	if (r < at - 6.0 && r > at - 16.0 && off < 2.0) {
+		c = vec4(off < 1.0 ? A3 : INK, 1.0);
+	}
+	float slows = 1.0 - pow(1.0 - clamp(age / 0.8, 0.0, 1.0), 3.0);
+	for (int i = 0; i < 2; i++) {
+		float way_ = -1.5707963 + (i == 0 ? 1.1 : 11.6) * slows;
+		vec2 d = vec2(cos(way_), sin(way_));
+		float along = dot(p, d), side_ = abs(dot(p, vec2(-d.y, d.x))), long_ = at * (i == 0 ? 0.42 : 0.7);
+		float w = min((i == 0 ? 2.4 : 1.6) + 1.5 * smoothstep(0.55, 0.75, along / long_), (long_ - along) * 0.4);
+		if (along > -7.0 && along < long_ && side_ < w + 1.0) {
+			c = side_ < w ? vec4(side_ < w * 0.5 ? O4 : O2, 1.0) : vec4(INK, 1.0);
+		}
+	}
+	if (r < 4.5) {
+		c = vec4(r < 2.5 ? O4 : (r < 3.5 ? O1 : INK), 1.0);
+	}
+	float quarter = floor(a / (HOUR * 3.0) + 0.5) * HOUR * 3.0;
+	return over(c, medal(p, vec2(cos(quarter), sin(quarter)) * at, 8));
+}
+
 vec4 mark(vec2 p) {
 	switch (look) {
 		case 0: return split_ground(p);
@@ -287,7 +441,12 @@ vec4 mark(vec2 p) {
 		case 6: return fire_wave(p);
 		case 7: return scorch(p);
 		case 8: return blood(p);
-		default: return bolts(p);
+		case 9: return bolts(p);
+		case 10: return aura(p);
+		case 11: return immolation(p);
+		case 12: return rot(p);
+		case 13: return elements(p);
+		default: return stopped_clock(p);
 	}
 }
 
@@ -295,7 +454,7 @@ void fragment() {
 	vec2 p = floor((UV - 0.5) * side) + 0.5;
 	vec4 c = mark(p);
 	// It goes in patches, never by fading: the pictures beside it have no half colours.
-	float gone = clamp((age / life - 0.7) / 0.3, 0.0, 1.0);
+	float gone = clamp((age - leaves) / (life - leaves), 0.0, 1.0);
 	if (look != 3 && gone > 0.0 && clouds(p / 7.0 + seed + 5.0) * 0.7 + dots(p) * 0.3 < gone * 1.02) {
 		c.a = 0.0;
 	}

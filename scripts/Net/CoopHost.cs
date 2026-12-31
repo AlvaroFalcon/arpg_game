@@ -6,6 +6,7 @@ using Godot;
 using ArpgGame.Combat;
 using ArpgGame.Enemies;
 using ArpgGame.Run;
+using ArpgGame.Skills;
 
 namespace ArpgGame.Net;
 
@@ -939,6 +940,13 @@ public abstract partial class CoopHost : Node, IRunLink
             w.U8((byte)Mathf.RoundToInt(Mathf.Clamp(p?.ReviveProgress ?? 0f, 0f, 1f) * 255f));
             w.U8((byte)Mathf.RoundToInt(Mathf.Clamp(p?.GetUpProgress ?? 0f, 0f, 1f) * 255f));
             w.U8(RevivingIndex(rp));
+            AuraShow? auras = p is null ? null : AuraShow.Find(p);
+            byte up = auras?.Up ?? 0;
+            w.U8(up);
+            if ((up & 1 << (int)AuraKind.Immolation) != 0)
+            {
+                w.U8((byte)Mathf.Clamp(Mathf.RoundToInt(auras!.Burning / RiftProtocol.AuraRadiusStep), 1, 255));
+            }
         }
 
         // The receiver's own extras: input ack, flask charges, cast timers.
@@ -957,7 +965,7 @@ public abstract partial class CoopHost : Node, IRunLink
         w.U16(enemy.NetId);
         w.Pos(enemy.GlobalPosition);
         w.U8((byte)Mathf.Clamp(Mathf.CeilToInt(enemy.LifeFraction * 255f), 0, 255));
-        byte flags = (byte)((enemy.Ailments?.TintCode ?? 0) << 1);
+        byte flags = (byte)((enemy.Ailments?.TintCode ?? 0) << 1 | (CurseSigns.Find(enemy)?.Shown ?? 0) << RiftProtocol.EnemyCurses);
         if (enemy.LastHurtMsec > _lastSnapshotMsec)
         {
             flags |= RiftProtocol.EnemyHurt;

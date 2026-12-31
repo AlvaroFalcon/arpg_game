@@ -1,5 +1,6 @@
 #nullable enable
 using Godot;
+using ArpgGame.Skills;
 using ArpgGame.View3D;
 
 namespace ArpgGame.Combat;
@@ -22,6 +23,12 @@ public enum EffectLook : byte
     /// <summary>Exsanguinate: blood over the whole circle.</summary>
     BloodWave,
     Blood,
+    /// <summary>Corruption, and whatever bursts in shadow: roots of rot.</summary>
+    Rot,
+    /// <summary>Curse of Elements: a seal of the three, that cracks.</summary>
+    Elements,
+    /// <summary>Curse of the World: a clock that stops.</summary>
+    Clock,
 }
 
 /// <summary>
@@ -201,6 +208,7 @@ public static class SkillArt
         DamageType.Fire => EffectLook.Fire,
         DamageType.Cold => EffectLook.Frost,
         DamageType.Lightning => EffectLook.Lightning,
+        DamageType.Shadow => EffectLook.Rot,
         _ => EffectLook.Plain,
     };
 
@@ -237,6 +245,16 @@ public static class SkillArt
                 break;
             case EffectLook.Blood:
                 BloodBurst(scene, at, radius, harmless);
+                break;
+            case EffectLook.Rot:
+                RotSpreads(scene, harmless ? at + FloorMark.Feet : at, radius); // harmless: under the body it curses
+                break;
+            case EffectLook.Elements:
+                Seal(scene, at, radius);
+                break;
+            case EffectLook.Clock:
+                FloorMark.Spawn(scene, FloorMark.Look.Clock, at, radius, 1.5f);
+                Sweep(scene, FxPieces.Glint, at, radius - 7f, 12, 0.05f, 8f);
                 break;
         }
     }
@@ -291,6 +309,180 @@ public static class SkillArt
 
         Ring(scene, FxPieces.Blood, at + new Vector2(0f, 5f), 0f, 1, 0f);
         Fling(scene, FxPieces.BloodDrop, at, radius, Around(radius, 34f, 7));
+    }
+
+    /// <summary>Corruption takes hold of a body, or bursts out of one.</summary>
+    private static void RotSpreads(Node scene, Vector2 at, float radius)
+    {
+        if (FloorMark.Covered(FloorMark.Look.Rot, at, radius))
+        {
+            return;
+        }
+
+        FloorMark.Spawn(scene, FloorMark.Look.Rot, at, radius, 1.4f);
+        Ring(scene, FxPieces.Wisp, at + new Vector2(0f, 3f), radius * 0.5f, Around(radius * 0.5f, 40f, 3), 0.1f);
+    }
+
+    /// <summary>Corruption eats a little more: a wisp leaves the body.</summary>
+    public static void Rots(Node scene, Vector2 at) =>
+        FxPieces.Of(scene)?.Add(FxPieces.Wisp, at + new Vector2(Rng.RandfRange(-11f, 11f), 3f), height: Rng.RandfRange(2f, 12f));
+
+    /// <summary>Curse of Elements: fire, ice and lightning come up around the seal, in turns.</summary>
+    private static void Seal(Node scene, Vector2 at, float radius)
+    {
+        FloorMark.Spawn(scene, FloorMark.Look.Elements, at, radius, 1.3f);
+        if (FxPieces.Of(scene) is not { } pieces)
+        {
+            return;
+        }
+
+        FxPieces.Kind[] three = { FxPieces.Fire, FxPieces.Ice, FxPieces.Zap };
+        int count = 3 * Mathf.Clamp(Mathf.RoundToInt(radius / 55f), 1, 6);
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 spot = at + Vector2.Right.Rotated(Mathf.Tau * (i + 0.25f) / count) * radius * 0.7f;
+            if (Open(scene, spot))
+            {
+                pieces.Add(three[i % 3], spot, 0.14f + 0.03f * i, 0.5f);
+            }
+        }
+    }
+
+    /// <summary>An aura goes up: what it raises around the caster (docs/design/skill-art.md -> "Auras").</summary>
+    public static void AuraRises(Node scene, AuraKind kind, Vector2 at)
+    {
+        if (FxPieces.Of(scene) is not { } pieces)
+        {
+            return;
+        }
+
+        switch (kind)
+        {
+            case AuraKind.Immolation:
+                Ring(scene, FxPieces.Fire, at, 22f, 6, 0.04f, 0.5f);
+                Fling(scene, FxPieces.Spark, at, 60f, 10);
+                break;
+            case AuraKind.ElementalWard:
+                // At both sides and in front, far enough not to cover the caster.
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector2 spot = at + new Vector2(32f * (i - 1), i == 1 ? 34f : -4f);
+                    if (Open(scene, spot))
+                    {
+                        pieces.Add(FxPieces.Ward, spot, 0.07f * i, 0.95f, i == 1 ? 0f : 5f, flip: false, variant: i);
+                    }
+                }
+
+                break;
+            case AuraKind.ElementalStorm:
+                Ring(scene, FxPieces.Zap, at, 30f, 3, 0.09f);
+                Ring(scene, FxPieces.Ice, at, 26f, 3, 0.05f, 0.45f);
+                Fling(scene, FxPieces.Spark, at, 50f, 8);
+                break;
+            case AuraKind.Precision:
+                // Four flashes that close in on one point, as a sight does.
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 out_ = Vector2.Right.Rotated(Mathf.Tau * (i + 0.5f) / 4f);
+                    pieces.Add(FxPieces.Glint, at + out_ * 44f, 0f, 0f, 14f, -out_ * 130f);
+                }
+
+                pieces.Add(FxPieces.Glint, at + new Vector2(0f, 6f), 0.26f, 0f, 38f);
+                break;
+            case AuraKind.Bloodthirst:
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector2 out_ = Vector2.Right.Rotated(Mathf.Tau * (i + 0.5f) / 8f);
+                    if (Open(scene, at + out_ * 28f))
+                    {
+                        pieces.Add(FxPieces.Fang, at + out_ * 28f, 0f, flip: false, variant: out_.X < 0f ? 1 : 0); // they lean inwards
+                    }
+                }
+
+                Fling(scene, FxPieces.BloodDrop, at, 44f, 8);
+                break;
+            case AuraKind.Titan:
+                Ring(scene, FxPieces.Slab, at, 28f, 6, 0.03f, 0.6f);
+                Dust(pieces, scene, at, 34f, 6);
+                Stones(pieces, at, 40f, 5);
+                break;
+            case AuraKind.Vitality:
+                Ring(scene, FxPieces.Sprout, at, 28f, 6, 0.08f, 1.1f);
+                for (int i = 0; i < 6; i++)
+                {
+                    Petal(pieces, at);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>What an aura that is up lets go now and then. Asked eight times a second.</summary>
+    public static void AuraStirs(Node scene, AuraKind kind, Vector2 at, float burning)
+    {
+        if (FxPieces.Of(scene) is not { } pieces)
+        {
+            return;
+        }
+
+        Vector2 out_ = Vector2.Right.Rotated(Rng.Randf() * Mathf.Tau), near = at + out_ * 25f;
+        if (kind == AuraKind.Immolation)
+        {
+            // Flames along the edge, as many as it is long.
+            for (float chance = burning / 75f; Rng.Randf() < chance; chance -= 1f)
+            {
+                Vector2 spot = at + Vector2.Right.Rotated(Rng.Randf() * Mathf.Tau) * (burning - 9f);
+                if (Open(scene, spot))
+                {
+                    pieces.Add(FxPieces.Fire, spot, 0f, Rng.RandfRange(0.4f, 0.8f));
+                }
+            }
+
+            return;
+        }
+
+        if (Rng.Randf() > 0.2f || !Open(scene, near))
+        {
+            return;
+        }
+
+        switch (kind)
+        {
+            case AuraKind.ElementalWard:
+                pieces.Add(FxPieces.Ward, near, 0f, 0.6f, 6f);
+                break;
+            case AuraKind.ElementalStorm:
+                pieces.Add(Rng.Randf() < 0.7f ? FxPieces.Zap : FxPieces.Ice, near, 0f, 0.4f);
+                break;
+            case AuraKind.Precision:
+                pieces.Add(FxPieces.Glint, near, 0f, 0f, Rng.RandfRange(4f, 30f));
+                break;
+            case AuraKind.Bloodthirst:
+                pieces.Add(FxPieces.BloodDrop, at + out_ * 14f, 0f, 0.6f, 6f, out_ * 30f, 90f, 380f);
+                break;
+            case AuraKind.Titan:
+                pieces.Add(FxPieces.Stone, near, 0f, 0.6f, 2f, out_ * 12f, 110f, 380f);
+                break;
+            case AuraKind.Vitality:
+                Petal(pieces, at);
+                break;
+        }
+    }
+
+    private static void Petal(FxPieces pieces, Vector2 at) =>
+        pieces.Add(FxPieces.Petal, at + Vector2.Right.Rotated(Rng.Randf() * Mathf.Tau) * Rng.RandfRange(14f, 26f), Rng.Randf() * 0.3f, 1.1f, 4f, new Vector2(Rng.RandfRange(-9f, 9f), 0f), Rng.RandfRange(26f, 44f));
+
+    /// <summary>Pieces that come up around a circle one after another, clockwise from the top.</summary>
+    private static void Sweep(Node scene, FxPieces.Kind kind, Vector2 at, float far, int count, float every, float height)
+    {
+        for (int i = 0; i < count && FxPieces.Of(scene) is { } pieces; i++)
+        {
+            Vector2 spot = at + Vector2.Up.Rotated(Mathf.Tau * i / count) * far;
+            if (Open(scene, spot))
+            {
+                pieces.Add(kind, spot, every * i, 0f, height);
+            }
+        }
     }
 
     /// <summary>Pieces standing around a circle, or one in its middle; none on top of another, whoever's it is.</summary>

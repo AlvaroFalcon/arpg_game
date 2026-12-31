@@ -140,6 +140,7 @@ public partial class SkillKitTest : Node2D
             ("frost_nova", new[] { FloorMark.Look.Frost }), ("meteor", new[] { FloorMark.Look.Falling, FloorMark.Look.Burnt }),
             ("sunder", new[] { FloorMark.Look.SplitGround }), ("ground_slam", new[] { FloorMark.Look.BrokenGround }),
             ("douse", new[] { FloorMark.Look.Oil }), ("combust", new[] { FloorMark.Look.FireWave }), ("exsanguinate", new[] { FloorMark.Look.Blood }),
+            ("curse_elements", new[] { FloorMark.Look.Elements }), ("curse_time", new[] { FloorMark.Look.Clock }),
         })
         {
             marks.Clear();
@@ -174,8 +175,23 @@ public partial class SkillKitTest : Node2D
                 $"last burst {hits:0} px, drawn: {string.Join(", ", marks.Select(m => $"{m.Key} {m.Value:0}"))}");
         }
 
+        // Corruption shows on the body it caught, not where the mouse was, and over its head while it lasts.
+        marks.Clear();
+        Ready(Equip("corruption"));
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Right, dummy.GlobalPosition + new Vector2(30f, 20f));
+        await Seconds(0.1f);
+        FloorMark? roots = GetChildren().OfType<FloorMark>().FirstOrDefault(m => m.Shape == FloorMark.Look.Rot);
+        float off = roots?.GlobalPosition.DistanceTo(dummy.GlobalPosition) ?? -1f;
+        int shown = CurseSigns.Find(dummy)?.Shown ?? 0;
+        Curses curses = Curses.On(dummy)!;
+        curses.Active[CurseKind.Corruption].Left = 0.05f;
+        await Seconds(0.2f);
+        Check("CURSE-SHOWN-ON-THE-BODY", off is >= 0f and < 8f && shown == 1 << (int)CurseKind.Corruption && CurseSigns.Find(dummy)?.Shown == 0,
+            $"roots {off:0} px from the body; signs over it: {shown}, once it ends: {CurseSigns.Find(dummy)?.Shown}");
+
         dummy.QueueFree();
         ChildEnteredTree -= Seen;
+        await AuraPictures();
 
         // A pack that bursts at once: thirty bodies, 20 px apart, and a handful of marks.
         var fire = new HitProfile { Damage = 1f, Type = DamageType.Fire, Faction = Faction.Player };
@@ -188,6 +204,49 @@ public partial class SkillKitTest : Node2D
         int laid = GetChildren().OfType<FloorMark>().Count(m => m.Shape == FloorMark.Look.Scorch);
         Check("PACK-BURST-MARKS", laid is >= 4 and <= 12, $"30 bursts of fire over 100 x 80 px left {laid} marks on the floor");
         _skills.ClearSlot(SkillSlotId.Slot1);
+    }
+
+    /// <summary>Immolation's circle is what it burns and goes with the caster; the others share one ring at their feet.</summary>
+    private async Task AuraPictures()
+    {
+        FloorMark? On(FloorMark.Look look) => GetChildren().OfType<FloorMark>().FirstOrDefault(m => m.Shape == look);
+        SkillInstance fire = Equip("immolation");
+        Ready(fire);
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Right);
+        await Seconds(0.1f);
+        float burns = ((AuraSkillDefinition)fire.Definition).Radius * _player.Stats.Get(StatId.AreaOfEffect).Value;
+        float drawn = On(FloorMark.Look.Immolation)?.Reach ?? 0f;
+        Vector2 home = _player.GlobalPosition;
+        _player.GlobalPosition += new Vector2(60f, 25f);
+        await Seconds(0.1f);
+        float behind = On(FloorMark.Look.Immolation)?.GlobalPosition.DistanceTo(_player.GlobalPosition) ?? -1f;
+        var wider = new StatModifier(ModifierType.Flat, 0.5f, this);
+        _player.Stats.Get(StatId.AreaOfEffect).AddModifier(wider);
+        await Seconds(0.7f);
+        float grown = On(FloorMark.Look.Immolation)?.Reach ?? 0f;
+        _player.Stats.Get(StatId.AreaOfEffect).RemoveModifiersFromSource(this);
+        Ready(fire);
+        _skills.TryCast(SkillSlotId.Slot1, Vector2.Right);
+        await Seconds(0.6f);
+        Check("DRAWN-IS-HIT-IMMOLATION", Mathf.IsEqualApprox(drawn, burns) && grown > drawn * 1.2f && behind is >= 0f and < 2f && On(FloorMark.Look.Immolation) is null,
+            $"burns {burns:0} px, drawn {drawn:0}; with more area {grown:0}; {behind:0.0} px from the caster after a step; switched off: {(On(FloorMark.Look.Immolation) is null ? "gone" : "still there")}");
+
+        foreach ((string id, SkillSlotId slot) in new[] { ("titan", SkillSlotId.Slot1), ("precision", SkillSlotId.Slot2) })
+        {
+            Ready(Equip(id, slot));
+            _skills.TryCast(slot, Vector2.Right);
+        }
+
+        await Seconds(0.1f);
+        int rings = GetChildren().OfType<FloorMark>().Count(m => m.Shape == FloorMark.Look.Aura);
+        byte up = AuraShow.Find(_player)?.Up ?? 0;
+        FloorMark.Rune[] signs = AuraShow.SignsOf(up);
+        _skills.Auras.EndAll();
+        await Seconds(0.6f);
+        Check("AURAS-SHARE-A-RING", rings == 1 && signs.Count(s => s == FloorMark.Rune.Fist) == 3 && signs.Count(s => s == FloorMark.Rune.Eye) == 3 && On(FloorMark.Look.Aura) is null,
+            $"Titan and Precision: {rings} ring with {string.Join(" ", signs)}; once they end: {(On(FloorMark.Look.Aura) is null ? "gone" : "still there")}");
+        _skills.ClearSlot(SkillSlotId.Slot2);
+        _player.GlobalPosition = home;
     }
 
     // --- the owner's sheet ------------------------------------------------------------------
