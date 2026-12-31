@@ -1025,3 +1025,13 @@ That started a review of every skill, with a new capture that casts each one at 
 The Thaumaturge got a new staff the same day. The old one only existed for the four frames of a cast, and its glow was bigger than the frame, so the game cut it in a straight line. Taking it away left her casting with a bare hand, which was clean, but the owner missed the staff. Her two ascendancies carry one all the time, so now she does too: wood, a gold claw, a red gem like the one on her hat, and no light.
 
 ![The Thaumaturge and her staff](screenshots/thaumaturge-staff.png)
+
+## 2026-12-31 (night): blows and ground
+
+Eight skills stopped being discs and rings. Cleave leaves a crescent, Glacial Hammer raises ice along it, Sunder opens the ground over embers, Frost Nova covers it, and Meteor is at last a rock that falls, not a circle that fills.
+
+The first job was not a skill. Everything drawn on the floor was laid over the finished picture, so a crack ran over the boots of whoever stood on it. Now the floor's picture is a sheet inside the 3D world, a couple of centimetres up, and figures simply stand in front. The film curve of that world washed its colours out, so they go through the same curve backwards first.
+
+An effect is made of three things: a mark on the floor, computed on the world's own pixels so that it can be any size without stretching; pieces sculpted like the rest of the art, which stand in the world and hide behind things; and the stroke of the weapon in the air. A mark is as big as what it hits, and a test says so. The first captures against a wall had cracks glowing in the void on the other side: the floor's picture does not know where the level ends, so now it asks.
+
+![Eight skills](screenshots/skills-blows-and-ground.png)

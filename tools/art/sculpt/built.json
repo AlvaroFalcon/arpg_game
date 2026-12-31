@@ -179,6 +179,62 @@
     "output": "911a930606a5d783",
     "source": "3d27986ab951d872"
   },
+  "sprites/effects/blast": {
+    "output": "aeaab4b047c4a09e",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/dust_0": {
+    "output": "7d17eaf5e1cae865",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/dust_1": {
+    "output": "7a90dbaaed16207f",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/fire_0": {
+    "output": "2290b95f50ce47ac",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/fire_1": {
+    "output": "eab4f10169616e43",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/ice_0": {
+    "output": "e4c918e3b4db2ed9",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/ice_1": {
+    "output": "bfa3088d39c25a48",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/ice_2": {
+    "output": "59a4a1cfbf2d1a58",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/meteor": {
+    "output": "064bf8dbd4722d4f",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/slab_0": {
+    "output": "7230c7f0ba2a60af",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/slab_1": {
+    "output": "41176ba4fbf662e6",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/slab_2": {
+    "output": "01cf9716572ccfd7",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/stone_0": {
+    "output": "73a688d5f570b5a8",
+    "source": "d129815ad07e9450"
+  },
+  "sprites/effects/stone_1": {
+    "output": "ea34ce24fed4afd0",
+    "source": "d129815ad07e9450"
+  },
   "sprites/enemies/bat": {
     "output": "4ee23c305e830c83",
     "source": "fc14e20315f3cdaf"

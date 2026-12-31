@@ -99,6 +99,7 @@ public partial class SkillKitTest : Node2D
         await TotemChecks();
         await MovementChecks();
         await VolleyChecks();
+        await PictureChecks();
 
         string verdict = _failed ? "[SKILLKIT] === RESULT: FAIL ===" : "[SKILLKIT] === RESULT: PASS ===";
         _lines.Add(verdict);
@@ -110,6 +111,47 @@ public partial class SkillKitTest : Node2D
         }
 
         GetTree().Quit();
+    }
+
+    /// <summary>What a ground skill draws on the floor is as big as what it hits (docs/design/skill-art.md).</summary>
+    private async Task PictureChecks()
+    {
+        var marks = new Dictionary<FloorMark.Look, float>();
+        float hits = 0f;
+        void Seen(Node n)
+        {
+            switch (n)
+            {
+                case FloorMark m:
+                    marks[m.Shape] = m.Reach;
+                    break;
+                case AreaBurst b:
+                    hits = b.Radius;
+                    break;
+                case LineStrike l:
+                    hits = l.Length;
+                    break;
+            }
+        }
+
+        ChildEnteredTree += Seen;
+        foreach ((string id, FloorMark.Look[] looks) in new[]
+        {
+            ("frost_nova", new[] { FloorMark.Look.Frost }), ("meteor", new[] { FloorMark.Look.Falling, FloorMark.Look.Burnt }),
+            ("sunder", new[] { FloorMark.Look.SplitGround }), ("ground_slam", new[] { FloorMark.Look.BrokenGround }),
+        })
+        {
+            marks.Clear();
+            hits = 0f;
+            Ready(Equip(id));
+            _skills.TryCast(SkillSlotId.Slot1, Vector2.Right, _player.GlobalPosition + new Vector2(120f, 0f));
+            await Seconds(1.1f);
+            Check($"DRAWN-IS-HIT-{id.ToUpperInvariant()}", hits > 0f && looks.All(l => marks.TryGetValue(l, out float reach) && Mathf.IsEqualApprox(reach, hits)),
+                $"hits {hits:0} px, drawn: {string.Join(", ", marks.Select(m => $"{m.Key} {m.Value:0}"))}");
+        }
+
+        ChildEnteredTree -= Seen;
+        _skills.ClearSlot(SkillSlotId.Slot1);
     }
 
     // --- the owner's sheet ------------------------------------------------------------------

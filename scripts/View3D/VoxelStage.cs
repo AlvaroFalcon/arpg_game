@@ -54,6 +54,9 @@ public partial class VoxelStage : Node3D
 
     public Camera3D Camera { get; private set; } = null!;
 
+    /// <summary>The loose pieces of the skills' effects.</summary>
+    public FxPieces Pieces { get; private set; } = null!;
+
     private DirectionalLight3D _sun = null!;
     private OmniLight3D _playerLight = null!;
 
@@ -121,6 +124,7 @@ public partial class VoxelStage : Node3D
         RenderingServer.GlobalShaderParameterSet(PlayerWindowName, 0f);
         World = new Node3D { Name = "World", Scale = new Vector3(1f, 1f, 1f / SinPitch) };
         AddChild(World);
+        World.AddChild(Pieces = new FxPieces { Name = "Pieces" });
 
         Camera = new Camera3D
         {
@@ -460,6 +464,7 @@ public partial class VoxelStage : Node3D
             float tileMeters = map.TileSet.TileSize.X * map.GlobalScale.X / PixelsPerMeter;
             var basis = Basis.Identity.Scaled(Vector3.One * tileMeters);
             Vector3 at = Ground(world2D);
+            _built.Add(new Vector2I(Mathf.FloorToInt(at.X), Mathf.FloorToInt(at.Z)));
             if (!byPiece.TryGetValue(piece, out List<Transform3D>? list))
             {
                 byPiece[piece] = list = new List<Transform3D>();
@@ -715,6 +720,12 @@ public partial class VoxelStage : Node3D
     private static Color[] Tones(params string[] hex) => System.Array.ConvertAll(hex, h => new Color(h));
 
     private readonly Dictionary<ulong, List<Node>> _terrain = new();
+
+    /// <summary>The metres of the level where there is something, floor or wall.</summary>
+    private readonly HashSet<Vector2I> _built = new();
+
+    /// <summary>Whether the level goes on at that point of the 2D world: false over the void outside it.</summary>
+    public bool IsBuilt(Vector2 at) => _built.Count == 0 || _built.Contains(new Vector2I(Mathf.FloorToInt(at.X / PixelsPerMeter), Mathf.FloorToInt(at.Y / PixelsPerMeter)));
 
     /// <summary>Rebuilds one TileMap's terrain after its cells changed (the hideout
     /// floor being repaved — docs/design/hideout.md).</summary>

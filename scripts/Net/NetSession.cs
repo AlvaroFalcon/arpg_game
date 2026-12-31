@@ -123,8 +123,9 @@ public partial class NetSession : Node
     /// send ClientRevive (start/stop a 5 s channel on a downed ally).
     /// 8: damage numbers (docs/design/menus.md -> "Damage numbers"): the DamageNumber event
     /// carries the hit's qualities (crit, type, ailments applied, heavy) and the skill's
-    /// loadout slot, two more bytes.</summary>
-    public const int Protocol = 8;
+    /// loadout slot, two more bytes.
+    /// 9: bursts and blows carry how they look (docs/design/skill-art.md), one more byte each.</summary>
+    public const int Protocol = 9;
 
     /// <summary>First bytes of the authentication message ("ARPG").</summary>
     private static readonly byte[] AuthMagic = { 0x41, 0x52, 0x50, 0x47 };

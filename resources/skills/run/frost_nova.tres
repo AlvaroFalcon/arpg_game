@@ -22,5 +22,6 @@ Tags = 1042
 Radius = 130.0
 Knockback = 0.0
 Tint = Color(0.45, 0.8, 1, 1)
+Look = 4
 Costs = [SubResource("Cost")]
 Icon = ExtResource("i")

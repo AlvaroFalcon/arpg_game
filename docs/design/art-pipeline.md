@@ -33,6 +33,7 @@ light, outline and palette are the same for everything.
 | Props, projectiles | `props`, `effects` | by thing | voxel model, from the same shapes |
 | Altar, shrines, totem, portal, boss gate, cavern lights | `landmarks` | by thing | voxel model (the portal is flat) |
 | Pickups | `effects` | 11 to 32 px | flat |
+| Pieces of the skills' effects: ice, slabs, stones, dust, fire | `impacts` | 12 to 80 px, frames in one row | flat, many in one MultiMesh ([skill-art](skill-art.md)) |
 | Items and currencies | `items`, `icons` | 32 px per inventory cell, plus a smaller drawing in `ground/` | flat |
 | Skill, curse and map icons | `icons` | 32×32 | - |
 | Portraits | `portraits` | 128×128, from a painted picture ("Portraits" below) | - |
@@ -47,8 +48,7 @@ drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py`
 since 2026-12-28), following the head in every frame; edit the hair there and rerun it.
 It also gives her a staff in every frame, wood with a red gem and no light, as the Witch and the Elementalist carry theirs. The drawn sheet
 had one only while casting, with a glow that the side of the frame cut in a straight line (owner decision 2026-12-31). `build.py --check` fails if a frame of her sheet runs into its side again.
-Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code. Spark is the first one drawn on the
-art's pixel grid with the palette's colours (`scripts/Combat/SparkArc.cs`, 2026-12-31): the whole bolt is one drawing command, not one per pixel.
+How the skills look, which ones follow the art and which ones are still flat shapes, is in [skill-art](skill-art.md).
 
 ### Adding or changing something
 
@@ -141,8 +141,7 @@ To change one person, give the model only the piece around them (`PIECE`): 4 min
 - The fireball and the ashen floors approved in October (ComfyUI) were redrawn too: they had their own colours.
 
 **Open questions.** Whether the Arcanist's colours snap to the palette or the palette keeps adopting her 34. Attack poses for the monsters
-that have none. Whether the other combat effects follow Spark onto the art's pixel
-grid: a review of every skill (`RunCapture --only=skills`, 2026-12-31) found flat translucent discs, rings and bands against detailed sprites.
+that have none.
 
 ### Four directions **[IMPLEMENTED 2026-10-12]**
 
@@ -326,8 +325,9 @@ Captures: `RunCapture --only=diorama -- --part=town|touching|ashen_depths|bone_w
 The game still simulates and draws in a flat 2D world: warnings, rings, slashes, names, bars. `DioramaOverlay` splits it in two:
 
 - **What lies on the floor** (everything, unless said otherwise) is drawn from straight above into a picture, by a second viewport
-  on the same 2D world, and `diorama_ground.gdshader` lays that picture on the floor with the 3D camera's perspective.
-  A warning circle covers exactly the tiles that will hurt. Gameplay code changes nothing.
+  on the same 2D world, and that picture is a sheet in the 3D world (`FloorSheet`, `floor_picture.gdshader`) lying just over the floor.
+  A warning circle covers exactly the tiles that will hurt, and figures, props and walls stand over it. Gameplay code changes nothing.
+  Until 2026-12-31 it was laid over the finished picture, so a circle covered whoever stood in it.
 - **What stands** (names, bars, icons, light beams) has the `IUpright` mark, or is an `UprightPainter` child when the same thing
   draws both. It is drawn by the screen itself, sharp, over its owner's feet and at the size the figure has there.
 

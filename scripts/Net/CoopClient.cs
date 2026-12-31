@@ -64,6 +64,14 @@ public abstract partial class CoopClient : Node, IRunLink
     public static float Sane(float v, float min, float max, float fallback = 0f) =>
         float.IsFinite(v) ? Mathf.Clamp(v, min, max) : fallback;
 
+    /// <summary>A look from the host: one this game knows, else the plain one.</summary>
+    private EffectLook LookOf(byte b)
+    {
+        EffectLook look = System.Enum.IsDefined((EffectLook)b) ? (EffectLook)b : EffectLook.Plain;
+        LooksSeen |= 1 << (int)look;
+        return look;
+    }
+
     protected static string Text(string s) => s.Length > MaxTextChars ? s[..MaxTextChars] : s;
 
     /// <summary>Room for one more node spawned from a host event?</summary>
@@ -80,6 +88,9 @@ public abstract partial class CoopClient : Node, IRunLink
 
     /// <summary>The arc (degrees) of the last swing replayed here (tests).</summary>
     public float LastSlashArc { get; private set; }
+
+    /// <summary>The looks the host's bursts and blows came with, a bit for each (tests).</summary>
+    public int LooksSeen { get; private set; }
 
     private void CountReplay(string kind) => _replayed[kind] = _replayed.GetValueOrDefault(kind) + 1;
 
@@ -757,13 +768,14 @@ public abstract partial class CoopClient : Node, IRunLink
                 Color tint = r.Colour();
                 float inner = Sane(r.F32(), 0f, 4000f);
                 byte flags = r.U8();
+                EffectLook look = LookOf(r.U8());
                 if (!Room)
                 {
                     Refused++;
                     return true;
                 }
 
-                AreaBurst.Spawn(Scene, at, radius, delay, tint, new HitProfile { Faction = (flags & 1) != 0 ? Faction.Player : Faction.Enemy }, inner, (flags & 2) != 0);
+                AreaBurst.Spawn(Scene, at, radius, delay, tint, new HitProfile { Faction = (flags & 1) != 0 ? Faction.Player : Faction.Enemy }, inner, (flags & 2) != 0, look);
                 CountReplay("burst");
                 return true;
             }
@@ -819,13 +831,14 @@ public abstract partial class CoopClient : Node, IRunLink
                 // Tau as if it were radians: every swing showed as a sliver of at most 6.3°.
                 float arc = Sane(r.F32(), 0f, 360f);
                 Color tint = r.Colour();
+                EffectLook look = LookOf(r.U8());
                 if (!Room)
                 {
                     Refused++;
                     return true;
                 }
 
-                SlashEffect.Spawn(Scene, at, Vector2.Right.Rotated(angle), range, arc, tint);
+                SlashEffect.Spawn(Scene, at, Vector2.Right.Rotated(angle), range, arc, tint, look);
                 LastSlashArc = arc;
                 CountReplay("slash");
                 // The swing's sound, as the caster's machine plays it (SkillUser.Strike).

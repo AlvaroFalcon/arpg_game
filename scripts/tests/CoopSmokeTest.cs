@@ -653,6 +653,14 @@ public partial class CoopTestHost : CoopTestDriver
             string who = m == alpha ? "OWN-AND-OTHERS" : "OTHERS";
             Check($"SKILL-VISUALS-ON-CLIENT-{m.Name.ToUpperInvariant()}-{who}", missing.Count == 0 && F(after, "arc") >= 140f,
                 $"{string.Join(" ", after.Select(kv => $"{kv.Key}={kv.Value}"))}; missing: {(missing.Count == 0 ? "none" : string.Join(", ", missing))}; last swing {after.GetValueOrDefault("arc")}° (the host's cleave: {(cleave is MeleeSkillDefinition md ? md.ArcDegrees : 0f)}°)");
+            int looks = RunSkills.Select(k => ResourceLoader.Load($"res://resources/skills/run/{k.Item1}.tres")).Aggregate(0, (bits, d) => bits | 1 << (int)(d switch
+            {
+                AreaSkillDefinition a => a.Look,
+                MeleeSkillDefinition b => b.Look,
+                MovementSkillDefinition { LandRadius: > 0f } => EffectLook.Slam,
+                _ => EffectLook.Plain,
+            }));
+            Check($"SKILL-LOOKS-ON-CLIENT-{m.Name.ToUpperInvariant()}-{who}", ((int)F(after, "looks") & looks) == looks, $"looks seen {after.GetValueOrDefault("looks")}, the skills' {looks}");
         }
     }
 
@@ -1120,7 +1128,7 @@ public partial class CoopTestClient : CoopTestDriver
             case "effects":
             {
                 string counts = string.Join(" ", new[] { "slash", "line", "burst", "bullet", "orbit", "projectile" }.Select(k => $"{k}={client.Replayed.GetValueOrDefault(k)}"));
-                return $"{counts} arc={Num(client.LastSlashArc)}";
+                return $"{counts} arc={Num(client.LastSlashArc)} looks={client.LooksSeen}";
             }
 
             case "downed":
