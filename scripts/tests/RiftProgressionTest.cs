@@ -311,6 +311,38 @@ public partial class RiftProgressionTest : Node2D
         }
 
         Check("REROLL-NEVER-DUPLICATES", distinct, "300 rerolls (ordinary, great and lesser levels): never a card already on screen, keystones stay in their tier");
+
+        // A long run: every great keystone left is on screen, and a reroll or a banish still gives a card.
+        foreach (KeystoneDefinition k in UpgradeCatalog.Keystones.Where(k => k.InRift && k.Tier == KeystoneTier.Great).Skip(3))
+        {
+            build.AddKeystone(k);
+        }
+
+        List<UpgradeOffer> last = build.RollOffers(50, _rng);
+        build.RerollsLeft = 2;
+        UpgradeOffer? instead = build.TryReroll(50, last, 1, _rng);
+        UpgradeOffer? afterBanish = build.TryBanish(50, last, 0, _rng);
+        Check("REROLL-KEYSTONES-RUN-OUT", last.Count == 3 && last.All(o => o.Kind == UpgradeKind.Keystone) && build.RerollsLeft == 1
+            && instead is not null && instead.Kind != UpgradeKind.Keystone && afterBanish is not null && afterBanish.Kind != UpgradeKind.Keystone,
+            $"level 50 with {last.Count} keystones left: rerolled into {instead?.Title ?? "nothing"}, banished into {afterBanish?.Title ?? "nothing"}, charges {build.RerollsLeft}");
+
+        // The start pick with nothing but its three cards left: the same, and the co-op host takes that row.
+        foreach (string id in UpgradeCatalog.Skills.Select(k => k.Id))
+        {
+            build.Banish("l:" + id);
+        }
+
+        foreach (string id in build.ClassSkills.Where(id => build.FindSkill(id) is null).Skip(3))
+        {
+            build.Banish("s:" + id);
+        }
+
+        List<UpgradeOffer> start = build.RollStartOffers(_rng);
+        build.RerollsLeft = 1;
+        UpgradeOffer? other = build.TryReroll(0, start, 0, _rng);
+        Check("REROLL-START-RUNS-OUT", start.Count > 0 && other is not null && start.All(o => o.Identity != other.Identity) && Net.RiftHost.WellFormedKey(other.Key, start: true)
+            && !Net.RiftHost.WellFormedKey("k:juggernaut", start: true),
+            $"[{string.Join(", ", start.Select(o => o.Identity))}] rerolled into {other?.Key ?? "nothing"}");
         build.RerollsLeft = OfferRules.RerollsPerRun;
         player.QueueFree();
         await Frames(1);

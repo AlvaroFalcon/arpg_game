@@ -318,7 +318,8 @@ public partial class RiftHost
     }
 
     /// <summary>Shape of a card key ("s:spark", "l:spark", "g:support:skill", "p:might:2",
-    /// "k:juggernaut"); the start pick only takes skill cards.</summary>
+    /// "k:juggernaut"); the start pick takes no keystone, support or skip
+    /// (an upgrade can be there: a reroll with no skill card left gives one).</summary>
     public static bool WellFormedKey(string key, bool start)
     {
         if (key.Length < 3 || key.Length > PartyRules.MaxOfferKeyChars || key[1] != ':')
@@ -326,7 +327,7 @@ public partial class RiftHost
             return false;
         }
 
-        if (start)
+        if (start && key[0] != 'p')
         {
             return key[0] is 's' or 'l';
         }

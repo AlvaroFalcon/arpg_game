@@ -284,7 +284,7 @@ public partial class RunBuild : Node, IBuildContext
 
         var exclude = new HashSet<string>(onScreen.Select(o => o.Identity));
         _banished.Add(onScreen[index].Identity);
-        List<UpgradeOffer> one = Roll(level, rng, 1, exclude, guarantee: false);
+        List<UpgradeOffer> one = RollReplacement(level, rng, exclude);
         BanishesLeft--;
         Log($"Banished: {onScreen[index].Title}");
         return one.Count > 0 ? one[0] : null;
@@ -333,7 +333,7 @@ public partial class RunBuild : Node, IBuildContext
         }
 
         var exclude = new HashSet<string>(onScreen.Select(o => o.Identity));
-        List<UpgradeOffer> one = Roll(level, rng, 1, exclude, guarantee: false);
+        List<UpgradeOffer> one = RollReplacement(level, rng, exclude);
         if (one.Count == 0)
         {
             return null;
@@ -358,11 +358,23 @@ public partial class RunBuild : Node, IBuildContext
         return one[0];
     }
 
-    private List<UpgradeOffer> Roll(int level, RandomNumberGenerator rng, int count, HashSet<string> exclude, bool guarantee = true)
+    /// <summary>One card in place of another: by the row's own rules, or an ordinary card when the row has
+    /// nothing else (from level 50 on every keystone left is already on screen). A reroll always gives something.</summary>
+    private List<UpgradeOffer> RollReplacement(int level, RandomNumberGenerator rng, HashSet<string> exclude)
+    {
+        List<UpgradeOffer> one = Roll(level, rng, 1, exclude, guarantee: false);
+        return one.Count > 0 ? one : Roll(level, rng, 1, exclude, guarantee: false, ordinary: true);
+    }
+
+    private List<UpgradeOffer> Roll(int level, RandomNumberGenerator rng, int count, HashSet<string> exclude, bool guarantee = true, bool ordinary = false)
     {
         List<Candidate> candidates;
         bool start = level <= 0;
-        if (start)
+        if (ordinary)
+        {
+            candidates = RegularCandidates();
+        }
+        else if (start)
         {
             candidates = StartCandidates();
         }
