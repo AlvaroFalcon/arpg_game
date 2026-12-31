@@ -14,9 +14,9 @@ Every skill was reviewed on 2026-12-31 (`RunCapture --only=skills`) and most of 
 ## The rules
 
 1. **What is drawn is what it hits.** A mark on the floor has the radius (or the length) of the damage, with everything that widens it. `DRAWN-IS-HIT-*` in `SkillKitTest` holds the four ground skills to it.
-2. **Like the sprites**: whole pixels, never scaled or turned; colours of `tools/art/sculpt/palette.json`; hard edges, thinning out in dots or in patches, not by fading.
+2. **Like the sprites**: whole pixels, never scaled or turned; colours of `tools/art/sculpt/palette.json`; hard edges, thinning out in dots or in patches, not by fading. A grown area has more pieces, not bigger ones.
 3. **Nothing on the floor covers a figure.** Marks go under everybody's feet. Pieces stand in the 3D world, so they hide what is behind them and are hidden by what is in front.
-4. **Boss warnings stay as they are**, red and flat. Nothing of the player's may be mistaken for one, so a player's lane or burst draws no red outline to wait for.
+4. **Boss warnings stay as they are**, red and filled. Nothing of the player's may be mistaken for one: where Meteor will fall is a shadow and two thin orange rings, with no colour inside.
 5. **Short.** The blow is gone in a quarter of a second; what stays on the floor goes in one or two and a half, and never hides who is standing there.
 
 ## The three things an effect is made of
@@ -37,7 +37,7 @@ Every skill was reviewed on 2026-12-31 (`RunCapture --only=skills`) and most of 
 - **Sunder**: the ground splits from the feet to the end of the lane over embers that cool, with slabs thrown to both sides.
 - **Leap Slam**: cracks from the feet to the radius, slabs that tip up, stones and dust.
 - **Frost Nova**: a wave of frost, and three rings of crystals that come up as it passes and break one after another.
-- **Meteor**: a shadow and a ring that closes, a burning rock from the upper right, a blast of five fires, and burnt ground with flames on it.
+- **Meteor**: a shadow and a ring that closes, a burning rock from the upper right, a blast of several fires, and burnt ground with flames on it.
 
 A skill with its own look throws no coloured cubes (`HdView.OnImpact`).
 
@@ -54,7 +54,3 @@ The 3D picture goes through a film curve that washes out anything that shines by
 - **Sheets of frames for the marks**: areas grow with the build, and a sheet would have to be stretched or drawn at every size.
 - **Particles of the engine**: they turn, scale and fade, which is what tells them from the rest of the art.
 - **The strokes on the floor**: they passed under the monsters they hit.
-
-## Open questions
-
-- An area grown to twice its size has the same number of fires and blasts as the plain one, spread thinner.

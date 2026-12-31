@@ -37,7 +37,7 @@ public static class SkillArt
         foreach (float ring in new[] { 0.4f, 0.68f, 0.92f })
         {
             float far = radius * ring;
-            int count = Mathf.Max(5, Mathf.RoundToInt(far * Mathf.Tau / 34f));
+            int count = Around(far, 34f, 5);
             float turn = Rng.Randf() * Mathf.Tau;
             for (int i = 0; i < count; i++)
             {
@@ -81,8 +81,9 @@ public static class SkillArt
             return;
         }
 
-        foreach ((float ring, int count) in new[] { (0.36f, 5), (0.74f, 9) })
+        foreach (float ring in new[] { 0.36f, 0.74f })
         {
+            int count = Around(radius * ring, 42f, 5);
             float turn = Rng.Randf() * Mathf.Tau;
             for (int i = 0; i < count; i++)
             {
@@ -95,8 +96,8 @@ public static class SkillArt
             }
         }
 
-        Dust(pieces, scene, at, radius * 0.95f, Mathf.Clamp((int)(radius / 8f), 6, 14));
-        Stones(pieces, at, radius, 10);
+        Dust(pieces, scene, at, radius * 0.95f, Around(radius, 50f, 6));
+        Stones(pieces, at, radius, Around(radius, 50f, 6));
     }
 
     /// <summary>Sunder: the ground opens from the caster to the end of the lane, over ember, with its slabs thrown to both sides.</summary>
@@ -162,19 +163,20 @@ public static class SkillArt
         if (Open(scene, at))
         {
             pieces.Add(FxPieces.Blast, at + new Vector2(0f, 6f), -FxPieces.Blast.Beat); // already open: the rock was there a frame ago
-            Stones(pieces, at, radius, 12);
+            Stones(pieces, at, radius, Around(radius, 45f, 6));
         }
 
-        for (int i = 0; i < 4; i++)
+        int fires = Around(radius * 0.5f, 66f, 4);
+        for (int i = 0; i < fires; i++)
         {
-            Vector2 spot = at + Vector2.Right.Rotated(Mathf.Tau * (i + Rng.RandfRange(0.1f, 0.6f)) / 4f) * radius * 0.5f;
+            Vector2 spot = at + Vector2.Right.Rotated(Mathf.Tau * (i + Rng.RandfRange(0.1f, 0.6f)) / fires) * radius * 0.5f;
             if (Open(scene, spot))
             {
-                pieces.Add(FxPieces.Blast, spot, 0.05f + 0.03f * i);
+                pieces.Add(FxPieces.Blast, spot, 0.05f + 0.12f * i / fires);
             }
         }
 
-        int flames = Mathf.Clamp((int)(radius / 6f), 8, 18);
+        int flames = Around(radius, 38f, 8);
         for (int i = 0; i < flames; i++)
         {
             float ring = i % 3 == 0 ? 0.45f : 0.86f;
@@ -206,6 +208,9 @@ public static class SkillArt
             pieces.Add(FxPieces.Stone, at + out_ * radius * 0.2f, Rng.Randf() * 0.05f, 1.5f, 4f, out_ * radius * Rng.RandfRange(0.7f, 1.7f), Rng.RandfRange(120f, 230f), 460f);
         }
     }
+
+    /// <summary>How many pieces go round a circle, one every <paramref name="gap"/> pixels: a grown area is as full as the plain one.</summary>
+    private static int Around(float radius, float gap, int least) => Mathf.Clamp(Mathf.RoundToInt(radius * Mathf.Tau / gap), least, 60);
 
     private static PhysicsPointQueryParameters2D? _point;
 

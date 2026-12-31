@@ -143,7 +143,7 @@ vec4 falling(vec2 p) {
 	if (r < dark && 1.35 * (1.0 - r / dark) + 0.15 > dots(p)) {
 		return vec4(INK, 0.75);
 	}
-	return r > reach ? vec4(0.0) : vec4(E1, r > closing ? 0.22 : 0.09);
+	return vec4(0.0); // no tint inside: a filled circle is what a boss's warning looks like
 }
 
 vec4 burnt(vec2 p) {

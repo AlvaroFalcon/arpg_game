@@ -8,6 +8,7 @@ using ArpgGame.Core;
 using ArpgGame.Enemies;
 using ArpgGame.Progression;
 using ArpgGame.Skills;
+using ArpgGame.Stats;
 using ArpgGame.World;
 
 namespace ArpgGame.Tools;
@@ -75,6 +76,11 @@ public partial class RunCapture
             var camera = player.GetNode<Camera2D>("Camera2D");
             camera.Zoom *= zoom.ToFloat();
             camera.Offset = new Vector2(90f, 0f);
+        }
+
+        if (Arg("area") is { } area)
+        {
+            player.Stats.Get(StatId.AreaOfEffect).AddModifier(new StatModifier(ModifierType.Flat, area.ToFloat() - 1f, this));
         }
 
         int film = Arg("film")?.ToInt() ?? 0;
