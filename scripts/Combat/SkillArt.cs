@@ -29,6 +29,10 @@ public enum EffectLook : byte
     Elements,
     /// <summary>Curse of the World: a clock that stops.</summary>
     Clock,
+    /// <summary>A blow: the light from where Blink leaves to where it arrives. A burst: that light breaking.</summary>
+    Blink,
+    /// <summary>The Paladin's light.</summary>
+    Holy,
 }
 
 /// <summary>
@@ -209,6 +213,7 @@ public static class SkillArt
         DamageType.Cold => EffectLook.Frost,
         DamageType.Lightning => EffectLook.Lightning,
         DamageType.Shadow => EffectLook.Rot,
+        DamageType.Holy => EffectLook.Holy,
         _ => EffectLook.Plain,
     };
 
@@ -255,6 +260,18 @@ public static class SkillArt
             case EffectLook.Clock:
                 FloorMark.Spawn(scene, FloorMark.Look.Clock, at, radius, 1.5f);
                 Sweep(scene, FxPieces.Glint, at, radius - 7f, 12, 0.05f, 8f);
+                break;
+            case EffectLook.Blink:
+                FloorMark.Spawn(scene, FloorMark.Look.Shatter, at, radius, 0.34f);
+                Fling(scene, FxPieces.Mote, at, radius, Around(radius, 34f, 8));
+                break;
+            case EffectLook.Holy:
+                if (!FloorMark.Covered(FloorMark.Look.Sun, at, radius))
+                {
+                    FloorMark.Spawn(scene, FloorMark.Look.Sun, at, radius, 0.32f);
+                    FxPieces.Of(scene)?.Add(FxPieces.Beam, at + new Vector2(0f, 4f));
+                }
+
                 break;
         }
     }
@@ -347,6 +364,56 @@ public static class SkillArt
             }
         }
     }
+
+    /// <summary>Blink: somebody comes out of the light at <paramref name="to"/>.</summary>
+    public static void Arrives(Node scene, Vector2 from, Vector2 to)
+    {
+        if (FxPieces.Of(scene) is not { } pieces)
+        {
+            return;
+        }
+
+        pieces.Add(FxPieces.Flash, to + new Vector2(0f, 6f), height: 34f);
+        Vector2 way = from.DirectionTo(to);
+        for (int i = 0; i < 9; i++)
+        {
+            // The first ones where it left; the rest are carried on past where it stops.
+            bool left = i < 4;
+            Vector2 out_ = left ? Vector2.Right.Rotated(Rng.Randf() * Mathf.Tau) : way.Rotated(Rng.RandfRange(-0.8f, 0.8f));
+            pieces.Add(FxPieces.Mote, (left ? from : to) + out_ * 5f, Rng.Randf() * 0.06f, 0f, Rng.RandfRange(14f, 42f), out_ * Rng.RandfRange(30f, 95f), Rng.RandfRange(0f, 40f));
+        }
+    }
+
+    /// <summary>A totem comes out of the floor.</summary>
+    public static void TotemRises(Node scene, Vector2 at)
+    {
+        if (FxPieces.Of(scene) is { } pieces)
+        {
+            Ring(scene, FxPieces.Slab, at, 17f, 5, 0.02f, 0.35f);
+            Dust(pieces, scene, at, 26f, 6);
+            Stones(pieces, at, 30f, 5);
+        }
+    }
+
+    /// <summary>A totem casts: its mouth lights up.</summary>
+    public static void TotemCasts(Node scene, Vector2 at) => FxPieces.Of(scene)?.Add(FxPieces.Glint, at + new Vector2(0f, 7f), height: 42f);
+
+    /// <summary>A totem goes: back into the floor when its time is up, or broken to pieces.</summary>
+    public static void TotemGoes(Node scene, Vector2 at, bool broken)
+    {
+        if (FxPieces.Of(scene) is { } pieces)
+        {
+            Dust(pieces, scene, at, 26f, broken ? 4 : 6);
+            foreach (int what in broken ? TotemParts : System.Array.Empty<int>())
+            {
+                Vector2 out_ = Vector2.Right.Rotated(Rng.Randf() * Mathf.Tau);
+                pieces.Add(FxPieces.Splinter, at + out_ * 4f, 0f, 0.7f, Rng.RandfRange(6f, 44f), out_ * Rng.RandfRange(30f, 90f), Rng.RandfRange(60f, 170f), 420f, variant: what);
+            }
+        }
+    }
+
+    // Planks, plumes, the two horns and two eyes (tools/art/sculpt/figures/moves.py).
+    private static readonly int[] TotemParts = { 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3 };
 
     /// <summary>An aura goes up: what it raises around the caster (docs/design/skill-art.md -> "Auras").</summary>
     public static void AuraRises(Node scene, AuraKind kind, Vector2 at)

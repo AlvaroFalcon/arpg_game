@@ -6,7 +6,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
 #include "res://resources/shaders/pixel_art.gdshaderinc"
 #include "res://resources/shaders/on_screen.gdshaderinc"
 
-uniform int look = 0; // 0 a cut, 1 a stab, 2 a thrust of lightning
+uniform int look = 0; // 0 a cut, 1 a stab, 2 a thrust of lightning, 3 the light Blink leaves behind
 uniform float age = 0.0; // 0 to 1
 uniform float reach = 100.0;
 uniform float half_arc = 1.3; // radians
@@ -85,10 +85,28 @@ vec4 lightning(vec2 q) {
 	return c;
 }
 
+// From where somebody vanished to where they come out: it is all there at once, and goes from its beginning.
+vec4 streak(vec2 q) {
+	float tail = (reach + 20.0) * pow(age, 1.5) - 20.0, along = q.x / reach;
+	if (q.x < 0.0 || q.x > reach) {
+		return vec4(0.0);
+	}
+	float row = floor(q.y), left = 1.0 - smoothstep(0.0, 34.0, tail + 34.0 * hash1(row + seed) - q.x);
+	float w = (1.2 + 5.2 * along) * min(1.0, (reach - q.x) / 12.0 + 0.2) * (1.0 - 0.5 * age);
+	float d = abs(q.y - zigzag(q.x / 38.0, seed) * 2.0) / max(w, 0.8);
+	if (d < 1.0 && left > 0.5) {
+		return vec4(d < 0.35 ? ramp[4] : (d < 0.65 ? ramp[3] : (d < 0.85 ? ramp[2] : ramp[1])), 1.0);
+	}
+	// loose lines beside it
+	float line = hash1(row * 3.0 + seed + 5.0);
+	bool air = abs(q.y) < 11.0 && line > 0.55 && along > line - 0.45 + 0.6 * age && along < 1.15 * line && mod(floor(q.x / 2.0) + row, 5.0) > 0.0;
+	return air ? vec4(along > 0.6 ? ramp[2] : ramp[1], 1.0) : vec4(0.0);
+}
+
 void fragment() {
 	vec2 p = floor((UV - 0.5) * side) + 0.5;
 	vec2 q = vec2(dot(p, way), dot(p, vec2(-way.y, way.x)));
-	vec4 c = look == 0 ? cut(q) : (look == 1 ? stab(q) : lightning(q));
+	vec4 c = look == 0 ? cut(q) : (look == 1 ? stab(q) : (look == 2 ? lightning(q) : streak(q)));
 	if (c.a == 0.0) {
 		discard;
 	}

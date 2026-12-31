@@ -1063,3 +1063,17 @@ The sign of the shield was the slow one. Seven pixels a side, and the first shie
 Two things turned up on the way. In co-op a client never saw an aura, not even its own, because nothing sent them; they travel with the snapshot now. And the life bars of monsters floated a hand above their horns, because the sheets have empty rows over the head for the poses with raised arms; they are measured now.
 
 ![Curses and auras](screenshots/skills-curses-auras.png)
+
+## 2026-12-31 (the last group): moving, throwing, turning
+
+Blink, Throwing Knives, Ethereal Blades and the totem, and the bursts that keystones and ascendancies throw. With these no skill is a disc or a ring any more.
+
+The knives were the plainest lesson about pixels. There was one picture and the engine turned it, so a knife thrown at an angle was made of little diamonds and its light came from wherever it pointed. Now there are sixteen, one for each heading, sculpted under the same light, and the projectile only picks. The blades went the other way: a sheet of frames could not go round a circle that grows with the build, so they are computed, blade and trail, in one drawing.
+
+What a roll leaves behind used to be tinted copies of the body. They are ink outlines with one lit edge now, and they stand in the 3D world. The first try stood on top of the player who had just arrived, so none is left on the last stretch.
+
+The totem said how long it had left with a thin arc that nobody read. It has a ring of twelve studs that go out one by one. It rises from the floor, sinks when its time is up, and flies apart if something breaks it. The first capture showed it breaking and then standing there as if nothing had happened: the scene's own idle animation started again over the one we asked for, and a test holds that now.
+
+One thing turned up in co-op: a guest never saw a totem, only shots that came out of nowhere. It is sent now, with its life.
+
+![Moving, throwing, turning](screenshots/skills-moves-totem.png)

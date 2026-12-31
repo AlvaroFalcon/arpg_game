@@ -438,7 +438,7 @@ public partial class RealityController : Node2D, IPickupHandler
         var tags = SkillTags.Spell | SkillTags.Area | SkillTags.Cold;
         float damage = Stat.ComputeFormula(20f + 3f * MonsterLevel, player.Stats.GetModifiers(new ModifierQuery(StatId.Damage, tags)));
         var hit = new HitProfile { Damage = damage, Type = DamageType.Cold, Source = player, Faction = Faction.Player, Tags = tags, KnockbackForce = 220f };
-        AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit);
+        AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit, look: EffectLook.Frost);
     }
 
     private PackedScene LoadEnemy(string name) => GD.Load<PackedScene>($"res://scenes/enemies/{name}.tscn");
@@ -924,7 +924,7 @@ public partial class RealityController : Node2D, IPickupHandler
         if (BuildQuery.Any(player, b => b.ChainReaction))
         {
             var hit = new HitProfile { Damage = (enemy.Stats.Life?.Max ?? 0f) * 0.2f, Type = DamageType.Fire, Source = player, Faction = Faction.Player, Tags = SkillTags.Fire | SkillTags.Area, KnockbackForce = 80f };
-            AreaBurst.SpawnOnKill(this, enemy.GlobalPosition, 70f * enemy.Scale.X, new Color(1f, 0.5f, 0.15f), hit);
+            AreaBurst.SpawnOnKill(this, enemy.GlobalPosition, 70f * enemy.Scale.X, new Color(1f, 0.5f, 0.15f), hit, EffectLook.Fire);
         }
     }
 

@@ -3,7 +3,7 @@ import numpy as np
 
 from asset import Asset
 from sculpt import V, above, ball, box, capsule, carve, cylinder, ellipsoid, gem, meet, ring, rough, slab, turned
-from shapes import Parts, crystal
+from shapes import Parts, crystal, posed
 
 
 def grain(amount=.09):
@@ -91,7 +91,14 @@ def totem(anim, i, yaw):
         P.add(capsule((k * 5.2, 20, 1), (k * 8.6, 13 + i, 2), 1.1, .5), "red", f"feather{k}", .06)
     for k, x in enumerate((-3.4, 0, 3.4)):
         P.add(turned(ellipsoid((x, 44.5, -1), (1.7, 5.8, .8)), (x, 40, -1), "z", -x * 5), ("red", "gold", "red")[k], f"plume{k}", .04)
+    if anim in SUNK:  # it comes out of the floor, and goes back into it
+        P = posed(P, lambda p, down=V(0, SUNK[anim][i], 0): p + down)
+        for q in P:
+            q.sdf = above(q.sdf, 0)
     return P, []
+
+
+SUNK = {"rise": (36, 16, 0), "fall": (8, 24, 40)}
 
 
 def portal(anim, i, yaw):
@@ -175,7 +182,7 @@ ASSETS = [
     landmark("altar", (80, 80), 74, altar, [("idle", 2, 1.6), ("ready", 2, 4.0)], foot=13),
     landmark("shrine_greed", (38, 66), 26, shrine("gleam", coin), GLOW, 5), landmark("shrine_challenge", (38, 66), 26, shrine("ember", blades), GLOW, 5),
     landmark("shrine_charge", (38, 66), 26, shrine("poison", life), GLOW, 5), landmark("shrine_magnet", (38, 66), 26, shrine("frost", pull), GLOW, 5),
-    landmark("totem", (32, 58), 20, totem, [("idle", 2, 2.0), ("cast", 1, 4.0, False)], 4),
+    landmark("totem", (32, 58), 20, totem, [("idle", 2, 2.0), ("cast", 1, 4.0, False), ("rise", 3, 18.0, False), ("fall", 3, 14.0, False)], 4),
     Asset("portal", "sprites/props", (72, 78), portal, anims=[("idle", 4, 8.0)], foot=3, pitch=0, outline=False),
     landmark("gate", (64, 60), 10, gate, [("idle", 2, 2.0)], 4, edges=True),
     *(landmark(f"glow_{n}", (32, 30), 18, f, [("idle", 2, 1.0)], 6) for n, f in (("embers", embers), ("lanterns", lanterns), ("shards", shards))),

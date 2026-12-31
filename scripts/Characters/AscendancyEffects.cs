@@ -207,7 +207,7 @@ public partial class AscendancyEffects : Node, IDamageHook
         {
             _radianceCooldown = 0.25f;
             var hit = new HitProfile { Damage = taken * 0.3f, Type = DamageType.Holy, Source = Player, Faction = Faction.Player, Tags = SkillTags.Holy | SkillTags.Area };
-            AreaBurst.Spawn(GetTree().CurrentScene, target.GetParent<Node2D>().GlobalPosition, 60f, 0f, new Color(1f, 0.9f, 0.5f), hit);
+            AreaBurst.Spawn(GetTree().CurrentScene, target.GetParent<Node2D>().GlobalPosition, 60f, 0f, new Color(1f, 0.9f, 0.5f), hit, look: EffectLook.Holy);
         }
     }
 

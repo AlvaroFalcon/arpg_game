@@ -408,7 +408,7 @@ public abstract partial class CoopHost : Node, IRunLink
 
     private void OnNodeAdded(Node node)
     {
-        if (node is Enemy or Projectile or AreaBurst or LineStrike or BossBullet or SlashEffect or OrbitBlades)
+        if (node is Enemy or Projectile or AreaBurst or LineStrike or BossBullet or SlashEffect or OrbitBlades or Totem)
         {
             _pending.Add(node);
         }
@@ -450,6 +450,9 @@ public abstract partial class CoopHost : Node, IRunLink
                         break;
                     case OrbitBlades orbit:
                         CaptureOrbit(orbit);
+                        break;
+                    case Totem totem:
+                        CaptureTotem(totem);
                         break;
                 }
             }
@@ -662,27 +665,53 @@ public abstract partial class CoopHost : Node, IRunLink
 
     private void CaptureOrbit(OrbitBlades o)
     {
-        if (o.Anchor is not Player anchor)
+        // Whom they go round: a player's peer, or a totem's number below zero.
+        int whose = o.Anchor switch { Player p => (int)p.PeerId, Totem t => -t.NetId, _ => 0 };
+        if (whose == 0)
         {
             return;
         }
 
-        int peer = (int)anchor.PeerId;
         int count = o.Count;
         float radius = o.Radius;
         float duration = o.Duration;
         float speed = o.AngularSpeed;
-        ushort frames = Intern(FramesPath(o.Frames));
+        float hits = o.HitRadius;
         Broadcast(w =>
         {
             w.U8(RiftProtocol.Orbit);
-            w.I32(peer);
+            w.I32(whose);
             w.U8((byte)Mathf.Clamp(count, 0, 255));
             w.F32(radius);
             w.F32(duration);
             w.F32(speed);
-            w.U16(frames);
-        }, anchor.GlobalPosition);
+            w.F32(hits);
+        }, o.Anchor!.GlobalPosition);
+    }
+
+    private ushort _nextTotemId;
+
+    private void CaptureTotem(Totem t)
+    {
+        if (++_nextTotemId == 0)
+        {
+            _nextTotemId = 1;
+        }
+
+        t.NetId = _nextTotemId;
+        t.Changed += change => Broadcast(w => WriteTotem(w, t, change));
+        Broadcast(w => WriteTotem(w, t, Totem.Change.Stands));
+    }
+
+    private static void WriteTotem(NetWriter w, Totem t, Totem.Change change)
+    {
+        w.U8(RiftProtocol.TotemState);
+        w.U16(t.NetId);
+        w.U8((byte)change);
+        w.Pos(t.GlobalPosition);
+        w.F32(t.Standing);
+        w.F32(t.Lifetime);
+        w.U8((byte)Mathf.CeilToInt(t.LifeFraction * 255f));
     }
 
     // --- bosses -----------------------------------------------------------------------
@@ -1087,6 +1116,14 @@ public abstract partial class CoopHost : Node, IRunLink
             if (IsInstanceValid(enemy) && enemy.NetId != 0)
             {
                 WriteEnemySpawn(link.Events, enemy);
+            }
+        }
+
+        foreach (Node node in GetTree().GetNodesInGroup(Totem.Group))
+        {
+            if (node is Totem { NetId: not 0 } t && !t.IsQueuedForDeletion())
+            {
+                WriteTotem(link.Events, t, Totem.Change.Stands);
             }
         }
 

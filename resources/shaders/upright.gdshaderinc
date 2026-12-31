@@ -22,6 +22,21 @@ vec3 at_depth(vec3 seen, float z, mat4 view, mat4 projection) {
 	return projection[3][3] == 0.0 ? seen * (to / dot(south, seen)) : seen + vec3(0.0, 0.0, (to - dot(south, seen)) / south.z);
 }
 
+// A point of a picture that faces the camera exactly and takes up the place of someone standing upright (view space). The
+// picture's coordinates have to be multiplied by `depth` here and divided by it in the fragment: that undoes the perspective
+// that the graphics card would give the picture for its uneven depth.
+vec3 facing(vec3 point, mat4 model, mat4 view, mat4 inv_view, mat4 projection, out float depth) {
+	vec3 feet = model[3].xyz;
+	vec2 at = point.xy * length(model[0].xyz);
+	depth = 1.0;
+	if (for_a_light(inv_view)) {
+		return (view * vec4(feet + vec3(at, 0.0), 1.0)).xyz;
+	}
+	vec3 seen = at_depth((view * vec4(feet, 1.0)).xyz + vec3(at, 0.0), feet.z + FORWARD, view, projection);
+	depth = projection[3][3] == 0.0 ? seen.z : 1.0;
+	return seen;
+}
+
 // The size of a voxel model without its lean (and with its mirroring).
 vec3 upright_size(mat4 model) {
 	return vec3(model[0].x, length(model[1].xyz), length(model[2].xyz));

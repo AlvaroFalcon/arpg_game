@@ -2209,9 +2209,10 @@ fits (`SkillRules.FitsTotem`); auras, movement skills and other totems do not. A
 with nothing socketed refuses to be cast (no mana spent). Since 2026-11-04 totems have
 life and monsters attack them (below, "Balance pass of 2026-11-04").
 
-Open questions: a totem model in the voxel view (it is a
-drawn pole on the 2D canvas); whether a socketed skill should also need to be owned at a
-level (it is any owned gem).
+How it looks, and how the time and the life it has left are shown: [skill-art](skill-art.md) -> "Totems".
+
+Open question: whether a socketed skill should also need to be owned at a level (it is any
+owned gem).
 
 ### The skill tree editor
 

@@ -3,8 +3,8 @@ import numpy as np
 
 from asset import Asset
 from figures.props import coffer
-from sculpt import V, ball, box, capsule, cylinder, disc, ellipsoid, gem, hoop, meet, melt, ring, rough, slab, turned, union
-from shapes import Parts, blade, bolt, crystal, hilt, star
+from sculpt import RAMPS, V, _rot, ball, box, capsule, cylinder, disc, ellipsoid, gem, hoop, meet, melt, render, ring, rough, slab, turned, union
+from shapes import Parts, blade, bolt, crystal, hilt, posed, star
 
 
 def fireball(anim, i, yaw):
@@ -37,20 +37,32 @@ def spark(anim, i, yaw):
     return P, []
 
 
-def blade_(anim, i, yaw):
-    P = Parts()
-    for k in range(4):  # a four-armed throwing star, each arm a curved blade
-        P.add(turned(slab([(-.6, 1.4), (-2.6, 4.0), (-2.4, 6.4), (.2, 9.2), (.4, 5.6), (1.9, 2.0)], 0, .9, .6), (0, 0, 0), "z", 90 * k), "silver", f"arm{k % 2}", .06)
-    P.add(disc((0, 0, .6), 2.5, .9), "gold", "hub", .04)
-    P.add(ball((0, 0, 1.6), 1.1), "blood", "gem", .14)
-    return P, []
+WAYS = 16  # how many headings a sheet with a "turn" animation has: the game picks the nearest and never turns the picture
+SEEN = 50  # from how high the game's camera sees what flies
 
 
 def knife(anim, i, yaw):
+    """A throwing knife that flies level, towards heading `i` (0: right, then clockwise), and the line it leaves in the air."""
+    a = 2 * np.pi * i / WAYS
     P = Parts()
-    d, _ = blade(P, (-1.0, 0), (8.6, 0), 1.6, light=.1)
-    hilt(P, (-1.4, 0), d, 2.6, 5.4, thick=.9, pommel=1.0, ramp="iron")
-    return P, []
+    d, _ = blade(P, (-1.6, 0), (12.4, 0), 2.1, light=.14, point=3.0)
+    hilt(P, (-2.0, 0), d, 3.0, 6.4, thick=1.1, pommel=1.3, ramp="iron", wrap="red")
+    m = _rot("y", -np.degrees(a)) @ _rot("x", -90 + 24)  # its face up, tipped towards the camera
+    size = (62, 50)
+    out = render(posed(P, lambda p: p @ m), size, foot=size[1] / 2, pitch=SEEN)
+    way = V(np.cos(a), np.sin(a) * np.sin(np.radians(SEEN)))
+    ends = min(1 / max(abs(way[0]), 1e-6) * (size[0] / 2 - 2), 1 / max(abs(way[1]), 1e-6) * (size[1] / 2 - 2), 30 / np.linalg.norm(way))
+    silver = RAMPS["silver"]
+    for k, (aside, far, gap) in enumerate(((0, 1.0, 9), (2, .74, 5), (-2, .62, 7))):
+        side = V(-way[1], way[0]) / np.linalg.norm(way) * aside
+        for t in np.arange(9.0, ends * far, .5):
+            u = (t - 9) / (ends * far - 9)
+            if int(t) % gap == gap - 1 or (u > .6 and int(t) % 3 == 0):
+                continue  # broken, more so at its end
+            x, y = (int(np.floor(v)) for v in V(size[0] / 2, size[1] / 2) - way * t + side)
+            if out[y, x, 3] == 0:
+                out[y, x] = (*silver[4 if u < .25 and not k else 3 if u < .55 else 2], 255)
+    return out
 
 
 def enemy_bolt(anim, i, yaw):
@@ -168,7 +180,7 @@ def pick(name, size, f, frames=1, fps=10.0, **kw):
 
 ASSETS = [
     shot("fireball", (24, 18), fireball, 4, 12.5), shot("frost_shard", (22, 14), frost_shard), shot("spark", (18, 18), spark, 2, 16.667),
-    shot("blade", (22, 22), blade_, depth=6), shot("knife", (22, 10), knife, depth=6), shot("enemy_bolt", (20, 14), enemy_bolt, 2),
+    Asset("knife", "sprites/projectiles", (62, 50), draw=knife, anims=[("turn", WAYS, 10.0, False)], foot=25), shot("enemy_bolt", (20, 14), enemy_bolt, 2),
     shot("tide_orb", (18, 14), tide_orb, 2, 8.333), shot("boss_orb", (22, 22), boss_orb, 2, 11.111),
     pick("life_orb", (16, 15), life_orb), pick("shard_low", (14, 24), shard("silver", .1), 2, 5.0), pick("shard_mid", (14, 24), shard("gleam"), 2, 5.0),
     pick("shard_high", (14, 24), shard("ember"), 2, 5.0), pick("shard_top", (14, 24), shard("blood", .14), 2, 5.0),

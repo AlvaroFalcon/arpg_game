@@ -989,9 +989,9 @@ public partial class VoxelStage : Node3D
     }
 
     /// <summary>Someone, not something (docs/design/art-pipeline.md -> "HD-2D with flat figures"):
-    /// a character, a monster, a boss or its reflection, or a townsperson.</summary>
+    /// a character, a monster, a boss or its reflection, or a townsperson. Also what flies with a picture for each heading.</summary>
     private static bool IsFigure(AnimatedSprite2D sprite) =>
-        sprite.SpriteFrames?.ResourcePath is { } p
+        sprite.SpriteFrames?.HasAnimation(Combat.Projectile.Turns) == true || sprite.SpriteFrames?.ResourcePath is { } p
         && (p.StartsWith("res://assets/sprites/player/") || p.StartsWith("res://assets/sprites/enemies/")
             || p.StartsWith("res://assets/sprites/bosses/") || p.StartsWith("res://assets/sprites/props/"));
 

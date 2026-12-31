@@ -28,6 +28,12 @@ public partial class FloorMark : Node2D
         Rot,
         Elements,
         Clock,
+        /// <summary>Blink's nodes that hurt: light that breaks like glass.</summary>
+        Shatter,
+        /// <summary>The Paladin's Radiance: a sun.</summary>
+        Sun,
+        /// <summary>The ring at the foot of a totem; the width is the seconds it lasts.</summary>
+        Totem,
     }
 
     /// <summary>The signs an aura's ring can carry, in the shader's order.</summary>
@@ -47,7 +53,8 @@ public partial class FloorMark : Node2D
     /// <summary>Where a flat figure's feet are seen: a little behind the spot it stands on.</summary>
     public static readonly Vector2 Feet = new(0f, -5f);
 
-    private const float Forever = 1e8f;
+    /// <summary>The life of a mark that stays until <see cref="Leave"/>.</summary>
+    public const float Forever = 1e8f;
     private static readonly StringName AgeName = "age";
     private static readonly List<FloorMark> Alive = new();
 

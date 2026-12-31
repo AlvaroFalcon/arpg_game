@@ -7,20 +7,12 @@ render_mode skip_vertex_transform, cull_disabled, specular_disabled;
 
 uniform sampler2D art : source_color, filter_nearest, repeat_disable;
 
-// The picture's coordinates times the depth, and the depth: dividing them undoes the perspective that the
-// graphics card would give the picture for its uneven depth.
+// The picture's coordinates times the depth, and the depth (see facing()).
 varying vec3 flat_uv;
 
 void vertex() {
-	vec3 feet = MODEL_MATRIX[3].xyz;
-	vec2 at = VERTEX.xy * length(MODEL_MATRIX[0].xyz);
-	float depth = 1.0;
-	if (for_a_light(INV_VIEW_MATRIX)) {
-		VERTEX = (VIEW_MATRIX * vec4(feet + vec3(at, 0.0), 1.0)).xyz;
-	} else {
-		VERTEX = at_depth((VIEW_MATRIX * vec4(feet, 1.0)).xyz + vec3(at, 0.0), feet.z + FORWARD, VIEW_MATRIX, PROJECTION_MATRIX);
-		depth = PROJECTION_MATRIX[3][3] == 0.0 ? VERTEX.z : 1.0;
-	}
+	float depth;
+	VERTEX = facing(VERTEX, MODEL_MATRIX, VIEW_MATRIX, INV_VIEW_MATRIX, PROJECTION_MATRIX, depth);
 	NORMAL = VIEW_MATRIX[2].xyz;
 	flat_uv = vec3(UV * depth, depth);
 	// Tints come as they are seen on screen; the light needs them linear.

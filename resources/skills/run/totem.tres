@@ -25,6 +25,5 @@ MaxTotems = 1
 Reach = 420.0
 MaxRange = 260.0
 DamageEffectiveness = 0.7
-Tint = Color(0.95, 0.75, 0.45, 1)
 Costs = [SubResource("Cost")]
 Icon = ExtResource("i")

@@ -82,7 +82,7 @@ public abstract partial class CoopClient : Node, IRunLink
     public int Refused { get; private set; }
 
     /// <summary>Effects replayed here from host events, by kind ("slash", "line", "burst",
-    /// "bullet", "orbit", "projectile"): tests check every skill's visual reaches clients.</summary>
+    /// "bullet", "orbit", "projectile", "totem"): tests check every skill's visual reaches clients.</summary>
     public IReadOnlyDictionary<string, int> Replayed => _replayed;
 
     private readonly Dictionary<string, int> _replayed = new();
@@ -113,6 +113,10 @@ public abstract partial class CoopClient : Node, IRunLink
     private readonly Dictionary<ushort, NetTrack> _enemyTracks = new();
     private readonly Dictionary<long, NetTrack> _playerTracks = new();
     private readonly Dictionary<ushort, Projectile> _projectiles = new();
+    private readonly Dictionary<ushort, Totem> _totems = new();
+
+    /// <summary>The totems standing here (tests).</summary>
+    public IEnumerable<Totem> Totems => _totems.Values;
     private readonly Dictionary<uint, Pickup> _pickups = new();
     private readonly Dictionary<string, PackedScene?> _scenes = new();
     private readonly Queue<(double Time, byte[] Data)> _eventBatches = new();
@@ -846,8 +850,16 @@ public abstract partial class CoopClient : Node, IRunLink
                 SlashEffect.Spawn(Scene, at, Vector2.Right.Rotated(angle), range, arc, tint, look);
                 LastSlashArc = arc;
                 CountReplay("slash");
-                // The swing's sound, as the caster's machine plays it (SkillUser.Strike).
-                Core.Sfx.Play(this, "hit", -4f);
+                // Its sound, as the caster's machine plays it (SkillUser.Strike, ExecuteMovement).
+                if (look == EffectLook.Blink)
+                {
+                    Core.Sfx.Play(this, "dodge");
+                }
+                else
+                {
+                    Core.Sfx.Play(this, "hit", -4f);
+                }
+
                 return true;
             }
 
@@ -858,15 +870,55 @@ public abstract partial class CoopClient : Node, IRunLink
                 float radius = Sane(r.F32(), 0f, 2000f);
                 float duration = Sane(r.F32(), 0f, 60f);
                 float speed = Sane(r.F32(), -100f, 100f);
-                SpriteFrames? frames = Frames(r.U16());
-                if (_players.TryGetValue(peer, out Player? anchor) && IsInstanceValid(anchor) && Room)
+                float hits = Sane(r.F32(), 0f, 400f);
+                Node2D? anchor = peer < 0 ? _totems.GetValueOrDefault((ushort)-peer) : _players.GetValueOrDefault(peer);
+                if (anchor is not null && IsInstanceValid(anchor) && Room)
                 {
-                    var blades = new OrbitBlades { Anchor = anchor, Count = count, Radius = radius, Duration = duration, AngularSpeed = speed, Frames = frames, Hit = new HitProfile { Faction = Faction.Player } };
+                    var blades = new OrbitBlades { Anchor = anchor, Count = count, Radius = radius, Duration = duration, AngularSpeed = speed, HitRadius = hits, Hit = new HitProfile { Faction = Faction.Player } };
                     Scene.AddChild(blades);
                     blades.GlobalPosition = anchor.GlobalPosition;
                     CountReplay("orbit");
                 }
 
+                return true;
+            }
+
+            case RiftProtocol.TotemState:
+            {
+                ushort id = r.U16();
+                byte what = r.U8();
+                Vector2 at = r.Pos();
+                float age = Sane(r.F32(), 0f, 600f);
+                float lasts = Sane(r.F32(), 0f, 600f);
+                float life = r.U8() / 255f;
+                Totem.Change change = System.Enum.IsDefined((Totem.Change)what) ? (Totem.Change)what : Totem.Change.Stands;
+                if (!_totems.TryGetValue(id, out Totem? totem) || !IsInstanceValid(totem))
+                {
+                    if (change is Totem.Change.Expired or Totem.Change.Broken)
+                    {
+                        return true; // never seen here: nothing to take away
+                    }
+
+                    if (!Room)
+                    {
+                        Refused++;
+                        return true;
+                    }
+
+                    _totems[id] = totem = new Totem { Cosmetic = true, Age = age, Lifetime = lasts, Position = at, NetId = id };
+                    Scene.AddChild(totem);
+                    Totem placed = totem;
+                    totem.TreeExiting += () =>
+                    {
+                        if (_totems.GetValueOrDefault(id) == placed)
+                        {
+                            _totems.Remove(id);
+                        }
+                    };
+                    CountReplay("totem");
+                }
+
+                totem.NetChange(change, life);
                 return true;
             }
 

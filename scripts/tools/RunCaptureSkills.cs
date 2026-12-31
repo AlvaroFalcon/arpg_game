@@ -14,8 +14,9 @@ using ArpgGame.World;
 namespace ArpgGame.Tools;
 
 /// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36] [--wall] [--tree=power,blast]
-/// [--aim=down|left|up] [--also=titan,precision] [--rarity=Rare]`: every skill cast in the playground at monsters that stand
-/// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row; with --wall, at a wall and without monsters; --also: skills cast just before, at the same place). Run with `--fixed-fps 30`, so a moment is the same
+/// [--aim=down|left|up] [--also=titan,precision] [--rarity=Rare] [--burst=Holy] [--totem=Hurt|Broken|Expired]`: every skill cast in the playground at monsters that stand
+/// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row; with --wall, at a wall and without monsters; --also: skills cast just before, at the same place;
+/// --burst: in place of the skill, a burst with that EffectLook on three of the monsters; --totem: what happens to it after the first shot). Run with `--fixed-fps 30`, so a moment is the same
 /// however slow the machine draws; only the frames that are saved are drawn.</summary>
 public partial class RunCapture
 {
@@ -165,8 +166,22 @@ public partial class RunCapture
                 await Wait(0.6f);
             }
 
-            CastFailure? failure = player.SkillUser.TryCast(SkillSlotId.Slot1, Vector2.Right.Rotated(turn), target);
-            GD.Print($"[CAPTURE] {entry.Id}: {(failure is null ? "cast" : $"NOT CAST {failure}")}");
+            if (Arg("burst") is { } look)
+            {
+                foreach (Vector2 spot in spots.Take(3).DefaultIfEmpty(new Vector2(90f, 0f)))
+                {
+                    var hit = new HitProfile { Damage = 1f, Faction = Faction.Player, Source = player };
+                    AreaBurst.Spawn(ground, home + spot, 60f, 0f, Colors.White, hit, look: System.Enum.Parse<EffectLook>(look));
+                }
+            }
+            else
+            {
+                CastFailure? failure = player.SkillUser.TryCast(SkillSlotId.Slot1, Vector2.Right.Rotated(turn), target);
+                GD.Print($"[CAPTURE] {entry.Id}: {(failure is null ? "cast" : $"NOT CAST {failure}")}");
+            }
+
+            string? fate = skill is TotemSkillDefinition ? Arg("totem") : null;
+            moments = fate is null ? moments : new[] { 0.6f, 0.64f, 0.7f, 0.77f, 0.87f, 1.0f };
             float clock = 0f;
             for (int i = 0; i < moments.Length; i++)
             {
@@ -181,6 +196,18 @@ public partial class RunCapture
                 clock += 1f / 30f;
                 await Snap(film > 0 ? $"{entry.Id}-{i:00}.png" : $"{entry.Id}-{i}.png");
                 RenderingServer.RenderLoopEnabled = false;
+                if (i == 0 && fate is not null && GetTree().GetFirstNodeInGroup(Totem.Group) is Totem totem)
+                {
+                    float life = totem.MaxLife * (fate == "Hurt" ? 0.4f : 2f);
+                    if (fate == "Expired")
+                    {
+                        totem.Expire();
+                    }
+                    else
+                    {
+                        totem.Health.TakeDamage(new DamagePayload(life, DamageType.Physical, null, Faction.Enemy, SkillTags.Melee, DamageDeliveryKind.Hit));
+                    }
+                }
             }
         }
 

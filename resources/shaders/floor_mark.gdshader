@@ -10,7 +10,7 @@ uniform float age = 0.0; // seconds
 uniform float life = 1.0;
 uniform float leaves = 0.7; // age at which it starts to break up; it is gone at `life`
 uniform float reach = 100.0; // radius, or length of the crack, in pixels
-uniform float width = 50.0; // of the lane of the crack
+uniform float width = 50.0; // of the lane of the crack; of a totem, the seconds it lasts
 uniform vec2 way = vec2(1.0, 0.0); // where the crack goes
 uniform float side = 100.0; // of the square it is drawn on
 uniform float seed = 0.0;
@@ -23,6 +23,7 @@ const vec3 O0 = vec3(0.271, 0.157, 0.106), O1 = vec3(0.612, 0.353, 0.071), O2 = 
 const vec3 B0 = vec3(0.173, 0.039, 0.063), B1 = vec3(0.353, 0.071, 0.094), B2 = vec3(0.557, 0.141, 0.133), B3 = vec3(0.737, 0.29, 0.235);
 
 const vec3 A0 = vec3(0.294, 0.165, 0.612), A1 = vec3(0.518, 0.314, 0.878), A2 = vec3(0.725, 0.549, 1.0), A3 = vec3(0.886, 0.8, 1.0);
+const vec3 S1 = vec3(0.31, 0.765, 0.812), S2 = vec3(0.498, 0.914, 0.918), S3 = vec3(0.784, 0.984, 0.949);
 const vec3 V0 = vec3(0.102, 0.071, 0.141), V1 = vec3(0.188, 0.125, 0.247), V2 = vec3(0.29, 0.192, 0.376);
 
 // The signs, 7x7, a row of bits a number: flame, flake, bolt, shield, eye, drop, fist, leaf, hourglass.
@@ -430,6 +431,47 @@ vec4 stopped_clock(vec2 p) {
 	return over(c, medal(p, vec2(cos(quarter), sin(quarter)) * at, 8));
 }
 
+// Light that breaks out from a point: thin rays to the edge, and nothing between them. Blink's blue one is uneven, like
+// broken glass; the Paladin's is a golden sun.
+vec4 rays(vec2 p, bool holy) {
+	float r = length(p), a = atan(p.y, p.x);
+	float grown = reach * (1.0 - pow(1.0 - clamp(age / 0.12, 0.0, 1.0), 2.0)), t = age / life;
+	float n = 2.0 * clamp(floor(reach / (holy ? 9.0 : 7.0)), 4.0, 16.0), sector = 6.2831853 / n;
+	vec4 c = vec4(0.0);
+	for (float i = -1.0; i <= 1.0; i += 1.0) {
+		float k = mod(floor(a / sector + 0.5) + i, n);
+		float way_ = (k + (holy ? 0.0 : 0.8 * (hash1(k + seed) - 0.5))) * sector;
+		vec2 d = vec2(cos(way_), sin(way_));
+		float along = dot(p, d), long_ = grown * (mod(k, 2.0) < 1.0 ? 1.0 : (holy ? 0.62 : 0.5 + 0.35 * hash1(k + seed + 4.0)));
+		float from = long_ * (0.12 + 0.85 * t * t), u = (along - from) / max(long_ - from, 1.0);
+		if (along < 0.0 || u < 0.0 || u > 1.0) {
+			continue;
+		}
+		float w = (holy ? 2.6 : 3.2) * (1.0 - 0.5 * t) * min(u * 4.0, 1.0) * (1.0 - u * 0.8), off = abs(dot(p, vec2(-d.y, d.x)));
+		if (off < w + 0.6) {
+			c = holy ? vec4(off < w * 0.35 ? vec3(1.0) : (off < w * 0.75 ? O4 : O3), 1.0) : vec4(off < w * 0.35 ? vec3(1.0) : (off < w * 0.75 ? S3 : (u < 0.5 ? S2 : F1)), 1.0);
+		}
+	}
+	float arc = floor((a / 6.2831853 + 0.5) * n * 2.0);
+	if (c.a == 0.0 && holy && abs(r - grown + 1.5) < 0.8 && hash1(arc + seed) > 0.3 + 0.6 * t) {
+		c = vec4(O2, 1.0);
+	}
+	return c;
+}
+
+// At the foot of a totem: a ring of studs that go out one by one, clockwise, as its time runs out.
+vec4 studs(vec2 p) {
+	const float SECTOR = 6.2831853 / 12.0;
+	float r = length(p), k = mod(floor((atan(p.y, p.x) + 1.5707963) / SECTOR + 0.5), 12.0), at = (reach - 3.5) * clamp(age / 0.15, 0.3, 1.0);
+	bool lit = 11.0 - k < 12.0 * (1.0 - age / width);
+	float way_ = k * SECTOR - 1.5707963;
+	float stud = length(p - floor(vec2(cos(way_), sin(way_)) * at) - 0.5);
+	if (stud < 3.5) {
+		return vec4(stud > 2.6 ? INK : (lit ? (stud < 1.2 ? O4 : O3) : STONE_DARK), 1.0);
+	}
+	return line(r - at, lit ? O1 : STONE_DARK);
+}
+
 vec4 mark(vec2 p) {
 	switch (look) {
 		case 0: return split_ground(p);
@@ -446,7 +488,10 @@ vec4 mark(vec2 p) {
 		case 11: return immolation(p);
 		case 12: return rot(p);
 		case 13: return elements(p);
-		default: return stopped_clock(p);
+		case 14: return stopped_clock(p);
+		case 15: return rays(p, false);
+		case 16: return rays(p, true);
+		default: return studs(p);
 	}
 }
 
