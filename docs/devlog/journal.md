@@ -1013,3 +1013,29 @@ The level-up cards carried the whole build under them as a grey line of names. T
 ![The build beside the pause menu](screenshots/pause-build-sheet.png)
 
 The same day, a reroll that did nothing. From level 50 on, every keystone left is already on screen, so there was nothing to swap a card for and the button only changed a grey line of text. Now the reroll gives an ordinary card instead: a reroll always gives something. The old tests never saw it, because their builds had no keystones yet.
+
+## 2026-12-31 (later): a spark is a bolt
+
+The owner looked at Spark and saw a head. Fair: it was a small star with a smooth grey line behind it. Now there is no body at all. The projectile leaves the path it flew and a bolt is drawn over it, pixel by pixel, breaking into a new zigzag about fifteen times a second.
+
+That started a review of every skill, with a new capture that casts each one at monsters that stand still. The characters are detailed pixel art and most effects are flat discs, rings and bands that you can see through. It also found the Ethereal Blades standing on end, half under the floor: two grey points where there should be whole blades. The diorama view only laid projectiles flat, and blades that orbit are not projectiles.
+
+![The new Spark](screenshots/spark-bolt.png)
+
+The Thaumaturge got a new staff the same day. The old one only existed for the four frames of a cast, and its glow was bigger than the frame, so the game cut it in a straight line. Taking it away left her casting with a bare hand, which was clean, but the owner missed the staff. Her two ascendancies carry one all the time, so now she does too: wood, a gold claw, a red gem like the one on her hat, and no light.
+
+![The Thaumaturge and her staff](screenshots/thaumaturge-staff.png)
+
+## 2026-12-31 (night): blows and ground
+
+Eight skills stopped being discs and rings. Cleave leaves a crescent, Glacial Hammer raises ice along it, Sunder opens the ground over embers, Frost Nova covers it, and Meteor is at last a rock that falls, not a circle that fills.
+
+The first job was not a skill. Everything drawn on the floor was laid over the finished picture, so a crack ran over the boots of whoever stood on it. Now the floor's picture is a sheet inside the 3D world, a couple of centimetres up, and figures simply stand in front. The film curve of that world washed its colours out, so they go through the same curve backwards first.
+
+An effect is made of three things: a mark on the floor, computed on the world's own pixels so that it can be any size without stretching; pieces sculpted like the rest of the art, which stand in the world and hide behind things; and the stroke of the weapon in the air. A mark is as big as what it hits, and a test says so. The first captures against a wall had cracks glowing in the void on the other side: the floor's picture does not know where the level ends, so now it asks.
+
+![Eight skills](screenshots/skills-blows-and-ground.png)
+
+The same night the skills got new icons, painted by the free model that did the portraits: one style, one seed and one line for each skill, then cut to 48 pixels of the palette. A set of thirty-one takes it about an hour and a half on a processor. The palette did its job again and once got in the way: pure red became pink and an emerald came out olive, so those pictures are told which colours they may use. One mistake was only visible in the game. The iron boot of Leap Slam was fine on a white page and vanished in the bar as soon as the cooldown darkened it, so it is steel now.
+
+![The skill icons](screenshots/skill-icons.png)

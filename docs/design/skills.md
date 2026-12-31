@@ -2002,8 +2002,10 @@ fine-tuning.
   `ExplodeDamageFraction` on `ProjectileSkillDefinition`; the blast is an `AreaBurst`
   added after the overlap callback). The target takes the hit and the blast.
 - **Spark:** 260 px/s (was 640), range 720, two sparks. Its flight **zigzags** through
-  random knots up to 12 px either side (`Zigzag`), faces where it actually goes, and
-  leaves a short fading trail, so it reads as lightning without changing the sprite.
+  random knots up to 12 px either side (`Zigzag`) and faces where it actually goes.
+  It has no body: `SparkArc` draws a bolt some 50 px long over the last stretch it flew, on the art's
+  pixel grid and in the palette's colours, breaking into a new zigzag about 15 times a second with short
+  blue side arcs (owner decision 2026-12-31: the old star-shaped sprite looked like a head).
   It **passes through one enemy** (pierce 1, chains moved to its tree) and **bounces
   off walls** three times (`Bounces`, player projectiles only).
   `FIREBALL-BURSTS`, `SPARK-PIERCES-ONE`, `SPARK-BOUNCES-AND-ZIGZAGS` in the new

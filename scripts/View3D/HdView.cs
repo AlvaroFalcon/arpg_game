@@ -166,7 +166,7 @@ public partial class HdView : Node
 
     private void OnImpact(AreaBurst burst)
     {
-        if (_stage is null || !IsInstanceValid(_stage) || !IsInstanceValid(burst) || burst.Harmless || burst.Radius < 55f)
+        if (_stage is null || !IsInstanceValid(_stage) || !IsInstanceValid(burst) || burst.Harmless || burst.Radius < 55f || burst.Look != EffectLook.Plain)
         {
             return;
         }

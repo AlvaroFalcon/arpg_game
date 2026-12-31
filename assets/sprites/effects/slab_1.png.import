@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dljs5mrljdifj"
-path="res://.godot/imported/icon_dodge.png-e4e0931fa1ac1d561a60247851b00419.ctex"
+uid="uid://cd2sdcesgnysd"
+path="res://.godot/imported/slab_1.png-6163ac775eddcbcc78d5e5e2f3e7a97d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/icons/icon_dodge.png"
-dest_files=["res://.godot/imported/icon_dodge.png-e4e0931fa1ac1d561a60247851b00419.ctex"]
+source_file="res://assets/sprites/effects/slab_1.png"
+dest_files=["res://.godot/imported/slab_1.png-6163ac775eddcbcc78d5e5e2f3e7a97d.ctex"]
 
 [params]
 

@@ -25,5 +25,6 @@ AtTarget = true
 MaxRange = 420.0
 Knockback = 160.0
 Tint = Color(1, 0.45, 0.15, 1)
+Look = 6
 Costs = [SubResource("Cost")]
 Icon = ExtResource("i")

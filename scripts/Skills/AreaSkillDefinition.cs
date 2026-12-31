@@ -37,4 +37,8 @@ public partial class AreaSkillDefinition : SkillDefinition
     /// <summary>Colour of the impact visual. Alpha is ignored.</summary>
     [Export]
     public Color Tint = new(1f, 0.5f, 0.2f);
+
+    /// <summary>What it looks like (docs/design/skill-art.md).</summary>
+    [Export]
+    public Combat.EffectLook Look = Combat.EffectLook.Plain;
 }

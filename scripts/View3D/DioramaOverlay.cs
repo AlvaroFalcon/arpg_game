@@ -12,7 +12,7 @@ namespace ArpgGame.View3D;
 ///
 /// - <b>On the floor</b> (warnings, rings, auras, slashes: everything, unless said otherwise): the 2D world
 ///   is drawn from straight above into a picture (<see cref="_ground"/>, a second viewport on the same
-///   world), and a shader lays that picture on the floor with the 3D camera's own perspective.
+///   world), and that picture lies on the 3D floor as a sheet (<see cref="_sheet"/>): whoever stands on it is in front.
 /// - <b>Standing</b> (names, bars, icons, beams: <see cref="Stand"/>): drawn by the screen itself, sharp,
 ///   over its owner's feet and at the size the figure has there.
 ///
@@ -33,7 +33,7 @@ public partial class DioramaOverlay : Node
     private VoxelStage _stage = null!;
     private Node2D _scene = null!;
     private SubViewport _ground = null!;
-    private ShaderMaterial _lay = null!;
+    private MeshInstance3D _sheet = null!;
     private Rect2 _region;
     private Vector2 _regionFor;
 
@@ -83,9 +83,16 @@ public partial class DioramaOverlay : Node
         };
         AddChild(_ground);
 
-        _lay = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/diorama_ground.gdshader") };
-        _lay.SetShaderParameter("ground", _ground.GetTexture());
-        AddSheet("GroundSheet", -1, _lay);
+        var lies = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/floor_picture.gdshader"), RenderPriority = 1 };
+        lies.SetShaderParameter("ground", _ground.GetTexture());
+        _sheet = new MeshInstance3D
+        {
+            Name = "FloorSheet",
+            Mesh = new PlaneMesh { Size = Vector2.One },
+            MaterialOverride = lies,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+        };
+        _stage.World.AddChild(_sheet);
         AddSheet("Frame", -2, new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/diorama_frame.gdshader") });
     }
 
@@ -144,16 +151,12 @@ public partial class DioramaOverlay : Node
             _regionFor = key;
             _region = new Rect2(view.Position - lens.Center, view.Size);
             _ground.Size = size;
-            _lay.SetShaderParameter("screen_size", lens.Screen);
-            _lay.SetShaderParameter("distance_px", lens.Distance);
-            _lay.SetShaderParameter("zoom", lens.Zoom);
-            _lay.SetShaderParameter("floor_px", Diorama.FloorPx);
-            _lay.SetShaderParameter("pitch", new Vector2(lens.Sin, lens.Cos));
-            _lay.SetShaderParameter("region", new Vector4(_region.Position.X, _region.Position.Y, _region.Size.X, _region.Size.Y));
         }
 
         Vector2 scale = _ground.Size / _region.Size;
         _ground.CanvasTransform = new Transform2D(0f, scale, 0f, -(lens.Center + _region.Position) * scale);
+        Vector2 metres = _region.Size / VoxelStage.PixelsPerMeter;
+        _sheet.Transform = new Transform3D(Basis.FromScale(new Vector3(metres.X, 1f, metres.Y)), VoxelStage.Ground(lens.Center + _region.GetCenter(), VoxelLibrary.FloorThickness));
     }
 
     // --- what stands ---------------------------------------------------------------------------
@@ -168,6 +171,9 @@ public partial class DioramaOverlay : Node
                 break;
             case Line2D { TopLevel: true } trail:
                 trail.VisibilityLayer = FloorLayer;
+                break;
+            case Combat.SparkArc arc:
+                arc.VisibilityLayer = FloorLayer; // on its own (TopLevel), so it takes nobody's layer
                 break;
             case Label label when label.GetParent() is Node2D parent:
                 Stand(label, parent == _scene ? null : parent);

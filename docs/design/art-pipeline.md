@@ -33,8 +33,10 @@ light, outline and palette are the same for everything.
 | Props, projectiles | `props`, `effects` | by thing | voxel model, from the same shapes |
 | Altar, shrines, totem, portal, boss gate, cavern lights | `landmarks` | by thing | voxel model (the portal is flat) |
 | Pickups | `effects` | 11 to 32 px | flat |
+| Pieces of the skills' effects: ice, slabs, stones, dust, fire | `impacts` | 12 to 80 px, frames in one row | flat, many in one MultiMesh ([skill-art](skill-art.md)) |
 | Items and currencies | `items`, `icons` | 32 px per inventory cell, plus a smaller drawing in `ground/` | flat |
-| Skill, curse and map icons | `icons` | 32×32 | - |
+| Skill icons | `icons` | 48×48, from painted pictures ("Skill icons" below) | - |
+| Map marks | `icons` | 32×32 | - |
 | Portraits | `portraits` | 128×128, from a painted picture ("Portraits" below) | - |
 | Mouse pointers | `cursors` | about 26×36, shown ×2 in windows taller than 1500 px | - |
 | Floors and walls | `tiles` | 32×32 tiles | floors: the tileset itself on slabs; walls: `.glb` |
@@ -45,7 +47,9 @@ light, outline and palette are the same for everything.
 The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
 drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py` adds her long hair to it (she is a woman
 since 2026-12-28), following the head in every frame; edit the hair there and rerun it.
-Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code.
+It also gives her a staff in every frame, wood with a red gem and no light, as the Witch and the Elementalist carry theirs. The drawn sheet
+had one only while casting, with a glow that the side of the frame cut in a straight line (owner decision 2026-12-31). `build.py --check` fails if a frame of her sheet runs into its side again.
+How the skills look, which ones follow the art and which ones are still flat shapes, is in [skill-art](skill-art.md).
 
 ### Adding or changing something
 
@@ -126,6 +130,25 @@ once, the model drew two and a green smudge; asked for the third alone, on free 
 covers two unwanted staffs with the wall of the same hall painted empty (`pictures/mirror.png`, which is also the icon).
 To change one person, give the model only the piece around them (`PIECE`): 4 minutes instead of 15, and nothing else can move.
 
+### Skill icons **[IMPLEMENTED 2026-12-31]**
+
+Painted by the same model, the owner's idea: a sculpted figure this small only had room for a symbol. Every skill, plus the
+passive, keystone and support ones, has a line in `ICONS` of `paint.py`, one style and one seed, so that they read as a set:
+one thing, seen from close, on dark smoke. The picture is 256×256 (about 3 minutes), kept in `pictures/icons/`, and
+`figures/icons.py` cuts it to 48×48 with every ramp but the greens of slimes and water, like the launcher's cover.
+
+```bash
+python3 tools/art/sculpt/paint.py icon_meteor --sd DIR --seed 7 8   # tries; the good one goes to pictures/icons/meteor.png
+python3 tools/art/sculpt/build.py icons
+```
+
+48 pixels because the interface shows them at 32, 48 and 64 units of a 1280×720 screen: at 1920×1080 the bar's small slots are
+one to one and the cards exactly double. The Rift's slots grew from 46 to 52 to show them whole.
+A new skill needs its line in `ICONS`, its picture, and the `.tres` pointing to `icon_<skill>.png`.
+What to look for before keeping one: a light subject, because the bar darkens it on cooldown (a black boot and black oil
+vanished); a shape no other icon has (two parallel knives were Double Strike again, so Throwing Knives is a fan); and true
+colours after the cut. `GREENS` and `LIGHT` in `figures/icons.py` correct those that turn olive or pink.
+
 ### Decisions of the migration (2026-12-27)
 
 - **Props stay voxels** (the owner's decision of 2026-10-29), but the model is now the prop's real shape
@@ -138,7 +161,7 @@ To change one person, give the model only the piece around them (`PIECE`): 4 min
 - The fireball and the ashen floors approved in October (ComfyUI) were redrawn too: they had their own colours.
 
 **Open questions.** Whether the Arcanist's colours snap to the palette or the palette keeps adopting her 34. Attack poses for the monsters
-that have none. Whether the combat effects should be drawn on the art's pixel grid too.
+that have none.
 
 ### Four directions **[IMPLEMENTED 2026-10-12]**
 
@@ -322,8 +345,9 @@ Captures: `RunCapture --only=diorama -- --part=town|touching|ashen_depths|bone_w
 The game still simulates and draws in a flat 2D world: warnings, rings, slashes, names, bars. `DioramaOverlay` splits it in two:
 
 - **What lies on the floor** (everything, unless said otherwise) is drawn from straight above into a picture, by a second viewport
-  on the same 2D world, and `diorama_ground.gdshader` lays that picture on the floor with the 3D camera's perspective.
-  A warning circle covers exactly the tiles that will hurt. Gameplay code changes nothing.
+  on the same 2D world, and that picture is a sheet in the 3D world (`FloorSheet`, `floor_picture.gdshader`) lying just over the floor.
+  A warning circle covers exactly the tiles that will hurt, and figures, props and walls stand over it. Gameplay code changes nothing.
+  Until 2026-12-31 it was laid over the finished picture, so a circle covered whoever stood in it.
 - **What stands** (names, bars, icons, light beams) has the `IUpright` mark, or is an `UprightPainter` child when the same thing
   draws both. It is drawn by the screen itself, sharp, over its owner's feet and at the size the figure has there.
 

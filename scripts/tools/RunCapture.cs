@@ -56,7 +56,7 @@ public partial class RunCapture : Node
         Node root = GetTree().Root;
         GetParent().RemoveChild(this);
         root.AddChild(this);
-        _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "diorama" ? DioramaScript() : _only == "monsters" ? MonstersScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "bossarrow" ? BossArrowScript() : Script();
+        _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "diorama" ? DioramaScript() : _only == "monsters" ? MonstersScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "skills" ? SkillsScript() : _only == "bossarrow" ? BossArrowScript() : Script();
     }
 
     /// <summary>`--only=settings`: the settings panel's three tabs (docs/design/menus.md -> "Settings").</summary>
@@ -339,6 +339,26 @@ public partial class RunCapture : Node
         panels.Skills.Open();
         await Wait(0.3f);
         await Snap("panel-skills.png");
+        // Every key taken, one of them by a totem with its own skill: the panel at its tallest.
+        CharacterData full = Profile.Get(this)!.Active!;
+        GemData[] had = full.Gems.ToArray();
+        string?[] keys = full.Loadout.Select(l => l.SkillUid).ToArray();
+        string[] more = { "sunder", "totem", "meteor", "corruption", "blink" };
+        for (int i = 0; i < more.Length; i++)
+        {
+            full.Loadout[i + 2].SkillUid = full.AddGem(more[i], false, 3).Uid;
+        }
+
+        full.Gems.First(g => g.Id == "totem").Socket = full.AddGem("fireball", false, 2).Uid;
+        panels.Skills.Refresh();
+        await Wait(0.3f);
+        await Snap("panel-skills-full.png");
+        full.Gems.RemoveAll(g => !had.Contains(g));
+        for (int i = 0; i < keys.Length; i++)
+        {
+            full.Loadout[i].SkillUid = keys[i];
+        }
+
         panels.Skills.Close();
         panels.Tree.Open();
         await Wait(0.3f);
@@ -1396,8 +1416,21 @@ public partial class RunCapture : Node
         GD.Print($"[CAPTURE] timed out waiting for {attack}");
     }
 
+    /// <summary><c>--quick</c>: waits are not drawn but for their last frames, which makes a capture without a graphics card several
+    /// times faster. Needs `--fixed-fps 30`: the waits are then counted in frames, whoever draws them.</summary>
+    private static readonly bool Quick = OS.GetCmdlineUserArgs().Contains("--quick");
+
     private async Task Wait(float seconds)
     {
+        const float drawn = 0.1f;
+        if (Quick && seconds > drawn)
+        {
+            RenderingServer.RenderLoopEnabled = false;
+            await ToSignal(GetTree().CreateTimer(seconds - drawn, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+            RenderingServer.RenderLoopEnabled = true;
+            seconds = drawn;
+        }
+
         await ToSignal(GetTree().CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
     }
 

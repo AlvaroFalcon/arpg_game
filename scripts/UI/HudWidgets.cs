@@ -14,7 +14,7 @@ namespace ArpgGame.UI;
 /// </summary>
 public partial class SkillBar : Control
 {
-    public const float SlotSize = 46f;
+    public const float SlotSize = 52f; // the icon's 48 pixels and the frame
     public const float SmallSlot = 36f;
     public const float SlotGap = 6f;
 

@@ -743,6 +743,7 @@ public partial class SecurityTestHost : CoopTestDriver
             w.Colour(Colors.Red);
             w.F32(float.PositiveInfinity);
             w.U8(0);
+            w.U8(255); // a look that doesn't exist
         }
 
         session.SendHostEvents(client, w.ToArray());

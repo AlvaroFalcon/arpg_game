@@ -625,7 +625,7 @@ public partial class SkillUser : Node
 
         // Knockback is an upgrade, not a default, for skills whose tree grants it (Frost Nova's Gale).
         HitProfile hit = BuildHitProfile(instance, context, definition.Knockback + context.ExtraKnockback);
-        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, definition.Delay, definition.Tint, hit);
+        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, definition.Delay, definition.Tint, hit, look: definition.Look);
     }
 
     /// <summary>
@@ -716,7 +716,7 @@ public partial class SkillUser : Node
         float range = definition.Range * area;
         float halfArc = Mathf.DegToRad(definition.ArcDegrees) / 2f;
         Vector2 origin = anchor.GlobalPosition;
-        SlashEffect.Spawn(GetTree().CurrentScene, origin, aim, range, definition.ArcDegrees, definition.Tint);
+        SlashEffect.Spawn(GetTree().CurrentScene, origin, aim, range, definition.ArcDegrees, definition.Tint, definition.Look);
         Core.Sfx.Play(this, "hit", -4f);
         foreach (Health health in CombatQuery.HostilesInRadius(GetTree(), origin, range, hit.Faction, 16f))
         {
@@ -844,13 +844,13 @@ public partial class SkillUser : Node
             }
 
             Core.Sfx.Play(this, "hit");
-            AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius, 0f, tint, hit);
+            AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius, 0f, tint, hit, look: EffectLook.Slam);
             ReportHit(_caster, hit.Damage);
             for (int i = 1; i <= aftershocks; i++)
             {
                 HitProfile echo = hit.Clone();
                 echo.Damage *= 0.6f;
-                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius * 1.15f, 0.35f * i, tint, echo);
+                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius * 1.15f, 0.35f * i, tint, echo, look: EffectLook.Slam);
             }
         });
     }

@@ -294,7 +294,10 @@ def main() -> int:
         total += 1
         if not np.array_equal(arcanist.drawn(), np.array(Image.open(arcanist.OUT).convert("RGBA"))):
             failed += 1
-            print("sprites/player/player: not what arcanist.py gives: edit the hair there (or pictures/arcanist_sheet.png) and rerun it")
+            print("sprites/player/player: not what arcanist.py gives: edit the hair or the arms there (or pictures/arcanist_sheet.png) and rerun it")
+        elif cut := arcanist.cut_off(arcanist.drawn()):
+            failed += 1
+            print(f"sprites/player/player: frames {cut} run into the side of their frame, where the game cuts them in a straight line")
     print(f"{total - min(failed, total)} of {total} sprites ok")
     return 1 if failed else 0
 

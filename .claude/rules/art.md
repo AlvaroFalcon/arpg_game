@@ -7,12 +7,14 @@ paths:
   - "assets/ui/**"
   - "assets/voxels/**"
   - "tools/launcher/Assets/**"
+  - "scripts/Combat/SkillArt.cs"
+  - "scripts/View3D/FxPieces.cs"
 ---
 
 # Art
 
 Before drawing or changing anything, read `docs/design/art-pipeline.md` ("Style contract", "Adding or
-changing something", "Portraits"). The owner wants all the art homogeneous, pretty and detailed, at the
+changing something", "Portraits", "Skill icons"). The owner wants all the art homogeneous, pretty and detailed, at the
 Arcanist's level.
 
 - Images are outputs. Change their source in `tools/art/sculpt/` and rebuild; a PNG edited by hand is
@@ -26,6 +28,8 @@ Arcanist's level.
   "Art". A portrait and its figure show the same person: change both.
 - To change a portrait, edit its picture (`EDITS` in `tools/art/sculpt/paint.py`); a new prompt gives
   another person. Save the prompt and seed there.
+- A skill's icon is painted, not sculpted: a line in `ICONS` of `paint.py`, its picture in `pictures/icons/`, then `build.py icons`.
+  How the skill looks when cast has its own rules in `docs/design/skill-art.md`.
 - No spend beyond the Claude subscription, and only models and assets whose licence allows publishing
   (`docs/design/art-research.md`).
 - Re-import, then look at it in the game with `RunCapture` before calling it done.

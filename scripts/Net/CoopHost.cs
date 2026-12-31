@@ -581,6 +581,7 @@ public abstract partial class CoopHost : Node, IRunLink
         float delay = Mathf.Max(0f, b.TimeToImpact);
         Color tint = b.Tint;
         float inner = b.InnerRadius;
+        byte look = (byte)b.Look;
         byte flags = (byte)((b.Hit.Faction == Faction.Player ? 1 : 0) | (b.Harmless ? 2 : 0));
         Broadcast(w =>
         {
@@ -591,6 +592,7 @@ public abstract partial class CoopHost : Node, IRunLink
             w.Colour(tint);
             w.F32(inner);
             w.U8(flags);
+            w.U8(look);
         }, at);
     }
 
@@ -644,6 +646,7 @@ public abstract partial class CoopHost : Node, IRunLink
         float range = s.Range;
         float arc = s.ArcDegrees;
         Color tint = s.Tint;
+        byte look = (byte)s.Look;
         Broadcast(w =>
         {
             w.U8(RiftProtocol.Slash);
@@ -652,6 +655,7 @@ public abstract partial class CoopHost : Node, IRunLink
             w.F32(range);
             w.F32(arc);
             w.Colour(tint);
+            w.U8(look);
         }, at);
     }
 
