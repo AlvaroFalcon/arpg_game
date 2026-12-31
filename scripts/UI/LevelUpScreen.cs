@@ -115,7 +115,6 @@ public partial class LevelUpScreen : CanvasLayer
     private Label _banishInfo = null!;
     private Control _banishKeys = null!;
     private Button _skip = null!;
-    private Label _buildSummary = null!;
     private readonly RandomNumberGenerator _rng = new();
     private int _offeringLevel;
     private bool _startPick;
@@ -182,8 +181,6 @@ public partial class LevelUpScreen : CanvasLayer
         };
         foot.AddChild(_skip);
         _foot = foot;
-        _buildSummary = UiTheme.Wrapped("", 824f, UiTheme.Tone.Dim);
-        box.AddChild(_buildSummary);
         _root.Visible = false;
 
         State.LevelUpReady += _ => TryOpen();
@@ -225,9 +222,8 @@ public partial class LevelUpScreen : CanvasLayer
         bool skillLess = !Build.Skills.Any();
         _title.Text = skillLess ? "Choose your first skill" : "Start of the run";
         SetHint(skillLess
-            ? (Features.SupportGems ? "Your build grows from here: every level adds a skill, a support or a power-up" : "Your build grows from here: every level adds a skill or a power-up")
+            ? (Features.SupportGems ? "Your build grows from here: every level adds a skill, a support or an upgrade" : "Your build grows from here: every level adds a skill or an upgrade")
             : "Your skills start at level 1 here. Learn a new one, or make one of yours stronger");
-        _buildSummary.Text = skillLess ? "" : BuildSummary(Build);
         ShowRow(true);
         _cards.SetOffers(Build.RollStartOffers(_rng));
         RefreshReroll();
@@ -268,7 +264,6 @@ public partial class LevelUpScreen : CanvasLayer
             KeystoneTier.Lesser => "Choose a lesser keystone, a smaller trade that bends one part of your build",
             _ => offers.Count > 3 ? "Choose an upgrade. Luck gave you a fourth card" : "Choose an upgrade",
         });
-        _buildSummary.Text = BuildSummary(Build);
         ShowRow(true);
         _cards.SetOffers(offers);
         RefreshReroll();

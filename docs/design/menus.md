@@ -129,9 +129,18 @@ open panel (the inventory) — the existing `PanelStack` rule — and only pause
 there is nothing to close. Two consumers of one key need an order-independent
 handshake, so `PanelStack` now records the frame it closed something
 (`ClosedThisFrame`) and whether anything is open (`HasOpen`). The pause menu never
-opens over a screen that already owns the pause (level-up, results). It shows the
-current build in a run, and offers Resume, Settings, Abandon run (→ results, gear
+opens over a screen that already owns the pause (level-up, results). It offers Resume, Settings, Abandon run (→ results, gear
 kept) and Quit.
+
+**Your build (2026-12-31):** in the Survival Rift a sheet of paper stands beside the menu
+(`UI/RunBuildSheet.cs`, `PauseMenu.Side`) with everything the cards gave: the skills and their
+level, each upgrade once with the sum of its cards ("Light Step, 2 times, 38% faster Dodge
+recharge"), and the keystones with what they do. It scrolls with the wheel when it is longer than
+the screen. Owner feedback: the same list as a line of names under the level-up cards was noise
+where you choose, and the pause menu only counted "3 passives allocated". Capture:
+`RunCapture --only=menus` (`menus-pause-build-*.png`). Test: RiftProgressionTest `PAUSE-BUILD-SHEET`.
+
+![The build beside the pause menu](../devlog/screenshots/pause-build-sheet.png)
 
 Extra entries are a list with live labels (2026-10-18). The hideout's: **Invite
 friends** (hosting: "Party & invite"; a guest: "Party"), **Edit hideout** (hidden for
@@ -216,7 +225,7 @@ a visible telegraph or flash.
 
 ## Level-up and results
 
-- Level-up: three cards (keys 1–3), the build so far underneath. Queued level-ups
+- Level-up: three cards (keys 1–3). The build so far is in the pause menu, not here. Queued level-ups
   are offered back to back. Each card is a sheet of paper; on the stroke across its head
   are the picture, what kind of card it is in words and in that kind's colour, and its
   key. The stroke turns red under the mouse. A keystone row says so under the title
@@ -231,8 +240,7 @@ a visible telegraph or flash.
   it is one chord with no hidden mode, and Shift is not otherwise used while the
   cards own the keyboard (in co-op dodge/flasks stand down already).
 - **The start pick** is the same row: "Choose your first skill" for a skill-less
-  character (class skills), "Start of the run" otherwise
-  (with the character's skills, now level 1, in the build line). Rerolls work there
+  character (class skills), "Start of the run" otherwise. Rerolls work there
   too.
 - **The cards own the keyboard while open** (owner feedback 2026-10-16: a stray key
   made the window vanish — the first card had keyboard focus, so Space, the dodge
@@ -255,7 +263,7 @@ a visible telegraph or flash.
   levels at once show "1 more after this" under the title, one round each. The start
   pick in co-op is the same panel over the start row. Why the counter at the top: it
   is the first thing a waiting player looks for, and the bottom of the screen already
-  holds the reroll line and the build summary.
+  holds the reroll line.
   Capture: `RunCapture --only=rift` (`coop-*.png`).
 
   ![Co-op start pick](../devlog/screenshots/coop-start-pick.png)

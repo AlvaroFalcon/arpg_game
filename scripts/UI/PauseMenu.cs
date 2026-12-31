@@ -15,8 +15,11 @@ namespace ArpgGame.UI;
 /// </summary>
 public partial class PauseMenu : CanvasLayer
 {
-    /// <summary>Optional extra text (the run's build summary).</summary>
+    /// <summary>Optional extra text under the title (a reality's name and tier).</summary>
     public Func<string>? Summary { get; set; }
+
+    /// <summary>Asked each time the menu opens: what stands at its right (the Rift's <see cref="RunBuildSheet"/>).</summary>
+    public Func<Control>? Side { get; set; }
 
     /// <summary>Label + action for the "leave" button ("Abandon run", "Main menu").</summary>
     public string LeaveText { get; set; } = "Main menu";
@@ -80,6 +83,8 @@ public partial class PauseMenu : CanvasLayer
     private Control _root = null!;
     private VBoxContainer _menu = null!;
     private Label _summary = null!;
+    private HBoxContainer _page = null!;
+    private Control? _side;
     private Control _center = null!;
     private ulong _settingsClosedFrame = ulong.MaxValue;
     private Button _editHud = null!;
@@ -96,7 +101,9 @@ public partial class PauseMenu : CanvasLayer
         _center = UiTheme.Center(_root);
         var panel = new PanelContainer { CustomMinimumSize = new Vector2(360f, 0f) };
         panel.AddThemeStyleboxOverride("panel", UiTheme.Blot(28f));
-        _center.AddChild(panel);
+        _page = UiTheme.HBox(_center, 48);
+        panel.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        _page.AddChild(panel);
         _menu = UiTheme.VBox(panel, 4);
         _menu.AddChild(UiTheme.Label("Paused", UiTheme.Letter.Title, align: HorizontalAlignment.Center));
         _summary = UiTheme.Wrapped("", 420f, UiTheme.Tone.Dim, HorizontalAlignment.Center);
@@ -179,6 +186,14 @@ public partial class PauseMenu : CanvasLayer
 
         _summary.Text = Summary?.Invoke() ?? "";
         _summary.Visible = _summary.Text.Length > 0;
+        _side?.QueueFree();
+        _side = Side?.Invoke();
+        if (_side is not null)
+        {
+            _side.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            _page.AddChild(_side);
+        }
+
         _editHud.Visible = GetTree().GetNodesInGroup(HudLayout.Group).Count > 0;
         _menu.Visible = true;
         _root.Visible = true;
@@ -214,24 +229,24 @@ public partial class PauseMenu : CanvasLayer
     /// <summary>Bug reports, ideas and feature requests → GitHub (docs/design/menus.md -> "Feedback").</summary>
     public FeedbackPanel OpenFeedback()
     {
-        _menu.GetParent<Control>().Visible = false;
+        _page.Visible = false;
         FeedbackPanel feedback = FeedbackPanel.Create(_center);
         feedback.Closed += () =>
         {
             _settingsClosedFrame = Engine.GetProcessFrames();
-            _menu.GetParent<Control>().Visible = true;
+            _page.Visible = true;
         };
         return feedback;
     }
 
     private void OpenSettings()
     {
-        _menu.GetParent<Control>().Visible = false;
+        _page.Visible = false;
         SettingsPanel settings = SettingsPanel.Create(_center);
         settings.Closed += () =>
         {
             _settingsClosedFrame = Engine.GetProcessFrames();
-            _menu.GetParent<Control>().Visible = true;
+            _page.Visible = true;
             UiTheme.FocusLater(_settings);
         };
     }
