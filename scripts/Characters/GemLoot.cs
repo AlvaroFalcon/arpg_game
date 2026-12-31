@@ -45,7 +45,7 @@ public static class GemLoot
         if (best is null)
         {
             c.AddGem(id, false);
-            return ($"New skill gem: {name} — equip it in the skills panel (K)", 0);
+            return ($"New skill gem: {name}. Equip it in the skills panel (K)", 0);
         }
 
         // A copy of a skill you own becomes gold toward its next level at Escaldón

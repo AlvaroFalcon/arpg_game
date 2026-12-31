@@ -211,13 +211,13 @@ public partial class RiftProgressionTest
         }, 6f);
         await Seconds(0.35f);
         Check("CASHOUT-STAY", !run.CashOut.IsOpen && !GetTree().Paused && run.Director.EndlessStarted && run.Director.ExitPortal is not null && nonBoss > 0
-            && run.Hud.RewardPanelVisible && run.Hud.RewardTitle == "REWARD · TIER I" && run.Hud.RewardNextText.StartsWith("Tier II at 10:00"),
+            && run.Hud.RewardPanelVisible && run.Hud.RewardTitle == "Reward tier I" && run.Hud.RewardNextText.StartsWith("Tier II at 10:00"),
             $"unpaused={!GetTree().Paused}, portal={run.Director.ExitPortal is not null}, {nonBoss} normal enemies back, panel '{run.Hud.RewardTitle}' / '{run.Hud.RewardNextText}'");
 
         // A new tier: toast and the gauge line.
         run.State.SkipTo(601f);
         await Seconds(0.6f);
-        Check("CASHOUT-TIER-TOAST", run.Hud.ToastText.StartsWith("Reward tier II") && run.Hud.RewardTitle == "REWARD · TIER II" && run.Hud.DangerGauge()!.Value.Detail.StartsWith("Reward tier II · next at 12:00"),
+        Check("CASHOUT-TIER-TOAST", run.Hud.ToastText.StartsWith("Reward tier II") && run.Hud.RewardTitle == "Reward tier II" && run.Hud.DangerGauge()!.Value.Detail.StartsWith("Reward tier II, next at 12:00"),
             $"toast '{run.Hud.ToastText}', title '{run.Hud.RewardTitle}', gauge '{run.Hud.DangerGauge()?.Detail}'");
 
         // The pause menu offers "Leave with reward" now, and it opens the panel in leave mode.

@@ -411,7 +411,7 @@ smaller drawing of the same model for the ground into `items/ground/`.
 Where they show:
 
 - **Grids** (inventory, stash, merchant, bench): the icon over a dim backdrop in the
-  rarity colour with a rarity edge. A base without art falls back to the old box.
+  rarity colour with a stroke under it that grows with the rarity. A base without art falls back to the old box.
 - **Paper doll**: the icon fitted in its slot.
 - **Dragging**: the icon is the drag preview.
 - **On the ground**: the `ground/` drawing with a small shadow, under its label.

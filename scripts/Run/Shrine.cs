@@ -45,10 +45,10 @@ public partial class Shrine : Node2D
 
     public static Color ColorOf(ShrineKind kind) => kind switch
     {
-        ShrineKind.Greed => new Color(1f, 0.78f, 0.25f),
-        ShrineKind.Challenge => new Color(1f, 0.32f, 0.3f),
-        ShrineKind.Charge => new Color(0.45f, 0.95f, 0.6f),
-        _ => new Color(0.45f, 0.75f, 1f),
+        ShrineKind.Greed => UI.Ink.Hex("e6c65a"),
+        ShrineKind.Challenge => UI.Ink.Hex("e87a62"),
+        ShrineKind.Charge => UI.Ink.Hex("9cc47f"),
+        _ => UI.Ink.Hex("7fb0e0"),
     };
 
     public static string NameOf(ShrineKind kind) => kind switch
@@ -130,9 +130,9 @@ public partial class Shrine : Node2D
         Color c = ColorOf(Kind);
         float pulse = 0.5f + 0.5f * Mathf.Sin(_t * 2.2f);
         on.DrawRect(new Rect2(-3f, -150f, 6f, 94f), c with { A = 0.1f + 0.06f * pulse });
-        Font font = ThemeDB.FallbackFont;
-        string label = Used ? "" : NameOf(Kind);
-        on.DrawStringOutline(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, 3, new Color(0f, 0f, 0f, 0.9f));
-        on.DrawString(font, new Vector2(-60f, -62f), label, HorizontalAlignment.Center, 120f, 13, c);
+        if (!Used)
+        {
+            UI.UiTheme.Write(on, new Vector2(-80f, -62f), NameOf(Kind), c, UI.UiTheme.Letter.Text, HorizontalAlignment.Center, 160f, outlined: true);
+        }
     }
 }

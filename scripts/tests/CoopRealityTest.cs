@@ -356,7 +356,7 @@ public partial class CoopRealityHost : CoopTestDriver
         session.Propose(spec);
         Dictionary<string, string> joined = Fields(await Ask(ana.PeerId, "join"));
         bool inside = await WaitFor(() => Reality is { NetHost: { } h } && h.ReadyPeers == 1, 40f);
-        Check("REALITY-PROPOSAL-START", inside && joined.GetValueOrDefault("asked", "").Contains("Tier_3") && session.HostRun?.Spec.Kind == RiftKind.Reality,
+        Check("REALITY-PROPOSAL-START", inside && joined.GetValueOrDefault("asked", "").Contains("tier_3") && session.HostRun?.Spec.Kind == RiftKind.Reality,
             $"host in the reality with ana loaded={inside}; ana: {Line(joined)}");
         if (Reality is not { } reality)
         {

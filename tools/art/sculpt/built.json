@@ -736,20 +736,20 @@
     "source": "30ec604f0068c9be"
   },
   "ui/cursors/cursor_arrow": {
-    "output": "cd27696838952f15",
-    "source": "de9af2583694a8d4"
+    "output": "9003341b46db52f9",
+    "source": "19fc615240996cf8"
   },
   "ui/cursors/cursor_attack": {
     "output": "ee08b3fbe3f9aea4",
-    "source": "de9af2583694a8d4"
+    "source": "19fc615240996cf8"
   },
   "ui/cursors/cursor_grab": {
-    "output": "42c837784fd215c5",
-    "source": "de9af2583694a8d4"
+    "output": "4446979b004ecc0a",
+    "source": "19fc615240996cf8"
   },
   "ui/cursors/cursor_hover": {
-    "output": "86bd9355fd293331",
-    "source": "de9af2583694a8d4"
+    "output": "492ab763291d686e",
+    "source": "19fc615240996cf8"
   },
   "ui/mapicons/map_altar": {
     "output": "327c65b2ab0b4d30",

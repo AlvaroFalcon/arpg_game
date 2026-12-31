@@ -103,7 +103,7 @@ public partial class CoopTestClient
     private string CashOutLine(RunController run)
     {
         CashOutPanel c = run.CashOut;
-        string count = c.PartyRound != 0 ? c.PartyCountText.Replace(" chosen", "").Replace(" ", "") : "-";
+        string count = c.PartyRound != 0 ? c.PartyCountText.Replace(" of ", "/").Replace(" chosen", "").Replace(" ", "") : "-";
         return $"open={(c.PartyRound != 0 && c.IsOpen ? 1 : 0)} round={c.PartyRound} mode={c.Mode} paused={(GetTree().Paused ? 1 : 0)} chosen={(c.PartyChosenThisRound ? 1 : 0)} "
             + $"count={count} secs={c.PartySecondsShown} ended={(run.State.Ended ? 1 : 0)} victory={(run.State.Victory ? 1 : 0)}";
     }

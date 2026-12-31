@@ -73,7 +73,7 @@ public static class ClassCatalog
         {
             Id = "rogue", Name = "Rogue",
             Description = "Quick, precise and hard to pin down. Critical strikes, speed and the best dodge in the game.",
-            Mechanic = "Combo — consecutive hits build stacks (attack speed and critical chance). Stop hitting and they fall away.",
+            Mechanic = "Combo: consecutive hits build stacks (attack speed and critical chance). Stop hitting and they fall away.",
             Strength = 12, Dexterity = 22, Intelligence = 10, BonusLife = 10, BonusDodgeCharges = 1,
             StartingSkill = "double_strike", StartingSupport = "faster_casting", Sprite = "rogue", TreeStart = "start_rogue",
             RiftSkills = new[] { "double_strike", "throwing_knives", "blades", "storm_strike" },
@@ -84,7 +84,7 @@ public static class ClassCatalog
         {
             Id = "warrior", Name = "Warrior",
             Description = "Armour, axes and stubbornness. Wades into the pack and hits everything in front of it.",
-            Mechanic = "Rage — dealing and taking hits fills Rage, which grants damage and reduces damage taken. It fades out of combat.",
+            Mechanic = "Rage: dealing and taking hits fills Rage, which grants damage and reduces damage taken. It fades out of combat.",
             Strength = 22, Dexterity = 10, Intelligence = 8, BonusLife = 35,
             StartingSkill = "cleave", StartingSupport = "increased_area", Sprite = "warrior", TreeStart = "start_warrior",
             RiftSkills = new[] { "cleave", "sunder", "double_strike", "glacial_hammer", "exsanguinate" },
@@ -95,7 +95,7 @@ public static class ClassCatalog
         {
             Id = "arcanist", Name = "Thaumaturge",
             Description = "A worker of wonders. Fragile up close, devastating from range with the elements and with curses.",
-            Mechanic = "Arcane Charges — every spell cast grants a charge (cast speed and spell damage). Charges drain slowly.",
+            Mechanic = "Arcane Charges: every spell cast grants a charge (cast speed and spell damage). Charges drain slowly.",
             Strength = 8, Dexterity = 10, Intelligence = 22, BonusMana = 25,
             StartingSkill = "fireball", StartingSupport = "spell_echo", Sprite = "player", TreeStart = "start_arcanist",
             RiftSkills = new[] { "fireball", "spark", "frost_nova", "meteor", "blades", "frost_shards" },

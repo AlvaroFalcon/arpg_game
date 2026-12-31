@@ -37,8 +37,8 @@ public partial class InventoryUI : CanvasLayer, IClosablePanel
 {
     private Control _panel = null!;
     private Control _strip = null!;
-    private Button _inventoryTab = null!;
-    private Button _craftingTab = null!;
+    private InkButton _inventoryTab = null!;
+    private InkButton _craftingTab = null!;
 
     /// <summary>The Crafting tab (docs/design/crafting.md -> "Using orbs").</summary>
     public CraftingBoard Board { get; private set; } = null!;
@@ -57,15 +57,24 @@ public partial class InventoryUI : CanvasLayer, IClosablePanel
         HudLayout.AddBlocker(_blockRect);
         _strip = _panel.GetNode<Control>("StripControl");
 
-        // Inventory | Crafting tabs over the panel. Crafting swaps the paper doll
-        // for the orb board; the grid stays, since orbs are used on its items.
-        var tabs = new HBoxContainer { Position = new Vector2(0f, -38f) };
-        tabs.AddThemeConstantOverride("separation", 4);
+        _panel.Theme = UiTheme.Theme;
+        var ground = new PanelContainer { Name = "Ground", Position = new Vector2(0f, -52f), Size = new Vector2(432f, 612f) };
+        ground.AddThemeStyleboxOverride("panel", UiTheme.Blot(0f, 40f, 5));
+        _panel.AddChild(ground);
+        _panel.MoveChild(ground, 0);
+
+        // Inventory | Crafting. Crafting swaps the paper doll for the orb board; the grid stays, since orbs are
+        // used on its items.
+        var tabs = new HBoxContainer { Position = new Vector2(16f, -36f) };
+        tabs.AddThemeConstantOverride("separation", 12);
         _panel.AddChild(tabs);
-        _inventoryTab = UiTheme.Button("Inventory", () => ShowCrafting(false), 15, 120f);
-        _craftingTab = UiTheme.Button("Crafting", () => ShowCrafting(true), 15, 120f);
+        _inventoryTab = UiTheme.Tab("Inventory", () => ShowCrafting(false));
+        _craftingTab = UiTheme.Tab("Crafting", () => ShowCrafting(true));
         tabs.AddChild(_inventoryTab);
         tabs.AddChild(_craftingTab);
+        InkButton close = UiTheme.KeyButton("I", Close);
+        close.Position = new Vector2(372f, -32f);
+        _panel.AddChild(close);
         Board = new CraftingBoard
         {
             Player = GetParent<Player>(),
@@ -77,9 +86,12 @@ public partial class InventoryUI : CanvasLayer, IClosablePanel
         _panel.AddChild(Board);
         StyleTabs();
 
-        // docs/design/items.md -> "Sorting". The button lives in the scene so its
-        // placement is an editor concern; the policy lives in InventorySorter.
-        _panel.GetNode<Button>("SortButton").Pressed += OnSortPressed;
+        // docs/design/items.md -> "Sorting"; the policy lives in InventorySorter.
+        InkButton sort = UiTheme.Button("Sort", OnSortPressed, 112f);
+        sort.Name = "SortButton";
+        sort.CustomMinimumSize = new Vector2(112f, 36f);
+        sort.Position = new Vector2(16f, 504f);
+        _panel.AddChild(sort);
     }
 
     /// <summary>
@@ -116,10 +128,8 @@ public partial class InventoryUI : CanvasLayer, IClosablePanel
 
     private void StyleTabs()
     {
-        foreach ((Button tab, bool on) in new[] { (_inventoryTab, !CraftingShown), (_craftingTab, CraftingShown) })
-        {
-            tab.AddThemeStyleboxOverride("normal", UiTheme.Box(on ? new Color(0.24f, 0.18f, 0.32f) : new Color(0.07f, 0.06f, 0.1f, 0.97f), on ? UiTheme.Gold : UiTheme.PanelBorder, on ? 2 : 1));
-        }
+        _inventoryTab.Chosen = !CraftingShown;
+        _craftingTab.Chosen = CraftingShown;
     }
 
     public override void _Process(double delta)
@@ -152,7 +162,7 @@ public partial class InventoryUI : CanvasLayer, IClosablePanel
     public bool IsOpen => _panel.Visible;
 
     private Rect2? BlockRect() => _panel.Visible
-        ? new Rect2(_panel.GetGlobalRect().Position + new Vector2(-4f, -42f), new Vector2(424f, 600f))
+        ? new Rect2(_panel.GetGlobalRect().Position + new Vector2(-24f, -56f), new Vector2(456f, 620f))
         : null;
 
     private Func<Rect2?>? _block;

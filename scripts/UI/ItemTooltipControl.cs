@@ -71,20 +71,23 @@ public partial class ItemTooltipControl : CanvasLayer
 
         // The item on the left, the comparison with what you wear beside it
         // (Path of Exile style), so a long diff never makes one tower of text.
-        _row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _row.AddThemeConstantOverride("separation", 6);
+        _row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, Theme = UiTheme.PaperTheme };
+        _row.AddThemeConstantOverride("separation", 4);
         AddChild(_row);
-        (_panel, _label) = Box(270f);
-        (_comparePanel, _compareLabel) = Box(230f);
+        (_panel, _label) = Box(Narrow, 7);
+        (_comparePanel, _compareLabel) = Box(Narrow, 12);
         _row.AddChild(_panel);
         _row.AddChild(_comparePanel);
 
         Visible = false;
     }
 
-    private static (PanelContainer, RichTextLabel) Box(float width)
+    private const float Narrow = 256f, Wide = 440f;
+
+    private static (PanelContainer, RichTextLabel) Box(float width, int seed)
     {
         var panel = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
+        panel.AddThemeStyleboxOverride("panel", UiTheme.PaperBox(20f, seed));
         var label = new RichTextLabel
         {
             BbcodeEnabled = true,
@@ -95,16 +98,6 @@ public partial class ItemTooltipControl : CanvasLayer
         };
         panel.AddChild(label);
         return (panel, label);
-    }
-
-    private static StyleBoxFlat Frame(Color border)
-    {
-        var box = new StyleBoxFlat { BgColor = new Color(0.045f, 0.035f, 0.07f, 0.97f), BorderColor = border };
-        box.SetBorderWidthAll(1);
-        box.BorderWidthTop = 2;
-        box.SetCornerRadiusAll(3);
-        box.SetContentMarginAll(10f);
-        return box;
     }
 
     /// <summary>Shows (or refreshes) the tooltip for <paramref name="item"/> at
@@ -132,7 +125,7 @@ public partial class ItemTooltipControl : CanvasLayer
         }
 
         // Wider while Alt is held, so the tier notes sit beside their lines.
-        _label.CustomMinimumSize = new Vector2(_detailed ? 400f : 270f, 0f);
+        _label.CustomMinimumSize = new Vector2(_detailed ? Wide : Narrow, 0f);
         string text = ItemTooltipText.Build(_item, _detailed);
         if (Footer?.Invoke(_item) is { Length: > 0 } footer)
         {
@@ -144,9 +137,6 @@ public partial class ItemTooltipControl : CanvasLayer
             _label.Text = text;
         }
 
-        Color border = (FilterChain.Default.Evaluate(_item.Descriptor).TextColor ?? Colors.White).Darkened(0.25f);
-        _panel.AddThemeStyleboxOverride("panel", Frame(border));
-
         EquipmentItem? equipped = null;
         bool comparing = _compare && TryComparisonTarget(_item, out equipped);
         _comparePanel.Visible = comparing;
@@ -156,7 +146,6 @@ public partial class ItemTooltipControl : CanvasLayer
             if (_compareLabel.Text != diff)
             {
                 _compareLabel.Text = diff;
-                _comparePanel.AddThemeStyleboxOverride("panel", Frame(new Color(0.35f, 0.3f, 0.48f)));
             }
         }
     }
@@ -211,7 +200,7 @@ public partial class ItemTooltipControl : CanvasLayer
 
         if (at.Y + size.Y > screen.Y)
         {
-            at.Y = screen.Y - size.Y;
+            at.Y = screen.Y - size.Y - 8f;
         }
 
         _row.Position = new Vector2(Mathf.Clamp(at.X, 0f, Mathf.Max(0f, screen.X - size.X)), Mathf.Max(0f, at.Y));

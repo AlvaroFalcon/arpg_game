@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Paints the portraits' pictures (pictures/) with a free image model on this machine, no GPU needed.
+"""Paints the portraits' pictures and the launcher's cover (pictures/) with a free image model on this machine, no GPU needed.
 
   python3 tools/art/sculpt/paint.py warlock --sd DIR             # its picture again: same prompt, same seed
   python3 tools/art/sculpt/paint.py warlock --sd DIR --seed 7 8  # other tries, into --to (default: the current folder)
+  python3 tools/art/sculpt/paint.py launcher --sd DIR            # the launcher's cover, then launcher.py
+  python3 tools/art/sculpt/paint.py mirror --sd DIR              # the icon, then icon.py
 
 DIR holds stable-diffusion.cpp's `sd-cli` and the model's three files; where they come from, how long it takes and
 how a picture becomes a portrait: docs/design/art-pipeline.md -> "Portraits".
@@ -13,6 +15,9 @@ import argparse
 import subprocess
 import sys
 from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
 
 PICTURES = Path(__file__).resolve().parent / "pictures"
 STYLE = ("Pixel art bust portrait of {} for a 16-bit fantasy RPG dialogue box. Three-quarter view facing left, {}. Strong light from the "
@@ -63,16 +68,89 @@ EDITS = {
                           "the violet orb, pose, plain dark background and pixel art style."),
 }
 
+# Wide pictures, 960x544: the first line paints it, each of the others changes the picture before it. (seed, prompt)
+COVER = [
+    (11, "Pixel art key art for a 16-bit dark fantasy action RPG, wide cinematic scene, crisp large square pixels, dark outlines, "
+          "limited palette, strong rim light. Three small heroes seen from behind stand on the left before a gigantic round broken "
+          "mirror with an ornate golden frame; through the cracked glass a swirling blue and violet world shines, and a horned colossus "
+          "of black rock and lava steps out of it. Ruined stone hall, glass shards floating in the air. The lowest quarter of the "
+          "picture is plain dark stone floor in shadow. No text, no letters, no frame."),
+    (11, "Replace the three people on the left with three fantasy heroes seen from behind, about twice as tall, standing side by side "
+          "and looking at the mirror: a woman wizard with a very large pointed blue wizard hat with gold trim, long wavy brown hair and "
+          "a long dark blue coat, holding a wooden staff; a broad warrior man with wild spiky orange red hair, a red headband, steel "
+          "shoulder armour, a red cape and a sword in his hand; and a slim woman rogue in a green hood and green cape with a dagger. "
+          "Blue light from the mirror on the edges of their bodies. The mirror glass is bursting: many more sharp pieces of glass fly "
+          "out of it. Keep everything else exactly the same: the golden mirror, the blue and violet world, the black horned colossus "
+          "with lava, the dark stone hall and the pixel art style."),
+    (11, "Add a third hero on the right side of the mirror, in front of the right wall, seen from behind and as tall as the other two: "
+          "a slim young woman rogue with a green hood over her head, a long green cape, brown leather boots and a steel dagger in her "
+          "hand, looking at the mirror. Remove the small green creature next to the wizard woman, and remove the wooden stick on her "
+          "right side, so that she holds only one staff, in her left hand. Keep everything else exactly the same: the wizard woman with "
+          "the blue hat, the warrior with the red cape, the golden mirror, the blue and violet world, the black horned colossus with "
+          "lava, the pieces of glass in the air, the dark stone hall and the pixel art style."),
+    (11, "The wizard woman in the blue hat holds one tall wooden staff upright in her raised right hand, with a glowing blue crystal on "
+          "top of the staff, above her hand. Remove the other staff, the one that leans to the left, and let her left arm hang empty at "
+          "her side. Keep everything else exactly the same: the wizard woman, the warrior with the red cape, the rogue with the green "
+          "hood, the golden mirror, the blue and violet world, the black horned colossus with lava, the pieces of glass in the air, the "
+          "dark stone hall and the pixel art style."),
+]
+# The same hall with nobody in it: the icon, and what is behind the people of the cover.
+MIRROR = [COVER[0], (11, "Remove the three people completely, leaving the dark stone floor and wall in their place. The mirror glass is bursting: many "
+          "more sharp pieces of glass fly out of it into the hall. Keep everything else exactly the same: the golden mirror, the blue "
+          "and violet world, the black horned colossus with lava, the dark stone hall and the pixel art style.")]
+WIDE = {"launcher": COVER, "mirror": MIRROR}
+# Last, only the piece of the cover where the Thaumaturge stands, once `mend` has taken her staffs away: left, top, right,
+# bottom. A piece this small takes 4 minutes instead of 15.
+PIECE = (64, 176, 320, 544)
+PIECE_EDIT = (11, "Change the pose of the wizard woman seen from behind: she lowers her raised right arm, and now both of her arms hang down relaxed at "
+                  "her sides, with empty hands next to her long blue coat. No raised hand. Keep everything else exactly the same: her blue hat, her "
+                  "long brown hair, her blue coat with bright blue light on its right edge, the man with the red cape, the dark stone wall and the "
+                  "pixel art style.")
 
-def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None) -> None:
+
+def paint(sd: Path, seed: int, prompt: str, out: Path, over: Path | None = None, size: tuple[int, int] = (512, 512)) -> None:
     subprocess.run([sd / "sd-cli", "--diffusion-model", sd / "flux-2-klein-4b-Q8_0.gguf", "--llm", sd / "Qwen3-4B-Q8_0.gguf",
                     "--vae", sd / "flux2-vae.safetensors", "--diffusion-fa", "--cfg-scale", "1", "--steps", "4", "--sampling-method", "euler",
-                    "-W", "512", "-H", "512", "-s", str(seed), "-p", prompt, "-o", out, *(["-r", over] if over else [])], check=True)
+                    "-W", str(size[0]), "-H", str(size[1]), "-s", str(seed), "-p", prompt, "-o", out, *(["-r", over] if over else [])], check=True)
+
+
+def mend(art: np.ndarray) -> np.ndarray:
+    """Takes the Thaumaturge's two staffs away (the owner's decision), which the model would not do however it was asked. Each
+    patch is a shape and where its pixels come from: the same hall with nobody in it, or another place of this picture."""
+    hall, before = np.array(Image.open(PICTURES / "mirror.png").convert("RGB"), float), art.copy()
+    wall = np.s_[350:420, 240:252]  # bare in both: the empty hall is a little bluer
+    hall = np.clip(hall * (art[wall].mean((0, 1)) / hall[wall].mean((0, 1))), 0, 255).astype(np.uint8)
+
+    def patch(source: np.ndarray, dx: int, dy: int, *points: tuple[float, float]) -> None:
+        shape = Image.new("1", art.shape[1::-1])
+        ImageDraw.Draw(shape).polygon(points, fill=1)
+        y, x = np.nonzero(np.asarray(shape))
+        art[y, x] = source[y + dy, x + dx]
+
+    # The one in her raised hand, with its crystal and the light around it.
+    patch(hall, 0, 0, (186, 70), (300, 70), (300, 190), (278, 230), (240, 262), (221, 262), (221, 240), (205, 215), (186, 190))
+    # The rest of it, below her arm.
+    patch(hall, 0, 0, (201, 338), (215, 341), (219, 360), (227, 390), (243, 450), (258, 505), (240, 505), (231, 450), (225, 425), (217, 391), (207, 358), (200, 348))
+    # The other one: the piece below her hand, and the one that crossed her coat.
+    patch(hall, 0, 0, (112, 393), (119, 396), (125, 398), (128, 399), (127, 406), (104, 435), (66, 490), (50, 493), (50, 480), (86, 440), (93, 425))
+    patch(before, 20, 40, (146, 339), (154, 341), (139, 376), (132, 375), (135, 367))
+    return art
+
+
+def finish(sd: Path, picture: Path) -> None:
+    whole = Image.fromarray(mend(np.array(Image.open(picture).convert("RGB"))))
+    before, after = picture.with_name("piece_before.png"), picture.with_name("piece_after.png")
+    whole.crop(PIECE).save(before)
+    paint(sd, PIECE_EDIT[0], PIECE_EDIT[1], after, before, (PIECE[2] - PIECE[0], PIECE[3] - PIECE[1]))
+    whole.paste(Image.open(after).convert("RGB"), PIECE[:2])
+    whole.save(picture)
+    before.unlink()
+    after.unlink()
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("name", choices=sorted(CAST | EDITS))
+    ap.add_argument("name", choices=[*sorted(CAST | EDITS), *WIDE])
     ap.add_argument("--sd", type=Path, required=True, metavar="DIR")
     ap.add_argument("--seed", type=int, nargs="*", help="try these instead of the chosen one")
     ap.add_argument("--to", type=Path, default=Path("."))
@@ -80,7 +158,18 @@ def main() -> int:
     edit_seed, base, change = EDITS.get(a.name, (None, None, None))
     for s in a.seed or [None]:
         out = a.to / f"{a.name}_{s}.png" if a.seed else PICTURES / f"{a.name}.png"
-        if base:
+        if a.name in WIDE:
+            before = None
+            for i, (seed, prompt) in enumerate(WIDE[a.name]):
+                last = i == len(WIDE[a.name]) - 1
+                step = out if last else out.with_name(f"{out.stem}_step{i}.png")
+                paint(a.sd, s if s and last else seed, prompt, step, before, (960, 544))
+                if before:
+                    before.unlink()
+                before = step
+            if a.name == "launcher":
+                finish(a.sd, out)
+        elif base:
             paint(a.sd, s or edit_seed, change, out, PICTURES / f"{base}.png")
         else:
             seed, who, look = CAST[a.name]

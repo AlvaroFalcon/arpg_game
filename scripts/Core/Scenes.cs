@@ -21,9 +21,9 @@ public static class Scenes
         // "Loading screen"): a reality generates its cavern on load.
         (string Title, string Subtitle)? loading = path switch
         {
-            Reality => ("The Mirror opens", "A new reality takes shape…"),
-            Run => ("Survival Rift", "The arena stirs…"),
-            Hideout => ("Your hideout", "Returning home…"),
+            Reality => ("The Mirror opens", "A new reality takes shape"),
+            Run => ("Survival Rift", "The arena stirs"),
+            Hideout => ("Your hideout", "Returning home"),
             _ => null,
         };
         if (loading is { } l)

@@ -89,6 +89,17 @@ public static class HideoutCatalog
 
     public static FloorStyle Floor(string id) => Floors.FirstOrDefault(f => f.Id == id) ?? Floors[0];
 
+    /// <summary>One tile of a floor, for the shop and the editor.</summary>
+    public static Texture2D? TilePicture(FloorStyle style)
+    {
+        if (!ResourceLoader.Exists(style.Tileset) || GD.Load<TileSet>(style.Tileset) is not { } set || set.GetSourceCount() == 0 || set.GetSource(set.GetSourceId(0)) is not TileSetAtlasSource source)
+        {
+            return null;
+        }
+
+        return new AtlasTexture { Atlas = source.Texture, Region = source.GetTileTextureRegion(style.Atlas[0]) };
+    }
+
     public static IEnumerable<FloorStyle> FloorsForSale => Floors.Where(f => f.PackPrice > 0);
 
     public static IEnumerable<string> Tilesets => Floors.Select(f => f.Tileset).Distinct();

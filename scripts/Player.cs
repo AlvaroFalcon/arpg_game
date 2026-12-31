@@ -243,20 +243,13 @@ public partial class Player : CharacterBody2D
             skills.SetProcessUnhandledInput(false);
         }
 
-        var tag = new Label
-        {
-            Name = "NameTag",
-            Text = NetName,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(-80f, -80f), // over the life and mana bars (UI.OverheadBars)
-            Size = new Vector2(160f, 20f),
-            ZIndex = 5,
-        };
-        tag.AddThemeFontSizeOverride("font_size", 13);
         // The party colour, as on every map (docs/design/multiplayer.md -> "Allies on the maps").
-        tag.AddThemeColorOverride("font_color", UI.PartyMarkers.ColorOf(this, PeerId));
-        tag.AddThemeColorOverride("font_outline_color", Colors.Black);
-        tag.AddThemeConstantOverride("outline_size", 4);
+        Label tag = UI.UiTheme.OverWorld(UI.UiTheme.Label(NetName, UI.UiTheme.Letter.Text, UI.PartyMarkers.ColorOf(this, PeerId), HorizontalAlignment.Center));
+        tag.Name = "NameTag";
+        tag.Theme = UI.UiTheme.Theme;
+        tag.Position = new Vector2(-100f, -82f); // over the life and mana bars (UI.OverheadBars)
+        tag.Size = new Vector2(200f, 20f);
+        tag.ZIndex = 5;
         AddChild(tag);
     }
 
@@ -292,19 +285,14 @@ public partial class Player : CharacterBody2D
     {
         if (ShowsDowned)
         {
-            Font font = ThemeDB.FallbackFont;
-            const string down = "DOWN";
-            float w = font.GetStringSize(down, HorizontalAlignment.Left, -1, 12).X;
-            var at = new Vector2(-w / 2f, -32f);
-            on.DrawStringOutline(font, at, down, HorizontalAlignment.Left, -1, 12, 4, new Color(0f, 0f, 0f, 0.85f));
-            on.DrawString(font, at, down, HorizontalAlignment.Left, -1, 12, new Color(1f, 0.5f, 0.45f));
+            UI.UiTheme.Write(on, new Vector2(-60f, -32f), "Down", UI.UiTheme.BadInk, UI.UiTheme.Letter.Text, HorizontalAlignment.Center, 120f, outlined: true);
         }
         else if (RevivingTarget is { } target && IsInstanceValid(target))
         {
             // The reviver: the same channel as a bar over their head, for everyone to see.
-            var bar = new Rect2(-20f, -50f, 40f, 5f);
-            on.DrawRect(bar.Grow(1f), new Color(0f, 0f, 0f, 0.8f));
-            on.DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * Mathf.Clamp(target.ReviveProgress, 0f, 1f), bar.Size.Y)), new Color(0.45f, 1f, 0.55f));
+            var bar = new Rect2(-20f, -50f, 40f, 4f);
+            on.DrawRect(bar.Grow(2f), UI.Ink.Black);
+            on.DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * Mathf.Clamp(target.ReviveProgress, 0f, 1f), bar.Size.Y)), UI.Ink.Green.Light);
         }
     }
 
@@ -313,7 +301,7 @@ public partial class Player : CharacterBody2D
 
     /// <summary>Co-op: this player is down (docs/design/multiplayer.md -> "Deaths") and is drawn
     /// so: lying on the ground (the 2D sprite and its voxel body, <see cref="View3D.VoxelActor"/>),
-    /// greyed, with the revive ring and "DOWN" over it.</summary>
+    /// greyed, with the revive ring and "Down" over it.</summary>
     public bool ShowsDowned => Health is { IsDead: true } && !IsLocalOffline;
 
     /// <summary>

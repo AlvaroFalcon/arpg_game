@@ -39,8 +39,8 @@ Play); the menu keeps references to its buttons instead of child indices, which 
 notice card above them would shift (the same fix in the pause menu).
 
 **The party-ended notice.** A guest whose party ended out in the world (the host
-closed it, the connection dropped) lands here with a gold-bordered card "The party
-ended — Ana closed the party." and OK, shown once (`NetSession.MenuNotice`).
+closed it, the connection dropped) lands here with a card "The party
+ended", why, and OK, shown once (`NetSession.MenuNotice`).
 
 ## Characters
 
@@ -154,15 +154,15 @@ guest, the slots and **Leave the party**. Close never ends anything.
 that keeps running. **Asked**: "Ana is opening the Survival Rift", what it is (with
 the party's loot bonus and monster life for the party), **Join** / **Stay in the
 hideout** — the host's second button reads **Decline (cancels it for everyone)**
-with "You are the host: the rift runs on your game, so it only opens if you join."
+with "You are the host: the rift runs on your game, so it only opens if you join"
 — and a 0:30 countdown that turns red with a tick every second from 5 s, only for
 someone who still has to answer. **Waiting** (the proposer, or after answering):
-"Waiting for the party — 1/3 joined · 1 staying" and Cancel for the proposer.
+"Waiting for the party, 1 of 3 joined, 1 staying" and Cancel for the proposer.
 **Confirm** (walking into the portal): "Open the Survival Rift for the party?" with
 Open it / Not now. Its buttons take no keyboard focus (Space dodges). Outcomes are
-toasts under the menu bar ("Ana's rift was cancelled — the host declined", "The
-party set off without you…"), and a standing gold line while the party is away:
-"Ana's party is in the Survival Rift · 3:12 — wait here, you're asked next time".
+toasts under the menu bar ("Ana's rift was cancelled: the host declined", "The
+party set off without you"), and a standing line while the party is away:
+"Ana's party is in the Survival Rift, 3:12. Wait here, you're asked next time".
 
 ## Settings
 
@@ -217,19 +217,21 @@ a visible telegraph or flash.
 ## Level-up and results
 
 - Level-up: three cards (keys 1–3), the build so far underneath. Queued level-ups
-  are offered back to back. Card colour: gold great keystone, pale gold lesser
-  keystone, ember new skill, green support, rarity colour for power-ups. Keystone
-  rows say which tier ("Level 10 — choose a Great Keystone").
-- **Per-card reroll (2026-10-17):** a small "Reroll [Shift+N]" button under each
+  are offered back to back. Each card is a sheet of paper; on the stroke across its head
+  are the picture, what kind of card it is in words and in that kind's colour, and its
+  key. The stroke turns red under the mouse. A keystone row says so under the title
+  ("Choose a great keystone").
+- **Per-card reroll (2026-10-17):** a small "Reroll" button under each
   card replaces only that card; **Shift+1/2/3** does the same from the keyboard
-  (progression.md -> "Rerolls"). Two per run, shown under the row ("Rerolls: 1 left
-  this run — replaces one card"); with none left the buttons grey out. R (the old
+  (progression.md -> "Rerolls"). The foot of the screen says once what the keys do and how
+  many are left ("Shift + number: reroll a card, 2 free", "Ctrl + number: banish it, 1
+  left"), with Skip at its right; with none left the buttons grey out. R (the old
   reroll-everything key) only shows that hint now, so muscle memory doesn't spend a
   charge on the wrong card. Shift+number was chosen over "R then a number" because
   it is one chord with no hidden mode, and Shift is not otherwise used while the
   cards own the keyboard (in co-op dodge/flasks stand down already).
 - **The start pick** is the same row: "Choose your first skill" for a skill-less
-  character (class skills), "Start of the run — choose a skill card" otherwise
+  character (class skills), "Start of the run" otherwise
   (with the character's skills, now level 1, in the build line). Rerolls work there
   too.
 - **The cards own the keyboard while open** (owner feedback 2026-10-16: a stray key
@@ -243,30 +245,32 @@ a visible telegraph or flash.
   cards, and still does for tests that drive the cards over a running tree). Tests: RunSmokeTest
   `LEVELUP-*`, RiftProgressionTest `REROLL-UI-*`.
 - **Co-op (2026-10-17, multiplayer.md -> "Level-ups"):** the same screen, opened by
-  the host's round for every player at once, with the whole game paused. A panel at
-  the top shows **"1 / 3 chosen"** and the **countdown** ("7 s"). The countdown is gold,
+  the host's round for every player at once, with the whole game paused. At the
+  right of the title: **"1 of 3 chosen"** and the **countdown** ("7 s"). The countdown
   turns **red at 5 s**, and ticks every second (a dry click, a brighter one in the
   red). Under the row's hint: "When the time runs out, the first card is taken for
-  you." After choosing, the row gives way to "You chose Fireball. Waiting for the
-  others…" at the same height, and the hint becomes "The game resumes when everyone
-  has chosen." If the timer chose: "Time's up — Fireball was taken for you." Several
-  levels at once show "(1 more after this)" in the title, one round each. The start
+  you" After choosing, the row gives way to "You chose Fireball. Waiting for the
+  others" at the same height, and the hint becomes "The game resumes when everyone
+  has chosen". If the timer chose: "Time's up: Fireball was taken for you". Several
+  levels at once show "1 more after this" under the title, one round each. The start
   pick in co-op is the same panel over the start row. Why the counter at the top: it
   is the first thing a waiting player looks for, and the bottom of the screen already
   holds the reroll line and the build summary.
   Capture: `RunCapture --only=rift` (`coop-*.png`).
 
   ![Co-op start pick](../devlog/screenshots/coop-start-pick.png)
-  ![1 / 3 chosen, 7 s](../devlog/screenshots/coop-levelup-counter.png)
+  ![1 of 3 chosen, 7 s](../devlog/screenshots/coop-levelup-counter.png)
   ![The last five seconds](../devlog/screenshots/coop-levelup-red.png)
   ![Waiting for the others](../devlog/screenshots/coop-levelup-waiting.png)
-- Results: victory/defeat, time, level, kills, elites, bosses, gold, the build, and
-  **three items — keep one**, shown with the normal item tooltip text. A run too
+- Results: how it ended, the run in numbers beside it (time, level, kills, elites, bosses,
+  chests, gold), the build, what was paid with its icons, and **the items to choose from**,
+  each a sheet with the item's picture and name on its head and the tooltip's text below
+  (three to five; the one kept stays red and the rest fade). A run too
   short for an item (run.md -> "Minimum for an item") shows no cards and a dim line
   saying why and what it takes. A kept item that finds the bag full says "sent to
-  Pending items (your inventory is full) — take it from the stash in the hideout"
+  Pending items, your inventory is full. Take it from the stash in the hideout"
   (and, at Pending items' cap, which old item was sold for how much).
-- Stash: the last tab is **Pending (n/20)**, ember while something waits; the stash
+- Stash: the last tab is **Pending, n of 20**, shown while something waits; the stash
   opens on it then, and the hideout's arrival banner points at it (items.md ->
   "Pending items").
 - Leaving the results before choosing forfeits the item, so the first press of
@@ -287,11 +291,11 @@ run build and run-only bonuses are stripped before capture.
 ## Cursor **[IMPLEMENTED 2026-10-16]**
 
 The game draws its own cursors, pixel art from `tools/art/sculpt/figures/cursors.py`
-in the bronze-and-gold of the UI (`UI/GameCursor.cs`, under the GameSettings
+in the bone and red of the interface (`UI/GameCursor.cs`, under the GameSettings
 autoload):
 
-- **Arrow**: the default; a bronze gauntlet arrow with a garnet set in it.
-- **Hover arrow**: the same arrow, white-hot with a blue gem, over every button
+- **Arrow**: the default; a bone arrow with a red stone set in it.
+- **Hover arrow**: the same arrow in red, like a stroke that is chosen, over every button
   (any `BaseButton` added to the tree gets the shape automatically).
 - **Sword**: over a monster, driven by the target frame's "monster under the
   mouse" check that already ran every frame (bosses included).
@@ -310,28 +314,60 @@ Rejected: a software cursor (a sprite following the mouse), which lags a frame
 behind and disappears while the game hitches; a crosshair for aiming, since
 ARPGs keep a pointer and the target frame and telegraphs already show aim.
 
-## Look
+## Look **[REPLACED 2026-12-30: ink in pixels]**
 
-`UI/UiTheme.cs` builds one theme in code (deep violet panels, gold for selectable
-things, ember for warnings) and the screens are assembled from its helpers rather
-than hand-laid `.tscn` files — consistent, resolution-independent, one place to
-tune. The window is 1280×720 with `canvas_items` stretch; the default texture
-filter is Nearest for the pixel art.
+Black ink laid with a brush, torn paper, one red, and everything in pixels, the letters too. Chosen by the
+owner from six proposals ([`ui-proposals.md`](ui-proposals.md), number 5) and applied to every screen. Before
+it the interface was violet boxes with gold borders in the engine's default font.
 
-Added 2026-10-16 (co-op UX pass):
+![Six screens](../devlog/screenshots/ui-ink-screens.jpg)
 
-- **`UiTheme.PrimaryButton`**: warm bronze fill with a gold border, for the one
-  action a screen exists for (Host lobby, Join, Start run, Try again, Create &
-  play, Create a character). Everything else stays the plain button.
-- **Text fields** are themed (dark glass, gold when focused, dim placeholder) via
-  `UiTheme.Field`; `UiTheme.FieldError` turns the border ember for a field with a
-  mistake, and the message sits right under the field.
-- **`UI/Spinner`**: a drawn turning arc for anything that takes more than a moment
-  (no font glyphs needed).
-- Rules applied across the menus: every action shows feedback at once; anything
-  slow shows what is happening, the elapsed time and a way out; errors appear next
-  to where you acted and say what to do; Esc goes back one step (except out of a
-  co-op lobby, which would end it for everyone); Enter submits a form.
+**The rule: ink is where you act, paper is what you read.** Panels, buttons, lists and the HUD are strokes of
+ink over the game. A tooltip, a quest, a character sheet, a card to choose or an invite is a torn sheet.
+
+**Red is what is chosen**, and nothing else in the interface is that red: the tab you are on, the row you
+picked, the main button, the card under the mouse. Each screen has one main button. Money, rarity and damage
+have their own colours and are never red. A mistake or a danger is a paler red, in words.
+
+| Piece | Where | What it is |
+|---|---|---|
+| Palette and brush | `UI/Ink.cs` | the ramps and every drawn shape: `Stroke`, `Blot`, `Sheet`, `Frame`, `Rule`, `Bar`. A drawn pixel is two units; the same seed always gives the same stroke |
+| Theme and building blocks | `UI/UiTheme.cs` | two themes (ink, paper), the letters and tones, and the helpers every screen is built from |
+| Buttons, tabs, rows | `UI/InkButton.cs` | the button that draws its own stroke and letters |
+| Cards to choose | `UI/PaperCard.cs` | a sheet with a stroke across its head: level-up, cash-out, rewards |
+| Titles over the game | `UI/InkBanner.cs`, `UI/ToastList.cs` | banners and passing lines |
+
+**Letters.** Two families, both pixel: Jersey for everything that is read, and Grenze Gotisch redrawn in
+pixels by `tools/art/pixelfont.py` for titles. Six sizes and no others (`UiTheme.Letter`: Text 18, Lead 24,
+Figure 36, Head 36, Title 48, Display 96), because only at those a pixel of the letter is a pixel of the
+screen. The file used depends on the window, so the letters stay sharp at 720p, 1080p and 1440p. A colour
+never says what a text means: a **tone** does (`Normal`, `Dim`, `Good`, `Bad`, `Accent`), and each surface
+has its own colour for it, so the same line can move from ink to paper.
+
+**Words.** Sentence case, no capitals for labels, no exclamation marks, no long dashes or dots between
+facts: a comma or a full stop. "3 of 5", not "3/5"; "+40%", not "×1.4", and
+"11.3 times" where a percentage would run to thousands. A line on its own takes no full
+stop. The key that closes a panel is drawn in its corner instead of a Close button.
+
+**Rarity** is a colour, and also a word in the tooltip and a stroke under the item that grows with the rarity,
+so it is not read by colour alone.
+
+**Traps**
+- Godot 4.1 cuts the text of a button to whole units and the pixel letters lose their last column ("Sort"
+  became "Sor"): `InkButton` draws its own letters, and the texts of check boxes and lists end in a space.
+- Godot 4.1 ignores `_GetMinimumSize` in C# buttons: a button that holds other controls has to set its own
+  `CustomMinimumSize` when they change (`PaperCard.Fit`).
+- A label outside an interface tree (over a monster, over an item) has no theme above it: give it
+  `Theme = UiTheme.Theme`, and `UiTheme.OverWorld` for its outline.
+- Short strokes scattered on the paper read as minus signs next to numbers: the fibres stay by its edges.
+
+**Rejected:** smooth letters for what is read (proposal 6), easier in long lists but less of a piece; a
+separate style per screen; keeping the old gold for money buttons, which competed with the red.
+
+Rules applied across the menus since 2026-10-16: every action shows feedback at once; anything slow shows what
+is happening, the elapsed time and a way out (`UI/Spinner`); errors appear next to where you acted and say what
+to do; Esc goes back one step (except out of a co-op lobby, which would end it for everyone); Enter submits a
+form.
 
 ## Audio
 
@@ -368,7 +404,7 @@ The screen now shows one state at a time:
   field, **Host lobby**) and *Join a friend* ("you need both: the address finds
   their PC, the code lets you in", **Host's address**, **Join code**, **Join**). The
   address starts empty with an example placeholder. Mistakes are shown under the
-  field with an ember border, and focus jumps to the first wrong field. Enter in the
+  field, whose line turns red, and focus jumps to the first wrong field. Enter in the
   address moves to the code (or joins if it's filled), Enter in the code joins. A
   one-line footer says which address to use where (same PC, same Wi-Fi, internet,
   VPN).
@@ -388,16 +424,16 @@ The screen now shows one state at a time:
   in the host's lobby (UPnP) → forward UDP 7777 or a VPN, the firewall, same PC /
   same Wi-Fi addresses. A wrong code says the address was right. **Try again**
   (primary) and **Change address or code** (fields kept).
-- **Lobby (host):** left, *Invite friends*: the address (24 px) and the join code
-  (34 px, gold), each with Copy, New code, **Copy invite**, what kind of address it
+- **Lobby (host):** left, the invite on a sheet of paper: the address and the join code,
+  large, each with Copy, New code, **Copy invite**, what kind of address it
   is (internet when UPnP opened the port, else a VPN address, else LAN), the router
-  state in green/ember, and other LAN/VPN addresses with their own Copy invite.
-  Right, *Party n/4*: **four slots**: portrait, name, level and class, Host/You tags;
-  free slots read "Free — waiting for a friend · Send them the invite". **Start run
+  state in green or red, and other LAN/VPN addresses with their own Copy invite.
+  Right, *Party, n of 4*: **four slots**: portrait, name, level and class, Host/You tags;
+  free slots read "Free, waiting for a friend". **Start run
   — n players** is the primary action; Close lobby ends it. The last two security
   lines sit under the slots.
-- **Lobby (client):** the same four slots, "In the party — waiting for <host> to
-  start the run" with a spinner, Leave.
+- **Lobby (client):** the same four slots, "In the party, waiting for <host> to
+  open the hideout" with a spinner, Leave.
 - **No character:** "You need a character first", why, and **Create a character**,
   which opens character creation directly.
 
@@ -551,9 +587,8 @@ the Survival Rift gets a small party minimap of the arena, co-op only
 
 Replaces the flat boss bar, modelled on AION 2's target frame (`UI/TargetFrame.cs`):
 
-- **Name line:** the monster level in a bronze ring, the name in its rarity colour
-  (bosses in ember).
-- **The bar:** an ornate frame with arrow-tip caps, a recent-damage trail, phase
+- **Name line:** the name in its rarity colour and the monster level beside it.
+- **The bar:** a red stroke on ink, a recent-damage trail, phase
   marks at the boss's thresholds (the next one pulses as life closes in), the
   percentage, a rank badge on the right tip (a star for bosses and uniques, a
   diamond for rares) and a central emblem showing the boss's element (flame for
@@ -575,10 +610,10 @@ The frame is the "Target / boss life" panel in the HUD editor.
 The owner found the hideout's explanations unintuitive: a status line top-left, a
 two-line wall of key hints along the bottom and a bare "[E] Mirror of Realities"
 text. They became pieces that each explain one thing, styled like the rest of the
-HUD (dark glass panels, gold accents, the AION-style cluster):
+HUD (their look is the one in "Look" since 2026-12-30):
 
 - **Character plate** (top left): class portrait, name, level and class, best tier
-  cleared, an XP bar, gold with its coin icon, and a gold pill when there are points
+  cleared, an XP bar, gold with its coin icon, and a line when there are points
   to spend ("2 passive points to spend ›" opens the tree; "Ascendancy ready at the
   altar ›" walks you there).
 - **Menu bar** (top centre): key caps for I, C, K, P, H, ? and Esc with what they do
@@ -600,7 +635,7 @@ HUD (dark glass panels, gold accents, the AION-style cluster):
   from ? / F1 or the menu bar afterwards. A card per station (picture, what it's
   for, which quarter it's in now, a "Show me" button that walks you there) and the
   controls that matter in town.
-- A "Hideout" banner fades in on arrival (with "1 new quest · J opens your quests" when
+- A "Hideout" banner fades in on arrival (with "1 new quest. J opens your quests" when
   quests wait).
 - **Quest tracker** (in the top-right corner under the minimap and clock since
   2026-10-29) and the J chip: quests.md.
@@ -658,7 +693,12 @@ lives on the tree root, waits for the new scene to run a few frames, holds at le
 0.45 s so it never flickers, and fades out in 0.35 s. The main menu and the sandbox
 load directly.
 
-## Damage numbers **[IMPLEMENTED 2026-10-24]**
+## Damage numbers **[IMPLEMENTED 2026-10-24, look of 2026-12-30]**
+
+Since 2026-12-30 they are drawn like the rest of the interface: pixel letters with an ink outline, tags in
+sentence case ("Critical", "Critical Shock", "Avoided") and, behind a big hit, a stroke of red ink instead of
+the golden streak. What each colour means and when each size is used did not change, except that physical
+damage is bone white and no longer gold. The pixel sizes and the gold named below are those of the first version.
 
 Owner's reference: a 10 s clip of a combat MMO hitting a training scarecrow. What it
 does well, and what we took: numbers don't scatter around the target, they **stack in a
@@ -799,8 +839,8 @@ background of the title stays the drifting arena for now (a proper one comes lat
    **Quit**. Arrow keys move, Enter/Space or a click chooses; hovering selects, so mouse
    and keyboard share one highlight. The selected one turns white and gets a **blurred
    brush stroke** under it that sweeps in from the left (a few stacked translucent bands
-   tapered at both ends, plus dry-brush streaks; ember gold since our background is
-   dark, where the sketch's ink was black on white). The prompt sits where the menu
+   tapered at both ends, plus dry-brush streaks; red since 2026-12-30, the colour of what is
+   chosen). The prompt sits where the menu
    will be, so the title doesn't jump when it opens.
 
 Training Grounds (the sandbox, `scenes/Main.tscn`) is no longer on the menu: the sketch
@@ -819,7 +859,7 @@ the hideout and the Survival Rift.
   value (no maximum) sits inside each half, only while the mouse is over the mirror or
   the character panel (C) is open (owner, 2026-10-29; the maximum is in the panel). In the Rift, with no mana, the right half carries the
   danger gauge and its words sit over the right-hand skills.
-- **The rim is the experience bar**: a purple band that fills from the bottom left, up
+- **The rim is the experience bar**: a green band that fills from the bottom left, up
   and over the top, down to the bottom right, cut into ten by black notches so the
   percentage reads at a glance. The level sits on a small gem at the top of the rim.
 - Around it: dodge charges over the gem, energy shield as a pale band inside the life
@@ -846,7 +886,7 @@ panel, `corner` ("Minimap, clock & quests").
 ### Loot feed
 
 `UI/LootFeed.cs`. On the left, a little above mid-height: one line per pickup, the item's
-icon in a small frame and its name (gold "+137", stacks "×2"), **sliding in from the left
+icon in a small frame and its name (gold "+137", stacks "2"), **sliding in from the left
 edge, staying four seconds and sliding back out to the left**; the lines under a leaving
 one close up. A repeat of a line that is still showing (more gold) adds to its count and
 starts its timer again; at most six lines.

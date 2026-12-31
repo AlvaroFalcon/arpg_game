@@ -316,7 +316,7 @@ public abstract partial class CoopHost
         p.Health!.Revive(byAlly ? PartyRules.ReviveLife : PartyRules.RespawnLife);
         p.Health.GrantInvulnerability(PartyRules.ReviveGrace);
         ModeGotUp(rp, byAlly);
-        ToastAll(byAlly && reviver is not null ? $"{NameOf(reviver)} revived {NameOf(rp)}!" : $"{NameOf(rp)} gets back up!", new Color(0.5f, 1f, 0.6f));
+        ToastAll(byAlly && reviver is not null ? $"{NameOf(reviver)} revived {NameOf(rp)}" : $"{NameOf(rp)} gets back up", new Color(0.5f, 1f, 0.6f));
     }
 
     /// <summary>A player is leaving the party: whatever channel they were part of stops.</summary>

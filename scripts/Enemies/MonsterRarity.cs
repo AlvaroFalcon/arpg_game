@@ -56,10 +56,10 @@ public static class MonsterRarities
 
     public static Color Color(MonsterRarity r) => r switch
     {
-        MonsterRarity.Magic => new Color(0.45f, 0.6f, 1f),
-        MonsterRarity.Rare => new Color(1f, 0.88f, 0.35f),
-        MonsterRarity.Unique => new Color(0.78f, 0.4f, 1f),
-        _ => Colors.White,
+        MonsterRarity.Magic => UI.Ink.Hex("8fb0e8"),
+        MonsterRarity.Rare => UI.Ink.Hex("e6c65a"),
+        MonsterRarity.Unique => UI.Ink.Hex("c08ce8"),
+        _ => UI.Ink.White,
     };
 
     public static float LifeMultiplier(MonsterRarity r) => r switch { MonsterRarity.Magic => 2f, MonsterRarity.Rare => 5f, MonsterRarity.Unique => 12f, _ => 1f };

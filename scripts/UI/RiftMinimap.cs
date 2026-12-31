@@ -8,7 +8,7 @@ namespace ArpgGame.UI;
 /// <summary>
 /// The Survival Rift's party minimap — docs/design/multiplayer.md -> "Allies on the maps".
 /// Co-op only (a party of two or more; solo play has no minimap and is unchanged): the
-/// arena's outline, your green arrow, every ally as a dot in their party colour (hollow
+/// arena's outline, your white arrow, every ally as a dot in their party colour (hollow
 /// while down), the boss once it is up and the exit portal once it opens. The arena is
 /// one open room, so this is all it needs to tell you where your friends are.
 /// </summary>
@@ -53,30 +53,26 @@ public partial class RiftMinimap : Control
         }
 
         Rect2 bounds = arena.Bounds;
-        DrawRect(new Rect2(Vector2.Zero, Size), new Color(0.02f, 0.01f, 0.04f, 0.6f));
+        Rid c = GetCanvasItem();
+        Ink.Blot(c, new Rect2(Vector2.Zero, Size), 23, 8f);
         float px = Mathf.Min((Size.X - 8f) / bounds.Size.X, (Size.Y - 8f) / bounds.Size.Y);
         Vector2 mapSize = bounds.Size * px;
         Vector2 origin = (Size - mapSize) / 2f;
         Vector2 ToMap(Vector2 world) => origin + (world - bounds.Position) * px;
 
-        DrawRect(new Rect2(origin, mapSize), new Color(0.55f, 0.45f, 0.4f, 0.22f));
-        DrawRect(new Rect2(origin, mapSize), new Color(0.75f, 0.6f, 0.5f, 0.55f), false, 1.5f);
+        Ink.Rect(c, new Rect2(origin, mapSize), Ink.Raised);
+        Ink.Frame(c, new Rect2(origin, mapSize), Ink.Knot);
 
         if (Director.ExitPortal is { } portal && IsInstanceValid(portal))
         {
-            Vector2 at = ToMap(portal.GlobalPosition);
-            DrawArc(at, 5f, 0f, Mathf.Tau, 20, new Color(0.75f, 0.55f, 1f), 2f, true);
-            DrawCircle(at, 2f, new Color(0.75f, 0.55f, 1f));
+            MapSigns.Exit(c, ToMap(portal.GlobalPosition));
         }
 
         foreach (Run.Shrine shrine in Director.Shrines)
         {
             if (!shrine.Used)
             {
-                Vector2 at = ToMap(shrine.GlobalPosition);
-                Color c = Run.Shrine.ColorOf(shrine.Kind);
-                DrawRect(new Rect2(at - Vector2.One * 3.5f, Vector2.One * 7f), c);
-                DrawRect(new Rect2(at - Vector2.One * 3.5f, Vector2.One * 7f), Colors.Black with { A = 0.8f }, false, 1f);
+                Ink.Diamond(c, Ink.Snap(ToMap(shrine.GlobalPosition)), 6f, Run.Shrine.ColorOf(shrine.Kind));
             }
         }
 
@@ -84,9 +80,8 @@ public partial class RiftMinimap : Control
         {
             if (node is Run.Pickup { Kind: Run.PickupKind.Chest } chest && chest.Visible && (chest.OwnerPlayer is null || chest.OwnerPlayer == Player))
             {
-                Vector2 at = ToMap(chest.GlobalPosition);
-                DrawCircle(at, 3f, new Color(1f, 0.8f, 0.3f));
-                DrawArc(at, 4f, 0f, Mathf.Tau, 12, Colors.Black with { A = 0.8f }, 1f, true);
+                Vector2 at = Ink.Snap(ToMap(chest.GlobalPosition));
+                Ink.Rect(c, new Rect2(at - new Vector2(4f, 2f), new Vector2(8f, 6f)), Ink.Ochre.Light);
             }
         }
 
@@ -94,22 +89,15 @@ public partial class RiftMinimap : Control
         {
             if (node is Enemies.Enemy { IsBoss: true } boss && !boss.Health.IsDead)
             {
-                DrawCircle(ToMap(boss.GlobalPosition), 4.5f, new Color(1f, 0.25f, 0.2f));
+                MapSigns.Boss(c, ToMap(boss.GlobalPosition));
             }
         }
 
         foreach (AllyMarker ally in Allies())
         {
-            PartyMarkers.Draw(this, ToMap(bounds.GetCenter() + (ally.Position - bounds.GetCenter()).Clamp(-bounds.Size / 2f, bounds.Size / 2f)), ally, 3.5f, label: false);
+            PartyMarkers.Draw(this, ToMap(bounds.GetCenter() + (ally.Position - bounds.GetCenter()).Clamp(-bounds.Size / 2f, bounds.Size / 2f)), ally, 4f, label: false);
         }
 
-        Vector2 me = ToMap(Player.GlobalPosition);
-        Vector2 f = Player.AimPoint - Player.GlobalPosition;
-        f = f.LengthSquared() > 1f ? f.Normalized() : Vector2.Up;
-        Vector2 s = new(-f.Y, f.X);
-        const float k = 6f;
-        var arrow = new[] { me + f * k, me - f * k * 0.6f + s * k * 0.6f, me - f * k * 0.25f, me - f * k * 0.6f - s * k * 0.6f };
-        DrawColoredPolygon(arrow, new Color(0.45f, 1f, 0.55f));
-        DrawPolyline(new[] { arrow[0], arrow[1], arrow[2], arrow[3], arrow[0] }, Colors.Black with { A = 0.8f }, 1f, true);
+        PartyMarkers.DrawYou(this, ToMap(Player.GlobalPosition), Player.AimPoint - Player.GlobalPosition, 8f);
     }
 }

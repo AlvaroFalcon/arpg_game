@@ -668,7 +668,7 @@ public partial class RunDirector : Node
             }
         }
 
-        EmitSignal(SignalName.Announced, second is null ? "Swarm!" : "Swarm — two waves!", "They come from every side", new Color(1f, 0.5f, 0.4f));
+        EmitSignal(SignalName.Announced, second is null ? "Swarm" : "Swarm, two waves", "They come from every side", new Color(1f, 0.5f, 0.4f));
     }
 
     /// <summary>From this time on, swarms come in two rings.</summary>

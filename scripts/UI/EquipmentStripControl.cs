@@ -212,88 +212,43 @@ public partial class EquipmentStripControl : Control
 
     public override void _Draw()
     {
-        DrawSilhouette();
-        Font font = ThemeDB.FallbackFont;
+        Rid c = GetCanvasItem();
+        DrawFigure(c);
+        EquipmentSlot? pointed = SlotAt(GetLocalMousePosition());
         foreach ((EquipmentSlot slot, Rect2 rect) in Layout)
         {
-            EquipmentItem? equipped = _equipment.GetEquipped(slot);
-            Color rarity = equipped is not null ? RarityColor(equipped) : new Color(0.3f, 0.28f, 0.38f);
-            DrawRect(rect, equipped is not null ? new Color(0.1f, 0.09f, 0.14f, 0.95f) : new Color(0.07f, 0.06f, 0.1f, 0.85f));
-            DrawRect(rect, rarity, filled: false, width: equipped is not null ? 2f : 1f);
-
-            if (equipped is null)
+            if (_equipment.GetEquipped(slot) is not { } equipped)
             {
-                DrawString(font, new Vector2(rect.Position.X, rect.GetCenter().Y + 5f), Label(slot),
-                    HorizontalAlignment.Center, rect.Size.X, 12, new Color(0.45f, 0.43f, 0.55f));
+                Ink.Rect(c, rect, Ink.Black);
+                Ink.Frame(c, rect, Ink.Line);
+                UiTheme.Write(this, new Vector2(rect.Position.X, rect.GetCenter().Y - UiTheme.LineHeight / 2f + UiTheme.Ascent()), Label(slot), Ink.Quiet, UiTheme.Letter.Text, HorizontalAlignment.Center, rect.Size.X);
                 continue;
             }
 
+            Ink.Rect(c, rect.Grow(2f), Ink.Black);
+            Ink.Item(c, rect, equipped.Rarity, slot == pointed);
             if (ItemArt.ForItem(equipped) is { } icon)
             {
-                ItemArt.DrawFitted(this, icon, rect.Grow(-4f));
-                continue;
+                ItemArt.DrawFitted(this, icon, rect.Grow(-2f));
             }
-
-            // Jewellery slots are too small for a name: a gem in the rarity colour
-            // (the tooltip has the details).
-            if (rect.Size.X < 50f)
+            else
             {
-                Vector2 c = rect.GetCenter();
-                DrawColoredPolygon(new[] { c + new Vector2(0, -12), c + new Vector2(11, 0), c + new Vector2(0, 12), c + new Vector2(-11, 0) }, rarity);
-                DrawCircle(c + new Vector2(-3f, -4f), 2.5f, new Color(1f, 1f, 1f, 0.7f));
-                continue;
-            }
-
-            // Item name wrapped into the slot, in its rarity colour.
-            string[] words = equipped.Descriptor.DisplayName.Split(' ');
-            float y = rect.Position.Y + 14f;
-            string line = "";
-            foreach (string w in words)
-            {
-                string attempt = line.Length == 0 ? w : line + " " + w;
-                if (font.GetStringSize(attempt, HorizontalAlignment.Left, -1, 11).X > rect.Size.X - 6f && line.Length > 0)
-                {
-                    DrawString(font, new Vector2(rect.Position.X + 3f, y), line, HorizontalAlignment.Left, rect.Size.X - 6f, 11, rarity);
-                    y += 12f;
-                    line = w;
-                }
-                else
-                {
-                    line = attempt;
-                }
-
-                if (y > rect.End.Y - 4f)
-                {
-                    break;
-                }
-            }
-
-            if (line.Length > 0 && y <= rect.End.Y - 4f)
-            {
-                DrawString(font, new Vector2(rect.Position.X + 3f, y), line, HorizontalAlignment.Left, rect.Size.X - 6f, 11, rarity);
+                // No art yet: a gem in its colour, the tooltip has the rest.
+                Ink.Diamond(c, Ink.Snap(rect.GetCenter()), 12f, UiTheme.RarityColor(equipped.Rarity));
             }
         }
     }
 
-    private static Color RarityColor(EquipmentItem item) => item.Rarity switch
+    /// <summary>The figure behind the slots, a few dry strokes, so the layout reads as a person.</summary>
+    private static void DrawFigure(Rid c)
     {
-        Rarity.Magic => new Color(0.5f, 0.6f, 1f),
-        Rarity.Rare => new Color(1f, 0.88f, 0.4f),
-        _ => new Color(0.85f, 0.85f, 0.85f),
-    };
-
-    /// <summary>A faint body behind the slots so the layout reads as a person.</summary>
-    private void DrawSilhouette()
-    {
-        var body = new Color(0.24f, 0.21f, 0.3f, 1f);
-        DrawCircle(new Vector2(192f, 36f), 30f, body);                 // head
-        DrawRect(new Rect2(180, 62, 24, 16), body);                     // neck
-        DrawRect(new Rect2(140, 72, 104, 120), body);                   // torso
-        DrawRect(new Rect2(100, 76, 44, 22), body);                     // shoulders
-        DrawRect(new Rect2(240, 76, 44, 22), body);
-        DrawRect(new Rect2(78, 84, 26, 110), body);                     // arms
-        DrawRect(new Rect2(280, 84, 26, 110), body);
-        DrawRect(new Rect2(156, 192, 30, 104), body);                   // legs
-        DrawRect(new Rect2(198, 192, 30, 104), body);
+        Ink.Ramp ink = Ink.Ramp.Flat(Ink.Raised);
+        Ink.Disc(c, new Vector2(192f, 36f), 40f, Ink.Raised);
+        Ink.Stroke(c, new Rect2(96f, 64f, 192f, 26f), ink, 3, 18f);   // shoulders
+        Ink.Stroke(c, new Rect2(132f, 84f, 120f, 116f), ink, 4, 14f); // body
+        Ink.Stroke(c, new Rect2(70f, 84f, 36f, 116f), ink, 5, 8f);    // arms
+        Ink.Stroke(c, new Rect2(278f, 84f, 36f, 116f), ink, 6, 8f);
+        Ink.Stroke(c, new Rect2(150f, 196f, 40f, 102f), ink, 7, 8f);  // legs
+        Ink.Stroke(c, new Rect2(194f, 196f, 40f, 102f), ink, 8, 8f);
     }
 }

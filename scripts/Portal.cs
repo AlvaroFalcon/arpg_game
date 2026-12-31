@@ -20,9 +20,7 @@ public partial class Portal : Node2D
     {
         if (Caption.Length > 0)
         {
-            Font font = ThemeDB.FallbackFont;
-            DrawString(font, new Vector2(-219f, -69f), Caption, HorizontalAlignment.Center, 440f, 15, new Color(0f, 0f, 0f, 0.85f));
-            DrawString(font, new Vector2(-220f, -70f), Caption, HorizontalAlignment.Center, 440f, 15, new Color(1f, 0.92f, 0.7f));
+            UI.UiTheme.Write(this, new Vector2(-240f, -70f), Caption, UI.Ink.White, UI.UiTheme.Letter.Text, HorizontalAlignment.Center, 480f, outlined: true);
         }
     }
 }

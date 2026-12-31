@@ -148,8 +148,8 @@ public sealed class RiftSpec
     }
 
     /// <summary>"the Survival Rift" / "an Altered Reality — Tier 20".</summary>
-    public string Describe() => Kind == RiftKind.Reality ? $"an Altered Reality — Tier {Tier}"
-        : Tier > 1 || Modifiers.Count > 0 ? $"the Survival Rift — Tier {Math.Max(1, Tier)}{(Modifiers.Count > 0 ? $", {Modifiers.Count} Fear card{(Modifiers.Count == 1 ? "" : "s")}" : "")}" : "the Survival Rift";
+    public string Describe() => Kind == RiftKind.Reality ? $"an Altered Reality, tier {Tier}"
+        : Tier > 1 || Modifiers.Count > 0 ? $"the Survival Rift, tier {Math.Max(1, Tier)}{(Modifiers.Count > 0 ? $", {Modifiers.Count} Fear card{(Modifiers.Count == 1 ? "" : "s")}" : "")}" : "the Survival Rift";
 
     /// <summary>"Survival Rift" / "Tier 20 reality" (banners).</summary>
     public string Short() => Kind == RiftKind.Reality ? $"Tier {Tier} reality" : "Survival Rift";

@@ -26,9 +26,6 @@ public partial class OffscreenIndicator : Control
     /// <summary>True while something else covers the screen (the Tab map): no indicator.</summary>
     public Func<bool> Suppressed = () => false;
 
-    /// <summary>The badge's ring and arrow.</summary>
-    public Color Accent = new(1f, 0.3f, 0.25f);
-
     /// <summary>Distance kept from each screen edge (left, top, right, bottom): the
     /// boss bar is at the top, the life globes and skills at the bottom.</summary>
     public (float Left, float Top, float Right, float Bottom) Insets = (56f, 130f, 56f, 170f);
@@ -132,39 +129,12 @@ public partial class OffscreenIndicator : Control
             return;
         }
 
-        // A slow pulse so it reads as "over there" rather than as part of the HUD.
-        float pulse = 0.5f + 0.5f * Mathf.Sin(_time * 5f);
-        Vector2 c = BadgeAt;
-        Vector2 dir = Pointing;
-        Vector2 side = new(-dir.Y, dir.X);
-
-        // The arrow, outside the badge, pointing at the target.
-        float r = BadgeRadius;
-        Vector2 tip = c + dir * (r + 13f + 3f * pulse);
-        Vector2 baseL = c + dir * (r + 2f) + side * 9f;
-        Vector2 baseR = c + dir * (r + 2f) - side * 9f;
-        var arrow = new[] { tip, baseL, baseR };
-        DrawColoredPolygon(new[] { tip + dir * 2f, baseL + side * 2f - dir, baseR - side * 2f - dir }, new Color(0f, 0f, 0f, 0.75f));
-        DrawColoredPolygon(arrow, Accent);
-
-        // The badge: a dark disc, a ring in the accent and the boss star inside.
-        DrawCircle(c, r + 2f, new Color(0f, 0f, 0f, 0.7f));
-        DrawCircle(c, r, new Color(0.18f, 0.05f, 0.05f, 0.92f));
-        DrawArc(c, r, 0f, Mathf.Tau, 32, Accent, 2.5f, true);
-        DrawArc(c, r + 4f + 3f * pulse, 0f, Mathf.Tau, 32, Accent with { A = 0.35f * (1f - pulse) + 0.1f }, 1.5f, true);
-        Star(c, 8f, new Color(1f, 0.92f, 0.85f));
-    }
-
-    private void Star(Vector2 c, float r, Color color)
-    {
-        var points = new Vector2[10];
-        for (int i = 0; i < 10; i++)
-        {
-            float a = -Mathf.Pi / 2f + i * Mathf.Pi / 5f;
-            float radius = i % 2 == 0 ? r : r * 0.45f;
-            points[i] = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius;
-        }
-
-        DrawColoredPolygon(points, color);
+        // The arrow steps out and back, so it reads as "over there" rather than as part of the HUD.
+        Rid c = GetCanvasItem();
+        Vector2 at = Ink.Snap(BadgeAt);
+        Ink.Arrow(c, at + Pointing * (BadgeRadius + 11f + (_time % 0.8f < 0.4f ? 0f : Ink.U)), Pointing, 12f, Ink.Red.Light, Ink.Black);
+        Ink.Disc(c, at, BadgeRadius + 3f, Ink.Black);
+        Ink.Disc(c, at, BadgeRadius + 1f, Ink.Red.Base);
+        HudGlyphs.Draw(c, at, HudGlyphs.Skull, Ink.OnRed);
     }
 }

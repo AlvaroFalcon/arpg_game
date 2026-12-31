@@ -23,8 +23,7 @@ public partial class HudEditor : CanvasLayer
     private float _resizeStartDistance;
     private Vector2 _resizeCenter;
     private Control _root = null!;
-    private StyleBoxFlat _idle = null!;
-    private StyleBoxFlat _hot = null!;
+    private readonly StyleBox _idle = Frame(Ink.Black with { A = 0.35f }, Ink.Quiet), _hot = Frame(Ink.Red.Base with { A = 0.35f }, Ink.Red.Light);
 
     public override void _Ready()
     {
@@ -32,10 +31,7 @@ public partial class HudEditor : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;
         _root = UiTheme.FullRect(this);
         _root.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _root.AddChild(new ColorRect { Color = new Color(0.02f, 0.01f, 0.05f, 0.35f), MouseFilter = Control.MouseFilterEnum.Ignore, AnchorRight = 1f, AnchorBottom = 1f });
-
-        _idle = Frame(new Color(1f, 0.82f, 0.45f, 0.10f), new Color(1f, 0.82f, 0.45f, 0.85f));
-        _hot = Frame(new Color(1f, 0.82f, 0.45f, 0.22f), new Color(1f, 0.95f, 0.75f, 1f));
+        _root.AddChild(new ColorRect { Color = Ink.Black with { A = 0.35f }, MouseFilter = Control.MouseFilterEnum.Ignore, AnchorRight = 1f, AnchorBottom = 1f });
 
         foreach (HudMovable m in GetTree().GetNodesInGroup(HudLayout.Group).OfType<HudMovable>())
         {
@@ -47,17 +43,22 @@ public partial class HudEditor : CanvasLayer
             m.Preview?.Invoke(true);
             var frame = new Panel { MouseFilter = Control.MouseFilterEnum.Stop, MouseDefaultCursorShape = Control.CursorShape.Move, TooltipText = "" };
             frame.AddThemeStyleboxOverride("panel", _idle);
-            Label name = UiTheme.Label(m.Label, 13, new Color(1f, 0.9f, 0.6f));
+            Label name = UiTheme.OverWorld(UiTheme.Label(m.Label));
             name.MouseFilter = Control.MouseFilterEnum.Ignore;
-            name.Position = new Vector2(6f, 2f);
+            name.Position = new Vector2(8f, 4f);
             frame.AddChild(name);
             HudMovable movable = m;
 
             // Resize grip in the bottom-right corner (the mouse wheel works too).
             var grip = new Panel { MouseFilter = Control.MouseFilterEnum.Stop, MouseDefaultCursorShape = Control.CursorShape.Fdiagsize, CustomMinimumSize = new Vector2(14f, 14f), Size = new Vector2(14f, 14f) };
-            var gripStyle = new StyleBoxFlat { BgColor = new Color(1f, 0.85f, 0.5f, 0.95f) };
-            gripStyle.SetCornerRadiusAll(2);
-            grip.AddThemeStyleboxOverride("panel", gripStyle);
+            grip.AddThemeStyleboxOverride("panel", new InkBox((c, r) =>
+            {
+                // Three steps of a corner.
+                for (int i = 0; i < 3; i++)
+                {
+                    Ink.Px(c, r.End.X - 4f - i * 4f, r.End.Y - 4f - (2 - i) * 4f, 4f + i * 4f, 4f, Ink.White);
+                }
+            }, 0f, 0f));
             grip.SetAnchorsPreset(Control.LayoutPreset.BottomRight, true);
             grip.OffsetLeft = -16f;
             grip.OffsetTop = -16f;
@@ -78,34 +79,31 @@ public partial class HudEditor : CanvasLayer
             _frames.Add((m, frame, name));
         }
 
-        // The instructions bar.
+        // The instructions, in the middle of the screen, where no HUD panel lives by default.
         var bar = new PanelContainer();
+        bar.AddThemeStyleboxOverride("panel", UiTheme.Blot(24f, 24f, 45));
         _root.AddChild(bar);
-        // In the middle of the screen, where no HUD panel lives by default.
         bar.SetAnchorsPreset(Control.LayoutPreset.Center, true);
-        bar.OffsetLeft = -380f;
-        bar.OffsetRight = 380f;
-        bar.OffsetTop = -150f;
-        bar.OffsetBottom = -90f;
-        HBoxContainer row = UiTheme.HBox(bar, 14);
-        VBoxContainer text = UiTheme.VBox(row, 0);
-        text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        text.AddChild(UiTheme.Label("Edit HUD", 22, UiTheme.Gold));
-        text.AddChild(UiTheme.Label("Drag a panel to move it; drag its corner or use the wheel to resize. Esc or Done saves.", 14, UiTheme.TextDim));
-        row.AddChild(UiTheme.Button("Reset layout", ResetLayout, 15, 150f));
-        Button done = UiTheme.Button("Done", Finish, 15, 110f);
+        bar.GrowHorizontal = Control.GrowDirection.Both;
+        bar.OffsetLeft = bar.OffsetRight = 0f;
+        bar.OffsetTop = bar.OffsetBottom = -100f;
+        HBoxContainer row = UiTheme.HBox(bar, 16);
+        VBoxContainer text = UiTheme.VBox(row, 4);
+        text.AddChild(UiTheme.Label("Edit HUD", UiTheme.Letter.Head));
+        text.AddChild(UiTheme.Label("Drag a panel to move it, drag its corner or turn the wheel to resize it", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        InkButton reset = UiTheme.Button("Reset layout", ResetLayout, 140f), done = UiTheme.PrimaryButton("Done", Finish, 100f);
+        reset.SizeFlagsVertical = done.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        row.AddChild(reset);
         row.AddChild(done);
         UiTheme.FocusLater(done);
         PlaceFrames();
     }
 
-    private static StyleBoxFlat Frame(Color fill, Color border)
+    private static StyleBox Frame(Color fill, Color border) => new InkBox((c, r) =>
     {
-        var box = new StyleBoxFlat { BgColor = fill, BorderColor = border };
-        box.SetBorderWidthAll(2);
-        box.SetCornerRadiusAll(4);
-        return box;
-    }
+        Ink.Rect(c, r, fill);
+        Ink.Frame(c, r, border);
+    }, 0f, 0f);
 
     public override void _Process(double delta)
     {
@@ -127,7 +125,7 @@ public partial class HudEditor : CanvasLayer
                 continue;
             }
 
-            name.Text = Mathf.Abs(m.Scale - 1f) < 0.01f ? m.Label : $"{m.Label}  ·  {Mathf.RoundToInt(m.Scale * 100f)}%";
+            name.Text = Mathf.Abs(m.Scale - 1f) < 0.01f ? m.Label : $"{m.Label}, {Mathf.RoundToInt(m.Scale * 100f)}%";
 
             Rect2 r = m.Target.GetGlobalRect();
             if (r.Size.X < 60f || r.Size.Y < 24f)

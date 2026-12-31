@@ -967,3 +967,41 @@ The first one had two causes on top of each other. Figures lean back so that the
 For the second, everything that stands in the town now has a base as wide as its foot, corners cut so you slide along it, and clicked walks go around. The test does not trust the numbers: it measures the drawn models and tries to stand inside each one. Against the old code it found eighteen things you could stand in, Odran among them. He was inside his own stall, so he now waits beside it.
 
 ![Before and after: at the foot of a wall](screenshots/diorama-walls.png)
+
+## 2026-12-30: four ways to dress the interface
+
+The world has new art and a new camera, and the menus still wear the engine's default font inside violet boxes. The owner asked for something modern, with several options to pick from.
+
+Instead of drawing pictures of menus, there is a small laboratory in the engine: one menu with a bit of everything (tabs, a portrait, the item grid, a comparison card, buttons in every state, a slider, a list) and four looks for it. A plate of mirror over the blurred game; the same plate broken into slabs; ink and paper, after the brush of the title screen; and a workshop of timber and iron in pixels. The content never moves, so the eye compares only the look.
+
+Building them for real caught what a mock-up would have hidden. The pixel font turned 29% into 28% at 720p, because its size did not fall on its own grid.
+
+![Four looks for one menu](screenshots/ui-proposals.jpg)
+
+The owner went for the ink, but in pixels. The second round redraws it on the sprites' grid: strokes in three tones that end in steps, a sheet torn the same way, and the blackletter of the titles run through a small script that turns a smooth font into a pixel one. Two traps on the way: a button that said "Sor" because the engine rounds the width of its text down, and paper fibres that looked like minus signs next to the numbers.
+
+![Ink in pixels](screenshots/ui-proposal-5.jpg)
+
+## 2026-12-30 (later): the whole interface in ink
+
+The owner picked number five, and every screen now wears it: title, characters, the bag, the stations, the trees, the quests, the HUD, the Rift and co-op. No violet boxes and no engine font left.
+
+It went panel by panel with the same nine questions each time (spacing, colour, icons, words, letters, layout, details, pictures, motion). Three rules came out of that and they do most of the work. Ink is where you act and paper is what you read. Red is what is chosen, and nothing else gets to be that red, so money and rarity had to give up their gold borders. And each screen has one main button.
+
+Half of the work was words. Labels were in capitals, facts were strung together with dots and long dashes, and numbers came as "×1.33". Now they read as sentences: "3 of 5", "+40%". Going through every text also caught a lie: co-op told you to hold E to revive a friend, and the key is F.
+
+The engine had its own opinions. Godot 4.1 cuts a button's text to whole units, so pixel letters lost their last column; the buttons draw their own letters now. And it never asks a C# button how big it wants to be, so a card that holds text has to measure itself. The letters stay sharp because there are only six sizes, and the file used changes with the window: a pixel of a letter is a pixel of the screen at 720p, 1080p and 1440p.
+
+![Six screens in ink](screenshots/ui-ink-screens.jpg)
+
+## 2026-12-30 (night): the launcher breaks the mirror
+
+With the game in ink, the launcher still had its glass bar and its golden button. The owner asked whether the free model that painted the portraits could paint a whole scene, and it can. It made three covers: the heroes facing the Colossus, the heroes from behind before a cracking mirror, and the Colossus alone. The second one won. It is also the only one that no other game could use.
+
+The first version had three boys nobody knows. Describing our heroes from scratch would have painted another scene, so the picture was handed back to the model with the change in words: these three out, these three in, the rest the same. Then the palette did its job, as with the portraits: the picture becomes 480×270 pixels of the game's own colours and stops looking like a guest.
+
+The buttons were the longer half. The launcher is a Windows program that does not know what Godot is, so it got a copy of the game's brush, and its letters travel as a sheet of pictures, because Windows softens a font this small. They are drawn at whole multiples of their pixels, so they are sharp on a screen at 125% or 150%. And since the window can only run on Windows, a small script draws it in every state on Linux, to look at it before it reaches anybody.
+
+The game had no icon at all, only the engine's logo, so the same Mirror became one. Shrinking it did not work: at 16 pixels it was a smudge. Cutting the painting again for each size did, down to 48, and the three smallest are drawn with nothing but the horns, the eyes and the ring.
+
+![The launcher](screenshots/launcher-mirror.png)

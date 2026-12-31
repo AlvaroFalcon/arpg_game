@@ -66,57 +66,74 @@ public partial class ResultsScreen : CanvasLayer
         _keep = rewards.Keep;
         GetTree().Paused = true;
         _root.Visible = true;
-        UiTheme.Dim(_root, 0.82f);
+        UiTheme.Dim(_root, 0.7f);
         CenterContainer center = UiTheme.Center(_root);
         var panel = new PanelContainer();
+        panel.AddThemeStyleboxOverride("panel", UiTheme.Blot(20f, 40f, 23));
         center.AddChild(panel);
-        _box = UiTheme.VBox(panel, 10);
+        _box = UiTheme.VBox(panel, 12);
 
-        _box.AddChild(UiTheme.Label(state.Victory ? "VICTORY" : "YOU HAVE FALLEN", 48, state.Victory ? UiTheme.Gold : UiTheme.Life, HorizontalAlignment.Center));
+        // How it ended, and the run in numbers at its right.
+        HBoxContainer head = UiTheme.HBox(_box, 28);
+        VBoxContainer ended = UiTheme.VBox(head, 4);
+        ended.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        ended.AddChild(UiTheme.Label(state.Victory ? "Victory" : "You have fallen", UiTheme.Letter.Title, state.Victory ? UiTheme.Tone.Normal : UiTheme.Tone.Accent));
         if (state.Victory && state.Fell)
         {
             // Falling in the endless phase is still a win: the Colossus was already down.
-            Label fell = UiTheme.Label($"You fell at {UiTheme.FormatTime(state.Elapsed)} in the endless phase. The reward is yours.", 18, UiTheme.Ember, HorizontalAlignment.Center);
+            Label fell = UiTheme.Label($"You fell at {UiTheme.FormatTime(state.Elapsed)} in the endless phase. The reward is yours");
             fell.Name = "FellSubtitle";
-            _box.AddChild(fell);
+            ended.AddChild(fell);
         }
-        _box.AddChild(UiTheme.Label(
-            $"Survived {UiTheme.FormatTime(state.Elapsed)}   ·   Level {state.Level}   ·   {state.Kills} kills   ·   {state.ElitesKilled} elites   ·   {state.BossesKilled} bosses   ·   {state.ChestsOpened} chests   ·   +{state.GoldCollected} gold",
-            18, UiTheme.Text, HorizontalAlignment.Center));
+
+        foreach ((string number, string of) in new[]
+        {
+            (UiTheme.FormatTime(state.Elapsed), "survived"),
+            ($"{state.Level}", "level"),
+            ($"{state.Kills:N0}", state.Kills == 1 ? "kill" : "kills"),
+            ($"{state.ElitesKilled:N0}", state.ElitesKilled == 1 ? "elite" : "elites"),
+            ($"{state.BossesKilled:N0}", state.BossesKilled == 1 ? "boss" : "bosses"),
+            ($"{state.ChestsOpened:N0}", state.ChestsOpened == 1 ? "chest" : "chests"),
+            ($"{state.GoldCollected:N0}", "gold found"),
+        })
+        {
+            VBoxContainer figure = UiTheme.VBox(head, 0);
+            figure.AddChild(UiTheme.Label(number, UiTheme.Letter.Lead));
+            figure.AddChild(UiTheme.Label(of, UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        }
+
+        string played = LevelUpScreen.BuildSummary(build);
         if (state.Difficulty.Describe() is { Length: > 0 } difficulty)
         {
             // docs/design/survival-roadmap.md -> M4: the tier and Fear cards it was played on.
-            _box.AddChild(UiTheme.Label(difficulty, 16, UiTheme.Ember, HorizontalAlignment.Center));
+            played = $"Played on {difficulty}\n{played}";
         }
-        Label summary = UiTheme.Label(LevelUpScreen.BuildSummary(build), 15, UiTheme.TextDim, HorizontalAlignment.Center);
-        summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        summary.CustomMinimumSize = new Vector2(900f, 0f);
-        _box.AddChild(summary);
 
+        _box.AddChild(UiTheme.Wrapped(played, 900f, UiTheme.Tone.Dim));
         _box.AddChild(CurrencyRow(rewards));
+
+        HBoxContainer ask = UiTheme.HBox(_box, 24);
+        _rewardHint = UiTheme.Label(rewards.ItemsEarned ? KeepText(rewards.Keep) : rewards.NoItemReason, UiTheme.Letter.Text, rewards.ItemsEarned ? UiTheme.Tone.Normal : UiTheme.Tone.Dim);
+        _rewardHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _rewardHint.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        ask.AddChild(_rewardHint);
         if (state.Victory && state.Elapsed > 0f && rewards.Choices < 5)
         {
-            // A hint at why staying in the endless phase pays (dropped at five cards: no room).
-            _box.AddChild(UiTheme.Label("Every minute survived adds gold, orbs, item cards and items to keep.", 13, UiTheme.TextDim, HorizontalAlignment.Center));
+            // A hint at why staying in the endless phase pays (dropped at five cards: nothing left to add).
+            ask.AddChild(UiTheme.Label("Every minute survived pays more", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
 
-        _rewardHint = UiTheme.Label(rewards.ItemsEarned ? KeepText(rewards.Keep) : rewards.NoItemReason, rewards.ItemsEarned ? 24 : 18, rewards.ItemsEarned ? UiTheme.Ember : UiTheme.TextDim, HorizontalAlignment.Center);
-        _rewardHint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _rewardHint.CustomMinimumSize = new Vector2(900f, 0f);
-        _box.AddChild(_rewardHint);
-        _rewards = UiTheme.HBox(_box, 14);
-        _rewards.Alignment = BoxContainer.AlignmentMode.Center;
+        _rewards = UiTheme.HBox(_box, 12);
         // Up to five cards: narrow them so they always fit the screen.
-        float cardWidth = Mathf.Min(280f, (1180f - 14f * (rewards.Choices - 1)) / Mathf.Max(1, rewards.Choices));
+        float cardWidth = Mathf.Min(292f, (1168f - 12f * (rewards.Choices - 1)) / Mathf.Max(1, rewards.Choices));
         foreach (EquipmentItem item in RollRewards(rewards))
         {
-            _rewards.AddChild(RewardCard(item, cardWidth, rewards.Choices >= 5));
+            _rewards.AddChild(RewardCard(item, Ink.Snap(cardWidth)));
         }
 
         HBoxContainer buttons = UiTheme.HBox(_box, 16);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        Button hideout = UiTheme.Button("Return to hideout", () => { });
-        Button menu = UiTheme.Button("Main menu", () => { });
+        InkButton hideout = UiTheme.PrimaryButton("Return to hideout", () => { });
+        InkButton menu = UiTheme.Button("Main menu", () => { }, 160f);
         hideout.Pressed += () => LeaveOrConfirm(hideout, OnHideout);
         menu.Pressed += () => LeaveOrConfirm(menu, OnMenu);
         buttons.AddChild(hideout);
@@ -126,17 +143,16 @@ public partial class ResultsScreen : CanvasLayer
 
     /// <summary>Leaving before choosing forfeits the reward: the first press asks
     /// (docs/design/menus.md -> "Results"), the second leaves.</summary>
-    private void LeaveOrConfirm(Button button, Action? next)
+    private void LeaveOrConfirm(InkButton button, Action? next)
     {
         bool unclaimed = _claimed < _keep && _rewards.GetChildCount() > 0;
         if (unclaimed && !button.HasMeta("confirm"))
         {
             button.SetMeta("confirm", true);
             button.Text = "Leave without an item?";
-            button.AddThemeColorOverride("font_color", UiTheme.Ember);
             _rewardHint.Text = _claimed == 0
-                ? "You haven't chosen an item yet — press again to leave without one."
-                : $"{_keep - _claimed} more to choose — press again to leave without them.";
+                ? "You haven't chosen an item yet. Press again to leave without one"
+                : $"{_keep - _claimed} more to choose. Press again to leave without them";
             return;
         }
 
@@ -152,18 +168,24 @@ public partial class ResultsScreen : CanvasLayer
 
     private static string KeepText(int keep) => keep == 1 ? "Choose one item to keep" : $"Choose {keep} items to keep";
 
-    /// <summary>"Rift reward: +gold" and an icon per orb earned (already in the wallet).</summary>
+    /// <summary>The gold and an icon per orb earned (already in the wallet).</summary>
     private static Control CurrencyRow(RunRewards rewards)
     {
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
-        row.AddChild(UiTheme.Label($"Rift reward:  +{rewards.Gold} gold", 18, UiTheme.Gold));
+        row.AddThemeConstantOverride("separation", 20);
+        Earned("gold", $"{rewards.Gold:N0} gold");
         foreach (IGrouping<string, string> group in rewards.Orbs.GroupBy(o => o))
         {
-            row.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency(group.Key), 26f));
-            CraftingCurrency? orb = Crafting.Find(group.Key);
-            row.AddChild(UiTheme.Label($"{group.Count()}× {orb?.Name ?? group.Key}", 15, orb?.Color ?? UiTheme.Text));
+            Earned(group.Key, $"{group.Count()} {Crafting.Find(group.Key)?.Name ?? group.Key}");
+        }
+
+        void Earned(string currency, string text)
+        {
+            HBoxContainer one = UiTheme.HBox(row, 8);
+            one.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency(currency), 32f));
+            Label name = UiTheme.Label(text);
+            name.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            one.AddChild(name);
         }
 
         return row;
@@ -214,45 +236,30 @@ public partial class ResultsScreen : CanvasLayer
         return items;
     }
 
-    public static Color RarityColor(Rarity rarity) => rarity switch
+    private Control RewardCard(EquipmentItem item, float width)
     {
-        Rarity.Magic => new Color(0.53f, 0.53f, 1f),
-        Rarity.Rare => new Color(1f, 1f, 0.47f),
-        _ => new Color(0.85f, 0.85f, 0.85f),
-    };
-
-    private Control RewardCard(EquipmentItem item, float width, bool compact)
-    {
-        Color color = RarityColor(item.Rarity);
-        // Five cards: the "Hold Alt" hint goes (it does nothing on this screen anyway) and the
-        // text is a size smaller, so a rare with four modifiers is no longer clipped.
-        var card = new Button { CustomMinimumSize = new Vector2(width, compact ? 272f : 260f), FocusMode = Control.FocusModeEnum.All, ClipContents = true };
-        card.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Panel, color with { A = 0.5f }, 2, 8, 12));
-        card.AddThemeStyleboxOverride("hover", UiTheme.Box(new Color(0.16f, 0.13f, 0.22f), color, 3, 8, 12));
-        card.AddThemeStyleboxOverride("focus", UiTheme.Box(new Color(0.16f, 0.13f, 0.22f, 0f), color, 3, 8, 12));
-        // The tooltip text carries BBCode colour tags (rarity), same as the
-        // in-game tooltip, so it needs a RichTextLabel.
+        var card = new PaperCard(new Vector2(width, 240f), 60 + _rewards.GetChildCount()) { FocusMode = Control.FocusModeEnum.All };
+        Texture2D? art = ItemArt.ForItem(item);
+        TextureRect picture = UiTheme.PixelIcon(art is null ? null : ItemArt.Fit(art, 64) ?? art, 64f);
+        picture.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        card.Head.AddChild(picture);
+        card.OnInk(item.Descriptor.DisplayName, UiTheme.RarityColor(item.Rarity));
+        // The tooltip text carries BBCode colour tags, same as the in-game tooltip, so it needs a RichTextLabel.
         var text = new RichTextLabel
         {
             BbcodeEnabled = true,
-            Text = ItemTooltipText.Build(item, false, hint: false),
+            Text = ItemTooltipText.Build(item, false, hint: false, name: false).Replace(ItemTooltipText.Separator + "\n", ""),
             FitContent = true,
             ScrollActive = false,
+            CustomMinimumSize = new Vector2(card.Column, 0f),
             MouseFilter = Control.MouseFilterEnum.Ignore,
         };
-        text.AddThemeFontSizeOverride("normal_font_size", compact ? 14 : 15);
-        text.AddThemeColorOverride("default_color", color);
-        card.AddChild(text);
-        text.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        text.OffsetLeft = 12f;
-        text.OffsetRight = -12f;
-        text.OffsetTop = 10f;
-        text.OffsetBottom = -10f;
+        card.Body.AddChild(text);
         card.Pressed += () => Claim(item, card);
         return card;
     }
 
-    private void Claim(EquipmentItem item, Button card)
+    private void Claim(EquipmentItem item, PaperCard card)
     {
         if (_claimed >= _keep || card.Disabled)
         {
@@ -262,7 +269,7 @@ public partial class ResultsScreen : CanvasLayer
         Profile? profile = Profile.Get(this);
         if (profile is null)
         {
-            _rewardHint.Text = "No profile to keep the item in.";
+            _rewardHint.Text = "No profile to keep the item in";
             return;
         }
 
@@ -271,28 +278,28 @@ public partial class ResultsScreen : CanvasLayer
         Profile.RewardClaim claim = profile.ClaimReward(item);
         if (!claim.Stored)
         {
-            _rewardHint.Text = "That item could not be stored.";
+            _rewardHint.Text = "That item could not be stored";
             return;
         }
 
         _claimed++;
         Core.Sfx.Play(this, "pickup");
         card.Disabled = true;
-        card.SetMeta("claimed", true);
+        card.Chosen = true;
         int left = _keep - _claimed;
         string where = claim.ToOverflow
-            ? $"{item.Descriptor.DisplayName} sent to Pending items (your inventory is full) — take it from the stash in the hideout."
-            : $"{item.Descriptor.DisplayName} added to your inventory.";
+            ? $"{item.Descriptor.DisplayName} sent to Pending items, your inventory is full. Take it from the stash in the hideout"
+            : $"{item.Descriptor.DisplayName} added to your inventory";
         if (claim.SoldOldest is { } sold)
         {
-            where += $"\nPending items was full: {sold.Descriptor.DisplayName}, the oldest, was sold for {claim.SoldFor} gold to make room.";
+            where += $"\nPending items was full: {sold.Descriptor.DisplayName}, the oldest, was sold for {claim.SoldFor} gold to make room";
             if (!sold.IsInsideTree())
             {
                 sold.QueueFree();
             }
         }
 
-        _rewardHint.Text = left > 0 ? $"{where}  {left} more to choose." : where;
+        _rewardHint.Text = left > 0 ? $"{where}\n{left} more to choose" : where;
         LastClaim = claim;
         if (left > 0)
         {
@@ -301,11 +308,10 @@ public partial class ResultsScreen : CanvasLayer
 
         foreach (Node child in _rewards.GetChildren())
         {
-            if (child is Button b)
+            if (child is PaperCard b)
             {
-                bool kept = b.HasMeta("claimed");
                 b.Disabled = true;
-                b.Modulate = kept ? Colors.White : new Color(1f, 1f, 1f, 0.35f);
+                b.Modulate = b.Chosen ? Colors.White : new Color(1f, 1f, 1f, 0.35f);
             }
         }
     }

@@ -25,19 +25,19 @@ namespace ArpgGameLauncher
         private float _scale = 1f;
         private bool _busy;
 
-        /// <summary>Where a fresh install will go (shown with Change… until INSTALL is pressed).</summary>
+        /// <summary>Where a fresh install will go (shown with Change until Install is pressed).</summary>
         private string _pendingRoot;
 
-        public LauncherForm(Updater updater, Image art, Icon icon)
+        public LauncherForm(Updater updater, Image art, Stream letters, Stream index, Icon icon)
         {
             _updater = updater;
-            _view = new LauncherView(art);
+            _view = new LauncherView(art, letters, index);
             Text = "ARPG Game Launcher";
             Icon = icon;
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.None;
-            BackColor = Color.FromArgb(9, 7, 16);
+            BackColor = Color.FromArgb(20, 16, 18);
             DoubleBuffered = true;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
             ApplyScale(DeviceDpi);
@@ -91,8 +91,7 @@ namespace ArpgGameLauncher
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            e.Graphics.ScaleTransform(_scale, _scale);
-            _view.Paint(e.Graphics);
+            _view.Paint(e.Graphics, _scale);
         }
 
         private Point Logical(Point p) => new Point((int)(p.X / _scale), (int)(p.Y / _scale));
@@ -211,14 +210,14 @@ namespace ArpgGameLauncher
 
         // --- install folder ------------------------------------------------------------
 
-        /// <summary>Shows where a fresh install will go, with Change… and INSTALL.</summary>
+        /// <summary>Shows where a fresh install will go, with Change and Install.</summary>
         private void EnterChoose(string root)
         {
             _pendingRoot = root;
             _view.ChangeVisible = true;
             Set(LauncherPhase.ChooseFolder, $"Install to: {root}", 0, false);
             string free = InstallLocation.FreeSpace(root);
-            _view.Detail = free.Length > 0 ? $"Not installed yet · {free}" : "Not installed yet";
+            _view.Detail = free.Length > 0 ? $"Not installed yet, {free}" : "Not installed yet";
         }
 
         /// <summary>
@@ -255,7 +254,7 @@ namespace ArpgGameLauncher
             }
         }
 
-        /// <summary>INSTALL: checks the folder can be written, remembers it and downloads.</summary>
+        /// <summary>Install: checks the folder can be written, remembers it and downloads.</summary>
         private async Task BeginInstallAsync()
         {
             string root = _pendingRoot ?? InstallLocation.DefaultRoot;
@@ -297,7 +296,7 @@ namespace ArpgGameLauncher
         private async Task RunUpdateAsync()
         {
             string installed = _updater.InstalledVersion;
-            Set(LauncherPhase.Checking, "Checking for updates…", -1, false);
+            Set(LauncherPhase.Checking, "Checking for updates", -1, false);
             _view.Detail = installed is null ? "Not installed yet" : $"Installed {installed}";
 
             Build latest;
@@ -309,7 +308,7 @@ namespace ArpgGameLauncher
             {
                 if (_updater.IsInstalled)
                 {
-                    Set(LauncherPhase.Offline, "Offline — you can still play the installed version", 1, true);
+                    Set(LauncherPhase.Offline, "Offline. You can still play the installed version", 1, true);
                 }
                 else
                 {
@@ -321,17 +320,17 @@ namespace ArpgGameLauncher
 
             if (_updater.IsInstalled && latest.Version == installed)
             {
-                Set(LauncherPhase.Ready, "Ready to play — you have the latest version", 1, true);
+                Set(LauncherPhase.Ready, "Ready to play, you have the latest version", 1, true);
                 _view.Detail = $"Version {installed}";
                 return;
             }
 
-            Set(LauncherPhase.Downloading, installed is null ? $"Downloading {latest.Version}…" : $"Updating {installed} → {latest.Version}…", 0, false);
+            Set(LauncherPhase.Downloading, installed is null ? $"Downloading {latest.Version}" : $"Updating from {installed} to {latest.Version}", 0, false);
             var progress = new Progress<double>(p =>
             {
                 if (p >= 1 && _view.Phase == LauncherPhase.Downloading)
                 {
-                    Set(LauncherPhase.Installing, "Installing…", -1, false);
+                    Set(LauncherPhase.Installing, "Installing", -1, false);
                 }
                 else if (_view.Phase == LauncherPhase.Downloading)
                 {
@@ -345,7 +344,7 @@ namespace ArpgGameLauncher
             }
             catch (IOException ex) when (_updater.IsInstalled)
             {
-                Set(LauncherPhase.Failed, $"Couldn't replace the game files — is the game still running? ({Describe(ex)})", 0, true);
+                Set(LauncherPhase.Failed, $"Couldn't replace the game files. Is the game still running? {Describe(ex)}", 0, true);
                 return;
             }
             catch (Exception ex) when (!(ex is OperationCanceledException))
@@ -357,7 +356,7 @@ namespace ArpgGameLauncher
                 return;
             }
 
-            Set(LauncherPhase.Ready, $"Installed {latest.Version} — ready to play", 1, true);
+            Set(LauncherPhase.Ready, $"Installed {latest.Version}, ready to play", 1, true);
             _view.Detail = $"Version {latest.Version}";
         }
 

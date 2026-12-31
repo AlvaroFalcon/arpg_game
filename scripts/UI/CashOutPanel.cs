@@ -7,14 +7,14 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// The Rift's cash-out panel — docs/design/run.md -> "Cash-out offer and the infinite Rift".
-/// Two cards of equal weight: <b>[1] Take it and leave</b> with the reward as it stands, and
+/// Two sheets of equal weight: <b>[1] Take it and leave</b> with the reward as it stands, and
 /// <b>[2] Keep going</b> (the endless phase, a better reward later). Three ways to open it:
 /// <list type="bullet">
 /// <item><see cref="OpenOffer"/>: the Colossus fell (solo; the tree pauses).</item>
 /// <item><see cref="OpenLeave"/>: leaving later (portal, Esc → Leave with reward). The second
 /// card reads <b>Not yet</b> and Esc means Not yet.</item>
 /// <item><see cref="OpenPartyOffer"/>: the co-op vote, a host round like the level-up cards
-/// (RiftHost.Rounds): "1 / 3 chosen" and a countdown; the host decides what the votes mean.</item>
+/// (RiftHost.Rounds): "1 of 3 chosen" and a countdown; the host decides what the votes mean.</item>
 /// </list>
 /// It owns the keyboard while open (the level-up cards' rule): every key is swallowed, only 1 and
 /// 2 (and Esc in leave mode) do anything, and only <see cref="ArmDelay"/> after the cards appear,
@@ -60,7 +60,7 @@ public partial class CashOutPanel : CanvasLayer
     public string TakeLabel => _takeTitle.Text;
     public string StayLabel => _stayTitle.Text;
 
-    /// <summary>Co-op: the "1 / 3 chosen" text on screen (tests, captures).</summary>
+    /// <summary>Co-op: the "1 of 3 chosen" text on screen (tests, captures).</summary>
     public string PartyCountText => _partyCount.Text;
 
     /// <summary>Co-op: whole seconds left on the countdown (-1 when none).</summary>
@@ -80,12 +80,10 @@ public partial class CashOutPanel : CanvasLayer
     private Label _title = null!;
     private Label _intro = null!;
     private Label _footer = null!;
-    private Button _takeCard = null!;
-    private Button _stayCard = null!;
+    private PaperCard _takeCard = null!;
+    private PaperCard _stayCard = null!;
     private Label _takeTitle = null!;
     private Label _stayTitle = null!;
-    private VBoxContainer _takeBody = null!;
-    private VBoxContainer _stayBody = null!;
     private Label _note = null!;
     private Control _partyBar = null!;
     private Label _partyCount = null!;
@@ -106,77 +104,42 @@ public partial class CashOutPanel : CanvasLayer
         Layer = 22;
         ProcessMode = ProcessModeEnum.Always;
         _root = UiTheme.FullRect(this);
-        UiTheme.Dim(_root, 0.7f);
+        UiTheme.Dim(_root, 0.6f);
         CenterContainer center = UiTheme.Center(_root);
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(760f, 430f) };
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", UiTheme.Blot(24f, 40f, 19));
         center.AddChild(frame);
-        VBoxContainer box = UiTheme.VBox(frame, 10);
-        BuildPartyBar(box);
-        _title = UiTheme.Label("", 34, UiTheme.Gold, HorizontalAlignment.Center);
-        box.AddChild(_title);
-        _intro = UiTheme.Label("", 15, UiTheme.Text, HorizontalAlignment.Center);
-        _intro.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _intro.CustomMinimumSize = new Vector2(720f, 0f);
+        VBoxContainer box = UiTheme.VBox(frame, 16);
+        HBoxContainer head = UiTheme.HBox(box, 24);
+        _title = UiTheme.Label("", UiTheme.Letter.Title);
+        _title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        head.AddChild(_title);
+        (_partyBar, _partyCount, _partyClock) = LevelUpScreen.PartyBar(head);
+        _intro = UiTheme.Wrapped("", 776f);
         box.AddChild(_intro);
-        HBoxContainer cards = UiTheme.HBox(box, 20);
-        cards.Alignment = BoxContainer.AlignmentMode.Center;
-        (_takeCard, _takeTitle, _takeBody) = BuildCard(cards, "1", UiTheme.Gold, () => TryChoose(true));
-        (_stayCard, _stayTitle, _stayBody) = BuildCard(cards, "2", UiTheme.Ember, () => TryChoose(false));
-        _note = UiTheme.Label("", 15, UiTheme.Text, HorizontalAlignment.Center);
-        _note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _note.CustomMinimumSize = new Vector2(720f, 0f);
+        HBoxContainer cards = UiTheme.HBox(box, 16);
+        (_takeCard, _takeTitle) = BuildCard(cards, "1", () => TryChoose(true));
+        (_stayCard, _stayTitle) = BuildCard(cards, "2", () => TryChoose(false));
+        _note = UiTheme.Wrapped("", 776f);
+        _note.Visible = false;
         box.AddChild(_note);
-        _footer = UiTheme.Label("", 13, UiTheme.TextDim, HorizontalAlignment.Center);
+        _footer = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         box.AddChild(_footer);
         _root.Visible = false;
         State.RunEnded += _ => ForceClose();
     }
 
-    private void BuildPartyBar(VBoxContainer box)
+    private static (PaperCard Card, Label Title) BuildCard(Control parent, string key, Action onPressed)
     {
-        var panel = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, Name = "PartyBar" };
-        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 2, 8, 10));
-        box.AddChild(panel);
-        HBoxContainer row = UiTheme.HBox(panel, 28);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
-        _partyCount = UiTheme.Label("", 22, UiTheme.Text, HorizontalAlignment.Center);
-        row.AddChild(_partyCount);
-        _partyClock = UiTheme.Label("", 26, UiTheme.Gold, HorizontalAlignment.Center);
-        _partyClock.CustomMinimumSize = new Vector2(80f, 0f);
-        row.AddChild(_partyClock);
-        _partyBar = panel;
-        _partyBar.Visible = false;
-    }
-
-    private (Button Card, Label Title, VBoxContainer Body) BuildCard(Control parent, string key, Color accent, Action onPressed)
-    {
-        var card = new Button { CustomMinimumSize = new Vector2(350f, 250f), FocusMode = Control.FocusModeEnum.None, ClipContents = true };
-        card.AddThemeStyleboxOverride("normal", UiTheme.Box(UiTheme.Panel, accent with { A = 0.6f }, 2, 8, 14));
-        card.AddThemeStyleboxOverride("hover", UiTheme.Box(new Color(0.16f, 0.13f, 0.22f), accent, 3, 8, 14));
-        card.AddThemeStyleboxOverride("pressed", UiTheme.Box(new Color(0.22f, 0.18f, 0.3f), accent, 3, 8, 14));
-        card.AddThemeStyleboxOverride("disabled", UiTheme.Box(UiTheme.Panel with { A = 0.6f }, accent with { A = 0.25f }, 2, 8, 14));
+        var card = new PaperCard(new Vector2(380f, 272f), 50 + key.Length + key[0], 40f);
         card.Pressed += onPressed;
         parent.AddChild(card);
-        var body = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        body.AddThemeConstantOverride("separation", 6);
-        card.AddChild(body);
-        body.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        body.OffsetLeft = 16f;
-        body.OffsetRight = -16f;
-        body.OffsetTop = 12f;
-        body.OffsetBottom = -12f;
-        HBoxContainer head = UiTheme.HBox(body, 8);
-        head.MouseFilter = Control.MouseFilterEnum.Ignore;
-        PanelContainer cap = UiTheme.KeyCap(key, 15, 26f);
-        head.AddChild(cap);
-        Label title = UiTheme.Label("", 22, accent);
+        card.Head.AddChild(UiTheme.KeyCap(key));
+        Label title = UiTheme.Label("", UiTheme.Letter.Lead);
         title.MouseFilter = Control.MouseFilterEnum.Ignore;
-        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        head.AddChild(title);
-        var lines = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
-        lines.AddThemeConstantOverride("separation", 6);
-        body.AddChild(lines);
-        return (card, title, lines);
+        title.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        card.Head.AddChild(title);
+        return (card, title);
     }
 
     // --- opening ----------------------------------------------------------------------------
@@ -188,7 +151,7 @@ public partial class CashOutPanel : CanvasLayer
         _onStay = onStay;
         _takeText = "Take it and leave";
         Show(PanelMode.Offer, "The Colossus falls",
-            "Take your reward home now, or stay: the Rift keeps getting harder, and what it pays keeps growing.", "Keep going", pause: true);
+            "Take your reward home now, or stay: the Rift keeps getting harder, and what it pays keeps growing", "Keep going", pause: true);
     }
 
     /// <summary>Leaving later: the same panel with the reward as it is now. <paramref name="pause"/>
@@ -212,7 +175,7 @@ public partial class CashOutPanel : CanvasLayer
         _onStay = null;
         _takeText = "Take it and leave";
         Show(PanelMode.Party, "The Colossus falls",
-            "The party leaves only if everyone takes the reward. Nobody answering counts as leaving.", "Keep going", pause: false);
+            "The party leaves only if everyone takes the reward. Not answering counts as leaving", "Keep going", pause: false);
         _partyBar.Visible = true;
         _partyCount.Text = "";
         _partyClock.Text = "";
@@ -225,7 +188,8 @@ public partial class CashOutPanel : CanvasLayer
         _intro.Text = intro;
         _stayTitle.Text = stayText;
         _takeTitle.Text = _takeText;
-        _note.Text = "";
+        Note("");
+        _takeCard.Chosen = _stayCard.Chosen = false;
         _partyBar.Visible = mode == PanelMode.Party;
         _takeCard.Disabled = false;
         _stayCard.Disabled = false;
@@ -251,7 +215,7 @@ public partial class CashOutPanel : CanvasLayer
         RunRewards r = RunRewards.Preview(State.Elapsed, State.BossesKilled, State.Kills, true, State.Difficulty);
         Shown = r;
         ShownInputs = $"t={State.Elapsed:0.000} bosses={State.BossesKilled} kills={State.Kills}";
-        foreach (VBoxContainer lines in new[] { _takeBody, _stayBody })
+        foreach (VBoxContainer lines in new[] { _takeCard.Body, _stayCard.Body })
         {
             foreach (Node child in lines.GetChildren())
             {
@@ -260,57 +224,51 @@ public partial class CashOutPanel : CanvasLayer
             }
         }
 
-        _takeBody.AddChild(Line(Items.ItemArt.ForCurrency("gold"), $"{r.Gold:N0} gold", 17, UiTheme.Gold));
-        _takeBody.AddChild(Line(Items.ItemArt.ForCurrency("tempest_orb"), r.OrbCount == 1 ? "1 crafting orb" : $"{r.OrbCount} crafting orbs", 16, UiTheme.Text));
-        _takeBody.AddChild(Line(Icon("icon_keystone"), r.ItemsEarned ? $"{r.Choices} item cards, keep {r.Keep}" : "No item cards yet", 16, UiTheme.Text));
-        _takeBody.AddChild(Line(Icon("icon_passive"), $"item level {r.ItemLevel} · rarity ×{r.RarityMultiplier:0.0}", 16, UiTheme.Text));
+        Pays(Items.ItemArt.ForCurrency("gold"), $"{r.Gold:N0} gold");
+        Pays(Items.ItemArt.ForCurrency("tempest_orb"), r.OrbCount == 1 ? "1 crafting orb" : $"{r.OrbCount} crafting orbs");
+        Pays(Icon("icon_keystone"), r.ItemsEarned ? $"{r.Choices} item cards, keep {r.Keep}" : "No item cards yet");
+        Pays(Icon("icon_passive"), $"Item level {r.ItemLevel}, rarity +{Mathf.RoundToInt((r.RarityMultiplier - 1f) * 100f)}%");
         if (r.GuaranteedRare > 0)
         {
-            _takeBody.AddChild(Plain($"{r.GuaranteedRare} {(r.GuaranteedRare == 1 ? "card" : "cards")} guaranteed Rare or better", 14, new Color(1f, 0.95f, 0.5f)));
+            _takeCard.Line($"{r.GuaranteedRare} {(r.GuaranteedRare == 1 ? "card" : "cards")} guaranteed Rare or better");
         }
 
         if (r.BonusAscendant > 0)
         {
-            _takeBody.AddChild(Plain($"+{r.BonusAscendant} Ascendant {(r.BonusAscendant == 1 ? "Orb" : "Orbs")}", 14, new Color(0.9f, 0.9f, 1f)));
+            _takeCard.Line($"+{r.BonusAscendant} Ascendant {(r.BonusAscendant == 1 ? "Orb" : "Orbs")}");
         }
 
-        string next = r.NextTierText;
-        int colon = next.IndexOf(": ", System.StringComparison.Ordinal);
-        _stayBody.AddChild(Plain(next.Length > 0 ? "Next: " + (colon > 0 ? next[..colon].Replace("Tier", "tier") : next) : "", 16, UiTheme.Ember));
-        if (colon > 0)
+        if (r.NextTierText.Length > 0)
         {
-            _stayBody.AddChild(Plain("   " + next[(colon + 2)..], 14, UiTheme.TextDim));
+            _stayCard.Line("Next, " + r.NextTierText.Replace("Tier", "tier"), tone: UiTheme.Tone.Accent);
         }
 
-        _stayBody.AddChild(Plain("Every minute: more gold, orbs, item level and rarity", 14, UiTheme.Text));
-        _stayBody.AddChild(Plain("A boss every 2 minutes", 14, UiTheme.Text));
-        _stayBody.AddChild(Plain("Leave any time: the portal or Esc", 14, UiTheme.Text));
-        _stayBody.AddChild(Plain("If you fall, you keep the reward you had.", 14, UiTheme.Text));
-        _footer.Text = $"Survived {UiTheme.FormatTime(State.Elapsed)} · {State.BossesKilled} {(State.BossesKilled == 1 ? "boss" : "bosses")} · {State.Kills} kills · Reward tier {RunRewards.Roman(Mathf.Max(1, r.Tier))}";
+        _stayCard.Line("Every minute pays more gold and orbs, and better items");
+        _stayCard.Line("A boss every 2 minutes");
+        _stayCard.Line("Leave when you want, through the portal or with Esc");
+        _stayCard.Line("If you fall, you keep the reward you had");
+        _footer.Text = $"{UiTheme.FormatTime(State.Elapsed)} survived, {State.BossesKilled} {(State.BossesKilled == 1 ? "boss" : "bosses")}, {State.Kills:N0} {(State.Kills == 1 ? "kill" : "kills")}, reward tier {RunRewards.Roman(Mathf.Max(1, r.Tier))}";
     }
 
     private static Texture2D? Icon(string name) => GD.Load<Texture2D>($"res://assets/sprites/icons/{name}.png");
 
-    private static Control Line(Texture2D? icon, string text, int size, Color color)
+    /// <summary>One thing the reward holds, with its picture.</summary>
+    private void Pays(Texture2D? icon, string text)
     {
-        HBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 8);
-        TextureRect pic = UiTheme.PixelIcon(icon, 24f);
+        HBoxContainer row = UiTheme.HBox(_takeCard.Body, 8);
+        row.MouseFilter = Control.MouseFilterEnum.Ignore;
+        TextureRect pic = UiTheme.PixelIcon(icon, 32f);
         pic.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         row.AddChild(pic);
-        Label label = UiTheme.Label(text, size, color);
+        Label label = UiTheme.Label(text);
         label.MouseFilter = Control.MouseFilterEnum.Ignore;
         row.AddChild(label);
-        return row;
     }
 
-    private static Label Plain(string text, int size, Color color)
+    private void Note(string text)
     {
-        Label l = UiTheme.Label(text, size, color);
-        l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        l.CustomMinimumSize = new Vector2(300f, 0f);
-        l.MouseFilter = Control.MouseFilterEnum.Ignore;
-        return l;
+        _note.Text = text;
+        _note.Visible = text.Length > 0;
     }
 
     // --- choosing ----------------------------------------------------------------------------
@@ -333,11 +291,10 @@ public partial class CashOutPanel : CanvasLayer
             _partyChosen = true;
             _takeCard.Disabled = true;
             _stayCard.Disabled = true;
-            (take ? _takeCard : _stayCard).Modulate = Colors.White;
-            (take ? _stayCard : _takeCard).Modulate = new Color(1f, 1f, 1f, 0.45f);
-            _note.Text = take
-                ? "You chose to leave. The party goes home only if everyone does."
-                : "You chose to keep going. Waiting for the others…";
+            Vote(take);
+            Note(take
+                ? "You chose to leave. The party goes home only if everyone does"
+                : "You chose to keep going. Waiting for the others");
             PartyChosen?.Invoke(_partyRound, take);
             return true;
         }
@@ -352,6 +309,13 @@ public partial class CashOutPanel : CanvasLayer
 
         next?.Invoke();
         return true;
+    }
+
+    private void Vote(bool take)
+    {
+        (take ? _takeCard : _stayCard).Chosen = true;
+        (take ? _takeCard : _stayCard).Modulate = Colors.White;
+        (take ? _stayCard : _takeCard).Modulate = new Color(1f, 1f, 1f, 0.45f);
     }
 
     public override void _Input(InputEvent @event)
@@ -439,6 +403,8 @@ public partial class CashOutPanel : CanvasLayer
         }
     }
 
+    private const string TimeUp = "Time's up: that counts as leaving. The party goes home only if everyone does";
+
     // --- co-op round -------------------------------------------------------------------------
 
     /// <summary>Co-op: who has voted and when the host's time runs out (local msec).</summary>
@@ -451,14 +417,15 @@ public partial class CashOutPanel : CanvasLayer
 
         int count = Mathf.Max(1, total);
         _partyDeadlineMsec = deadlineMsec;
-        _partyCount.Text = $"{Mathf.Clamp(picked, 0, count)} / {count} chosen";
+        _partyCount.Text = $"{Mathf.Clamp(picked, 0, count)} of {count} chosen";
         if (mineChosen && !_partyChosen)
         {
             // The host's timer answered for this player ("leave").
             _partyChosen = true;
             _takeCard.Disabled = true;
             _stayCard.Disabled = true;
-            _note.Text = "Time's up: that counts as leaving. The party goes home only if everyone does.";
+            Vote(true);
+            Note(TimeUp);
         }
 
         UpdatePartyClock();
@@ -475,7 +442,8 @@ public partial class CashOutPanel : CanvasLayer
         _partyChosen = true;
         _takeCard.Disabled = true;
         _stayCard.Disabled = true;
-        _note.Text = "Time's up: that counts as leaving. The party goes home only if everyone does.";
+        Vote(true);
+        Note(TimeUp);
         PartyChosen?.Invoke(_partyRound, true);
     }
 
@@ -514,6 +482,6 @@ public partial class CashOutPanel : CanvasLayer
 
         _lastShownSecond = seconds;
         _partyClock.Text = seconds < 0 ? "" : $"{seconds} s";
-        _partyClock.AddThemeColorOverride("font_color", urgent ? LevelUpScreen.Urgent : UiTheme.Gold);
+        _partyClock.AddThemeColorOverride("font_color", urgent ? LevelUpScreen.Urgent : Ink.White);
     }
 }

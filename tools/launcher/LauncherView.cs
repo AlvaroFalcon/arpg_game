@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Drawing.Text;
+using System.IO;
 
 namespace ArpgGameLauncher
 {
@@ -11,7 +11,7 @@ namespace ArpgGameLauncher
     {
         Checking,
 
-        /// <summary>Not installed: shows where it will go, with a Change… link, and INSTALL.</summary>
+        /// <summary>Not installed: shows where it will go, with a Change link, and Install.</summary>
         ChooseFolder,
         Downloading,
         Installing,
@@ -21,61 +21,79 @@ namespace ArpgGameLauncher
     }
 
     /// <summary>
-    /// Draws the whole launcher — docs/design/distribution.md -> "The launcher".
+    /// Draws the whole launcher — docs/design/distribution.md -> "Look".
     /// Pure System.Drawing (no WinForms) so it can be rendered off-screen for
-    /// previews: everything is laid out on a fixed 960×540 logical canvas that
-    /// the form scales to the monitor's DPI. The pixel-art key art
-    /// (tools/art/sculpt/launcher.py) is drawn ×2 with nearest-neighbour filtering;
-    /// the interface on top is smooth and modern (glass bar, gradient button,
-    /// slim progress bar), with drifting embers and a breathing rift for life.
+    /// previews: everything is laid out on a fixed 960×540 canvas that is scaled
+    /// to the monitor's DPI. The cover (tools/art/sculpt/launcher.py) is drawn ×2
+    /// with nearest-neighbour filtering, and the controls on it are the game's own:
+    /// strokes of ink (<see cref="Ink"/>) and pixel letters (<see cref="Letters"/>).
     /// </summary>
     public sealed class LauncherView : IDisposable
     {
         public const int Width = 960;
         public const int Height = 540;
 
-        public static readonly Rectangle PlayBounds = new Rectangle(700, 444, 224, 64);
-        public static readonly Rectangle CloseBounds = new Rectangle(Width - 46, 0, 46, 34);
-        public static readonly Rectangle MinimizeBounds = new Rectangle(Width - 92, 0, 46, 34);
-        public static readonly Rectangle FolderBounds = new Rectangle(Width - 214, 0, 122, 34);
+        public static readonly Rectangle PlayBounds = new Rectangle(708, 454, 220, 60);
+        public static readonly Rectangle CloseBounds = new Rectangle(Width - 44, 0, 44, 36);
+        public static readonly Rectangle MinimizeBounds = new Rectangle(Width - 84, 0, 40, 36);
+        public static readonly Rectangle FolderBounds = new Rectangle(Width - 212, 0, 128, 36);
 
-        /// <summary>"Change…" next to the install path (only while choosing a folder).</summary>
-        public static readonly Rectangle ChangeBounds = new Rectangle(560, 466, 98, 26);
+        /// <summary>"Change" next to the install path (only while choosing a folder).</summary>
+        public static readonly Rectangle ChangeBounds = new Rectangle(556, 476, 104, 32);
 
-        private static readonly Color Gold = Color.FromArgb(255, 207, 106);
-        private static readonly Color Ember = Color.FromArgb(240, 128, 40);
-        private static readonly Color Ink = Color.FromArgb(236, 232, 245);
-        private static readonly Color Dim = Color.FromArgb(160, 152, 182);
-        private static readonly Color Danger = Color.FromArgb(255, 120, 100);
+        private const float Text = 18f, Left = 36f, TrackWidth = 624f;
+
+        /// <summary>The mirror of the cover: its middle and the radius of its glass.</summary>
+        private static readonly PointF Mirror = new PointF(558f, 234f);
+        private const float Glass = 184f;
+
+        /// <summary>Where the people of the cover stand: what flies passes behind them.</summary>
+        private static readonly RectangleF[] People =
+        {
+            new RectangleF(130, 200, 90, 72), new RectangleF(116, 272, 122, 170), new RectangleF(290, 216, 66, 56), new RectangleF(256, 266, 154, 176),
+            new RectangleF(698, 190, 80, 100), new RectangleF(682, 270, 126, 172),
+        };
+
+        /// <summary>Points of the cover that catch the light: edges of the glass and of the pieces in the air.</summary>
+        private static readonly PointF[] Glints =
+        {
+            new PointF(236, 136), new PointF(864, 232), new PointF(552, 60), new PointF(412, 122), new PointF(818, 350),
+            new PointF(204, 158), new PointF(700, 124), new PointF(78, 352), new PointF(836, 264), new PointF(476, 266),
+        };
 
         private readonly Image _art;
+        private readonly Ink _ink = new Ink();
+        private readonly Letters _letters;
         private readonly Random _rng = new Random(3);
-        private readonly List<Mote> _motes = new List<Mote>();
-        private readonly FontFamily _family;
-        private readonly FontFamily _display;
+        private readonly Mote[] _embers = new Mote[16];
+        private readonly Mote[] _slivers = new Mote[14];
         private float _time;
 
         private struct Mote
         {
-            public float X, Y, Speed, Drift, Size, Phase;
-            public bool Hot;
+            public float X, Y, VX, VY, Age, Life;
+            public int Size;
         }
 
-        public LauncherView(Image art)
+        public LauncherView(Image art, Stream letters, Stream index)
         {
             _art = art;
-            _family = PickFamily("Segoe UI Variable Text", "Segoe UI", "DejaVu Sans");
-            _display = PickFamily("Segoe UI Variable Display", "Segoe UI Black", "Segoe UI", "DejaVu Sans");
-            for (int i = 0; i < 46; i++)
+            _letters = new Letters(letters, index);
+            for (int i = 0; i < _embers.Length; i++)
             {
-                _motes.Add(NewMote(true));
+                _embers[i] = NewEmber((float)_rng.NextDouble());
+            }
+
+            for (int i = 0; i < _slivers.Length; i++)
+            {
+                _slivers[i] = NewSliver((float)_rng.NextDouble());
             }
         }
 
         // --- state the form sets -------------------------------------------------------
 
         public LauncherPhase Phase { get; set; } = LauncherPhase.Checking;
-        public string Status { get; set; } = "Checking for updates…";
+        public string Status { get; set; } = "Checking for updates";
         public string Detail { get; set; } = "";
         public double Progress { get; set; } = -1;
         public bool CanPlay { get; set; }
@@ -87,15 +105,15 @@ namespace ArpgGameLauncher
         public bool PressPlay { get; set; }
 
         /// <summary>What the big button does right now.</summary>
-        public string PlayLabel => Phase == LauncherPhase.ChooseFolder ? "INSTALL"
-            : Phase == LauncherPhase.Failed && !CanPlay ? "RETRY"
-            : CanPlay ? "PLAY"
-            : Phase == LauncherPhase.Downloading || Phase == LauncherPhase.Installing ? "UPDATING"
-            : "PLEASE WAIT";
+        public string PlayLabel => Phase == LauncherPhase.ChooseFolder ? "Install"
+            : Phase == LauncherPhase.Failed && !CanPlay ? "Retry"
+            : CanPlay ? "Play"
+            : Phase == LauncherPhase.Downloading || Phase == LauncherPhase.Installing ? "Updating"
+            : "Please wait";
 
         public bool PlayClickable => CanPlay || Phase == LauncherPhase.Failed || Phase == LauncherPhase.ChooseFolder;
 
-        /// <summary>The Change… link is live while choosing, and after a failure on a fresh install.</summary>
+        /// <summary>The Change button is live while choosing, and after a failure on a fresh install.</summary>
         public bool ChangeVisible { get; set; }
 
         /// <summary>Shows the status line in red without leaving the current phase (a folder that can't be used).</summary>
@@ -106,380 +124,228 @@ namespace ArpgGameLauncher
         public void Tick(float dt)
         {
             _time += dt;
-            for (int i = 0; i < _motes.Count; i++)
+            for (int i = 0; i < _embers.Length; i++)
             {
-                Mote m = _motes[i];
-                m.Y -= m.Speed * dt;
-                m.X += (float)Math.Sin(_time * 0.9f + m.Phase) * m.Drift * dt;
-                _motes[i] = m.Y < -10 ? NewMote(false) : m;
+                _embers[i] = Moved(_embers[i], dt, out bool done);
+                if (done)
+                {
+                    _embers[i] = NewEmber(0f);
+                }
+            }
+
+            for (int i = 0; i < _slivers.Length; i++)
+            {
+                _slivers[i] = Moved(_slivers[i], dt, out bool done);
+                if (done)
+                {
+                    _slivers[i] = NewSliver(0f);
+                }
             }
         }
 
-        private Mote NewMote(bool anywhere)
+        private static Mote Moved(Mote m, float dt, out bool done)
         {
-            bool hot = _rng.NextDouble() < 0.6;
-            return new Mote
-            {
-                Hot = hot,
-                X = hot ? 500 + (float)_rng.NextDouble() * 460 : (float)_rng.NextDouble() * 460,
-                Y = anywhere ? (float)_rng.NextDouble() * Height : Height + 10,
-                Speed = 14 + (float)_rng.NextDouble() * 30,
-                Drift = 6 + (float)_rng.NextDouble() * 14,
-                Size = _rng.NextDouble() < 0.25 ? 3 : 2,
-                Phase = (float)_rng.NextDouble() * 6.28f,
-            };
+            m.X += m.VX * dt;
+            m.Y += m.VY * dt;
+            m.Age += dt;
+            done = m.Age >= m.Life;
+            return m;
+        }
+
+        private float Between(float a, float b) => a + (b - a) * (float)_rng.NextDouble();
+
+        /// <summary>A spark over the lava, inside the mirror. <paramref name="part"/>: how much of its life is behind it.</summary>
+        private Mote NewEmber(float part)
+        {
+            var m = new Mote { X = Mirror.X + Between(-104f, 104f), Y = Mirror.Y + Between(118f, 146f), VX = Between(-6f, 6f), VY = Between(-34f, -14f), Life = Between(3f, 6f), Size = 1 };
+            return Moved(m, m.Life * part, out _);
+        }
+
+        /// <summary>A piece of the glass, flying out of the mirror into the hall.</summary>
+        private Mote NewSliver(float part)
+        {
+            double angle = _rng.NextDouble() * Math.PI * 2;
+            float dx = (float)Math.Cos(angle), dy = (float)Math.Sin(angle) * 0.7f - 0.1f, speed = Between(10f, 26f);
+            var m = new Mote { X = Mirror.X + dx * Glass * 0.92f, Y = Mirror.Y + dy * Glass * 0.92f, VX = dx * speed, VY = dy * speed + 3f, Life = Between(7f, 13f), Size = _rng.Next(1, 5) };
+            return Moved(m, m.Life * part, out _);
         }
 
         // --- painting ------------------------------------------------------------------
 
-        public void Paint(Graphics g)
+        /// <summary>Paints the window at <paramref name="scale"/> monitor pixels per unit.</summary>
+        public void Paint(Graphics g, float scale = 1f)
         {
+            _letters.Scale = scale;
+            g.ResetTransform();
+            g.ScaleTransform(scale, scale);
+            g.SmoothingMode = SmoothingMode.None;
             g.InterpolationMode = InterpolationMode.NearestNeighbor;
             g.PixelOffsetMode = PixelOffsetMode.Half;
             g.DrawImage(_art, new Rectangle(0, 0, Width, Height));
-
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.None;
 
             PaintLife(g);
-            PaintTopBar(g);
-            PaintBottom(g);
+            PaintCorner(g);
+            PaintFoot(g);
         }
 
+        /// <summary>The mirror keeps breaking: pieces drift out of it, edges catch the light, sparks rise from the lava.</summary>
         private void PaintLife(Graphics g)
         {
-            // The clash flares and the Arcanist's charging orb throbs (positions
-            // match CLASH, ORB, TOME and CORE in tools/art/sculpt/launcher.py, ×2).
-            float flare = 0.5f + 0.5f * (float)Math.Sin(_time * 3.1f);
-            float charge = 0.5f + 0.5f * (float)Math.Sin(_time * 1.7f + 1f);
-            Pulse(g, new PointF(500, 344), 70, Color.FromArgb(255, 246, 220), (int)(28 + 50 * flare));
-            Pulse(g, new PointF(302, 218), 56, Color.FromArgb(122, 232, 255), (int)(30 + 60 * charge));
-            Pulse(g, new PointF(150, 292), 34, Color.FromArgb(150, 240, 110), (int)(20 + 40 * charge));
-            Pulse(g, new PointF(804, 254), 90, Color.FromArgb(255, 120, 50), (int)(18 + 30 * charge));
-
-            // Embers and motes, pixel-sized like the art.
-            foreach (Mote m in _motes)
+            foreach (Mote m in _embers)
             {
-                float twinkle = 0.55f + 0.45f * (float)Math.Sin(_time * 4f + m.Phase * 3f);
-                Color c = m.Hot ? Color.FromArgb((int)(200 * twinkle), 255, 150 + (int)(60 * twinkle), 60) : Color.FromArgb((int)(170 * twinkle), 255, 236, 170);
-                using (var b = new SolidBrush(c))
+                float left = 1f - m.Age / m.Life;
+                _ink.Px(g, Grid(m.X), Grid(m.Y), Ink.U, Ink.U, left > 0.66f ? Spark : left > 0.3f ? Fire : Coal);
+            }
+
+            foreach (Mote m in _slivers)
+            {
+                if (Hidden(m.X, m.Y))
                 {
-                    g.FillRectangle(b, (float)Math.Round(m.X / 2) * 2, (float)Math.Round(m.Y / 2) * 2, m.Size, m.Size);
+                    continue;
                 }
+
+                // It turns as it flies: now its edge, now its face.
+                float part = m.Age / m.Life, turn = (float)Math.Sin(m.Age * 2.2f + m.Life * 9f);
+                Color face = part > 0.8f || part < 0.08f ? Deep : turn > 0.55f ? Shine : turn > -0.3f ? Pale : Deep;
+                int lean = m.VX < 0f ? 1 : -1;
+                for (int k = 0; k < m.Size; k++)
+                {
+                    float w = m.Size > 2 && k > 0 && k < m.Size - 1 ? Ink.U * 2f : Ink.U;
+                    _ink.Px(g, Grid(m.X) + lean * (k + 1) / 2 * Ink.U, Grid(m.Y) - k * Ink.U, w, Ink.U, k == m.Size - 1 && turn > 0f ? Shine : face);
+                }
+            }
+
+            for (int i = 0; i < Glints.Length; i++)
+            {
+                float at = (_time * 0.9f + i * 1.37f) % 7f;
+                int arm = at < 0.12f ? 0 : at < 0.24f ? 1 : at < 0.42f ? 2 : at < 0.56f ? 1 : at < 0.68f ? 0 : -1;
+                if (arm < 0)
+                {
+                    continue;
+                }
+
+                PointF p = Glints[i];
+                _ink.Px(g, p.X - arm * Ink.U, p.Y, (arm * 2 + 1) * Ink.U, Ink.U, Pale);
+                _ink.Px(g, p.X, p.Y - arm * Ink.U, Ink.U, (arm * 2 + 1) * Ink.U, Pale);
+                _ink.Px(g, p.X, p.Y, Ink.U, Ink.U, Shine);
             }
         }
 
-        /// <summary>A soft additive-looking glow: a radial gradient ellipse.</summary>
-        private static void Pulse(Graphics g, PointF c, float r, Color color, int alpha)
+        private static bool Hidden(float x, float y)
         {
-            using (var path = new GraphicsPath())
+            foreach (RectangleF person in People)
             {
-                path.AddEllipse(c.X - r, c.Y - r, r * 2, r * 2);
-                using (var b = new PathGradientBrush(path) { CenterColor = Color.FromArgb(Math.Max(0, Math.Min(255, alpha)), color), SurroundColors = new[] { Color.FromArgb(0, color) } })
+                if (person.Contains(x, y))
                 {
-                    g.FillPath(b, path);
+                    return true;
                 }
             }
+
+            return false;
         }
 
-        private void PaintTopBar(Graphics g)
+        private static readonly Color Shine = Color.FromArgb(255, 255, 255), Pale = Color.FromArgb(131, 198, 255), Deep = Color.FromArgb(63, 143, 224);
+        private static readonly Color Spark = Color.FromArgb(255, 201, 90), Fire = Color.FromArgb(245, 138, 42), Coal = Color.FromArgb(138, 36, 16);
+
+        private static float Grid(float v) => (float)Math.Round(v / Ink.U) * Ink.U;
+
+        private void PaintCorner(Graphics g)
         {
-            using (var shade = new LinearGradientBrush(new Rectangle(0, 0, Width, 72), Color.FromArgb(170, 6, 4, 12), Color.FromArgb(0, 6, 4, 12), LinearGradientMode.Vertical))
-            {
-                g.FillRectangle(shade, 0, 0, Width, 72);
-            }
+            _ink.Stroke(g, new RectangleF(FolderBounds.X - 14f, -8f, Width - FolderBounds.X + 40f, 44f), Ink.Ground, 7, 16f);
+            string folder = "Game folder";
+            float w = _letters.Measure(g, folder, Text);
+            _letters.Write(g, folder, FolderBounds.X + (FolderBounds.Width - w) / 2f, 6f, 20f, Text, HoverFolder ? Ink.White : Ink.Quiet);
 
-            using (var f = new Font(_family, 9.5f, FontStyle.Bold))
-            using (var b = new SolidBrush(Color.FromArgb(200, Ink)))
-            {
-                g.DrawString("ARPG GAME  ·  LAUNCHER", f, b, 18, 10);
-            }
-
-            Hover(g, FolderBounds, HoverFolder);
-            using (var f = new Font(_family, 9f))
-            using (var b = new SolidBrush(HoverFolder ? Ink : Dim))
-            {
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString("Game folder", f, b, FolderBounds, sf);
-            }
-
-            Hover(g, MinimizeBounds, HoverMinimize);
-            using (var p = new Pen(HoverMinimize ? Ink : Dim, 1.4f))
-            {
-                g.DrawLine(p, MinimizeBounds.X + 18, 17, MinimizeBounds.X + 28, 17);
-            }
-
+            _ink.Px(g, MinimizeBounds.X + 14f, 18f, 12f, Ink.U, HoverMinimize ? Ink.White : Ink.Quiet);
             if (HoverClose)
             {
-                using (var b = new SolidBrush(Color.FromArgb(220, 196, 43, 28)))
-                {
-                    g.FillRectangle(b, CloseBounds);
-                }
+                _ink.Stroke(g, new RectangleF(CloseBounds.X + 2f, 4f, 36f, 28f), Ink.Red, 5, 6f);
             }
 
-            using (var p = new Pen(HoverClose ? Color.White : Dim, 1.4f))
-            {
-                g.DrawLine(p, CloseBounds.X + 18, 12, CloseBounds.X + 28, 22);
-                g.DrawLine(p, CloseBounds.X + 28, 12, CloseBounds.X + 18, 22);
-            }
+            _ink.Bitmap(g, CloseBounds.X + 14f, 12f, HoverClose ? Ink.OnRed : Ink.Quiet, "#....#", ".#..#.", "..##..", "..##..", ".#..#.", "#....#");
         }
 
-        private static void Hover(Graphics g, Rectangle r, bool on)
+        private void PaintFoot(Graphics g)
         {
-            if (!on)
-            {
-                return;
-            }
-
-            using (var b = new SolidBrush(Color.FromArgb(40, 255, 255, 255)))
-            {
-                g.FillRectangle(b, r);
-            }
-        }
-
-        private void PaintBottom(Graphics g)
-        {
-            // Glass: a long fade into a dark, slightly purple bar.
-            var bar = new Rectangle(0, 330, Width, Height - 330);
-            using (var shade = new LinearGradientBrush(bar, Color.Transparent, Color.Transparent, LinearGradientMode.Vertical))
-            {
-                shade.InterpolationColors = new ColorBlend
-                {
-                    Colors = new[] { Color.FromArgb(0, 8, 6, 14), Color.FromArgb(150, 8, 6, 14), Color.FromArgb(236, 9, 7, 16), Color.FromArgb(246, 9, 7, 16) },
-                    Positions = new[] { 0f, 0.42f, 0.7f, 1f },
-                };
-                g.FillRectangle(shade, bar);
-            }
-
-            using (var line = new LinearGradientBrush(new Rectangle(0, 430, Width, 1), Color.Transparent, Color.Transparent, LinearGradientMode.Horizontal))
-            {
-                line.InterpolationColors = new ColorBlend
-                {
-                    Colors = new[] { Color.FromArgb(0, Gold), Color.FromArgb(90, Gold), Color.FromArgb(0, Gold) },
-                    Positions = new[] { 0f, 0.35f, 1f },
-                };
-                g.FillRectangle(line, 0, 430, Width, 1);
-            }
-
-            PaintTitle(g, 36, 426);
-            PaintProgress(g, new Rectangle(38, 498, 620, 6));
+            _ink.Foot(g, Width, 436f, Height, 21);
+            _letters.Write(g, "ARPG Game", Left, 436f, 44f, 48f, Ink.White, title: true);
+            float title = _letters.Measure(g, "ARPG Game", 48f, title: true);
+            _letters.Write(g, Detail, Left + title + 20f, 452f, 20f, Text, Ink.Quiet);
+            PaintProgress(g);
             if (ChangeVisible)
             {
-                PaintChange(g);
+                _ink.Stroke(g, ChangeBounds, HoverChange ? Ink.AshLit : Ink.Ash, 12, 10f);
+                Centred(g, "Change", ChangeBounds, Text, Ink.White);
             }
 
             PaintPlay(g);
         }
 
-        /// <summary>The "Change…" pill beside the install path.</summary>
-        private void PaintChange(Graphics g)
+        private void Centred(Graphics g, string text, RectangleF r, float units, Color color) =>
+            _letters.Write(g, text, r.X + (r.Width - _letters.Measure(g, text, units)) / 2f, r.Y, r.Height, units, color);
+
+        private void PaintProgress(Graphics g)
         {
-            using (GraphicsPath pill = Rounded(ChangeBounds, 6))
-            using (var fill = new SolidBrush(Color.FromArgb(HoverChange ? 70 : 38, 255, 255, 255)))
-            using (var edge = new Pen(Color.FromArgb(HoverChange ? 200 : 110, Gold), 1f))
-            {
-                g.FillPath(fill, pill);
-                g.DrawPath(edge, pill);
-            }
-
-            using (var f = new Font(_family, 9.5f, FontStyle.Bold))
-            using (var b = new SolidBrush(HoverChange ? Gold : Ink))
-            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            {
-                g.DrawString("Change…", f, b, ChangeBounds, sf);
-            }
-        }
-
-        private void PaintTitle(Graphics g, float x, float y)
-        {
-            using (var path = new GraphicsPath())
-            using (var sf = new StringFormat(StringFormat.GenericTypographic))
-            {
-                path.AddString("ARPG GAME", _display, (int)FontStyle.Bold, 34f, new PointF(x, y), sf);
-                // Soft glow: the outline drawn wide and faint a few times.
-                for (int i = 4; i >= 1; i--)
-                {
-                    using (var glow = new Pen(Color.FromArgb(16, Ember), i * 3f) { LineJoin = LineJoin.Round })
-                    {
-                        g.DrawPath(glow, path);
-                    }
-                }
-
-                RectangleF bounds = path.GetBounds();
-                using (var fill = new LinearGradientBrush(new RectangleF(bounds.X, bounds.Y - 1, bounds.Width, bounds.Height + 2), Color.FromArgb(255, 246, 220), Gold, LinearGradientMode.Vertical))
-                {
-                    g.FillPath(fill, path);
-                }
-            }
-
-            using (var f = new Font(_family, 9.5f))
-            using (var b = new SolidBrush(Dim))
-            {
-                g.DrawString(Detail, f, b, x + 248, y + 14);
-            }
-        }
-
-        private void PaintProgress(Graphics g, Rectangle track)
-        {
-            Color statusColor = Phase == LauncherPhase.Failed || StatusIsError ? Danger : Ink;
-            using (var f = new Font(_family, 10.5f, FontStyle.Bold))
-            using (var b = new SolidBrush(statusColor))
-            {
-                // Leave room for the Change… pill when it shows (long paths end in an ellipsis).
-                float width = ChangeVisible ? ChangeBounds.X - track.X - 8 : track.Width;
-                g.DrawString(Status, f, b, new RectangleF(track.X - 2, track.Y - 26, width, 22), new StringFormat { Trimming = Phase == LauncherPhase.ChooseFolder && !StatusIsError ? StringTrimming.EllipsisPath : StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap });
-            }
-
-            using (GraphicsPath trackPath = Rounded(track, 3))
-            using (var b = new SolidBrush(Color.FromArgb(34, 255, 255, 255)))
-            {
-                g.FillPath(b, trackPath);
-            }
-
+            var track = new RectangleF(Left, 512f, TrackWidth, 10f);
             double p = Progress;
+            string percent = p > 0 && p < 1 ? $"{p * 100:0}%" : "";
+            float right = ChangeVisible ? ChangeBounds.X - 12f : track.Right;
+            if (percent.Length > 0)
+            {
+                float w = _letters.Measure(g, percent, Text);
+                _letters.Write(g, percent, track.Right - w, 484f, 20f, Text, Ink.White);
+                right = track.Right - w - 16f;
+            }
+
+            Color color = Phase == LauncherPhase.Failed || StatusIsError ? Ink.Bad : Ink.White;
+            _letters.Write(g, Fitted(g, Status, right - track.X, path: Phase == LauncherPhase.ChooseFolder && !StatusIsError), track.X, 484f, 20f, Text, color);
+
             if (p < 0)
             {
-                // Indeterminate: a soft comet sliding along the track.
-                float head = (float)((_time * 0.55) % 1.3) - 0.15f;
-                var comet = new RectangleF(track.X + track.Width * head, track.Y, track.Width * 0.22f, track.Height);
-                comet.Intersect(track);
-                if (comet.Width > 1)
-                {
-                    using (GraphicsPath cometPath = Rounded(Rectangle.Round(comet), 3))
-                    using (var b = new LinearGradientBrush(comet, Color.FromArgb(0, Gold), Gold, LinearGradientMode.Horizontal))
-                    {
-                        g.FillPath(b, cometPath);
-                    }
-                }
+                // How long it will take is not known: a stroke that goes along the line.
+                float head = (_time * 0.45f) % 1.25f;
+                _ink.Bar(g, track, head - 0.25f, head, Ink.Green, 14);
             }
-            else if (p > 0)
+            else
             {
-                var fill = new Rectangle(track.X, track.Y, Math.Max(6, (int)(track.Width * Math.Min(1, p))), track.Height);
-                using (GraphicsPath fillPath = Rounded(fill, 3))
-                using (var b = new LinearGradientBrush(new Rectangle(track.X, track.Y, track.Width, track.Height), Gold, Ember, LinearGradientMode.Horizontal))
-                {
-                    g.FillPath(b, fillPath);
-                }
+                _ink.Bar(g, track, 0f, (float)p, Ink.Green, 14);
+            }
+        }
 
-                // A shimmer running over the filled part.
-                float s = (float)((_time * 0.8) % 1.0);
-                var shine = new RectangleF(fill.X + fill.Width * s - 40, fill.Y, 80, fill.Height);
-                shine.Intersect(fill);
-                if (shine.Width > 1)
-                {
-                    using (var b = new LinearGradientBrush(new RectangleF(shine.X - 1, shine.Y, shine.Width + 2, shine.Height), Color.FromArgb(0, 255, 255, 255), Color.FromArgb(120, 255, 255, 255), LinearGradientMode.Horizontal))
-                    {
-                        b.SetBlendTriangularShape(0.5f);
-                        g.FillRectangle(b, shine);
-                    }
-                }
+        /// <summary>Cuts a text to a width: a path loses its middle, so its drive and its last folder still show.</summary>
+        private string Fitted(Graphics g, string text, float width, bool path)
+        {
+            if (_letters.Measure(g, text, Text) <= width)
+            {
+                return text;
+            }
 
-                using (var f = new Font(_family, 9.5f, FontStyle.Bold))
-                using (var b = new SolidBrush(Gold))
+            for (int keep = text.Length - 2; keep > 4; keep--)
+            {
+                int tail = path ? keep / 2 : 0;
+                string cut = text.Substring(0, keep - tail).TrimEnd() + "…" + text.Substring(text.Length - tail);
+                if (_letters.Measure(g, cut, Text) <= width)
                 {
-                    var sf = new StringFormat { Alignment = StringAlignment.Far };
-                    g.DrawString($"{Math.Min(100, p * 100):0}%", f, b, new RectangleF(track.X, track.Y - 24, track.Width, 20), sf);
+                    return cut;
                 }
             }
+
+            return "…";
         }
 
         private void PaintPlay(Graphics g)
         {
-            Rectangle r = PlayBounds;
-            if (PressPlay)
-            {
-                r.Inflate(-2, -2);
-            }
-
             bool live = PlayClickable;
-            if (live)
-            {
-                // Glow behind the button, stronger on hover, breathing gently.
-                float breathe = 0.5f + 0.5f * (float)Math.Sin(_time * 2.4f);
-                int alpha = (int)((HoverPlay ? 60 : 30) + 20 * breathe);
-                for (int i = 3; i >= 1; i--)
-                {
-                    Rectangle halo = r;
-                    halo.Inflate(i * 5, i * 5);
-                    using (GraphicsPath haloPath = Rounded(halo, 14 + i * 5))
-                    using (var b = new SolidBrush(Color.FromArgb(alpha / i, Ember)))
-                    {
-                        g.FillPath(b, haloPath);
-                    }
-                }
-            }
-
-            using (GraphicsPath path = Rounded(r, 14))
-            {
-                Color top = live ? (HoverPlay ? Color.FromArgb(255, 232, 150) : Color.FromArgb(255, 214, 112)) : Color.FromArgb(70, 64, 86);
-                Color bottom = live ? (HoverPlay ? Color.FromArgb(250, 150, 52) : Color.FromArgb(234, 124, 34)) : Color.FromArgb(46, 42, 60);
-                using (var b = new LinearGradientBrush(new Rectangle(r.X, r.Y - 1, r.Width, r.Height + 2), top, bottom, LinearGradientMode.Vertical))
-                {
-                    g.FillPath(b, path);
-                }
-
-                // A glassy highlight on the upper half.
-                var upper = new Rectangle(r.X + 2, r.Y + 2, r.Width - 4, r.Height / 2 - 2);
-                // The brush is a little taller than what it fills: GDI+ gradients wrap at
-                // their exact edge, which drew a bright line across the button.
-                var upperBrush = new Rectangle(upper.X, upper.Y - 1, upper.Width, upper.Height + 3);
-                using (GraphicsPath upperPath = Rounded(upper, 12))
-                using (var b = new LinearGradientBrush(upperBrush, Color.FromArgb(live ? 90 : 30, 255, 255, 255), Color.FromArgb(0, 255, 255, 255), LinearGradientMode.Vertical))
-                {
-                    g.FillPath(b, upperPath);
-                }
-
-                using (var p = new Pen(live ? Color.FromArgb(200, 255, 240, 200) : Color.FromArgb(70, 255, 255, 255), 1f))
-                {
-                    g.DrawPath(p, path);
-                }
-            }
-
-            using (var f = new Font(_display, PlayLabel.Length > 6 ? 13f : 19f, FontStyle.Bold))
-            using (var b = new SolidBrush(live ? Color.FromArgb(46, 22, 8) : Dim))
-            {
-                var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                g.DrawString(PlayLabel, f, b, r, sf);
-            }
-        }
-
-        private static GraphicsPath Rounded(Rectangle r, int radius)
-        {
-            var path = new GraphicsPath();
-            int d = Math.Max(1, Math.Min(radius * 2, Math.Min(r.Width, r.Height)));
-            path.AddArc(r.X, r.Y, d, d, 180, 90);
-            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
-        }
-
-        private static FontFamily PickFamily(params string[] names)
-        {
-            using (var installed = new InstalledFontCollection())
-            {
-                foreach (string name in names)
-                {
-                    foreach (FontFamily f in installed.Families)
-                    {
-                        if (string.Equals(f.Name, name, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return new FontFamily(f.Name);
-                        }
-                    }
-                }
-            }
-
-            return FontFamily.GenericSansSerif;
+            Ink.Ramp ramp = !live ? Ink.AshOff : PressPlay ? Ink.RedDeep : HoverPlay ? Ink.RedLit : Ink.Red;
+            _ink.Stroke(g, PlayBounds, ramp, 9, 18f);
+            Centred(g, PlayLabel, PlayBounds, live ? Text * 2f : Text, live ? Ink.OnRed : Ink.Faint);
         }
 
         public void Dispose()
         {
-            _family.Dispose();
-            _display.Dispose();
+            _ink.Dispose();
+            _letters.Dispose();
         }
     }
 }

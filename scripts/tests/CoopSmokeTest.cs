@@ -1076,7 +1076,7 @@ public partial class CoopTestClient : CoopTestDriver
     private string RoundLine(RunController run)
     {
         LevelUpScreen lu = run.LevelUp;
-        string count = lu.PartyRound != 0 ? lu.PartyCountText.Replace(" chosen", "").Replace(" ", "") : "-";
+        string count = lu.PartyRound != 0 ? lu.PartyCountText.Replace(" of ", "/").Replace(" chosen", "").Replace(" ", "") : "-";
         return $"open={(lu.PartyRound != 0 ? 1 : 0)} round={lu.PartyRound} start={(lu.PartyRound != 0 && lu.PartyRoundIsStart ? 1 : 0)} "
             + $"paused={(GetTree().Paused ? 1 : 0)} chosen={(lu.PartyChosenThisRound ? 1 : 0)} count={count} secs={lu.PartySecondsShown} urgent={(lu.PartyClockUrgent ? 1 : 0)} ticks={lu.TicksPlayed} "
             + $"ticks={lu.TicksPlayed} level={run.State.Level} cards={lu.Offers.Count}";

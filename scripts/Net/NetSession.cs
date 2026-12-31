@@ -471,7 +471,7 @@ public partial class NetSession : Node
         _me = MemberFor(character, ViewSize());
         Members.Clear();
         ResetParty();
-        Status = $"Connecting to {address}:{port}…";
+        Status = $"Connecting to {address}:{port}";
         LobbyChanged?.Invoke();
         return Error.Ok;
     }
@@ -586,7 +586,7 @@ public partial class NetSession : Node
             return;
         }
 
-        Status = "Connected — joining the party…";
+        Status = "Connected, joining the party";
         SetPhase(JoinPhase.Joining);
         if (TestSkipHello)
         {
@@ -602,7 +602,7 @@ public partial class NetSession : Node
     private void OnServerDisconnected()
     {
         string host = HostName == "someone" ? "The host" : HostName;
-        End(InRun ? $"{host} left — the run is over." : LocalPlace != MemberPlace.Menu ? $"{host} closed the party." : "The host closed the session.",
+        End(InRun ? $"{host} left, the run is over." : LocalPlace != MemberPlace.Menu ? $"{host} closed the party." : "The host closed the session.",
             InRun ? SessionEnd.HostLeftRun : SessionEnd.HostClosed);
     }
 
@@ -624,7 +624,7 @@ public partial class NetSession : Node
             // Reached the host: from here on a slow link may stall as long as ENet allows.
             NetTransport.RestoreTimeout(_api.MultiplayerPeer);
             SetPhase(JoinPhase.CheckingCode);
-            Status = "Connected — checking the join code…";
+            Status = "Connected, checking the join code";
             LobbyChanged?.Invoke();
             return;
         }
@@ -725,7 +725,7 @@ public partial class NetSession : Node
                 // target peer; on a client that's always the host.
                 _scene.CompleteAuth(1);
                 SetPhase(JoinPhase.Joining);
-                Status = "Join code accepted — joining the party…";
+                Status = "Join code accepted, joining the party";
                 LobbyChanged?.Invoke();
             }
             else
@@ -974,7 +974,7 @@ public partial class NetSession : Node
         Members.Clear();
         Members.AddRange(members);
         Joined = Members.Any(m => m.PeerId == LocalPeerId);
-        Status = Joined ? "In the party — waiting for the host to start." : Status;
+        Status = Joined ? "In the party, waiting for the host to start" : Status;
         if (Joined)
         {
             SetPhase(JoinPhase.InLobby);

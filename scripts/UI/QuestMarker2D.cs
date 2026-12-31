@@ -61,5 +61,5 @@ public partial class QuestMarker2D : Node2D, View3D.IUpright
         Scale = new Vector2(pulse, pulse);
     }
 
-    public override void _Draw() => QuestGlyphs.DrawMarker(this, Vector2.Zero, 15f, Marker, 22f);
+    public override void _Draw() => QuestGlyphs.DrawMarker(this, Vector2.Zero, 15f, Marker);
 }

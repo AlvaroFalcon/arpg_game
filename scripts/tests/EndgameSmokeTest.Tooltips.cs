@@ -34,7 +34,7 @@ public partial class EndgameSmokeTest
         tempest.EmitSignal(Control.SignalName.MouseEntered);
         var tip = inv.GetNodeOrNull<UI.HoverTooltip>("InstantTooltip");
         string text = tip?.AllText ?? "";
-        bool shown = tip is { Visible: true } && text.Contains("Tempest Orb") && text.Contains(Crafting.Find("tempest_orb")!.Effect) && text.Contains("You have ×23");
+        bool shown = tip is { Visible: true } && text.Contains("Tempest Orb") && text.Contains(Crafting.Find("tempest_orb")!.Effect) && text.Contains("You have 23");
         tempest.EmitSignal(Control.SignalName.MouseExited);
         bool hidden = tip is { Visible: false };
         kindling.EmitSignal(Control.SignalName.MouseEntered);

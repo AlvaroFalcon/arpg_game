@@ -8,7 +8,7 @@ namespace ArpgGame.UI;
 /// from tools/art/sculpt (figures/cursors.py), enlarged with nearest filtering to
 /// suit the window (as drawn up to 1440p, 2× from there to 4K) and installed as
 /// hardware cursors, so they cost nothing per frame and never lag behind the
-/// mouse. Four looks: the bronze arrow, a white-hot arrow over buttons, a sword
+/// mouse. Four looks: a bone arrow, a red one over buttons, a sword
 /// over a monster (<see cref="SetAttack"/>, driven by the target frame) and a
 /// gauntlet hand over an item on the ground (<see cref="SetItemHover"/>, its
 /// sprite; its ground label carries the shape itself). The hand wins over the

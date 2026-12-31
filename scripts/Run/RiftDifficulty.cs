@@ -104,13 +104,13 @@ public sealed class RiftDifficulty
 
     public bool IsDefault => Tier <= 1 && Greed == 0 && Fears.Count == 0;
 
-    /// <summary>"Tier 3 · Swift, Thick · Greed ×2", or "" for a default Rift.</summary>
+    /// <summary>"tier 3, Swift, Thick, Greed 2", or "" for a default Rift.</summary>
     public string Describe()
     {
         var parts = new List<string>();
         if (Tier > 1)
         {
-            parts.Add($"Tier {Tier}");
+            parts.Add($"tier {Tier}");
         }
 
         if (Fears.Count > 0)
@@ -120,10 +120,10 @@ public sealed class RiftDifficulty
 
         if (Greed > 0)
         {
-            parts.Add($"Greed ×{Greed}");
+            parts.Add($"Greed {Greed}");
         }
 
-        return string.Join(" · ", parts);
+        return string.Join(", ", parts);
     }
 
     /// <summary>The run's context for quest events (docs/design/survival-roadmap.md -> M7).</summary>

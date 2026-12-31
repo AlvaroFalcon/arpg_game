@@ -13,7 +13,8 @@ namespace ArpgGame.World;
 
 /// <summary>
 /// Walks a new character through The Threshold, the introduction reality —
-/// docs/design/tutorial.md. One objective at a time in a panel on the left;
+/// docs/design/tutorial.md. One objective at a time on a sheet of paper, bottom left (the loot feed and the
+/// notifications have the rest of that side);
 /// each step finishes when the player has actually done the thing (moved,
 /// dodged, killed the pack, picked up and equipped the item...), never on a
 /// timer, and the guide hands out what a lesson needs (an item to equip, a gem
@@ -39,7 +40,6 @@ public partial class TutorialGuide : CanvasLayer
     private Label _title = null!;
     private RichTextLabel _body = null!;
     private PanelContainer _panel = null!;
-    private float _pulse;
 
     // Baselines captured when a step starts.
     private Vector2 _start;
@@ -90,7 +90,7 @@ public partial class TutorialGuide : CanvasLayer
         _steps.Add(new Step
         {
             Title = "Loot",
-            Body = $"Something dropped! Hover it to read it, then click it to pick it up.\n{Key("Z")} toggles item names on the ground.",
+            Body = $"Something dropped. Hover it to read it, then click it to pick it up.\n{Key("Z")} toggles item names on the ground.",
             Enter = () => _gift = Reality.DropItem(Player.GlobalPosition + new Vector2(70f, 0f), Items.DropSource.Boss),
             Done = () => _gift is null || !IsInstanceValid(_gift) || Bag()?.Placements.ContainsKey(_gift) == true || IsWorn(_gift),
         });
@@ -137,10 +137,9 @@ public partial class TutorialGuide : CanvasLayer
 
         Step step = _steps[_index];
         step.Enter?.Invoke();
-        _counter.Text = $"INTRODUCTION  ·  {_index + 1} / {_steps.Count}";
+        _counter.Text = $"Introduction, {_index + 1} of {_steps.Count}";
         _title.Text = step.Title;
         _body.Text = step.Body;
-        _pulse = 1f;
     }
 
     public override void _Process(double delta)
@@ -150,8 +149,6 @@ public partial class TutorialGuide : CanvasLayer
             return;
         }
 
-        _pulse = Mathf.Max(0f, _pulse - (float)delta * 1.5f);
-        _title.Modulate = UiTheme.Gold.Lerp(Colors.White, _pulse);
         if (!(Player.Health?.IsDead ?? true) && _steps[_index].Done())
         {
             Advance();
@@ -174,38 +171,32 @@ public partial class TutorialGuide : CanvasLayer
 
     private string? SkillName(SkillSlotId slot) => Player.SkillUser.GetSkill(slot)?.Definition.DisplayName;
 
-    private static string Key(string key) => $"[bgcolor=#2e2842][color=#ffd27a] {key} [/color][/bgcolor] ";
+    private static string Key(string key) => $"[bgcolor=#{Ink.OnPaper.ToHtml(false)}][color=#{Ink.White.ToHtml(false)}] {key} [/color][/bgcolor] ";
 
     // --- UI ------------------------------------------------------------------------
 
     private void BuildPanel()
     {
-        _panel = new PanelContainer
-        {
-            Position = new Vector2(16f, 92f),
-            CustomMinimumSize = new Vector2(380f, 0f),
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        _panel.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.07f, 0.06f, 0.1f, 0.88f), new Color(1f, 0.82f, 0.45f, 0.7f), 2, 6, 14));
+        _panel = new PanelContainer { Theme = UiTheme.PaperTheme, CustomMinimumSize = new Vector2(400f, 0f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _panel.AddThemeStyleboxOverride("panel", UiTheme.PaperBox(24f, 53));
         AddChild(_panel);
+        _panel.SetAnchorsPreset(Control.LayoutPreset.BottomLeft, true);
+        _panel.GrowVertical = Control.GrowDirection.Begin;
+        _panel.OffsetLeft = 12f;
+        _panel.OffsetTop = _panel.OffsetBottom = -72f;
         UI.HudLayout.Register(_panel, "tutorial", "Introduction guide");
-        VBoxContainer v = UiTheme.VBox(_panel, 6);
+        VBoxContainer v = UiTheme.VBox(_panel, 4);
         v.MouseFilter = Control.MouseFilterEnum.Ignore;
-        _counter = UiTheme.Label("", 12, UiTheme.TextDim);
-        _title = UiTheme.Label("", 22, UiTheme.Gold);
-        _body = new RichTextLabel
-        {
-            BbcodeEnabled = true,
-            FitContent = true,
-            ScrollActive = false,
-            CustomMinimumSize = new Vector2(352f, 0f),
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        _body.AddThemeFontSizeOverride("normal_font_size", 15);
-        _body.AddThemeColorOverride("default_color", UiTheme.Text);
-        v.AddChild(_counter);
+        HBoxContainer top = UiTheme.HBox(v, 8);
+        top.MouseFilter = Control.MouseFilterEnum.Ignore;
+        _counter = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        _counter.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        top.AddChild(_counter);
+        top.AddChild(UiTheme.Label("Skip", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        top.AddChild(UiTheme.KeyCap("Esc", paper: true));
+        _title = UiTheme.Label("", UiTheme.Letter.Lead);
+        _body = QuestGlyphs.Page("", 352f);
         v.AddChild(_title);
         v.AddChild(_body);
-        v.AddChild(UiTheme.Label("Esc → skip the introduction", 11, UiTheme.TextDim));
     }
 }

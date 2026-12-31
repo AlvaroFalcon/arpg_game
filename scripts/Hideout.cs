@@ -197,9 +197,9 @@ public partial class Hideout : Node2D
             EnterEvent();
             int pending = profile?.Overflow.Count ?? 0;
             string line = pending > 0
-                ? $"{pending} reward{(pending == 1 ? " is" : "s are")} waiting in the stash — the Pending tab"
-                : IsGuest ? "Your friends are here — everything you use is your own"
-                : "Your town between realities — ? opens the guide";
+                ? $"{pending} reward{(pending == 1 ? " is" : "s are")} waiting in the stash, in the Pending tab"
+                : IsGuest ? "Your friends are here. Everything you use is your own."
+                : "Your town between realities. The ? key opens the guide.";
             _hud.ShowBanner(IsGuest ? $"{_session!.HostName}'s hideout" : "Hideout", QuestBanner(line, pending > 0));
         }
     }
@@ -387,7 +387,7 @@ public partial class Hideout : Node2D
     {
         if (_session is { Active: true })
         {
-            Toast("In a party, rifts open for everyone: choose one at the Mirror or walk into the portal", UiTheme.Ember);
+            Toast("In a party, rifts open for everyone: choose one at the Mirror or walk into the portal", UiTheme.BadInk);
             return;
         }
 
@@ -426,13 +426,13 @@ public partial class Hideout : Node2D
 
         if (s.PartyPhase != SessionPhase.Hideout)
         {
-            Toast("The party is in a rift — wait for them to return", UiTheme.Ember);
+            Toast("The party is in a rift: wait for them to return", UiTheme.BadInk);
             return;
         }
 
         if (s.OpenProposal is { } open)
         {
-            Toast($"{open.ProposerName} is already opening a rift", UiTheme.Ember);
+            Toast($"{open.ProposerName} is already opening a rift", UiTheme.BadInk);
             return;
         }
 
@@ -465,8 +465,8 @@ public partial class Hideout : Node2D
             return line;
         }
 
-        string quests = string.Join(" · ", fresh) + " · J opens your quests";
-        return keepLine ? $"{line} · {quests}" : quests;
+        string quests = string.Join(", ", fresh) + ". J opens your quests.";
+        return keepLine ? $"{line}. {quests}" : quests;
     }
 
     /// <summary>Where the quest toast's card goes: under the quest tracker (under the character plate while it is empty).</summary>
@@ -631,7 +631,8 @@ public partial class Hideout : Node2D
 
     private static void AddLabel(Node2D node, string text, float above)
     {
-        Label l = UiTheme.Label(text, 14, new Color(0.85f, 0.8f, 1f), HorizontalAlignment.Center);
+        Label l = UiTheme.OverWorld(UiTheme.Label(text, align: HorizontalAlignment.Center));
+        l.Theme = UiTheme.Theme;
         l.Name = "Label";
         l.Size = new Vector2(220f, 20f);
         l.Position = new Vector2(-110f, -above - 10f);
@@ -710,7 +711,7 @@ public partial class Hideout : Node2D
     /// <summary>Why this player can't edit the town now (null: they can). Offline and
     /// for the host always null; a guest needs the host's permission.</summary>
     public string? EditBlockedReason => IsGuest && _session is { } s && !s.CanEditOf(s.LocalPeerId)
-        ? $"Only {s.HostName} can edit this town — ask them to allow it (their Party menu)"
+        ? $"Only {s.HostName} can edit this town. Ask them to allow it in their Party menu."
         : null;
 
     private bool _askedToEdit;
@@ -728,7 +729,7 @@ public partial class Hideout : Node2D
             // docs/design/hideout.md -> "Edit permission": the host's lock, the host's town.
             if (EditBlockedReason is { } why)
             {
-                Toast(why, UiTheme.Ember);
+                Toast(why, UiTheme.BadInk);
                 return;
             }
 
@@ -736,7 +737,7 @@ public partial class Hideout : Node2D
             {
                 _askedToEdit = true;
                 _session!.RequestEdit();
-                Toast($"Asking {_session.HostName} for the editor…", UiTheme.TextDim);
+                Toast($"Asking {_session.HostName} for the editor", Ink.Quiet);
             }
 
             return;
@@ -744,7 +745,7 @@ public partial class Hideout : Node2D
 
         if (_session is { IsHost: true } host && !host.TryHostEditLock(out string holder))
         {
-            Toast($"{holder} is editing the town — wait until they're done", UiTheme.Ember);
+            Toast($"{holder} is editing the town. Wait until they're done.", UiTheme.BadInk);
             return;
         }
 
@@ -801,7 +802,7 @@ public partial class Hideout : Node2D
     private void OnEditEnded(string why)
     {
         _askedToEdit = false;
-        Toast(why, UiTheme.Ember);
+        Toast(why, UiTheme.BadInk);
         if (Editing)
         {
             _discardEdit = true;
@@ -1197,7 +1198,7 @@ public partial class Hideout : Node2D
 
         if (World.Playground.Enter(this, _player) is { } why)
         {
-            Toast(why, UiTheme.Ember);
+            Toast(why, UiTheme.BadInk);
             return;
         }
 
