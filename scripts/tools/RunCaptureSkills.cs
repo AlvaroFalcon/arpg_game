@@ -12,7 +12,8 @@ using ArpgGame.World;
 
 namespace ArpgGame.Tools;
 
-/// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36] [--wall]`: every skill cast in the playground at monsters that stand
+/// <summary>`--only=skills [--skills=spark,meteor] [--class=arcanist] [--zoom=2] [--film=36] [--wall]
+/// [--aim=down|left|up]`: every skill cast in the playground at monsters that stand
 /// still, six moments of each cast without the interface, to judge its look (with --film, that many frames in a row; with --wall, at a wall and without monsters). Run with `--fixed-fps 30`, so a moment is the same
 /// however slow the machine draws; only the frames that are saved are drawn.</summary>
 public partial class RunCapture
@@ -60,6 +61,7 @@ public partial class RunCapture
         player.Health!.IgnoreDamage = true;
         Vector2 home = RasterLayout.World(ground.Raster.BossCell) + new Vector2(-120f, 0f);
         ground.SetPlaygroundTier(20);
+        float turn = Arg("aim") switch { "down" => Mathf.Pi / 2f, "left" => Mathf.Pi, "up" => -Mathf.Pi / 2f, _ => 0f };
         bool wall = args.Contains("--wall");
         if (wall)
         {
@@ -94,6 +96,7 @@ public partial class RunCapture
             Vector2[] spots = near
                 ? new Vector2[] { new(72f, -8f), new(48f, 52f), new(44f, -58f), new(-66f, 28f) }
                 : new Vector2[] { new(168f, -6f), new(206f, 44f), new(212f, -52f), new(140f, 62f) };
+            spots = spots.Select(s => s.Rotated(turn)).ToArray();
             spots = wall ? System.Array.Empty<Vector2>() : spots;
             List<Enemy> monsters = ground.SpawnPlaygroundHorde(spots.Length, "Brute", MonsterRarity.Normal, home + new Vector2(200f, 0f));
             for (int i = 0; i < spots.Length; i++)
@@ -134,9 +137,12 @@ public partial class RunCapture
                 mana.Current = mana.Max;
             }
 
-            Vector2 target = home + (skill is TotemSkillDefinition ? new Vector2(60f, 20f) : skill is MovementSkillDefinition ? new Vector2(120f, 10f) : new Vector2(180f, 0f));
+            Vector2 target = home + (skill is TotemSkillDefinition ? new Vector2(60f, 20f) : skill is MovementSkillDefinition ? new Vector2(120f, 10f) : new Vector2(180f, 0f)).Rotated(turn);
+            // She faces the mouse, as in play.
+            GetViewport().WarpMouse(View3D.Diorama.ToScreen(GetViewport(), target));
+            await Wait(0.1f);
             float[] moments = film > 0 ? Enumerable.Range(1, film).Select(i => i / 30f).ToArray() : Moments.TryGetValue(entry.Id, out float[]? own) ? own : Moments[""];
-            CastFailure? failure = player.SkillUser.TryCast(SkillSlotId.Slot1, Vector2.Right, target);
+            CastFailure? failure = player.SkillUser.TryCast(SkillSlotId.Slot1, Vector2.Right.Rotated(turn), target);
             GD.Print($"[CAPTURE] {entry.Id}: {(failure is null ? "cast" : $"NOT CAST {failure}")}");
             float clock = 0f;
             for (int i = 0; i < moments.Length; i++)

@@ -45,6 +45,8 @@ light, outline and palette are the same for everything.
 The Arcanist's sheet (`assets/sprites/player/player.png`) is the one piece that is not sculpted: it set the style. The
 drawn sheet is `tools/art/sculpt/pictures/arcanist_sheet.png`, and `arcanist.py` adds her long hair to it (she is a woman
 since 2026-12-28), following the head in every frame; edit the hair there and rerun it.
+It also takes away the staff she only held while casting, whose glow was cut by the side of the frame, and gives her a raised or stretched
+arm instead (owner decision 2026-12-31). `build.py --check` fails if a frame of her sheet runs into its side again.
 Combat effects (bursts, slashes, warnings on the ground, auras, curses) are still drawn by the game's code. Spark is the first one drawn on the
 art's pixel grid with the palette's colours (`scripts/Combat/SparkArc.cs`, 2026-12-31): the whole bolt is one drawing command, not one per pixel.
 

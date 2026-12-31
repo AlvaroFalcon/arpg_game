@@ -1021,3 +1021,7 @@ The owner looked at Spark and saw a head. Fair: it was a small star with a smoot
 That started a review of every skill, with a new capture that casts each one at monsters that stand still. The characters are detailed pixel art and most effects are flat discs, rings and bands that you can see through. It also found the Ethereal Blades standing on end, half under the floor: two grey points where there should be whole blades. The diorama view only laid projectiles flat, and blades that orbit are not projectiles.
 
 ![The new Spark](screenshots/spark-bolt.png)
+
+The Thaumaturge lost her staff the same day. She only ever held it for the four frames of a cast, and its glow was bigger than the frame, so the game cut it in a straight line. Now she raises her hand, or stretches it out, and the spell brings the light.
+
+![Casting with her hand, before and after](screenshots/thaumaturge-hand.png)
