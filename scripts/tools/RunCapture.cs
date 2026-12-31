@@ -1396,8 +1396,21 @@ public partial class RunCapture : Node
         GD.Print($"[CAPTURE] timed out waiting for {attack}");
     }
 
+    /// <summary><c>--quick</c>: waits are not drawn but for their last frames, which makes a capture without a graphics card several
+    /// times faster. Needs `--fixed-fps 30`: the waits are then counted in frames, whoever draws them.</summary>
+    private static readonly bool Quick = OS.GetCmdlineUserArgs().Contains("--quick");
+
     private async Task Wait(float seconds)
     {
+        const float drawn = 0.1f;
+        if (Quick && seconds > drawn)
+        {
+            RenderingServer.RenderLoopEnabled = false;
+            await ToSignal(GetTree().CreateTimer(seconds - drawn, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+            RenderingServer.RenderLoopEnabled = true;
+            seconds = drawn;
+        }
+
         await ToSignal(GetTree().CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
     }
 
