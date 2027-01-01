@@ -253,6 +253,10 @@ visible from the first day and nobody mentions it. In Act 3 the nymph says that 
 between come back reversed, and the player can work it out before the reveal. By contrast the second
 reflection in the Mirror is *not* inverted: it is not a reflection, it is somebody looking out.
 
+**The price of time.** In the story, whoever has been inside longer than a natural life turns to dust on
+coming out. Here it would explain why the One Before cannot simply leave at the end, and what happens to
+Arehucaz when his borrowed time stops.
+
 To settle if adopted: you return from realities unreversed because the Mirror brings you back whole; he left by a
 way he forced open. The same rule explains why he cannot use the Mirror himself.
 
