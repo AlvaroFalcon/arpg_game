@@ -234,6 +234,39 @@ Sources: [Basque figures](https://en.wikipedia.org/wiki/List_of_Basque_mythologi
 [The Descent of Inanna](https://www.worldhistory.org/article/215/the-descent-of-inanna-a-sumerian-tale-of-injustice/),
 [Pirithous](https://en.wikipedia.org/wiki/Pirithous).
 
+### Lovecraft as an influence **[PROPOSED 2027-01-01, asked by the owner]**
+
+Recommended: take **plot devices** from his dream and mirror stories, and keep the names from the chosen
+mythology. Leave out Cthulhu, tentacles and madness: they are the best-known part, the most used in games,
+and they clash with "the world is beautiful; what hurts happens to people" (`lore.md` section 2).
+
+| Story | What happens in it | What it gives us |
+|---|---|---|
+| *The Trap* (1932, published under Henry S. Whitehead's name, written with Lovecraft) | A glass-maker who wants to live for ever builds a mirror that is a prison, and lures people in. Nobody inside ages. A boy who gets out comes back **reversed**: left-handed, heart on the right | Almost our story, with a clue we lacked (below) |
+| *The Dream-Quest of Unknown Kadath* | A dreamer crosses the Dreamlands. Nyarlathotep, polite and mocking, offers him passage home and is really sending him to his doom | Arehucaz's manner, and the Deep Dream as a place with its own geography |
+| *The Outsider* | The narrator flees from a monster, reaches out and touches a mirror | The One Before, who does not know what they have become; you meet them as if they were the monster |
+| *Through the Gates of the Silver Key* | A traveller goes through one gate after another, each further from anything human, with a guide | The mood of Act 3 and of the tiers above 20: wonder and vertigo |
+
+**The reversal clue.** Whoever has been inside and come back is the wrong way round. Arehucaz buttons his
+robe on the other side, pays with the left hand, and his portrait faces against everybody else's. It is
+visible from the first day and nobody mentions it. In Act 3 the nymph says that those who return from in
+between come back reversed, and the player can work it out before the reveal. By contrast the second
+reflection in the Mirror is *not* inverted: it is not a reflection, it is somebody looking out.
+
+To settle if adopted: you return from realities unreversed because the Mirror brings you back whole; he left by a
+way he forced open. The same rule explains why he cannot use the Mirror himself.
+
+**Rights.** Chaosium, which publishes the Lovecraft role-playing games, says his own writings are in the public
+domain; later authors' additions to the Mythos may not be, and "Call of Cthulhu" is its trademark. Project
+Gutenberg found no US renewal for *The Trap*. We take ideas, not names or text, which keeps us clear either
+way. Not legal advice; recheck before publishing.
+
+Sources: [The Trap, full text](https://gutenberg.org/ebooks/73243),
+[Dream-Quest](https://en.wikipedia.org/wiki/The_Dream-Quest_of_Unknown_Kadath),
+[The Outsider](https://en.wikipedia.org/wiki/The_Outsider_(short_story)),
+[Silver Key](https://en.wikipedia.org/wiki/Through_the_Gates_of_the_Silver_Key),
+[Chaosium on the public domain](https://www.chaosium.com/blogfrom-the-qa-isnt-the-cthulhu-mythos-in-the-public-domain/).
+
 ## Why it is designed this way
 
 - **It explains the game that exists.** Lives, the tier-15 rule, the Deep Dream, the shard dealer
@@ -273,4 +306,5 @@ Listed only; each item goes through `project-kit:feature`.
 1. What Arehucaz wants: stolen time and a replacement for the One Before (proposed)?
 2. Who takes over the stall: the last nymph (recommended), or someone else?
 3. The mythology and the names.
+   And whether the Lovecraft devices above go in (recommended: yes, without his names).
 4. What the gifts do.
