@@ -183,9 +183,11 @@ depend on meeting one biome or boss. A beat that needs one uses a **fixed story 
 it never quite ends, and now you go for someone and with their help. The number design is issue
 [#41](https://github.com/AlvaroFalcon/arpg_game/issues/41).
 
-**Arehucaz's stall must survive him**, because the shop is a game system. Recommended: he loses the
-stolen time and works off the debt at the same cloth, same prices, watched by the whole town. It
-keeps the shop and the humour, and fits a world without grimdark.
+**The shard stall changes hands [DECIDED 2027-01-01].** Arehucaz stays the villain to the end. When he is
+found out, a **new NPC** takes over the shop, so the game system never stops. It is the same shop; only
+who runs it changes. Proposed: the **last nymph** of Act 3, who comes to live in town. The nymphs were almost gone,
+so it is a hopeful close, and the way into the realities passes from the one who exploited it to the one
+who looked after them. The handover has to happen at the reveal, before the player needs another shard.
 
 ## Character arcs **[PROPOSED]**
 
@@ -195,42 +197,42 @@ keeps the shop and the humour, and fits a world without grimdark.
 | Escaldón | Knows everything | He was made to forget | Teaches you the name first |
 | Ysolde | Carves what sells | Her own family filed the line | Carves it again |
 | Odran | Bread and prices | Who the room was for | Leaves the lamp lit |
-| Arehucaz | "Take one more. You'll be back." | Nothing; you learn it about him | Beaten, ageing, and paying for the first time |
+| Arehucaz | "Take one more. You'll be back." | Nothing; you learn it about him | Beaten, and out of borrowed time; the stall is no longer his |
 | The dark goddess | Everybody's suspect | That silence protected the wrong person | Tells the truth, late |
 | The goddess | Forgets things | That she remembers perfectly | Apologises, perhaps in the ending scene |
 
-## Names to choose **[PROPOSED]**
+## Names to choose **[OPEN, second round 2027-01-01]**
 
-**Recommended source: Canarian (Guanche) mythology.** Escaldón and Arehucaz already sound Canarian (a
-gofio dish, and the old name of Arucas), it is little used in games, and its best-known myth is
-already our plot: **Guayota** steals **Magec**, the light, and shuts it inside the volcano Echeyde,
-until **Achamán** frees it. Arehucaz is our Guayota and the One Before our Magec. In one version
-people lit bonfires when Guayota roared: that is why our story starts and ends at a campfire.
+The first round proposed Canarian myth (Moneiba, Aranfa, Almogrote); the owner asked for another look.
+This round looks for myths that already contain our plot: someone is left inside so that another can
+leave. The myth is a skeleton and a source of names, not a retelling.
 
-The myth is a skeleton and a source of names, not a retelling. It belonged to a real people, so the
-characters take inspired names and are not presented as those gods.
+| | **A. Basque (recommended)** | **B. Mesopotamian** | **C. Greek** |
+|---|---|---|---|
+| The myth | Two brothers study in the devil's cave and one must stay as payment. Atarrabi stays in the other's place; he gets out, but **his shadow is kept inside** | Inanna goes down to her sister Ereshkigal's realm through seven gates, and **may leave only if someone takes her place** | Theseus and Pirithous are trapped in the underworld; Theseus is rescued and **Pirithous is left behind** |
+| What it gives us | The one left inside, the swap Arehucaz wants, and the second reflection: a shadow without an owner | The swap as a law, two sisters, gates | The one left behind, forgetting |
+| Goddess of the threshold | **Ilargi**, the moon | **Inna** (from Inanna) | **Lethe**, forgetting: the absent-minded one |
+| Dark goddess | **Ekhi**, an old name of the sun: her name says she is not the dark one | **Eresh** (from Ereshkigal) | **Mneme**, memory: the one who remembers and keeps quiet |
+| The One Before's erased name | **Atarrabi** | **Dumuz** (from Dumuzi) | **Pirith** (from Pirithous) |
+| The last nymph, new shard seller | **Iturri**, "spring" | **Geshti** (from Geshtinanna, who offers herself in another's place) | **Echo** |
+| The Artificer | **Burdin**, from "iron" | **Girra**, a fire god | **Brontes**, a smith cyclops |
+| For | Little used in games, short names, and its *lamiak* are river nymphs | The closest plot | Everyone understands it |
+| Against | Few players will catch the reference | Harder names | Very common in games (Hades) |
 
-| Who | Recommended | Where it comes from |
-|---|---|---|
-| Goddess of the threshold | **Moneiba** | Protector goddess of the women of El Hierro |
-| Dark goddess | **Aranfa** | Shortened from Aranfaybo, the third deity of El Hierro, called malevolent and prayed to in desperate moments |
-| The Artificer | **Almogrote** | A Canarian cheese spread; follows Escaldón's pattern and suits a comic dwarf |
-| What is waking, before the reveal | the One Before | Plain on purpose |
-| Their real name | **Ellis** | Ordinary and from our world, which is the point; no myth |
+- In A and B the goddesses are sisters in the myth too (Ilargi and the sun are daughters of Ama Lur).
+- If the One Before takes a mythic name, it is the one the town gave them, so there is room for an ordinary one
+  from our world (Ellis) that only they remember.
+- Versions of these myths differ. The name meanings of Iturri, Burdin, Lethe, Mneme, Girra and Brontes are from general
+  knowledge, not checked. A search found no game character called Ilargi, Atarrabi or Ekhi; it was not exhaustive
+  (*Sorgina: A Tale of Witches* uses Basque myth). The chosen set gets a full check.
+- **Arehucaz is one letter away from Arehucas**, a Canarian rum brand. Before any public release, check the
+  trademark or change the spelling, all the more now that he is the villain.
 
-- Moneiba and Aranfa come from the same island, so they can be **sisters** (recommended).
-- `Guayota` is the title of a 2024 game, so do not use it as a name here. A search on 2026-12-27
-  found no game character called Moneiba; Aranfa, Almogrote and Ellis were not searched.
-- **Arehucaz is one letter away from Arehucas**, a Canarian rum brand. Before any public release,
-  check the trademark or change the spelling, all the more now that he is the villain.
-- Other mythologies considered: Roman (Cardea, goddess of hinges and thresholds) and Greek (Hecate, of
-  crossroads and thresholds). They fit the goddess, but Hecate is common in games and neither has a tie
-  to the names we have.
-
-Sources: [Guayota](https://en.wikipedia.org/wiki/Guayota), [Magec](https://en.wikipedia.org/wiki/Magec),
-[Achamán](https://en.wikipedia.org/wiki/Acham%C3%A1n), [Moneiba](https://en.wikipedia.org/wiki/Moneiba),
-[Bimbache](https://www.wikiwand.com/en/articles/Bimbache), [Cardea](https://en.wikipedia.org/wiki/Cardea),
-[Guayota, the game](https://store.steampowered.com/app/2506450).
+Sources: [Basque figures](https://en.wikipedia.org/wiki/List_of_Basque_mythological_figures),
+[Mikelats and the cave](https://buber.net/Basque/2023/04/23/basque-fact-of-the-week-etsai-axular-and-mikelats/),
+[Ilargi](https://en.wikipedia.org/wiki/Ilargi),
+[The Descent of Inanna](https://www.worldhistory.org/article/215/the-descent-of-inanna-a-sumerian-tale-of-injustice/),
+[Pirithous](https://en.wikipedia.org/wiki/Pirithous).
 
 ## Why it is designed this way
 
@@ -260,7 +262,7 @@ Listed only; each item goes through `project-kit:feature`.
 - Story quests by highest tier cleared, on top of the six station quests (`scripts/Quests/`).
 - The gift choice at the Mirror, its saved state and its balance.
 - Two final fights: the One Before, and Arehucaz with an ally beside the player.
-- Arehucaz's stall before and after the finale.
+- A new NPC for the shard stall, and the handover (per character, like the vendor's stock; decide what a co-op party sees).
 - The scenes: death, goddess, second reflection, finale.
 - Fixed story realities (Act 3's nymph, the finale) and rare lore objects (camps, tally marks).
 - The Deep Dream locked until Act 2. It is open today, so existing characters need a rule.
@@ -269,6 +271,6 @@ Listed only; each item goes through `project-kit:feature`.
 ## Open questions
 
 1. What Arehucaz wants: stolen time and a replacement for the One Before (proposed)?
-2. What happens to him: pays his debt at the stall (recommended), or is gone and someone else sells shards?
-3. The names, and whether the goddesses are sisters.
+2. Who takes over the stall: the last nymph (recommended), or someone else?
+3. The mythology and the names.
 4. What the gifts do.
