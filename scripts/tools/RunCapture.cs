@@ -56,7 +56,7 @@ public partial class RunCapture : Node
         Node root = GetTree().Root;
         GetParent().RemoveChild(this);
         root.AddChild(this);
-        _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "bossarrow" ? BossArrowScript() : Script();
+        _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "diorama" ? DioramaScript() : _only == "monsters" ? MonstersScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "skills" ? SkillsScript() : _only == "bossarrow" ? BossArrowScript() : Script();
     }
 
     /// <summary>`--only=settings`: the settings panel's three tabs (docs/design/menus.md -> "Settings").</summary>
@@ -339,6 +339,26 @@ public partial class RunCapture : Node
         panels.Skills.Open();
         await Wait(0.3f);
         await Snap("panel-skills.png");
+        // Every key taken, one of them by a totem with its own skill: the panel at its tallest.
+        CharacterData full = Profile.Get(this)!.Active!;
+        GemData[] had = full.Gems.ToArray();
+        string?[] keys = full.Loadout.Select(l => l.SkillUid).ToArray();
+        string[] more = { "sunder", "totem", "meteor", "corruption", "blink" };
+        for (int i = 0; i < more.Length; i++)
+        {
+            full.Loadout[i + 2].SkillUid = full.AddGem(more[i], false, 3).Uid;
+        }
+
+        full.Gems.First(g => g.Id == "totem").Socket = full.AddGem("fireball", false, 2).Uid;
+        panels.Skills.Refresh();
+        await Wait(0.3f);
+        await Snap("panel-skills-full.png");
+        full.Gems.RemoveAll(g => !had.Contains(g));
+        for (int i = 0; i < keys.Length; i++)
+        {
+            full.Loadout[i].SkillUid = keys[i];
+        }
+
         panels.Skills.Close();
         panels.Tree.Open();
         await Wait(0.3f);
@@ -619,7 +639,7 @@ public partial class RunCapture : Node
         await Wait(0.3f);
         HideoutEditor editor = hideout.Editor!;
         Vector2 stall = hideout.Data.Find("merchant")!.Position;
-        GetViewport().WarpMouse(hideout.GetGlobalTransformWithCanvas() * (stall + new Vector2(0f, -24f)));
+        GetViewport().WarpMouse(View3D.Diorama.ToScreen(GetViewport(), hideout.ToGlobal(stall + new Vector2(0f, -24f))));
         await Wait(0.3f);
         await Snap("town-edit-move.png");
         editor.Use(HideoutEditor.Tool.Floors);
@@ -674,10 +694,13 @@ public partial class RunCapture : Node
             demo.Hideout.GuideSeen = true;
         }
 
+        // `--layout=<id>`: only that cavern style.
+        string? onlyLayout = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--layout="))?["--layout=".Length..];
+
         // The hideout canal with the rounded shoreline.
         GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
         await Wait(1.0f);
-        if (GetTree().CurrentScene is Hideout hideout)
+        if (onlyLayout is null && GetTree().CurrentScene is Hideout hideout)
         {
             hideout.Player.GlobalPosition = World.HideoutTown.World(new Vector2I(10, 23));
             await Wait(1.2f);
@@ -686,12 +709,12 @@ public partial class RunCapture : Node
 
         // The loading screen as the Mirror opens a reality.
         RealityLaunch.Tier = 10;
-        UI.LoadingScreen.Go(GetTree(), ArpgGame.Core.Scenes.Reality, "The Mirror opens", "A new reality takes shape…");
+        UI.LoadingScreen.Go(GetTree(), ArpgGame.Core.Scenes.Reality, "The Mirror opens", "A new reality takes shape");
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await Snap("loading-screen.png");
         await Wait(1.5f);
 
-        foreach (LayoutDef def in LayoutCatalog.Layouts)
+        foreach (LayoutDef def in LayoutCatalog.Layouts.Where(l => onlyLayout is null || l.Id == onlyLayout))
         {
             ulong seed = 1;
             while (RealityLaunch.LayoutFor(seed) != def)
@@ -714,6 +737,15 @@ public partial class RunCapture : Node
             reality.Player.GetNode<PlayerSkillInput>("PlayerSkillInput").ForceAutoCast = true;
             await Wait(1.2f);
             await Snap($"cave-{name}-entrance.png");
+
+            // One of the clusters that light the walls.
+            if (GetTree().Root.FindChild("CaveGlow", true, false) is Node3D glow)
+            {
+                // Its local position: the 3D world is stretched in depth.
+                reality.Player.GlobalPosition = new Vector2(glow.Position.X, glow.Position.Z) * View3D.VoxelStage.PixelsPerMeter + new Vector2(0f, 48f);
+                await Wait(0.8f);
+                await Snap($"cave-{name}-glow.png");
+            }
 
             // Beside the liquid pool nearest to the middle of the map.
             Vector2I middle = new(reality.Raster.Width / 2, reality.Raster.Height / 2);
@@ -1095,6 +1127,11 @@ public partial class RunCapture : Node
     private async Task FacingScript()
     {
         SetupDemoProfile();
+        if (Profile.Get(this) is { } seen)
+        {
+            seen.Hideout.GuideSeen = true; // the welcome guide would cover the player
+        }
+
         GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
         await Wait(1.2f);
         var player = GetTree().CurrentScene.GetNode<Player>("Player");
@@ -1169,8 +1206,9 @@ public partial class RunCapture : Node
     }
 
     /// <summary>Puts the player on the walkable cell nearest to them whose
-    /// neighbour in <paramref name="toward"/> is wall, and takes a shot.</summary>
-    private async Task SnapNextToWall(RealityController reality, Vector2I toward, string file)
+    /// neighbour in <paramref name="toward"/> is wall, and takes a shot; with <paramref name="monsters"/>
+    /// beside them, two against the wall and the others further from it.</summary>
+    private async Task SnapNextToWall(RealityController reality, Vector2I toward, string file, int monsters = 0)
     {
         FlowField field = reality.Field;
         Vector2I from = field.CellOf(reality.Player.GlobalPosition);
@@ -1195,6 +1233,15 @@ public partial class RunCapture : Node
         {
             reality.Player.GlobalPosition = field.CenterOf(cell);
             await Wait(0.8f);
+            int n = 0;
+            foreach (Enemies.Enemy e in reality.GetChildren().OfType<Enemies.Enemy>().Where(e => !e.IsBoss).Take(monsters))
+            {
+                e.ProcessMode = ProcessModeEnum.Disabled;
+                e.GlobalPosition = field.CenterOf(cell - toward * (n / 2)) + new Vector2((n % 2 == 0 ? 1f : -1f) * (90f + 30f * n++), 0f);
+            }
+
+            await Wait(0.1f);
+
             await Snap(file);
         }
     }
@@ -1369,8 +1416,21 @@ public partial class RunCapture : Node
         GD.Print($"[CAPTURE] timed out waiting for {attack}");
     }
 
+    /// <summary><c>--quick</c>: waits are not drawn but for their last frames, which makes a capture without a graphics card several
+    /// times faster. Needs `--fixed-fps 30`: the waits are then counted in frames, whoever draws them.</summary>
+    private static readonly bool Quick = OS.GetCmdlineUserArgs().Contains("--quick");
+
     private async Task Wait(float seconds)
     {
+        const float drawn = 0.1f;
+        if (Quick && seconds > drawn)
+        {
+            RenderingServer.RenderLoopEnabled = false;
+            await ToSignal(GetTree().CreateTimer(seconds - drawn, processAlways: true), SceneTreeTimer.SignalName.Timeout);
+            RenderingServer.RenderLoopEnabled = true;
+            seconds = drawn;
+        }
+
         await ToSignal(GetTree().CreateTimer(seconds, processAlways: true), SceneTreeTimer.SignalName.Timeout);
     }
 

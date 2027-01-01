@@ -6,9 +6,10 @@ namespace ArpgGame.Items;
 
 /// <summary>
 /// Inventory art — docs/design/items.md -> "Item art". Item icons live in
-/// assets/sprites/items/&lt;base id&gt;.png (16 px per inventory cell, drawn at 2x),
-/// currency icons in assets/sprites/currency/&lt;id&gt;.png (16x16). Anything without
-/// art falls back to the old coloured box with a name.
+/// assets/sprites/items/&lt;base id&gt;.png (32 px per inventory cell, drawn at x1),
+/// currency icons in assets/sprites/currency/&lt;id&gt;.png (32x32). Each has a smaller
+/// drawing of the same model in its ground/ folder, for the floor. Anything without art
+/// falls back to the old coloured box with a name.
 /// </summary>
 public static class ItemArt
 {
@@ -20,6 +21,10 @@ public static class ItemArt
     public static Texture2D? ForItem(EquipmentItem item) => item.Base is { } b ? ForBase(b.Id) : null;
 
     public static Texture2D? ForCurrency(string id) => Load($"res://assets/sprites/currency/{id}.png");
+
+    public static Texture2D? OnGround(string baseId) => Load($"res://assets/sprites/items/ground/{baseId}.png");
+
+    public static Texture2D? CurrencyOnGround(string id) => Load($"res://assets/sprites/currency/ground/{id}.png");
 
     /// <summary>The first idle frame of a prop sprite (hideout decorations).</summary>
     public static Texture2D? ForProp(string spritePath) =>
@@ -41,8 +46,8 @@ public static class ItemArt
         return texture;
     }
 
-    /// <summary>A crisp nearest-neighbour copy that fits in <paramref name="size"/> px
-    /// (button icons draw at their native size, too small for 16 px art).</summary>
+    /// <summary>A copy that fits in <paramref name="size"/> px, for what draws an icon at its native
+    /// size (buttons) or below it: enlarged in whole steps so pixels stay square, or shrunk smoothly.</summary>
     public static Texture2D? Fit(Texture2D? source, int size)
     {
         if (source is null)
@@ -61,8 +66,11 @@ public static class ItemArt
                     image.Decompress();
                 }
 
-                int factor = Mathf.Max(1, size / Mathf.Max(image.GetWidth(), image.GetHeight()));
-                image.Resize(image.GetWidth() * factor, image.GetHeight() * factor, Image.Interpolation.Nearest);
+                float factor = size / (float)Mathf.Max(image.GetWidth(), image.GetHeight());
+                bool shrink = factor < 1f;
+                factor = shrink ? factor : Mathf.Floor(factor);
+                image.Resize(Mathf.Max(1, Mathf.RoundToInt(image.GetWidth() * factor)), Mathf.Max(1, Mathf.RoundToInt(image.GetHeight() * factor)),
+                    shrink ? Image.Interpolation.Lanczos : Image.Interpolation.Nearest);
                 result = ImageTexture.CreateFromImage(image);
             }
 

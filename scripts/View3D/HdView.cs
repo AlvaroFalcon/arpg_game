@@ -20,6 +20,7 @@ public partial class HdView : Node
 {
     private Node? _scene;
     private VoxelStage? _stage;
+    private DioramaOverlay? _overlay;
     private readonly List<(AnimatedSprite2D Sprite, float Until)> _pending = new();
     private float _clock;
 
@@ -46,6 +47,7 @@ public partial class HdView : Node
         {
             _scene = scene;
             _stage = null;
+            _overlay = null;
             _pending.Clear();
             if (scene is not null && Enabled(this))
             {
@@ -66,9 +68,8 @@ public partial class HdView : Node
                     continue;
                 }
 
-                if (sprite.SpriteFrames is not null && VoxelLibrary.ModelPathFor(sprite.SpriteFrames) is { } path && VoxelLibrary.Load(path) is not null)
+                if (sprite.SpriteFrames is not null && _stage.Track(sprite))
                 {
-                    _stage.Track(sprite);
                     _pending.RemoveAt(i);
                 }
             }
@@ -96,6 +97,7 @@ public partial class HdView : Node
                     "drowned" => new Color(0.45f, 0.8f, 1f),
                     _ => new Color(1f, 0.5f, 0.18f),
                 };
+                _stage.GlowModel = reality.Theme.Id switch { "crypt" => "glow_lanterns", "drowned" => "glow_shards", _ => "glow_embers" };
                 ambient = ambient.Darkened(0.2f);
             }
 
@@ -113,6 +115,7 @@ public partial class HdView : Node
         }
 
         scene.AddChild(_stage);
+        _overlay = DioramaOverlay.Attach(_stage, scene);
         Walk(scene);
     }
 
@@ -125,6 +128,7 @@ public partial class HdView : Node
 
     private void Walk(Node node)
     {
+        _overlay?.Consider(node);
         switch (node)
         {
             case TileMap map:
@@ -148,6 +152,7 @@ public partial class HdView : Node
             return;
         }
 
+        _overlay?.Consider(node);
         switch (node)
         {
             case AnimatedSprite2D sprite:
@@ -161,7 +166,7 @@ public partial class HdView : Node
 
     private void OnImpact(AreaBurst burst)
     {
-        if (_stage is null || !IsInstanceValid(_stage) || !IsInstanceValid(burst) || burst.Harmless || burst.Radius < 55f)
+        if (_stage is null || !IsInstanceValid(_stage) || !IsInstanceValid(burst) || burst.Harmless || burst.Radius < 55f || burst.Look != EffectLook.Plain)
         {
             return;
         }

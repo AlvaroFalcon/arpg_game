@@ -20,6 +20,11 @@ Skill gems tab"), the Rift's cash-out offer (run.md -> "Cash-out offer"), the
 crafting orb tooltip (crafting.md -> "Orb tooltips"). menus.md -> "UX review
 2026-10-18" lists all the findings.
 
+
+> **Look, since 2026-12-30:** the explanations are read on a sheet of paper and everything else is ink
+> ([`menus.md`](menus.md) -> "Look"). The sizes, capitals, gold and dark glass in the drawings below are those of
+> the first version; the flow, the places and the behaviour are current.
+
 ## Why (findings)
 
 | # | Severity | What a player says | Where |
@@ -41,10 +46,10 @@ Q6 is fixed with the quest work (see "The altar's confirmation").
   thing is done).
 - **Status**: `Locked → New → Active → Ready → Done` (plus `Skipped` for veterans,
   see "Migration").
-  - **New**: unlocked, explanation not read yet. The station shows a gold **"!"**.
+  - **New**: unlocked, explanation not read yet. The station shows **"!"** on a red disc.
   - **Active**: explanation read, objective not met. The station shows a grey
     **"?"** (small, still).
-  - **Ready**: objective met, reward not claimed. The station shows a gold **"?"**
+  - **Ready**: objective met, reward not claimed. The station shows **"?"** on a red disc
     (pulsing).
   - **Done**: claimed. No marker. Listed under Completed in the log.
 - **Scope**: `Character` (per character: ascendancy, Arehucaz, Odran's gems) or
@@ -60,7 +65,7 @@ Why WoW-style "!" / "?": the genre's players read it without a legend, it works 
 
 | Id | Title | Station (turn-in) | Scope | Unlocks when | Objective (event) | Reward |
 |---|---|---|---|---|---|---|
-| `odran_wares` | Odran's wares | Odran (`merchant`) | Character | first hideout visit with the introduction done | buy a gem from the Skill gems tab (`gem_bought`) | 300 gold |
+| `odran_wares` | Escaldón's craft (Odran's wares until 2026-11-01) | Escaldón (`escaldon`) | Character | first hideout visit with the introduction done | buy a skill from Escaldón (`gem_bought`) | 300 gold |
 | `forge_disenchant` | Breaking it down | Artificer's Forge (`forge`) | Account | the next hideout visit after `odran_wares` is Done | disenchant an item (`disenchanted`) | 6 Azure Dust, 6 Grey Dust, 100 gold |
 | `forge_forge` | A modifier of your choosing | Artificer's Forge (`forge`) | Account | `forge_disenchant` is Done (at once) | forge an item (`forged`) | 1 Crown Orb, 2 Graft Shards |
 | `arehucaz_shards` | The shard dealer | Arehucaz (`arehucaz`) | Character | `HighestTierCleared >= 2` (he has something to sell) | buy a Mirror Shard (`shard_bought`) | 1,000 gold, 1 Mirror Shard of your best cleared tier |
@@ -100,6 +105,9 @@ hint (shown under the objective in the log and in the panel strip), and the turn
 line.
 
 ### Odran's wares (`odran_wares`)
+
+Since 2026-11-01 Escaldón sells the gems and gives this quest, as "Escaldón's craft"; its text now is in
+`QuestCatalog.cs`. What follows is the first version.
 
 - Toast: **New quest: Odran's wares** · Odran the Trader, in the plaza
 - Speaker: Odran the Trader
@@ -199,9 +207,10 @@ line.
 - Explanation:
   > You defeated a tier-5 guardian, and the altar has woken for you.
   >
-  > An **ascendancy** is your class's specialisation. As a {class} you can become
-  > {list, e.g. "a Barbarian, a Paladin or a Samurai"}. Each has 8 nodes with
-  > effects found nowhere else.
+  > It shows you who you could have been in other realities. An **ascendancy** is
+  > one of those other versions of you: choose it and you become it, face and all.
+  > As a {class} you can become {list, e.g. "a Witch or an Elementalist"}. Each has
+  > 8 nodes with effects found nowhere else.
   >
   > You have **4 ascendancy points** now, and a tier-12 guardian grants 2 more: 6
   > points for 8 nodes, so pick the ones that fit your build.
@@ -210,7 +219,7 @@ line.
   > gold.
 - Objective: Choose an ascendancy at the Altar of Ascension
 - Hint: Read all of them first; you can't change your mind.
-- Turn-in: "The path is chosen. Spend your points on its nodes; hover one to read it."
+- Turn-in: "The one in the reflection is you now. Spend your points on its nodes; hover one to read it."
 
 ## The player's flow (ascendancy, step by step)
 
@@ -248,9 +257,8 @@ reality" quest would), the station shows the gold "?" and E opens the turn-in.
 ## Markers
 
 One query decides every marker: `QuestBook.MarkerAt(stationUid)`, priority
-Ready > New > Active > None. Colours: gold `UiTheme.Gold` for New and Ready, grey
-`UiTheme.TextDim` for Active; the glyph is drawn in the theme font with a black
-outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
+Ready > New > Active > None. Colours (since 2026-12-30): white on a red disc for New and
+Ready, grey for Active. The glyphs are drawn in pixels (`UI/QuestGlyphs.cs`).
 
 | Where | Size and placement | Behaviour |
 |---|---|---|
@@ -269,7 +277,7 @@ outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
 
 ```
 ┌──────────────────────────────────────────────────────── 640 ─┐
-│ [72×72 portrait]  NEW QUEST                (12 px, gold caps)  │
+│ [96×96 portrait]  NEW QUEST                (12 px, gold caps)  │
 │                   Choose an ascendancy     (26 px, gold)       │
 │                   Altar of Ascension       (14 px, accent)     │
 │ ───────────────────────────────────────────────────────────── │
@@ -283,10 +291,9 @@ outline on a dark disc (`#0d0a14`, 90 % opaque) ringed in the glyph's colour.
 └────────────────────────────────────────────────────────────────┘
 ```
 
-- Portrait: the station's map icon (`assets/ui/mapicons/map_<id>.png`, scaled 2×
-  with nearest filtering) for the Mirror and the altar; NPC sprites for people
-  (Odran `UiTheme.Portrait("paladin")`, the Artificer `"sage"`, Arehucaz
-  `ItemArt.ForProp("props/arehucaz")`). No new art.
+- Portrait (96×96): the person's painted portrait (`UiTheme.Portrait`: Odran `"paladin"`, the Artificer
+  `"sage"`, Escaldón `"assassin"`, Arehucaz `"arehucaz"`); for the Mirror and the altar, the
+  station's map icon (`assets/ui/mapicons/map_<id>.png`, scaled 2× with nearest filtering).
 - **New mode**: buttons "Later (Esc)" (plain, 140 px) and the primary (260 px,
   `UiTheme.PrimaryButton`): "Open {station}" / for Odran "Open the Skill gems tab" /
   for the forge "Open Disenchant" or "Open Forge" / for the Mirror "Open the Jewels
@@ -651,7 +658,7 @@ the log, the migration and the co-op caps. Where things live:
 | Godot facade and the hideout's reward sink | `scripts/Quests/QuestService.cs` (`QuestService`, `PlayerRewardSink`) |
 | Saves | `CharacterData.Quests`, `Profile.Quests`, `scripts/Core/Profile.Quests.cs`; caps in `Profile.Validate.cs` (`NetLimits.MaxQuests` 32, `MaxQuestCount` 999) |
 | Events | `GameEvents` (new: `boss_killed`, `jewel_found`, `shard_found`, `hideout_entered`); `Profile` listens in `_EnterTree` and feeds `QuestService.Raise` |
-| World marker, drawing helpers | `UI/QuestMarker2D.cs`, `UI/QuestGlyphs.cs` (marker disc, check mark, checkbox, section arrow, `**gold**` markup) |
+| World marker, drawing helpers | `UI/QuestMarker2D.cs`, `UI/QuestGlyphs.cs` (marker disc, check mark, checkbox, section arrow, `**word**` markup) |
 | Dialogue, toast, tracker, log | `UI/QuestDialog.cs`, `QuestToast.cs`, `QuestTracker.cs`, `QuestLogPanel.cs`, `QuestRewardRow.cs` |
 | Station panels | `ModalPanel.StationUid`, `SetQuestStrip`, `RefreshQuestStrip` (each station panel overrides `StationUid`) |
 | Hideout glue | `Hideout.Interact`, `TryAutoTurnIn`, `OpenStation`, the arrival banner; `HideoutHud` (prompt, directory, J chip, tracker); `TownMap` (markers, `Highlight` mode) |
@@ -681,7 +688,7 @@ How it behaves, in short:
   shared (a second character is never offered it again).
 - **`QuestDef.OpenText`** (the dialogue's primary button text) was added to the model; `Toast` is
   the place line and the card appends " · J for details" when it fits in 36 characters.
-- **The copy's `**word**` is gold, not bold** (the theme font has no bold face): `QuestGlyphs.Rich`.
+- **The copy's `**word**` is red, not bold** (the pixel font has no bold face): `QuestGlyphs.Page`.
   Paragraph breaks are short gaps. The dialogue's text area is 270 px, so all six explanations fit
   at 720p without scrolling (the plan allowed scrolling past 220).
 - **Log detail**: the explanation scrolls (about 130 px are left beside the 190 px map). Done

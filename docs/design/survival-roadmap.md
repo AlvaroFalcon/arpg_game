@@ -197,7 +197,7 @@ twice. The UI fits at 1280×720. A co-op party with mixed skip/banish picks stay
 
 **Code:**
 - `PickupKind.Chest` (appended at the end: the enum is sent as a byte).
-- `Pickup.Value` = size, with a drawn chest sprite (EasyPixel `tools/art`, three sizes or
+- `Pickup.Value` = size, with a drawn chest sprite (`tools/art/sculpt`, three sizes or
   three tints).
 - Drop rolls in `RunState.RollDropsFor` and `OnEnemyKilled`.
 - `RunBuild.ChestRewards(size, rng) → List<string> keys`: pure, so it is unit-testable.
@@ -464,7 +464,7 @@ reward changes what a future Rift can offer.
 what repetition costs.
 
 **Outline (its own design pass first, method in `docs/knowledge/design-method.md`):**
-- A second arena with its own tileset, through the EasyPixel pipeline (`tools/art`,
+- A second arena with its own tileset, through the art pipeline (`tools/art/sculpt`,
   voxels for the HD-2D view).
 - Content: three or four new enemies (or recoloured variants with one new behaviour
   each), its own mid boss and final boss, and one arena feature. Keep it to one

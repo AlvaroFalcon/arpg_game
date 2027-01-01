@@ -23,5 +23,6 @@ ArcDegrees = 80.0
 Strikes = 2
 Knockback = 60.0
 Tint = Color(0.85, 1, 0.85, 1)
+Look = 1
 Costs = [SubResource("Cost")]
 Icon = ExtResource("i")

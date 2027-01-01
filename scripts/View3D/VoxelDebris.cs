@@ -79,9 +79,10 @@ public partial class VoxelDebris : MultiMeshInstance3D
                 continue;
             }
 
+            var colors = arrays[(int)Mesh.ArrayType.Color].Obj as Color[];
             for (int v = 0; v + 3 < verts.Length; v += 4)
             {
-                points.Add(((verts[v] + verts[v + 2]) / 2f, color));
+                points.Add(((verts[v] + verts[v + 2]) / 2f, colors is not null ? colors[v] : color));
             }
         }
 

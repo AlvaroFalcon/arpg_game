@@ -136,7 +136,10 @@ Two per run (`OfferRules.RerollsPerRun`), each replacing **one** card
 (`RunBuild.TryReroll`): the new card follows the same rules as its row (a keystone
 row rerolls into a keystone of the same tier, the start pick into another skill
 card) and is never one already on screen, the replaced one included. A charge is
-only spent when a replacement exists. UI: docs/design/menus.md -> "Level-up and
+only spent when a replacement exists. When the row has nothing else to offer (from level 50 on, every
+keystone left is already on screen), the replacement is an ordinary card, a skill or an upgrade, so
+a reroll always gives something (owner decision, 2026-12-31); a banish does the same,
+and so does the start pick once banishes empty its skills. UI: docs/design/menus.md -> "Level-up and
 results".
 
 Why per card: rerolling all three threw away the card the player wanted to keep and

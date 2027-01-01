@@ -27,6 +27,12 @@ public partial class AreaBurst : Node2D
     public Color Tint = new(1f, 0.5f, 0.2f);
     public HitProfile Hit = new();
 
+    /// <summary>What a player's burst looks like (<see cref="SkillArt"/>); Plain is the ring of its colour.</summary>
+    public EffectLook Look;
+
+    private bool HasArt => Look != EffectLook.Plain && Hit.Faction == Faction.Player;
+    private bool _begun;
+
     /// <summary>Optional inner safe radius (a ring/donut attack). Hostiles closer
     /// than this to the centre are not hit.</summary>
     public float InnerRadius;
@@ -68,7 +74,7 @@ public partial class AreaBurst : Node2D
     public float TimeToImpact => _detonated ? 0f : Mathf.Max(0f, Delay - _elapsed);
     private bool _detonated;
 
-    public static AreaBurst Spawn(Node parent, Vector2 position, float radius, float delay, Color tint, HitProfile hit, float innerRadius = 0f, bool harmless = false)
+    public static AreaBurst Spawn(Node parent, Vector2 position, float radius, float delay, Color tint, HitProfile hit, float innerRadius = 0f, bool harmless = false, EffectLook look = EffectLook.Plain)
     {
         var burst = new AreaBurst
         {
@@ -77,6 +83,7 @@ public partial class AreaBurst : Node2D
             Delay = delay,
             Tint = tint,
             Hit = hit,
+            Look = look,
             InnerRadius = innerRadius,
             ZIndex = -1,
         };
@@ -88,9 +95,9 @@ public partial class AreaBurst : Node2D
     /// <summary>An on-kill explosion (Chain Reaction, Decay): like a delay-0
     /// <see cref="Spawn"/>, but it detonates on the physics frame after the death
     /// that caused it, so a cascade spreads one hop per frame.</summary>
-    public static AreaBurst SpawnOnKill(Node parent, Vector2 position, float radius, Color tint, HitProfile hit)
+    public static AreaBurst SpawnOnKill(Node parent, Vector2 position, float radius, Color tint, HitProfile hit, EffectLook look = EffectLook.Plain)
     {
-        AreaBurst burst = Spawn(parent, position, radius, 0f, tint, hit);
+        AreaBurst burst = Spawn(parent, position, radius, 0f, tint, hit, look: look);
         burst._holdUntilFrame = Engine.GetPhysicsFrames() + 1;
         return burst;
     }
@@ -138,6 +145,15 @@ public partial class AreaBurst : Node2D
             return;
         }
 
+        if (!_begun)
+        {
+            _begun = true;
+            if (HasArt && Look == EffectLook.Meteor)
+            {
+                SkillArt.MeteorFalls(GetParent(), GlobalPosition, Radius, Delay);
+            }
+        }
+
         _elapsed += (float)delta;
         if (!_detonated && _elapsed >= Delay)
         {
@@ -151,7 +167,7 @@ public partial class AreaBurst : Node2D
         }
 
         // A merged member has nothing to draw until its own impact flash.
-        if (!(HasLiveLeader && !_detonated))
+        if (!HasArt && !(HasLiveLeader && !_detonated))
         {
             QueueRedraw();
         }
@@ -204,6 +220,11 @@ public partial class AreaBurst : Node2D
     private void Detonate(float delta)
     {
         _detonated = true;
+        if (HasArt)
+        {
+            SkillArt.Burst(GetParent(), Look, GlobalPosition, Radius, Harmless);
+        }
+
         int hits = 0;
         if (Harmless)
         {
@@ -239,6 +260,11 @@ public partial class AreaBurst : Node2D
 
     public override void _Draw()
     {
+        if (HasArt)
+        {
+            return;
+        }
+
         Color baseColor = IsHostileTelegraph ? new Color(1f, 0.15f, 0.1f) : Tint;
         if (HasLiveLeader && !_detonated)
         {

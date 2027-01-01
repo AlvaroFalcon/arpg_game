@@ -3,14 +3,12 @@ using Godot;
 
 namespace ArpgGame.UI;
 
-/// <summary>A small turning arc for anything that takes more than a moment
-/// (docs/design/menus.md -> "Look": slow actions show progress). Drawn, so it
-/// needs no glyphs from the font.</summary>
+/// <summary>A ring of eight drops, the fresh one walking round, for anything that takes more than a moment
+/// (docs/design/menus.md -> "Look": slow actions show progress).</summary>
 public partial class Spinner : Control
 {
-    public Color Colour { get; set; } = UiTheme.Gold;
-
-    private float _angle;
+    private int _step;
+    private float _t;
 
     public Spinner(float size = 28f)
     {
@@ -25,15 +23,23 @@ public partial class Spinner : Control
 
     public override void _Process(double delta)
     {
-        _angle = Mathf.Wrap(_angle + (float)delta * 5f, 0f, Mathf.Tau);
-        QueueRedraw();
+        _t += (float)delta * 9f;
+        if ((int)_t % 8 != _step)
+        {
+            _step = (int)_t % 8;
+            QueueRedraw();
+        }
     }
 
     public override void _Draw()
     {
         Vector2 centre = Size / 2f;
-        float radius = Mathf.Min(Size.X, Size.Y) / 2f - 3f;
-        DrawArc(centre, radius, 0f, Mathf.Tau, 32, Colour with { A = 0.18f }, 3f, true);
-        DrawArc(centre, radius, _angle, _angle + Mathf.Pi * 0.6f, 16, Colour, 3f, true);
+        float radius = Mathf.Min(Size.X, Size.Y) * 0.38f, drop = Mathf.Max(Ink.U * 2f, Ink.Snap(radius * 0.4f));
+        for (int i = 0; i < 8; i++)
+        {
+            int age = (_step - i + 8) % 8;
+            Vector2 at = Ink.Snap(centre + Vector2.Up.Rotated(Mathf.Tau * i / 8f) * radius - Vector2.One * drop / 2f);
+            Ink.Px(GetCanvasItem(), at.X, at.Y, drop, drop, age == 0 ? Ink.Red.Light : age < 3 ? Ink.Red.Base : Ink.Knot);
+        }
     }
 }

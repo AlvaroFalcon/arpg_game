@@ -121,7 +121,7 @@ namespace ArpgGameLauncher
             }
             catch (UnauthorizedAccessException)
             {
-                return "No permission to write there — pick another folder";
+                return "No permission to write there, pick another folder";
             }
             catch (Exception ex)
             {

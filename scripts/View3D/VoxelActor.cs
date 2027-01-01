@@ -15,7 +15,8 @@ namespace ArpgGame.View3D;
 /// </summary>
 public partial class VoxelActor : Node3D
 {
-    /// <summary>How far upright figures lean back from the camera (the camera pitch would be a full billboard facing it).</summary>
+    /// <summary>How far upright models lean back from the camera (the camera pitch would be a full billboard facing it).
+    /// Only in the picture: their shader keeps their depth upright (resources/shaders/upright.gdshaderinc).</summary>
     public const float LeanDegrees = 30f;
 
     /// <summary>Tools (look comparison): every figure flat, even those that still have a voxel model.</summary>
@@ -31,10 +32,15 @@ public partial class VoxelActor : Node3D
     public bool Flat;
 
     private Sprite3D? _paper;
+
+    /// <summary>Upright figures: they face the camera but count as standing where their feet are
+    /// (resources/shaders/figure.gdshader). One material per sprite sheet, shared by all who wear it.</summary>
+    private static readonly System.Collections.Generic.Dictionary<Texture2D, ShaderMaterial> Sheets = new();
+    private ShaderMaterial? _standing;
     public VoxelStage Stage = null!;
 
     private MeshInstance3D _mesh = null!;
-    private StandardMaterial3D? _overlay;
+    private Material? _overlay;
     private float _height;
     private bool _flat;
     private Node2D _anchor = null!;
@@ -58,6 +64,10 @@ public partial class VoxelActor : Node3D
     private float _transparency = -1f;
     private Color _overlayColor = new(-1f, -1f, -1f, -1f);
 
+    /// <summary>Voxel models that stand (prop.gdshader): their tint has to stand in the same place (prop_tint.gdshader).</summary>
+    private bool _stands;
+    private static readonly StringName TintName = "tint";
+
     public override void _Ready()
     {
         _mesh = new MeshInstance3D { CastShadow = GeometryInstance3D.ShadowCastingSetting.On };
@@ -72,6 +82,7 @@ public partial class VoxelActor : Node3D
                 CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
                 PixelSize = 1f / 16f,
                 DoubleSided = true,
+                Layers = VoxelStage.FigureLayer,
             };
             AddChild(_paper);
             _mesh.Visible = false;
@@ -83,6 +94,7 @@ public partial class VoxelActor : Node3D
         // Feet: a physics body's origin (players, monsters, projectiles, dummies);
         // a free-standing sprite (props placed in a scene) is its own anchor.
         Node? owner = Sprite.GetParent();
+        _stands = Sprite.SpriteFrames?.ResourcePath.StartsWith("res://assets/sprites/props/") == true;
         _flat = owner is Combat.Projectile or Combat.BossBullet;
         _height = _flat ? 0.45f : 0f;
         _anchor = owner is CollisionObject2D or Combat.BossBullet ? (Node2D)owner : Sprite;
@@ -149,6 +161,7 @@ public partial class VoxelActor : Node3D
             if (_paper is not null && _frames is not null && _anim is not null && _frames.GetFrameTexture(_anim, _frame) is { } tex)
             {
                 _paper.Texture = tex;
+                _standing = SheetOf(tex);
                 // Feet on the origin like the voxel models (bottom-centre).
                 _paper.Offset = new Vector2(0f, _flat ? 0f : tex.GetHeight() / 2f);
             }
@@ -177,7 +190,7 @@ public partial class VoxelActor : Node3D
             feet -= Vector2.Up.Rotated(Sprite.GlobalRotation) * frame.GetHeight() * Mathf.Abs(Sprite.GlobalScale.Y) * 0.4f;
         }
 
-        Transform = new Transform3D(basis * Basis.FromScale(scale), VoxelStage.Ground(feet, lying ? 0.1f : _height));
+        Transform = new Transform3D(basis * Basis.FromScale(scale), VoxelStage.Ground(feet, lying ? VoxelLibrary.FloorThickness + 0.03f : _height));
         if (_paper is not null)
         {
             _paper.Modulate = Sprite.Modulate * _anchor.Modulate;
@@ -186,16 +199,18 @@ public partial class VoxelActor : Node3D
                 // Projectiles and downed players lie on the ground, like their voxel models did.
                 _paper.FlipH = false; // the actor's own scale already mirrors it
                 _paper.Billboard = BaseMaterial3D.BillboardModeEnum.Disabled;
+                Wear(null);
                 _paper.TopLevel = false;
                 _paper.Transform = Transform3D.Identity;
                 _paper.Scale = new Vector3(1f, 1f, 1f);
             }
             else
             {
-                // Upright: faces the camera exactly (engine billboard), at the 2D sprite's
-                // size, feet just above the floor slabs.
+                // Upright: faces the camera exactly, at the 2D sprite's size, feet just above
+                // the floor slabs. The shader does it; the billboard mode is for culling.
                 _paper.FlipH = Sprite.FlipH;
                 _paper.Billboard = BaseMaterial3D.BillboardModeEnum.Enabled;
+                Wear(_standing);
                 _paper.TopLevel = true;
                 _paper.GlobalTransform = new Transform3D(Basis.FromScale(new Vector3(s, s, s)), GlobalPosition + new Vector3(0f, 0.15f, 0f));
             }
@@ -204,6 +219,28 @@ public partial class VoxelActor : Node3D
         }
 
         ApplyModulate(Sprite.Modulate * _anchor.Modulate);
+    }
+
+    private void Wear(ShaderMaterial? material)
+    {
+        if (_worn != material)
+        {
+            _paper!.MaterialOverride = _worn = material;
+        }
+    }
+
+    private ShaderMaterial? _worn;
+
+    private static ShaderMaterial SheetOf(Texture2D frame)
+    {
+        Texture2D sheet = frame is AtlasTexture { Atlas: { } atlas } ? atlas : frame;
+        if (!Sheets.TryGetValue(sheet, out ShaderMaterial? material))
+        {
+            Sheets[sheet] = material = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/figure.gdshader") };
+            material.SetShaderParameter("art", sheet);
+        }
+
+        return material;
     }
 
     /// <summary>Hit flashes (bright modulate), tints (rarity, ailments) and fades.</summary>
@@ -225,22 +262,30 @@ public partial class VoxelActor : Node3D
         }
 
         _plain = false;
-        _overlay ??= new StandardMaterial3D
-        {
-            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
-            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
-            BlendMode = BaseMaterial3D.BlendModeEnum.Mix,
-        };
-
         float brightness = (m.R + m.G + m.B) / 3f;
         // Hit flash: white over the model; otherwise the tint.
         Color albedo = brightness > 1.05f
             ? new Color(1f, 1f, 1f, Mathf.Clamp((brightness - 1f) * 0.9f, 0f, 0.85f))
             : new Color(m.R, m.G, m.B, 0.28f);
+        _overlay ??= _stands
+            ? new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/prop_tint.gdshader") }
+            : new StandardMaterial3D
+            {
+                ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+                BlendMode = BaseMaterial3D.BlendModeEnum.Mix,
+            };
         if (albedo != _overlayColor)
         {
             _overlayColor = albedo;
-            _overlay.AlbedoColor = albedo;
+            if (_overlay is ShaderMaterial standing)
+            {
+                standing.SetShaderParameter(TintName, albedo);
+            }
+            else
+            {
+                ((StandardMaterial3D)_overlay).AlbedoColor = albedo;
+            }
         }
 
         if (!_overlayOn)

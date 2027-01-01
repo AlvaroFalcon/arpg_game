@@ -57,7 +57,13 @@ public partial class Projectile : Area2D
     private float _knotTo;
     private float _segmentStart;
     private float _segmentLength = 1f;
-    private Line2D? _trail;
+    private SparkArc? _arc;
+
+    /// <summary>The picture of something that has one for each heading (frames with this animation): it is never turned,
+    /// the nearest heading is shown (tools/art/sculpt/figures/effects.py).</summary>
+    public static readonly StringName Turns = "turn";
+
+    private AnimatedSprite2D? _turning;
     private readonly RandomNumberGenerator _zigRng = new();
 
     /// <summary>Max distance a chain may jump to its next target.</summary>
@@ -73,6 +79,7 @@ public partial class Projectile : Area2D
     /// <summary>The flight's animation (null = the default arrow shape).</summary>
     public SpriteFrames? Frames => _frames;
 
+    private const string SparkFrames = "res://assets/sprites/projectiles/spark.tres";
     private SpriteFrames? _frames;
 
     /// <summary>Raised when the heading changes mid-flight (chain, ricochet): the
@@ -179,7 +186,7 @@ public partial class Projectile : Area2D
         _zigzag = parent._zigzag;
         _hit = parent._hit;
         Scale = parent.Scale;
-        if (parent.GetNodeOrNull<AnimatedSprite2D>("Sprite") is { SpriteFrames: { } frames })
+        if (parent._frames is { } frames)
         {
             _frames = frames;
             CallDeferred(nameof(UseFrames), frames);
@@ -228,12 +235,46 @@ public partial class Projectile : Area2D
             return;
         }
 
+        if (frames.ResourcePath == SparkFrames)
+        {
+            // No body: a bolt of lightning that draws itself.
+            AddChild(_arc = new SparkArc { Length = 52f * Scale.X });
+            sprite.Visible = false;
+            if (GetNodeOrNull<Polygon2D>("Visual") is { } body)
+            {
+                body.Visible = false;
+            }
+
+            return;
+        }
+
         sprite.SpriteFrames = frames;
-        sprite.Play();
+        if (frames.HasAnimation(Turns))
+        {
+            sprite.Animation = Turns;
+            sprite.Pause();
+            _turning = sprite;
+            FaceHeading();
+        }
+        else
+        {
+            sprite.Play();
+        }
+
         sprite.Visible = true;
         if (GetNodeOrNull<Polygon2D>("Visual") is { } visual)
         {
             visual.Visible = false;
+        }
+    }
+
+    private void FaceHeading()
+    {
+        if (_turning is { } sprite && sprite.Rotation != -Rotation)
+        {
+            int ways = sprite.SpriteFrames.GetFrameCount(Turns);
+            sprite.Rotation = -Rotation;
+            sprite.Frame = Mathf.PosMod(Mathf.RoundToInt(Rotation / Mathf.Tau * ways), ways);
         }
     }
 
@@ -262,6 +303,8 @@ public partial class Projectile : Area2D
             GlobalPosition += _direction * step;
         }
 
+        _arc?.Follow(GlobalPosition);
+        FaceHeading();
         _traveled += step;
 
         // Range is the authored, design-facing number (players reason in
@@ -277,7 +320,7 @@ public partial class Projectile : Area2D
     /// A lightning-like flight (Spark): the projectile follows its heading through
     /// knots placed every 22–40 px at a random sideways offset (up to
     /// <see cref="_zigzag"/> px), so the path is a jagged line rather than a wave, and
-    /// faces where it is actually going. A short fading trail draws the bolt behind it.
+    /// faces where it is actually going. <see cref="SparkArc"/> draws it.
     /// </summary>
     private void Zigzag(float step)
     {
@@ -287,12 +330,6 @@ public partial class Projectile : Area2D
             _basePosition = GlobalPosition;
             _zigRng.Randomize();
             NextKnot(0f);
-            _trail = new Line2D { Width = 2.5f, DefaultColor = new Color(0.75f, 0.9f, 1f, 0.85f), TopLevel = true, ZIndex = ZIndex, Antialiased = true };
-            var fade = new Gradient();
-            fade.SetColor(0, new Color(0.6f, 0.85f, 1f, 0f));
-            fade.SetColor(1, new Color(0.9f, 0.97f, 1f, 0.9f));
-            _trail.Gradient = fade;
-            AddChild(_trail);
         }
 
         Vector2 before = GlobalPosition;
@@ -310,15 +347,6 @@ public partial class Projectile : Area2D
         if (moved.LengthSquared() > 0.01f)
         {
             Rotation = moved.Angle();
-        }
-
-        if (_trail is not null)
-        {
-            _trail.AddPoint(GlobalPosition);
-            while (_trail.GetPointCount() > 9)
-            {
-                _trail.RemovePoint(0);
-            }
         }
     }
 
@@ -363,7 +391,7 @@ public partial class Projectile : Area2D
         {
             if (IsInstanceValid(parent))
             {
-                AreaBurst.Spawn(parent, at, _explodeRadius, 0f, new Color(1f, 0.55f, 0.2f), blast);
+                AreaBurst.Spawn(parent, at, _explodeRadius, 0f, new Color(1f, 0.55f, 0.2f), blast, look: SkillArt.BurstOf(blast.Type));
             }
         }).CallDeferred();
     }

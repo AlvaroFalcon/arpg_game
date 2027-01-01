@@ -251,7 +251,19 @@ public partial class RiftShrineTest : Node2D
         Check("ONSLAUGHT-WINDOW", before && run.Director.InOnslaught && RunDirector.OnslaughtSpawn > 1f,
             $"off 5 s before, on at {run.Director.OnslaughtStart + 1f:0} s (spawns ×{RunDirector.OnslaughtSpawn})");
 
+        // The arena clear isn't damage: a slime already showing a 3-damage tick dies without
+        // anything added to it (it was float.MaxValue / 4, merged into that line).
+        GameSettings? settings = GameSettings.Get(this);
+        DamageNumberMode modeBefore = settings?.DamageNumberMode ?? DamageNumberMode.Full;
+        settings?.SetDamageNumberMode(DamageNumberMode.Full);
+        Enemies.Enemy slime = run.Director.SpawnAt(run.Director.Slime!, run.Player.GlobalPosition + new Vector2(300f, 0f));
+        slime.Health.ApplyResolvedDamage(3f, null);
+        bool aliveBefore = !slime.Health.IsDead;
         run.Director.StartFinalBoss();
+        string shown = string.Join(", ", DamageNumberLayer.Get(this, create: false)?.RowsOf(slime).Select(r => r.Text) ?? Enumerable.Empty<string>());
+        Check("COLOSSUS-CLEAR-NO-HUGE-NUMBER", aliveBefore && slime.Health.IsDead && shown == "3",
+            $"slime alive before={aliveBefore}, cleared={slime.Health.IsDead}; numbers over it: '{shown}' (only the 3-damage tick expected)");
+        settings?.SetDamageNumberMode(modeBefore);
         await Frames(2);
         Check("ONSLAUGHT-ENDS-ON-COLOSSUS", !run.Director.InOnslaught, "the Colossus rising ends it");
         if (run.Director.ActiveBoss is { } boss)

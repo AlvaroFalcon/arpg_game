@@ -68,11 +68,12 @@ it before building or running Godot, a test or a capture.
 
 - **NEVER push directly to `main`** — not a commit, not a merge, not a tag — unless the owner explicitly says so for that specific push. Work goes on a branch and reaches `main` through a pull request the owner merges. (Every push to `main` publishes a release.)
 - Open PRs with the `create-pr` skill (`.claude/skills/create-pr/`): it fixes the description format (what's new, what changed, what to test, acceptance criteria).
+- **The repository's language is English**: code, docs, commits, and the title and body of pull requests. Spanish is for talking to the owner and for the players' patch notes.
 
 ## Working rules
 
 - **Watch a regression test fail before you trust it.** Every bug fix gets a check that would have caught the bug: run it against the *unfixed* code, see it FAIL, then apply the fix and see it PASS. A test only ever seen passing is not known to test anything — the fixture, not the assertion, is what usually makes it useless (e.g. a scenario where the buggy branch is never reached).
-- **Run and observe anything a player can see.** Compiling proves the code loads and tests prove the logic; neither proves the text fits in the box. A change to UI, HUD, menus, VFX or anything on screen is launched windowed and captured before it's called done: `RunCapture` (`--only=<area>`, Xvfb recipe in `docs/knowledge/toolchain.md`) or a dedicated capture, then `Read` the PNG and compare with what was asked. Clipped text, overlapping panels, missing elements and wrong colours are defects. Keep captures meant for a PR or devlog in `docs/devlog/screenshots/`.
+- **Run and observe anything a player can see.** Compiling proves the code loads and tests prove the logic; neither proves the text fits in the box. A change to UI, HUD, menus, VFX or anything on screen is launched windowed and captured before it's called done: `RunCapture` (`--only=<area>`, Xvfb recipe in `docs/knowledge/toolchain.md`) or a dedicated capture, then `Read` the PNG and compare with what was asked. Clipped text, overlapping panels, missing elements and wrong colours are defects. Capture the awkward cases too (against a wall, in a corner, behind something), not only the open floor. Keep captures meant for a PR or devlog in `docs/devlog/screenshots/`.
 - Never skip, disable or loosen a check to get a green run; a known flake is recorded in `docs/knowledge/toolchain.md`, not silenced.
 
 ## Scripts
@@ -95,7 +96,9 @@ One line each; flags, capture modes and procedures are in `docs/knowledge/tools.
 - `tools/skill-tree-editor/` (Escaldón's Workbench): a skill number changed in the game must reach
   its claude.ai page; the refresh procedure is in `docs/knowledge/tools.md`.
 - The hidden playground: Ctrl+Shift+P in the hideout or `-- --playground` (`docs/design/playground.md`).
-- `tools/art/`: the EasyPixel art pipeline (`docs/design/art-pipeline.md`); re-import after art changes.
+- `tools/art/sculpt/build.py`: all the art, sculpted in code from one palette (portraits and skill icons: painted by a
+  free local model, `paint.py`, then cut to the same palette); never edit a PNG by hand
+  (`docs/design/art-pipeline.md`). Re-import after art changes.
 
 ## Game structure
 
@@ -113,6 +116,10 @@ apply everywhere:
 - 2D simulation, voxel presentation: gameplay is 2D nodes, `scripts/View3D/` draws the voxel
   world. 2D sprites are hidden with `SelfModulate` alpha 0, so never use `SelfModulate` for
   gameplay effects. Headless runs never create the 3D stage.
+- The 3D camera has perspective, so the 2D world is not where the screen shows it: in the world, take
+  the mouse from `Diorama.Mouse`, place interface with `Diorama.ToScreen`, and mark what stands over
+  something (names, bars) with `IUpright`; the rest is drawn on the floor by itself
+  (`docs/design/art-pipeline.md` -> "Diorama view").
 
 ## Design documentation policy
 
@@ -158,8 +165,10 @@ write the change.
 | `security-expert` | An independent security review: co-op networking (RPCs, UPnP, join codes, rate limits), untrusted data (network payloads, saves), DoS, privacy; threat model + attack tests |
 
 Area rules load by themselves when their files are opened: `.claude/rules/godot-csharp.md`
-(C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests) and
-`.claude/rules/ui.md` (UI, menus, HUD, accessibility). The method for design, balance and economy
+(C# and scenes), `.claude/rules/multiplayer.md` (`scripts/Net/`, the co-op tests),
+`.claude/rules/ui.md` (UI, menus, HUD, accessibility), `.claude/rules/world-view.md` (the 3D view, its
+shaders and what stands in the town) and `.claude/rules/art.md` (the art and its tools: read it before
+drawing anything). The method for design, balance and economy
 work is `docs/knowledge/design-method.md`; performance work follows `docs/design/performance.md`
 -> "How performance work is done here".
 

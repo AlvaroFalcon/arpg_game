@@ -132,7 +132,7 @@ public partial class RiftLoopTest : Node2D
         t3.Fears.Add(RiftDifficulty.FindFear("swift")!);
         RunRewards c = RunRewards.Preview(450f, 3, 600, true, t3);
         Check("TIER-AND-FEARS-SCALE", Mathf.IsEqualApprox(t3.Life, 2f * 1.4f) && Mathf.IsEqualApprox(t3.Damage, 1.4f) && Mathf.IsEqualApprox(t3.Speed, 1.2f)
-                && c.Gold > a.Gold && c.ItemLevel == a.ItemLevel + 12 && c.RarityMultiplier > a.RarityMultiplier + 0.7f && t3.Describe().Contains("Tier 3"),
+                && c.Gold > a.Gold && c.ItemLevel == a.ItemLevel + 12 && c.RarityMultiplier > a.RarityMultiplier + 0.7f && t3.Describe().Contains("tier 3"),
             $"tier 3 + Thick + Swift: life ×{t3.Life:0.00}, damage ×{t3.Damage:0.00}, speed ×{t3.Speed:0.00}; gold {a.Gold} → {c.Gold}, ilvl {a.ItemLevel} → {c.ItemLevel}, rarity ×{a.RarityMultiplier:0.00} → ×{c.RarityMultiplier:0.00}; \"{t3.Describe()}\"");
 
         var greedy = new RiftDifficulty { Greed = 3 };

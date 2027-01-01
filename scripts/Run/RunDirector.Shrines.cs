@@ -165,7 +165,7 @@ public partial class RunDirector
         {
             case ShrineKind.Greed:
                 State.Difficulty.Greed = Mathf.Min(RiftDifficulty.MaxGreed, State.Difficulty.Greed + 1);
-                EmitSignal(SignalName.Announced, $"Greed ×{State.Difficulty.Greed}", "The Rift grows richer, and deadlier", c);
+                EmitSignal(SignalName.Announced, $"Greed {State.Difficulty.Greed}", "The Rift grows richer, and deadlier", c);
                 break;
             case ShrineKind.Challenge:
             {

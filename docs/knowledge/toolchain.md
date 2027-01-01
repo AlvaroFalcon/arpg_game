@@ -26,9 +26,21 @@ when and where it was seen; Mac notes are the owner's machine, Linux notes are c
   ```bash
   mv global.json /tmp/global.json.bak; GODOT_BIN=/opt/godot/Godot_v4.1.1-stable_mono_linux_x86_64/Godot_v4.1.1-stable_mono_linux.x86_64 DOTNET_ROOT=/usr/lib/dotnet DOTNET_ROLL_FORWARD=Major ./scripts/run_all_tests.sh; mv /tmp/global.json.bak global.json
   ```
-  Known side effect: on the 8 runtime Godot 4.1.1's C# bridge sometimes fails a scene change with `InvalidOperationException: Handle is not initialized` / `FATAL: gchandle.is_released()` and crashes (signal 4), seen in `CoopRealityTest` when the guest leaves. It happens on clean `main` too: re-run the suite before blaming your change. `SkillReworkTest`'s `SPARK-PIERCES-ONE` is also occasionally flaky.
+  Known side effect: on the 8 runtime Godot 4.1.1's C# bridge sometimes fails a scene change with `InvalidOperationException: Handle is not initialized` / `FATAL: gchandle.is_released()` and crashes (signal 4), seen in `CoopRealityTest` when the guest leaves. It happens on clean `main` too: re-run the suite before blaming your change. `SkillReworkTest`'s `SPARK-PIERCES-ONE` is also occasionally flaky. `RunSmokeTest`'s `LEVELUP-NUMBER-KEY-PICKS-WHEN-ARMED` was too until 2026-12-31: the cards arm on the wall clock and the test waited in game time, which runs ahead of it after a slow frame (600 ms of timer were 390 ms of clock), so the key arrived before they were armed. It waits on the wall clock now; do the same in any test of something timed with `Time.GetTicksMsec`. Another flake: `RiftProgressionTest`'s `CASHOUT-TIER-TOAST` (same date): it reads the danger gauge at 10:01, and in about 18 % of the random wave seeds a surge is on then, so the gauge says "Surge!" instead of the reward tier.
 - **Containers without .NET or Godot at all (seen 2026-11-10):** `apt-get install -y dotnet-sdk-8.0` puts the 8 SDK at `/usr/lib/dotnet`, and Godot downloads from GitHub (`curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.1.1-stable/Godot_v4.1.1-stable_mono_linux_x86_64.zip` into `/opt/godot`, then unzip). On that fresh checkout `--editor --quit` imported **nothing** (0 files in `.godot/imported`, "Scan thread aborted") and tests then failed on missing textures: start the headless editor without `--quit` in the background, wait until `ls .godot/imported | wc -l` stops growing (~400), then kill it.
 - **`pkill -f` patterns match your own shell.** A pattern like `pkill -f "Godot_v4"` also matches the bash command line that contains it and kills the very shell running it. Use a bracket trick: `pkill -9 -f "[G]odot_v4.1.1"`.
+
+- **Shaders in Godot 4.1.1** (verified in local captures, 2026-12-29):
+  - `MAIN_CAM_INV_VIEW_MATRIX` does not exist (`Unknown identifier`). To know in a shader whether a light or the camera is looking,
+    use the global uniform `camera_pos` (`resources/shaders/upright.gdshaderinc`).
+  - The compatibility renderer (`--rendering-driver opengl3`) has no `instance uniform`, and wants colours as they are, not linear
+    (`OUTPUT_IS_SRGB`).
+  - A shader that does not compile stops nothing: the thing is drawn white or not at all, and the only trace is a `SHADER ERROR` line.
+    Grep the log of every capture for it.
+- **Captures in a cloud session** (no graphics card; measured 2026-12-29). OpenGL is quick but has no shadows, glow or depth of
+  field. For the real look use `--rendering-driver vulkan` with a software Vulkan driver (lavapipe, `VK_ICD_FILENAMES`). There each
+  1920×1080 frame takes long: check at `--resolution 960x540` and keep 1080p for the pictures that stay. Two runs at a time finish in about a minute;
+  a third, or one left over from a command that timed out, made them take over two. Before starting, see that none is running.
 
 ## Running the game headless
 
@@ -39,3 +51,15 @@ Use [scripts/run_headless.sh](../../scripts/run_headless.sh) so agents can launc
 ```
 
 It auto-detects the Mono/.NET Godot binary (checks `$GODOT_BIN`, `godot4`/`godot` on PATH, then `~/Applications/Godot_mono.app`), sets `DOTNET_ROOT`/`PATH` to the correct `~/.dotnet` SDK (see Toolchain above), and runs `--headless --path .` against the project. Use `--quit-after <N>` style args or a dedicated headless test scene/autoload for automated checks. Remember: exit code 1 on quit is normal here, not a failure.
+
+## Launcher preview
+
+The launcher is Windows only, but its window is drawn by `LauncherView` with plain System.Drawing, so it can be looked at from
+Linux or macOS: `scripts/launcher_preview.sh OUT` draws every state (ready, downloading, choosing a folder, refused, failed) and
+four DPI scales into PNGs. Verified on 2026-12-30 in a cloud session:
+
+- It needs mono: `apt-get update && apt-get install -y mono-runtime mono-mcs libmono-system-drawing4.0-cil libgdiplus` (about a minute).
+- The launcher itself builds on Linux: `dotnet build tools/launcher/ArpgGameLauncher.csproj -c Release` (7 s; `global.json` aside
+  without a .NET 6 SDK, as for the game). It cannot be *run* here: input, dragging and the updater need Windows.
+- libgdiplus and Windows' GDI+ are two programs. The drawing sticks to what both do alike: filled rectangles and pictures copied
+  with nearest-neighbour. Text through `DrawString` would come out different in each.

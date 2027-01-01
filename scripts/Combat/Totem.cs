@@ -14,12 +14,16 @@ namespace ArpgGame.Combat;
 /// that skill's use time and cooldown allow (never faster than <see cref="Interval"/>).
 /// Since 2026-11-04 it has life (<see cref="MaxLife"/>): it joins the players' group, so
 /// monsters may pick it as a target and their hits, projectiles and bursts reach it; it
-/// breaks at 0 life or fades after <see cref="Lifetime"/>.
-/// A plain drawn pole for now: no sprite or voxel model yet.
+/// breaks at 0 life or sinks after <see cref="Lifetime"/>.
+/// How it looks: docs/design/skill-art.md. On a co-op guest it is only a picture
+/// (<see cref="Cosmetic"/>), told what happens to it by the host (<see cref="Changed"/>).
 /// </summary>
 public partial class Totem : Area2D
 {
     public const string Group = "totems";
+
+    private const string Art = "props/totem";
+    private const float RiseSeconds = 0.17f;
 
     public SkillUser Owner = null!;
     public SkillInstance Skill = null!;
@@ -28,9 +32,39 @@ public partial class Totem : Area2D
     public float Interval = 0.9f;
     public float Reach = 420f;
     public float DamageEffectiveness = 0.7f;
-    public Color Tint = new(0.95f, 0.75f, 0.45f);
     public Faction Faction = Faction.Player;
     public float MaxLife = 60f;
+
+    /// <summary>What happens to a totem that others have to see. Sent in co-op as a byte.</summary>
+    public enum Change : byte
+    {
+        Stands,
+        Casts,
+        Hurt,
+        Expired,
+        Broken,
+    }
+
+    /// <summary>Raised on the machine that runs it, for the co-op host to pass on.</summary>
+    public event System.Action<Change>? Changed;
+
+    /// <summary>A co-op guest's picture of the host's totem: casts nothing and nothing can target it.</summary>
+    public bool Cosmetic { get; init; }
+
+    /// <summary>Its number in co-op (0: not sent).</summary>
+    public ushort NetId;
+
+    /// <summary>Radius of the ring of studs at its foot, in pixels.</summary>
+    public const float RingReach = 21f;
+
+    /// <summary>Life left, 0 to 1.</summary>
+    public float LifeFraction { get; private set; } = 1f;
+
+    /// <summary>Seconds it had already stood when it was put here (a co-op guest that joins late).</summary>
+    public float Age { get; init; }
+
+    /// <summary>Seconds it has stood.</summary>
+    public float Standing => _age;
 
     /// <summary>The totem's life (a child "Health" with its own "Stats"), so every hit that
     /// reaches a player's Health reaches it too.</summary>
@@ -46,29 +80,113 @@ public partial class Totem : Area2D
     private float _timer = 0.25f;
     private float _flash;
     private float _hurt;
+    private string _shown = "";
+    private bool _gone;
+    private AnimatedSprite2D _carving = null!;
+    private FloorMark? _ring;
 
     public override void _Ready()
     {
+        _age = Age;
         AddToGroup(Group);
+        ZIndex = 2;
+        CollisionLayer = 0;
+        CollisionMask = 0;
+        Monitoring = false;
+
+        _carving = World.PropArt.Standing(Art, "rise");
+        _carving.Position = new Vector2(0f, 6f);
+        AddChild(_carving);
+        Vector2 foot = GlobalPosition + FloorMark.Feet;
+        _ring = FloorMark.Spawn(GetParent(), FloorMark.Look.Totem, foot, RingReach, FloorMark.Forever, width: Mathf.Max(0.1f, Lifetime - _age));
+        SkillArt.TotemRises(this, GlobalPosition);
+        if (Cosmetic)
+        {
+            return;
+        }
+
         // Targetable like a player (monster AI, bursts, auto-aim); code that wants players
         // filters on `is Player`.
         AddToGroup(CombatQuery.PlayerGroup);
-        ZIndex = 2;
 
         // Enemy projectiles find their targets by physics: the totem sits on the players' layer.
         CollisionLayer = CollisionLayers.PlayerFaction;
-        CollisionMask = 0;
-        Monitoring = false;
         AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = 14f }, Position = new Vector2(0f, -14f) });
 
         var bases = new StatBlock();
         bases.Entries.Add(new StatBlockEntry { Id = StatId.MaxLife, BaseValue = MaxLife });
         bases.Entries.Add(new StatBlockEntry { Id = StatId.LifeRegen, BaseValue = 0f });
-        AddChild(new ActorStats { Name = "Stats", Faction = Faction, IgnoresResourceCosts = true, Bases = bases });
+        var stats = new ActorStats { Name = "Stats", Faction = Faction, IgnoresResourceCosts = true, Bases = bases };
+        AddChild(stats);
         Health = new Health { Name = "Health" };
         AddChild(Health);
-        Health.Died += () => QueueFree();
-        Health.Damaged += _ => _hurt = 1f;
+        Health.Died += () => Go(Change.Broken);
+        Health.Damaged += _ =>
+        {
+            LifeFraction = stats.Life is { Max: > 0f } life ? Mathf.Clamp(life.Current / life.Max, 0f, 1f) : 1f;
+            Show(Change.Hurt);
+        };
+    }
+
+    /// <summary>What <paramref name="change"/> looks like; the machine that runs it also tells the others.</summary>
+    private void Show(Change change)
+    {
+        switch (change)
+        {
+            case Change.Casts:
+                _flash = 0.25f;
+                SkillArt.TotemCasts(this, GlobalPosition);
+                break;
+            case Change.Hurt:
+                _hurt = 1f;
+                QueueRedraw();
+                break;
+        }
+
+        Changed?.Invoke(change);
+    }
+
+    /// <summary>A co-op guest: the host's totem has changed.</summary>
+    public void NetChange(Change change, float life)
+    {
+        LifeFraction = Mathf.Clamp(life, 0f, 1f);
+        if (change is Change.Expired or Change.Broken)
+        {
+            Go(change);
+        }
+        else
+        {
+            Show(change);
+        }
+    }
+
+    private void Go(Change how)
+    {
+        if (_gone)
+        {
+            return;
+        }
+
+        _gone = true;
+        SkillArt.TotemGoes(this, GlobalPosition, how == Change.Broken);
+        if (how == Change.Expired)
+        {
+            AnimatedSprite2D sinks = World.PropArt.Standing(Art, "fall");
+            GetParent().AddChild(sinks);
+            sinks.GlobalPosition = _carving.GlobalPosition;
+            sinks.AnimationFinished += sinks.QueueFree;
+        }
+
+        Changed?.Invoke(how);
+        QueueFree();
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(_ring))
+        {
+            _ring!.Leave();
+        }
     }
 
     public void Expire()
@@ -80,25 +198,43 @@ public partial class Totem : Area2D
     {
         float dt = (float)delta;
         _age += dt;
-        _flash = Mathf.Max(0f, _flash - dt * 4f);
+        _flash -= dt;
         _hurt = Mathf.Max(0f, _hurt - dt * 5f);
+        float bright = 1f + _hurt * 0.8f;
+        _carving.Modulate = new Color(bright, bright, bright);
+        string animation = _flash > 0f ? "cast" : "idle";
+        if (_shown != animation && _age - Age > RiseSeconds)
+        {
+            _shown = animation;
+            _carving.Play(animation);
+        }
+
+        if (Cosmetic)
+        {
+            // The host says when it goes; this is for when its word is lost.
+            if (_age >= Lifetime + 2f)
+            {
+                Go(Change.Expired);
+            }
+
+            return;
+        }
+
         if (_age >= Lifetime || Health.IsDead || !IsInstanceValid(Owner) || Owner.GetParent() is not Node2D caster || (caster.GetNodeOrNull<Health>("Health")?.IsDead ?? false))
         {
-            QueueFree();
+            Go(Change.Expired);
             return;
         }
 
         _timer -= dt;
         if (_timer > 0f)
         {
-            QueueRedraw();
             return;
         }
 
         if (CombatQuery.NearestHostile(GetTree(), GlobalPosition, Faction, Reach, requireSight: true) is not { } target)
         {
             _timer = 0.2f;
-            QueueRedraw();
             return;
         }
 
@@ -107,30 +243,17 @@ public partial class Totem : Area2D
         _timer = Mathf.Max(Interval, wait);
         LastWait = _timer;
         Casts++;
-        _flash = 1f;
-        QueueRedraw();
+        Show(Change.Casts);
     }
 
+    /// <summary>Its life, over its feathers, once it has been hit: a bar like a monster's (<see cref="Enemies.RarityPlate"/>).</summary>
     public override void _Draw()
     {
-        float fade = Mathf.Clamp((Lifetime - _age) / 0.5f, 0f, 1f);
-        var dark = new Color(0.16f, 0.11f, 0.08f, fade);
-        var wood = new Color(0.45f, 0.3f, 0.18f, fade);
-        DrawCircle(new Vector2(0f, 4f), 13f, new Color(0f, 0f, 0f, 0.3f * fade));
-        DrawRect(new Rect2(-6f, -34f, 12f, 38f), dark);
-        DrawRect(new Rect2(-4.5f, -32.5f, 9f, 35f), wood.Lerp(new Color(1f, 1f, 1f, fade), _hurt * 0.7f));
-        DrawRect(new Rect2(-9f, -40f, 18f, 9f), dark);
-        DrawRect(new Rect2(-7.5f, -38.5f, 15f, 6f), Tint with { A = fade });
-        DrawCircle(new Vector2(0f, -35f), 4f + 3f * _flash, Tint with { A = (0.5f + 0.5f * _flash) * fade });
-        // Time left: a thin arc under the pole.
-        float left = Mathf.Clamp(1f - _age / Mathf.Max(0.1f, Lifetime), 0f, 1f);
-        DrawArc(new Vector2(0f, 4f), 15f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * left, 24, Tint with { A = 0.7f * fade }, 2f);
-        // Life: a small bar over the pole, shown once it has been hit.
-        if (Health?.GetParent()?.GetNodeOrNull<ActorStats>("Stats")?.Life is { } life && life.Current < life.Max)
+        if (LifeFraction < 0.999f)
         {
-            float f = Mathf.Clamp(life.Current / Mathf.Max(1f, life.Max), 0f, 1f);
-            DrawRect(new Rect2(-14f, -50f, 28f, 4f), new Color(0f, 0f, 0f, 0.6f * fade));
-            DrawRect(new Rect2(-14f, -50f, 28f * f, 4f), new Color(0.85f, 0.2f, 0.2f, fade));
+            const float width = 28f, top = -60f;
+            UI.Ink.Rect(GetCanvasItem(), new Rect2(-width / 2f - 2f, top - 2f, width + 4f, 8f), UI.Ink.Black);
+            UI.Ink.Px(GetCanvasItem(), -width / 2f, top, UI.Ink.Snap(width * LifeFraction), 4f, UI.Ink.RedLit.Base);
         }
     }
 }

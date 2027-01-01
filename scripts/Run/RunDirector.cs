@@ -668,7 +668,7 @@ public partial class RunDirector : Node
             }
         }
 
-        EmitSignal(SignalName.Announced, second is null ? "Swarm!" : "Swarm — two waves!", "They come from every side", new Color(1f, 0.5f, 0.4f));
+        EmitSignal(SignalName.Announced, second is null ? "Swarm" : "Swarm, two waves", "They come from every side", new Color(1f, 0.5f, 0.4f));
     }
 
     /// <summary>From this time on, swarms come in two rings.</summary>
@@ -712,12 +712,12 @@ public partial class RunDirector : Node
             if (node is Enemy enemy && !enemy.IsBoss)
             {
                 enemy.ExperienceValue = 0;
-                enemy.Health.ApplyResolvedDamage(float.MaxValue / 4f, null);
+                enemy.Health.Kill();
             }
             else if (node is Enemy boss && boss.IsBoss && boss != _colossus)
             {
                 boss.ExperienceValue = 0;
-                boss.Health.ApplyResolvedDamage(float.MaxValue / 4f, null);
+                boss.Health.Kill();
             }
         }
 

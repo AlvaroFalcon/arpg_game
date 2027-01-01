@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/Items/CurrencyDrop.cs" id="1"]
 [ext_resource type="Resource" path="res://resources/currency/Gold.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/currency/ground/gold.png" id="9_gold"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 10.0
@@ -16,6 +17,6 @@ Amount = 1
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")
 
-[node name="Visual" type="Polygon2D" parent="."]
-color = Color(1, 0.84, 0, 1)
-polygon = PackedVector2Array(10, 0, 7.07, 7.07, 0, 10, -7.07, 7.07, -10, 0, -7.07, -7.07, 0, -10, 7.07, -7.07)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("9_gold")

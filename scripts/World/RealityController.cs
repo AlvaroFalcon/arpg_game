@@ -257,14 +257,14 @@ public partial class RealityController : Node2D, IPickupHandler
         Session?.ReportPlace(MemberPlace.Run);
 
         Sfx.Music(this, Theme.Music);
-        string mods = Modifiers.Count > 0 ? "  ·  " + string.Join(", ", Modifiers.Select(m => RealityModifier.Find(m)?.Text ?? m)) : "";
+        string mods = Modifiers.Count > 0 ? ", " + string.Join(", ", Modifiers.Select(m => RealityModifier.Find(m)?.Text ?? m)) : "";
         CallDeferred(nameof(AnnounceStart), mods);
     }
 
     private void AnnounceStart(string mods) =>
-        EmitSignal(SignalName.Announced, Layout.Name, IsPlayground ? "Nothing here is saved · F2 opens the spawner" : IsTutorial ? "A short introduction — follow the objectives on the left" : StartSubtitle(mods), IsTutorial ? new Color(1f, 0.85f, 0.4f) : RealityTiers.ShardColor(Tier));
+        EmitSignal(SignalName.Announced, Layout.Name, IsPlayground ? "Nothing here is saved. F2 opens the spawner" : IsTutorial ? "A short introduction. Follow the objectives on the left" : StartSubtitle(mods), IsTutorial ? new Color(1f, 0.85f, 0.4f) : RealityTiers.ShardColor(Tier));
 
-    private string StartSubtitle(string mods) => $"Tier {Tier}  ·  monster level {MonsterLevel}  ·  {PortalsLeft} portal{(PortalsLeft == 1 ? "" : "s")}{(Coop ? $" (shared, party of {PartySize})" : "")}{mods}";
+    private string StartSubtitle(string mods) => $"Tier {Tier}, monster level {MonsterLevel}, {PortalsLeft} portal{(PortalsLeft == 1 ? "" : "s")}{(Coop ? $" (shared, party of {PartySize})" : "")}{mods}";
 
     /// <summary>Portals in the introduction: dying there costs nothing.</summary>
     public const int TutorialPortals = 99;
@@ -311,7 +311,7 @@ public partial class RealityController : Node2D, IPickupHandler
     private string Summary()
     {
         CharacterData c = Profile.Get(this)?.Active ?? new CharacterData();
-        return $"{Layout.Name} — tier {Tier}\n{c.Name}, level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}\n{Kills} / {MonstersTotal} monsters slain  ·  {PortalsLeft} portals left";
+        return $"{Layout.Name}, tier {Tier}\n{c.Name}, level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}\n{Kills} of {MonstersTotal} monsters slain, {PortalsLeft} portals left";
     }
 
     // --- setup ---------------------------------------------------------------------
@@ -438,7 +438,7 @@ public partial class RealityController : Node2D, IPickupHandler
         var tags = SkillTags.Spell | SkillTags.Area | SkillTags.Cold;
         float damage = Stat.ComputeFormula(20f + 3f * MonsterLevel, player.Stats.GetModifiers(new ModifierQuery(StatId.Damage, tags)));
         var hit = new HitProfile { Damage = damage, Type = DamageType.Cold, Source = player, Faction = Faction.Player, Tags = tags, KnockbackForce = 220f };
-        AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit);
+        AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit, look: EffectLook.Frost);
     }
 
     private PackedScene LoadEnemy(string name) => GD.Load<PackedScene>($"res://scenes/enemies/{name}.tscn");
@@ -766,7 +766,7 @@ public partial class RealityController : Node2D, IPickupHandler
         Boss!.Wake();
         Sfx.Play(this, "boss_warn");
         Sfx.Music(this, "music_boss");
-        string subtitle = starter is null ? "The way back is sealed" : $"{CoopHost.NameOf(starter)} started the fight · the way back is sealed";
+        string subtitle = starter is null ? "The way back is sealed" : $"{CoopHost.NameOf(starter)} started the fight. The way back is sealed";
         AnnounceAll(Boss.DisplayName, subtitle, new Color(1f, 0.35f, 0.25f));
         NetHost?.Gate(true);
         EmitSignal(SignalName.BossStarted, Boss);
@@ -848,8 +848,7 @@ public partial class RealityController : Node2D, IPickupHandler
             Field.SetWalkable(c, !closed);
         }
 
-        _gateBars.Closed = closed;
-        _gateBars.QueueRedraw();
+        _gateBars.Set(closed);
     }
 
     // --- kills, drops, pickups -----------------------------------------------------
@@ -925,7 +924,7 @@ public partial class RealityController : Node2D, IPickupHandler
         if (BuildQuery.Any(player, b => b.ChainReaction))
         {
             var hit = new HitProfile { Damage = (enemy.Stats.Life?.Max ?? 0f) * 0.2f, Type = DamageType.Fire, Source = player, Faction = Faction.Player, Tags = SkillTags.Fire | SkillTags.Area, KnockbackForce = 80f };
-            AreaBurst.SpawnOnKill(this, enemy.GlobalPosition, 70f * enemy.Scale.X, new Color(1f, 0.5f, 0.15f), hit);
+            AreaBurst.SpawnOnKill(this, enemy.GlobalPosition, 70f * enemy.Scale.X, new Color(1f, 0.5f, 0.15f), hit, EffectLook.Fire);
         }
     }
 
@@ -1116,7 +1115,7 @@ public partial class RealityController : Node2D, IPickupHandler
                 account.Jewels.Found = Mathf.Min(account.Jewels.Found + 1, Mathf.Max(account.Jewels.Found, JewelTree.Sockets));
                 account.Save();
                 Sfx.Play(this, "levelup", -2f);
-                EmitSignal(SignalName.Toast, $"Mirror Jewel ({account.Jewels.Found}/{JewelTree.Sockets}) — socket it at the Mirror", new Color(0.85f, 0.6f, 1f));
+                EmitSignal(SignalName.Toast, $"Mirror Jewel, {account.Jewels.Found} of {JewelTree.Sockets}. Socket it at the Mirror", new Color(0.85f, 0.6f, 1f));
                 GameEvents.Raise(GameEvents.JewelFound, account.Jewels.Found);
                 break;
             case PickupKind.Currency when Crafting.Find(key) is { } currency:
@@ -1170,7 +1169,7 @@ public partial class RealityController : Node2D, IPickupHandler
         NetHost?.Exit(_exitPortal!.GlobalPosition);
         Sfx.Play(this, "victory");
         Sfx.Music(this, "music_menu");
-        AnnounceAll(IsTutorial ? "Guardian defeated" : "Reality stabilised", "Collect your loot — press F at the portal to go home", new Color(1f, 0.85f, 0.4f));
+        AnnounceAll(IsTutorial ? "Guardian defeated" : "Reality stabilised", "Collect your loot, then press F at the portal to go home", new Color(1f, 0.85f, 0.4f));
     }
 
     /// <summary>The boss's drops for <paramref name="owner"/> (null = this machine's player).</summary>
@@ -1250,9 +1249,9 @@ public partial class RealityController : Node2D, IPickupHandler
         _exitPortal = new Portal { ZIndex = -1 };
         AddChild(_exitPortal);
         _exitPortal.GlobalPosition = at;
-        _exitPrompt = UiTheme.Label("[F] Return to the hideout", 16, UiTheme.Gold, HorizontalAlignment.Center);
+        _exitPrompt = UiTheme.Label("[F] Return to the hideout", align: HorizontalAlignment.Center);
         _exitPrompt.Size = new Vector2(260f, 22f);
-        _exitPrompt.Position = new Vector2(-130f, -78f);
+        _exitPrompt.Position = new Vector2(-130f, -88f);
         _exitPrompt.Visible = false;
         _exitPortal.AddChild(_exitPrompt);
     }
@@ -1348,7 +1347,7 @@ public partial class RealityController : Node2D, IPickupHandler
         string name = CoopHost.NameOf(rp);
         if (Completed)
         {
-            NetHost?.ToastAll($"{name} is down — back in {PartyRules.RespawnSeconds:0} s, or hold E next to them to revive", new Color(1f, 0.45f, 0.4f));
+            NetHost?.ToastAll($"{name} is down, back in {PartyRules.RespawnSeconds:0} s, or hold F next to them to revive", new Color(1f, 0.45f, 0.4f));
             return;
         }
 
@@ -1367,7 +1366,7 @@ public partial class RealityController : Node2D, IPickupHandler
 
         string left = $"{PortalsLeft} portal{(PortalsLeft == 1 ? "" : "s")} left for the party";
         bool wiped = Party.AllDown;
-        string subtitle = wiped ? $"The whole party is down — back at the entrance · {left}" : $"Back up in {PartyRules.RespawnSeconds:0} s, or an ally revives you · {left}";
+        string subtitle = wiped ? $"The whole party is down, back at the entrance. {left}" : $"Back up in {PartyRules.RespawnSeconds:0} s, or an ally revives you. {left}";
         if (who.IsLocal)
         {
             EmitSignal(SignalName.Announced, "You have fallen", subtitle, new Color(1f, 0.4f, 0.35f));
@@ -1377,7 +1376,7 @@ public partial class RealityController : Node2D, IPickupHandler
             NetHost?.BannerTo(rp.PeerId, "You have fallen", subtitle, new Color(1f, 0.4f, 0.35f));
         }
 
-        NetHost?.ToastAll(wiped ? $"{name} has fallen — the whole party is down · {left}" : $"{name} is down — {left}; hold E next to them to revive", new Color(1f, 0.45f, 0.4f));
+        NetHost?.ToastAll(wiped ? $"{name} has fallen, the whole party is down. {left}" : $"{name} is down. {left}, hold F next to them to revive", new Color(1f, 0.45f, 0.4f));
         if (wiped)
         {
             Wipe();
@@ -1443,7 +1442,7 @@ public partial class RealityController : Node2D, IPickupHandler
         Collapsed = true;
         Party.Ended = true;
         Sfx.Play(this, "defeat");
-        AnnounceAll("The reality collapses", "The party's portals are spent — the shard is lost", new Color(1f, 0.3f, 0.3f));
+        AnnounceAll("The reality collapses", "The party's portals are spent and the shard is lost", new Color(1f, 0.3f, 0.3f));
         NetHost?.End(RealityProtocol.EndCollapsed);
         await ToSignal(GetTree().CreateTimer(3.0), SceneTreeTimer.SignalName.Timeout);
         if (IsInstanceValid(this))
@@ -1631,7 +1630,7 @@ public partial class RealityController : Node2D, IPickupHandler
         }
         else
         {
-            EmitSignal(SignalName.Announced, $"{Session?.HostName ?? "The host"} closed the reality", "Back to the hideout — you keep everything you collected", new Color(1f, 0.75f, 0.4f));
+            EmitSignal(SignalName.Announced, $"{Session?.HostName ?? "The host"} closed the reality", "Back to the hideout. You keep everything you collected", new Color(1f, 0.75f, 0.4f));
         }
 
         await ToSignal(GetTree().CreateTimer(3.0), SceneTreeTimer.SignalName.Timeout);
@@ -1658,29 +1657,27 @@ public partial class RealityController : Node2D, IPickupHandler
         }
     }
 
-    /// <summary>Bars drawn across the boss gate while it is closed.</summary>
+    /// <summary>The iron gate across the way to the boss, up while it is closed.</summary>
     private sealed partial class GateBars : Node2D
     {
         public List<Vector2I> Cells = new();
         public bool Closed;
 
-        public override void _Draw()
+        public override void _Ready()
         {
-            if (!Closed)
-            {
-                return;
-            }
-
+            Visible = Closed;
             foreach (Vector2I c in Cells)
             {
-                Vector2 p = RasterLayout.World(c) - Vector2.One * RasterLayout.CellPx / 2f;
-                DrawRect(new Rect2(p, Vector2.One * RasterLayout.CellPx), new Color(0.6f, 0.15f, 0.1f, 0.35f));
-                for (int i = 0; i < 4; i++)
-                {
-                    float x = p.X + 8f + i * 16f;
-                    DrawLine(new Vector2(x, p.Y), new Vector2(x, p.Y + RasterLayout.CellPx), new Color(1f, 0.45f, 0.2f, 0.9f), 3f);
-                }
+                AnimatedSprite2D bars = PropArt.Standing("props/gate");
+                bars.Position = RasterLayout.World(c) + new Vector2(0f, 10f);
+                AddChild(bars);
             }
+        }
+
+        public void Set(bool closed)
+        {
+            Closed = closed;
+            Visible = closed;
         }
     }
 }

@@ -37,7 +37,7 @@ challenges** that unlock content. Design, numbers and what was built:
 
 ## The arena
 
-- 80×60 tiles of 32 px (2560×1920 world px), built at runtime from the EasyPixel
+- 80×60 tiles of 32 px (2560×1920 world px), built at runtime from the arena's
   tileset (`assets/tiles/ashen_arena`): stone floor, brick wall rim, lava moat
   outside, a dim rune circle at the centre where the final boss appears.
 - **No obstacles.** Enemies chase in straight lines with no pathfinding; a pillar

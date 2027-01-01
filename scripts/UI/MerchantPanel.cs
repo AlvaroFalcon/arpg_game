@@ -23,7 +23,7 @@ public partial class MerchantPanel : ModalPanel
 
     public override string? StationUid => "merchant";
 
-    protected override Vector2 FrameSize => new(1010f, 560f);
+    protected override Vector2 FrameSize => new(1000f, 0f);
 
     private Control _inventoryHolder = null!;
     private Control _buybackHolder = null!;
@@ -40,23 +40,26 @@ public partial class MerchantPanel : ModalPanel
         _buyback = new Inventory { Columns = Inventory.Width, Rows = 2, Name = "Buyback" };
         AddChild(_buyback);
 
-        HBoxContainer columns = UiTheme.HBox(body, 28);
-        VBoxContainer left = UiTheme.VBox(columns, 6);
-        left.AddChild(UiTheme.Label("Your inventory — right-click an item to sell it", 16, UiTheme.Gold));
+        const float gridWidth = Inventory.Width * InventoryGridControl.CellPx;
+        HBoxContainer columns = UiTheme.HBox(body, 48);
+        VBoxContainer left = UiTheme.VBox(columns, 8);
+        UiTheme.Caption(left, "Your inventory", "Right-click to sell");
         _inventoryHolder = new Control { CustomMinimumSize = new Vector2(Inventory.Width, Inventory.Height) * InventoryGridControl.CellPx };
         left.AddChild(_inventoryHolder);
-        left.AddChild(UiTheme.Label("Sold this visit — right-click to buy back", 15, UiTheme.TextDim));
+        UiTheme.Gap(left, 8f);
+        UiTheme.Caption(left, "Sold this visit", "Right-click to buy back");
         _buybackHolder = new Control { CustomMinimumSize = new Vector2(Inventory.Width, 2) * InventoryGridControl.CellPx };
         left.AddChild(_buybackHolder);
-        _gold = UiTheme.Label("", 17, UiTheme.Gold);
-        left.AddChild(_gold);
-        _message = UiTheme.Label("", 15, UiTheme.Text);
+        UiTheme.Gap(left, 4f);
+        _gold = UiTheme.Amount(left, "gold", 0);
+        _message = UiTheme.Wrapped("", gridWidth, UiTheme.Tone.Dim);
+        _message.CustomMinimumSize = new Vector2(gridWidth, 2f * UiTheme.LineHeight);
         left.AddChild(_message);
 
         VBoxContainer right = UiTheme.VBox(columns, 8);
-        right.CustomMinimumSize = new Vector2(380f, 0f);
-        right.AddChild(UiTheme.Label("Wares", 18, UiTheme.Gold));
-        _wares = UiTheme.VBox(right, 6);
+        right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        UiTheme.Caption(right, "Crafting shards", "You have");
+        _wares = UiTheme.VBox(right, 16);
     }
 
     public override void Refresh()
@@ -85,27 +88,32 @@ public partial class MerchantPanel : ModalPanel
         ClearChildren(_wares);
         foreach (CraftingCurrency orb in Crafting.Orbs.Where(o => o.BuyPrice > 0))
         {
-            HBoxContainer row = UiTheme.HBox(_wares, 10);
-            row.AddChild(UiTheme.PixelIcon(Items.ItemArt.ForCurrency(orb.Id), 32f));
+            HBoxContainer row = UiTheme.HBox(_wares, 16);
+            TextureRect picture = UiTheme.PixelIcon(ItemArt.ForCurrency(orb.Id), 32f);
+            picture.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            row.AddChild(picture);
             VBoxContainer text = UiTheme.VBox(row, 0);
             text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            text.AddChild(UiTheme.Label($"{orb.Name}   ×{Player.Wallet.GetBalance(orb.Id)}", 16, orb.Color));
-            Label effect = UiTheme.Label(orb.Effect, 12, UiTheme.TextDim);
-            effect.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            effect.CustomMinimumSize = new Vector2(230f, 0f);
-            text.AddChild(effect);
+            text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            text.AddChild(UiTheme.Label(orb.Name));
+            text.AddChild(UiTheme.Wrapped(orb.Effect.TrimEnd('.'), 280f, UiTheme.Tone.Dim));
             CraftingCurrency bought = orb;
-            Button buy = UiTheme.Button($"Buy · {orb.BuyPrice}g", () => Buy(bought), 15, 120f);
+            InkButton buy = UiTheme.Button($"{orb.BuyPrice:N0} gold", () => Buy(bought), 112f);
+            buy.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
             buy.Disabled = Player.Wallet.GetBalance(Core.Profile.GoldId) < orb.BuyPrice;
             row.AddChild(buy);
+            Label owned = UiTheme.Label($"{Player.Wallet.GetBalance(orb.Id):N0}", align: HorizontalAlignment.Right);
+            owned.CustomMinimumSize = new Vector2(40f, 0f);
+            owned.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+            row.AddChild(owned);
         }
 
-        _gold.Text = $"Gold: {Player.Wallet.GetBalance(Core.Profile.GoldId)}";
+        _gold.Text = $"{Player.Wallet.GetBalance(Core.Profile.GoldId):N0}";
     }
 
     private string? FooterFor(EquipmentItem item) => _soldFor.TryGetValue(item, out long paid)
-        ? $"[color=#e8b84a]Buy back for {paid} gold[/color]"
-        : Player.Inventory.Placements.ContainsKey(item) ? $"[color=#e8b84a]Sells for {Crafting.SellPrice(item)} gold[/color]" : null;
+        ? $"Buy back for {paid:N0} gold"
+        : Player.Inventory.Placements.ContainsKey(item) ? $"Sells for {Crafting.SellPrice(item):N0} gold" : null;
 
     public bool Sell(EquipmentItem item)
     {
@@ -128,7 +136,7 @@ public partial class MerchantPanel : ModalPanel
         _buyback.TryAdd(item);
         _soldFor[item] = price;
         Player.Wallet.Add(Core.Profile.GoldId, price);
-        _message.Text = $"Sold {item.Descriptor.DisplayName} for {price} gold";
+        _message.Text = $"Sold {item.Descriptor.DisplayName} for {price:N0} gold";
         Sfx.Play(this, "pickup", -4f);
         RefreshWares();
         GameEvents.Raise(GameEvents.ItemSold, (int)price);
@@ -150,7 +158,7 @@ public partial class MerchantPanel : ModalPanel
 
         if (!Player.Wallet.TrySpend(Core.Profile.GoldId, price))
         {
-            _message.Text = $"Buying it back costs {price} gold";
+            _message.Text = $"Buying it back costs {price:N0} gold";
             return false;
         }
 

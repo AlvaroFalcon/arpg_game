@@ -132,7 +132,7 @@ public partial class CoopUiTestDriver : CoopTestDriver
 
         await Frames(3);
         Check("HOST-LOBBY-FOUR-SLOTS", form.Current == CoopPanel.View.Lobby && form.SlotTexts.Count == 4
-                && form.SlotTexts.Count(t => t.StartsWith("Free")) == 3 && form.SlotTexts[0].Contains("Host") && form.SlotTexts[0].Contains("You"),
+                && form.SlotTexts.Count(t => t.StartsWith("Free")) == 3 && form.SlotTexts[0].Contains("Host") && form.SlotTexts[0].Contains("you"),
             $"view={form.Current} port={port} slots=[{string.Join(" | ", form.SlotTexts)}]");
         Check("HOST-INVITE-HAS-CODE", form.InviteText.EndsWith(JoinCode.Format(JoinCode.TestCode)) && form.InviteText.Contains($":{port}"), $"invite='{form.InviteText}'");
         // Owner report: with the router port not opened, the lobby put the LAN address
@@ -150,7 +150,7 @@ public partial class CoopUiTestDriver : CoopTestDriver
         await Frames(3);
         Check("FRIEND-SEES-LOBBY", joined && p1.SlotTexts.Count == 4 && p1.SlotTexts.Count(t => t.StartsWith("Free")) == 2,
             $"view={p1.Current} slots=[{string.Join(" | ", p1.SlotTexts)}]");
-        Check("HOST-SEES-TWO-FREE", form.SlotTexts.Count(t => t.StartsWith("Free")) == 2 && form.SlotTexts.Any(t => t.Contains("You")),
+        Check("HOST-SEES-TWO-FREE", form.SlotTexts.Count(t => t.StartsWith("Free")) == 2 && form.SlotTexts.Any(t => t.Contains("you")),
             $"slots=[{string.Join(" | ", form.SlotTexts)}]");
 
         // --- a wrong code is called a wrong code ------------------------------------------------

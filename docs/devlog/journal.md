@@ -880,3 +880,200 @@ The full suite before the PR failed `RiftLoopTest`'s `BANISH-NEVER-RETURNS` with
 A tester's feedback (issue #53, split into 17 issues) said that when the boss leaves the screen you lose it. A boss that is alive and off screen now shows as a badge with the boss star at the edge of the screen, with an arrow pointing to it; it goes away as soon as the boss is visible again. The component (`OffscreenIndicator`) is generic, maps the target through the camera's canvas transform and keeps clear of the boss bar and the vitals. It runs in realities during the fight and in the Rift for the Herald and the Colossus. `EndgameSmokeTest` moves the boss far to the right and back to check it, and `RunCapture --only=bossarrow` takes the pictures.
 
 ![The boss off to the right](screenshots/boss-arrow-right.png)
+
+## 2026-12-27: a skeleton that matches the Arcanist
+
+The new Arcanist made everything around it look like another game: its pixels are half the size of the monsters', and none of its 34 colours appear in them. The owner asked for one style for all the art, with no spend beyond the Claude subscription. Claude can't generate images, so the figure is written as code: simple 3D shapes (a skull, a helm, a cloak with a torn hem) turned into pixels with one light, one outline and one palette, and the face drawn by hand on top, once per direction. One model gives the front, side and back and the whole walk. The Crypt Skeleton is the first one in the game, 40×48 instead of 12×15, and it now turns to face where it walks.
+
+Putting it in the game found two bugs. Flat figures that appear after a scene has started never joined the 3D view: they were drawn on top of it, unlit, with no shadow, and died without a burst. Nobody had seen it because the only flat figure was the player, who is there from the start. And a chaser weaves as it walks, so on a diagonal the skeleton flickered between front and side six times in four seconds; the views now hold a little past the diagonal. Both have a check in `EndgameSmokeTest` that failed first.
+
+![Skeletons around the Arcanist](screenshots/skeleton-sculpted.png)
+![Every frame, beside the Arcanist](screenshots/skeleton-sculpted-sheet.png)
+
+## 2026-12-27 (later): all the art in one style
+
+The owner liked the skeleton and asked for everything else the same way, in the same change. So now every picture in the game comes out of one Python tool: 193 sprites, from the ten classes to the mouse pointer, sculpted from simple shapes, one art pixel in size, one palette, one light. The three bosses, eight monsters and the classes are flat figures that face four ways. The props keep their voxel models, but the model is the real shape of the thing and not its drawing puffed up. The altar, the shrines, the portal and the boss gate, which were circles and lines drawn by code, exist as objects now.
+
+Half of the work was in the engine, not in the drawings. The first town capture came out washed: the 3D light multiplied every colour by more than two, so the palette never reached the screen. The light was turned down until a colour shows about as it was drawn. Water, lava and cave rock were smooth shaders next to pixel art; they now compute at the centre of each art pixel and pick from six palette tones, eight steps a second. Items on the ground were turned 20° by the engine, which twists their pixels, so they are sculpted leaning instead. Deleting the figures' voxel models made the checkout 51 MB lighter.
+
+Not everything changed: slashes, explosions, auras and the red warnings on the ground are still drawn by code.
+
+![The town](screenshots/art-town.png)
+![The Drowned Grotto](screenshots/art-grotto.png)
+![The Bone Warrens](screenshots/art-warrens.png)
+![The main menu](screenshots/art-menu.png)
+![The launcher's cover, made from the same models](screenshots/art-launcher-cover.png)
+
+## 2026-12-27 (night): portraits with a face
+
+The one thing of the new art the owner did not like were the portraits: "very ugly". They were the characters' own models seen from close, so eleven times the same frontal face with no expression. The owner offered to make them with ChatGPT if there was no other way. There was: an open image model (FLUX.2 Klein 4B, Apache 2.0) runs on the processor of the cloud session, with no graphics card, in about five minutes per picture. One sentence of style and one line per character give twelve portraits that belong together, and Arehucaz and Escaldón now have a face, or a hood, when they give a quest.
+
+The picture alone would still look like another game. What makes it fit is what happens after: it is cut to 128×128 pixels, and every pixel takes the nearest colour of the ones that character's sprite wears. The first tries turned skin yellow and shadows grey, so the palette got two skin ramps, and each portrait can say which colours may appear in the face. The Paladin came with a glow behind him that could not be cut out; two repaints without the glow had worse faces, so the cutter learned to follow a glow up to the figure's outline.
+
+In the menus a portrait is never resized. The new-character cards show it whole, and small frames close in on the face.
+
+![Before (above) and after](screenshots/art-portraits.png)
+![Creating a character](screenshots/art-portraits-create.png)
+
+## 2026-12-28: the Hunter is the Rogue
+
+The owner looked at the new portraits and asked what nobody had asked of them: shouldn't an evolution look like the character it comes from? The Hunter wore a steel plate on his forehead and looked like a ninja from a famous manga. The first repaint, a Robin Hood with a goatee, was handsome and nobody: the Rogue is a young woman with green eyes. So the Hunter is now her. An image model can be given a picture and told what to change, so her own portrait went in and came out with a feathered hat, a leather shoulder guard and a quiver, and the same half smile. The figure in the game followed, and since a hunter without a bow is only someone in a hat, she got one, with its own poses: she draws the string in the attack.
+
+The same trick fixed two more. Escaldón had a dagger floating next to him that no hand was holding (image models do that); he lost it and got black hair. The Witch lost her horns and has fair skin and red eyes. The first try came back white as paper, a vampire; asking for a blush was better. The palette grew by two ramps for her, a fair skin and a ruby.
+
+The Thaumaturge is now a woman, like the Witch and the Elementalist she becomes: same hat, coat and scarf, long brown hair. Her figure is the one sheet that was never sculpted, so a small script (`arcanist.py`) adds the hair over the drawn frames, following the head. And the evolutions that still look like someone else got a reason in the story, the owner's idea: the altar shows who you could have been in other realities, and you become the one you choose, face and all.
+
+![Before and after: the first Hunter repaint, and Escaldón](screenshots/art-hunter-escaldon.png)
+![The Rogue and the Hunter](screenshots/art-rogue-hunter.png)
+![The Thaumaturge, before and after](screenshots/art-thaumaturge.png)
+![Every class and what it evolves into](screenshots/art-class-tree.png)
+
+## 2026-12-28 (night): could it look like Octopath?
+
+The owner asked if, with the new art, the game could have the 2.5D look of Octopath Traveler. An evening's experiment says yes. The game already drew flat figures inside a 3D world, but its camera was built so that the floor looks seen from straight above, which hides that the world is 3D at all. With a real perspective camera, a low sun, lights in the braziers and lamps, taller walls and more blur at the edges, the same art looks like a model on a table. Not one sprite changed.
+
+It is behind a switch (`-- --diorama`) because it is only a look: the warning circles, the damage numbers and the mouse still believe in the old floor.
+
+![The town, before and after](screenshots/diorama-town.png)
+![The Ashen Depths, before and after](screenshots/diorama-ashen.png)
+![The Drowned Grotto, before and after](screenshots/diorama-grotto.png)
+
+The owner liked it but wanted the camera higher, more top-down. Between straight above and Octopath's low angle there is a good place at 53 degrees: the walls still have a side, and they stop covering the fight.
+
+![The same spots at 36, 45, 53 and 61 degrees](screenshots/diorama-heights.png)
+
+## 2026-12-29: playing in the diorama
+
+The owner picked the 53 degree camera and asked for whatever was missing to play with it. What was missing was the 2D half of the game: it draws its warnings, names and numbers on a flat world, and with a real camera the floor is no longer flat on the screen. A warning circle drifted away from the tiles that would hurt.
+
+The fix keeps every line of gameplay code. The flat world is drawn from straight above into a picture of its own, and that picture is laid on the 3D floor like a carpet. Whatever stands up (names, life bars, quest marks, the light over a good drop) stays out of the carpet and is drawn sharp over its owner. The mouse goes the same way back: from the screen to the floor and to the flat world. A test compares it with the real 3D camera: the two agree to the pixel, and tilting the camera three degrees breaks it.
+
+The town asked for more. Its buildings were blank stone blocks, which nobody noticed from above and everybody would from here. They are now half-timbered houses with lit windows, flower boxes, lanterns and tiled roofs, drawn in code like the rest of the art. The smithy stays open like a doll's house, because a roof would hide the Artificer.
+
+Looking at every screen again turned up two older faults: a downed ally in co-op was drawn 2.5 cm under the floor, so nobody could see them, and an ally's name sat behind their life bar.
+
+Left to know: what all this costs on a real graphics card.
+
+![The houses by the smithy](screenshots/diorama-houses.png)
+![The plaza](screenshots/diorama-plaza.png)
+![Warnings, rings and names over the floor](screenshots/diorama-overlays.png)
+
+## 2026-12-29 (later): feet on the ground, heads out of the walls
+
+The owner played a while with the new camera and came back with five screenshots. At the foot of a house the character was cut by the wall and covered in noise, and the trader's stall and Ysolde's crate could be walked through.
+
+The first one had two causes on top of each other. Figures lean back so that their faces read from a camera that looks down, and a figure leaning back next to a wall has its head inside the wall. The fix is a small lie: the picture still leans, but each of its points reports the distance of someone standing straight. The other cause was the window that opens in a wall when you are behind it. It asked "is this stone nearer to the camera than you?", and the top of a tall wall *behind* you is. Now it asks whether a wall stands in front of you. It also stopped biting holes in the shadows, and its edge is a tidy pattern instead of noise.
+
+For the second, everything that stands in the town now has a base as wide as its foot, corners cut so you slide along it, and clicked walks go around. The test does not trust the numbers: it measures the drawn models and tries to stand inside each one. Against the old code it found eighteen things you could stand in, Odran among them. He was inside his own stall, so he now waits beside it.
+
+![Before and after: at the foot of a wall](screenshots/diorama-walls.png)
+
+## 2026-12-30: four ways to dress the interface
+
+The world has new art and a new camera, and the menus still wear the engine's default font inside violet boxes. The owner asked for something modern, with several options to pick from.
+
+Instead of drawing pictures of menus, there is a small laboratory in the engine: one menu with a bit of everything (tabs, a portrait, the item grid, a comparison card, buttons in every state, a slider, a list) and four looks for it. A plate of mirror over the blurred game; the same plate broken into slabs; ink and paper, after the brush of the title screen; and a workshop of timber and iron in pixels. The content never moves, so the eye compares only the look.
+
+Building them for real caught what a mock-up would have hidden. The pixel font turned 29% into 28% at 720p, because its size did not fall on its own grid.
+
+![Four looks for one menu](screenshots/ui-proposals.jpg)
+
+The owner went for the ink, but in pixels. The second round redraws it on the sprites' grid: strokes in three tones that end in steps, a sheet torn the same way, and the blackletter of the titles run through a small script that turns a smooth font into a pixel one. Two traps on the way: a button that said "Sor" because the engine rounds the width of its text down, and paper fibres that looked like minus signs next to the numbers.
+
+![Ink in pixels](screenshots/ui-proposal-5.jpg)
+
+## 2026-12-30 (later): the whole interface in ink
+
+The owner picked number five, and every screen now wears it: title, characters, the bag, the stations, the trees, the quests, the HUD, the Rift and co-op. No violet boxes and no engine font left.
+
+It went panel by panel with the same nine questions each time (spacing, colour, icons, words, letters, layout, details, pictures, motion). Three rules came out of that and they do most of the work. Ink is where you act and paper is what you read. Red is what is chosen, and nothing else gets to be that red, so money and rarity had to give up their gold borders. And each screen has one main button.
+
+Half of the work was words. Labels were in capitals, facts were strung together with dots and long dashes, and numbers came as "×1.33". Now they read as sentences: "3 of 5", "+40%". Going through every text also caught a lie: co-op told you to hold E to revive a friend, and the key is F.
+
+The engine had its own opinions. Godot 4.1 cuts a button's text to whole units, so pixel letters lost their last column; the buttons draw their own letters now. And it never asks a C# button how big it wants to be, so a card that holds text has to measure itself. The letters stay sharp because there are only six sizes, and the file used changes with the window: a pixel of a letter is a pixel of the screen at 720p, 1080p and 1440p.
+
+![Six screens in ink](screenshots/ui-ink-screens.jpg)
+
+## 2026-12-30 (night): the launcher breaks the mirror
+
+With the game in ink, the launcher still had its glass bar and its golden button. The owner asked whether the free model that painted the portraits could paint a whole scene, and it can. It made three covers: the heroes facing the Colossus, the heroes from behind before a cracking mirror, and the Colossus alone. The second one won. It is also the only one that no other game could use.
+
+The first version had three boys nobody knows. Describing our heroes from scratch would have painted another scene, so the picture was handed back to the model with the change in words: these three out, these three in, the rest the same. Then the palette did its job, as with the portraits: the picture becomes 480×270 pixels of the game's own colours and stops looking like a guest.
+
+The buttons were the longer half. The launcher is a Windows program that does not know what Godot is, so it got a copy of the game's brush, and its letters travel as a sheet of pictures, because Windows softens a font this small. They are drawn at whole multiples of their pixels, so they are sharp on a screen at 125% or 150%. And since the window can only run on Windows, a small script draws it in every state on Linux, to look at it before it reaches anybody.
+
+The game had no icon at all, only the engine's logo, so the same Mirror became one. Shrinking it did not work: at 16 pixels it was a smudge. Cutting the painting again for each size did, down to 48, and the three smallest are drawn with nothing but the horns, the eyes and the ring.
+
+![The launcher](screenshots/launcher-mirror.png)
+
+## 2026-12-31: the build moves to the pause menu
+
+The level-up cards carried the whole build under them as a grey line of names. The owner asked to drop it and to see the upgrades in the Rift's pause menu instead. The pause menu had been showing the same line, and it only counted the upgrades. Now a sheet of paper stands beside it: skills, every upgrade with its cards added up, keystones. Cards say "upgrade" where they said "power-up", which is also what the pickups on the floor are called and broke in two at the hyphen.
+
+![The build beside the pause menu](screenshots/pause-build-sheet.png)
+
+The same day, a reroll that did nothing. From level 50 on, every keystone left is already on screen, so there was nothing to swap a card for and the button only changed a grey line of text. Now the reroll gives an ordinary card instead: a reroll always gives something. The old tests never saw it, because their builds had no keystones yet.
+
+## 2026-12-31 (later): a spark is a bolt
+
+The owner looked at Spark and saw a head. Fair: it was a small star with a smooth grey line behind it. Now there is no body at all. The projectile leaves the path it flew and a bolt is drawn over it, pixel by pixel, breaking into a new zigzag about fifteen times a second.
+
+That started a review of every skill, with a new capture that casts each one at monsters that stand still. The characters are detailed pixel art and most effects are flat discs, rings and bands that you can see through. It also found the Ethereal Blades standing on end, half under the floor: two grey points where there should be whole blades. The diorama view only laid projectiles flat, and blades that orbit are not projectiles.
+
+![The new Spark](screenshots/spark-bolt.png)
+
+The Thaumaturge got a new staff the same day. The old one only existed for the four frames of a cast, and its glow was bigger than the frame, so the game cut it in a straight line. Taking it away left her casting with a bare hand, which was clean, but the owner missed the staff. Her two ascendancies carry one all the time, so now she does too: wood, a gold claw, a red gem like the one on her hat, and no light.
+
+![The Thaumaturge and her staff](screenshots/thaumaturge-staff.png)
+
+## 2026-12-31 (night): blows and ground
+
+Eight skills stopped being discs and rings. Cleave leaves a crescent, Glacial Hammer raises ice along it, Sunder opens the ground over embers, Frost Nova covers it, and Meteor is at last a rock that falls, not a circle that fills.
+
+The first job was not a skill. Everything drawn on the floor was laid over the finished picture, so a crack ran over the boots of whoever stood on it. Now the floor's picture is a sheet inside the 3D world, a couple of centimetres up, and figures simply stand in front. The film curve of that world washed its colours out, so they go through the same curve backwards first.
+
+An effect is made of three things: a mark on the floor, computed on the world's own pixels so that it can be any size without stretching; pieces sculpted like the rest of the art, which stand in the world and hide behind things; and the stroke of the weapon in the air. A mark is as big as what it hits, and a test says so. The first captures against a wall had cracks glowing in the void on the other side: the floor's picture does not know where the level ends, so now it asks.
+
+![Eight skills](screenshots/skills-blows-and-ground.png)
+
+The same night the skills got new icons, painted by the free model that did the portraits: one style, one seed and one line for each skill, then cut to 48 pixels of the palette. A set of thirty-one takes it about an hour and a half on a processor. The palette did its job again and once got in the way: pure red became pink and an emerald came out olive, so those pictures are told which colours they may use. One mistake was only visible in the game. The iron boot of Leap Slam was fine on a white page and vanished in the bar as soon as the cooldown darkened it, so it is steel now.
+
+![The skill icons](screenshots/skill-icons.png)
+
+## 2026-12-31 (late): fire, oil and blood
+
+The second group of skills: Douse, Combust, Exsanguinate and the burst of Fireball, which were four coloured discs.
+
+Oil was the hard one. The first pool had bright lines all over it and everybody would have called it lava. Oil is dark, and only shines where a ripple turns to the light, so now the glints are short and there are few of them. The fire had the opposite problem: its front was a perfect ring, the kind of ring only a computer draws. It is made of tongues now, and what is left of it at the end breaks into pieces.
+
+Making the area three times bigger showed a mistake. The edges were ragged by a share of the radius, so a big Combust seemed to stop a quarter short of what it really hit. The raggedness is a fixed number of pixels now.
+
+Combust with Chain Reaction was the other surprise: four bodies bursting together were a wall of white with the monsters lost inside. Blasts no longer come up on top of each other, and a pack leaves a handful of burnt marks, not one for each body.
+
+![Fire, oil and blood](screenshots/skills-fire-oil-blood.png)
+
+## 2026-12-31 (last): curses and auras
+
+Ten skills that were circles of colour. The six auras were the same ring in six colours, one on top of another if you had several, and Immolation was a red filled disc, exactly what a boss draws before it hits you.
+
+They all speak one language now: rings with small signs on medallions of ink. The caster has a single ring at the feet and the auras share its six places, so one look says which are up. Curse of Elements is a seal that cracks, Curse of the World a clock that stops, and Corruption puts its roots under the body it catches and not where the mouse was, which is how nobody knew whom it had caught. Over the head of a cursed monster there is a skull, three broken stones or an hourglass, where a turning arc used to cross its horns.
+
+The sign of the shield was the slow one. Seven pixels a side, and the first shield had two holes in it: a skull, to anybody who looked. The second was a window. The drop of blood was a row of teeth that read as a table.
+
+Two things turned up on the way. In co-op a client never saw an aura, not even its own, because nothing sent them; they travel with the snapshot now. And the life bars of monsters floated a hand above their horns, because the sheets have empty rows over the head for the poses with raised arms; they are measured now.
+
+![Curses and auras](screenshots/skills-curses-auras.png)
+
+## 2026-12-31 (the last group): moving, throwing, turning
+
+Blink, Throwing Knives, Ethereal Blades and the totem, and the bursts that keystones and ascendancies throw. With these no skill is a disc or a ring any more.
+
+The knives were the plainest lesson about pixels. There was one picture and the engine turned it, so a knife thrown at an angle was made of little diamonds and its light came from wherever it pointed. Now there are sixteen, one for each heading, sculpted under the same light, and the projectile only picks. The blades went the other way: a sheet of frames could not go round a circle that grows with the build, so they are computed, blade and trail, in one drawing.
+
+What a roll leaves behind used to be tinted copies of the body. They are ink outlines with one lit edge now, and they stand in the 3D world. The first try stood on top of the player who had just arrived, so none is left on the last stretch.
+
+The totem said how long it had left with a thin arc that nobody read. It has a ring of twelve studs that go out one by one. It rises from the floor, sinks when its time is up, and flies apart if something breaks it. The first capture showed it breaking and then standing there as if nothing had happened: the scene's own idle animation started again over the one we asked for, and a test holds that now.
+
+One thing turned up in co-op: a guest never saw a totem, only shots that came out of nowhere. It is sent now, with its life.
+
+![Moving, throwing, turning](screenshots/skills-moves-totem.png)

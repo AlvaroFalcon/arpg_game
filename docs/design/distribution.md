@@ -17,29 +17,48 @@
   `releases/latest/download/version.txt`. If the version differs from the installed
   `game/version.txt` it downloads the zip with a progress bar, extracts it to
   `game.new` and swaps folders (the old build survives a failed download), then
-  PLAY starts `ArpgGame.exe`. Offline, it plays what is installed. The game lives
+  Play starts `ArpgGame.exe`. Offline, it plays what is installed. The game lives
   in `<install folder>\game` (see "Install folder"); saves stay in Godot's user
   folder (`%APPDATA%\Godot\app_userdata\ARPG Game`), untouched by updates and by
   where the game is installed.
-- **Look** (launcher 2.0): a borderless, custom-drawn 960×540 window
+- **Look** (launcher 3.0, 2026-12-30): a borderless, custom-drawn 960×540 window
   (`LauncherView`, pure System.Drawing so it renders off-screen for previews;
-  `LauncherForm` handles DPI, dragging and the Win11 rounded corners). The key art
-  is pixel art composed by `tools/art/launcher.ts` from the game's own sprites: the
-  warrior and rogue mid-attack into the horde in the middle (slash arcs, sparks),
-  the Arcanist and Sage behind on rune circles charging spells, the Ember Colossus
-  looming on the right, lit in float RGB (warm gold vs hellfire) and quantised back.
-  On top: a glass bottom bar with the title, a slim gradient progress bar with a
-  shimmer, a glowing PLAY button (RETRY on failure, UPDATING while busy), drifting
-  embers and pulsing lights. A first draft had a literal "VS" over a rift of light;
-  the owner found it too on the nose and wanted the scene to show a fight instead.
-  A second pass replaced the up-scaled game sprites with illustrated figures
-  ("much more quality, like real characters, really moving"): `tools/art/rig.ts`
-  is a small pose rig (joints → shaded tapered limbs, torso, anime head in
-  three-quarter view, flowing hair/capes) and `tools/art/heroes.ts` poses the
-  warrior lunging into a slash, the rogue leaping onto a bat, the Arcanist casting
-  and the Sage reading her tome, against a demon brute. The remaining monsters are
-  drawn as dark silhouettes whose hot details glow, so their low-res sprites read
-  as depth instead of clashing with the illustrated heroes.
+  `LauncherForm` handles DPI, dragging and the Win11 rounded corners).
+  - **The cover** is the Mirror breaking: the Thaumaturge, the Warrior and the Rogue
+    from behind, before a giant mirror that cracks while the Ember Colossus steps
+    out of it. The Rogue stands on the other side, which balances the picture,
+    and the Thaumaturge has no staff and both arms down (the owner's decisions). The owner chose the scene out of three ideas (the group fighting the
+    Colossus head-on; this one; the Colossus alone, looming): it says what this
+    game is about, and no other game could use it. It is painted by the portraits'
+    image model (`paint.py launcher`; the picture is `pictures/launcher.png`) and
+    `launcher.py` cuts it into 480×270 pixels of the game's palette, shown at twice
+    their size.
+  - **The controls** are the game's pixel ink ([menus](menus.md) -> "Look"): an ink
+    foot torn along the top, a green stroke for the progress, a red one for the
+    main button (Play, Install, Retry; grey while it can't be pressed). `Ink.cs`
+    is the same brush as the game's `scripts/UI/Ink.cs`: change both together.
+  - **The letters** are the game's too, baked by `launcher.py` into a sheet
+    (`Assets/letters.png` and `letters.txt`) and drawn at whole multiples of their
+    pixels at any DPI, because Windows blurs a font this small. A folder name in
+    letters the game lacks (Cyrillic, Chinese) falls back to Segoe UI.
+  - **What moves**: slivers of glass drift out of the mirror, its edges glint and
+    sparks rise from the lava. `Mirror`, `Glass`, `People` and `Glints` in `LauncherView`
+    are points of the cover: change them with the picture.
+  - Before: a glass bar with gold and a glowing button over a fight of the game's
+    sculpted models (2.0). A first draft had a literal "VS" over a rift of light,
+    which the owner found too on the nose.
+  - To look at it without Windows: "Launcher preview" in
+    [toolchain](../knowledge/toolchain.md).
+- **Icon** (2026-12-30, the owner's choice): the broken Mirror with the Colossus in it, the same for the launcher and
+  the game. Before, the launcher had the Thaumaturge's portrait, a smudge in the taskbar, and the game had Godot's logo.
+  `tools/art/sculpt/icon.py` writes it to `assets/ui/icon.png`, `assets/ui/icon.ico` and the launcher's `Assets/icon.ico`.
+  Every size is made for itself: 128, 64 and 48 are the painted picture cut straight to that size, 256 is the one of 128
+  doubled, and 32, 24 and 16 are drawn with only the Colossus's head, because the whole figure is not readable there.
+  - The window takes it from `config/icon` and, on Windows, `config/windows_native_icon` (the `.ico` is in the preset's
+    `include_filter`; without that it does not reach the game's package). macOS takes the PNG.
+  - The `.exe` file has its own. Godot sets it with rcedit, a Windows program that on Linux needs Wine; without it the
+    export goes on and the old icon stays. `scripts/set_exe_icon.py`, a step of `release.yml`, writes
+    ours over the icons of Godot's program instead, byte for byte in the same place. It stops the release if one does not fit.
 - An optional first argument (a folder URL serving `version.txt` and the zip)
   skips the API; it is how the updater was tested against a local server.
 
@@ -65,8 +84,8 @@ the game isn't installed anywhere it knows of, it asks first
 (`InstallLocation.cs`, `LauncherPhase.ChooseFolder`):
 
 - **First run:** the bottom bar shows "Install to: <folder>" with the free space on
-  that drive, a **Change…** button (folder picker) and **INSTALL**. Nothing is
-  downloaded until INSTALL is pressed.
+  that drive, a **Change** button (folder picker) and **Install**. Nothing is
+  downloaded until Install is pressed.
 - **The choice is remembered** in `%LOCALAPPDATA%\ArpgGame\launcher.cfg`
   (`install_root=<path>`): that small file never moves, so the launcher finds the
   game wherever it went. Older installs in the old default folder are adopted
@@ -78,7 +97,7 @@ the game isn't installed anywhere it knows of, it asks first
 - **Write check:** before downloading, the launcher writes and deletes a probe
   file; a folder it can't write to (e.g. Program Files without admin) shows the
   reason in red and stays on the choose step instead of failing mid-download.
-- If the very first download fails, Change… stays available so a different folder
+- If the very first download fails, Change stays available so a different folder
   can be tried. Saves never move: they live in Godot's user folder.
 
 Rejected: a full installer (MSI/Inno Setup) — overkill for a zip the launcher
@@ -101,4 +120,4 @@ profile.
 - Unsigned binaries: SmartScreen warns on first run ("More info" → "Run anyway").
 - macOS builds aren't published yet; the launcher is Windows-only.
 - Moving an existing install from the launcher (copying the files) isn't offered:
-  move the folder by hand and point Change… at it.
+  move the folder by hand and point Change at it.

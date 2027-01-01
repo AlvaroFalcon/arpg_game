@@ -262,7 +262,7 @@ public partial class RiftClient : CoopClient
                 Core.Sfx.Play(this, "boss_warn");
                 ScreenFlash.Spawn(this, new Color(1f, 0.55f, 0.3f));
                 State.ApplyLocalCollected(kind, 1);
-                State.ShowToast($"Cataclysm — {detail} slain", new Color(1f, 0.45f, 0.3f));
+                State.ShowToast($"Cataclysm, {detail} slain", new Color(1f, 0.45f, 0.3f));
                 break;
             case PickupKind.Chest:
             {
@@ -283,7 +283,7 @@ public partial class RiftClient : CoopClient
             case PickupKind.Magnet:
                 Core.Sfx.Play(this, "levelup", -6f);
                 ScreenFlash.Spawn(this, new Color(0.45f, 0.75f, 1f), 0.25f);
-                State.ShowToast("Lodestone — everything comes to you", new Color(0.55f, 0.8f, 1f));
+                State.ShowToast("Lodestone, everything comes to you", new Color(0.55f, 0.8f, 1f));
                 break;
         }
     }

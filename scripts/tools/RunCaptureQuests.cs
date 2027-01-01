@@ -88,12 +88,12 @@ public partial class RunCapture
         await Snap("quests-bigmap.png");
         hideout.Hud.ToggleBigMap();
 
-        // Odran's explanation is the longest; then the altar's.
-        player.GlobalPosition = hideout.Data.Find("merchant")!.Position + new Vector2(0f, 46f);
+        // Escaldón's explanation is the longest; then Arehucaz's and the altar's.
+        player.GlobalPosition = hideout.Data.Find("escaldon")!.Position + new Vector2(0f, 46f);
         await Wait(0.4f);
-        hideout.Interact("merchant");
+        hideout.Interact("escaldon");
         await Wait(0.5f);
-        await Snap("quests-dialog-odran.png");
+        await Snap("quests-dialog-escaldon.png");
         hideout.QuestDialog.Close();
         await Wait(0.2f);
         player.GlobalPosition = hideout.Data.Find("arehucaz")!.Position + new Vector2(0f, 46f);

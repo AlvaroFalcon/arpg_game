@@ -12,7 +12,7 @@ Code: `scripts/Hideout.cs` (props, stations, edit hook), `scripts/World/HideoutT
 (map, tiles, collision, navigation), `scripts/World/HideoutCatalog.cs` (floors,
 props, the default layout), `scripts/World/HideoutData.cs` (the saved arrangement),
 `scripts/UI/HideoutEditor.cs`, `scripts/UI/DecorShopPanel.cs`. Art:
-`tools/art/sprites/town.ts`. Tests: `EndgameSmokeTest` `HIDEOUT-*`. Captures:
+`tools/art/sculpt/figures/props.py`. Tests: `EndgameSmokeTest` `HIDEOUT-*`. Captures:
 `RunCapture --only=town`.
 
 ## The town as designed
@@ -38,12 +38,32 @@ A walled 50×36-cell town (32 px cells), drawn as text in `HideoutTown.Map`:
 The ground uses a new `town` tileset (cobblestone, canal water, sandstone walls,
 the plaza mosaic) and `town_floors` (marble, oak planks, grass, royal carpet, a gilded
 mosaic). Walls and water collide; click-to-move uses a navigation mesh built from
-one quad per walkable cell (shared corners keep it connected), so paths go round
-buildings and through doors. A sunny lighting mood and blue canal glow replace the
+one quad per walkable cell (shared corners keep it connected), less what stands on
+them ("What stands is solid" below), so paths go round buildings and through doors. A sunny lighting mood and blue canal glow replace the
 reality moods in the voxel view.
 
 Rejected: reusing the reality layout format (rooms and corridors). A town is
 buildings, doors and a canal, which a hand-drawn character map says directly.
+
+## What stands is solid **[IMPLEMENTED 2026-12-29]**
+
+Owner report: you could walk through Ysolde's crate and Odran's stall, and it felt wrong. A few props had a small circle in their
+middle, and the rest nothing. Now everything that stands in the town stops you, except the portal, which is there to be walked into:
+
+- **Each prop's base** is a rectangle in the catalog (`PropDef.Base`), as wide and deep as the foot of its model, with the corners
+  cut so that you slide along it (`World/SolidBase.cs`). Ysolde's crate, plant and banner use the same numbers as the ones she sells.
+- **The people** have a small one around their feet. Odran now stands beside his stall and Escaldón beside his rack: they were inside them.
+- **Low things** (bench, flower bed, training dummy) stop steps but not projectiles, like the canal.
+- **Clicked walks go around.** The floor under a base is left out of the navigation mesh (`HideoutTown.CarveNavigation`), in
+  quarters of a cell, each time the town loads or the editor closes. Walks to a station needed no change: they ask the physics.
+- **A prop placed on top of you** pushes you out beside it: the physics does it, with no code of ours.
+
+Tests: EndgameSmokeTest `TOWN-PROPS-ARE-SOLID` (what the town shows) and `TOWN-CATALOG-HAS-BASES` (the whole catalog), both
+measured on the drawn models, so a new prop without a base fails;
+`TOWN-CRATE-STOPS-A-WALK`, `TOWN-CLICK-GOES-AROUND` and `TOWN-PROP-ON-THE-PLAYER`.
+
+Rejected: a base computed from the model when the game runs. Trees and stalls are wider above than at the foot, and headless runs would
+have to load every model.
 
 ## Finding your way
 
@@ -85,12 +105,14 @@ pathing:
   instead of a futile push.
 
 Only these station walks use the fields. Ordinary click-to-move, in town and
-everywhere else, keeps the navigation mesh (owner decision).
+everywhere else, keeps the navigation mesh (owner decision). Since 2026-12-29 that
+mesh also leaves the props out ("What stands is solid"), but it still runs flush
+against the walls.
 
-Rejected: fixing the navigation mesh (carving props out, insetting it by the
-player's radius). That is standard, but Godot 4.1 has no agent radius for 2D
-baking, so it would mean a hand-built mesh that is harder to maintain than a
-grid. Hand-placed waypoints were also rejected, since they break as soon as the
+Rejected: using a fixed navigation mesh for these walks too (carving props out,
+insetting it by the player's radius). That is standard, but Godot 4.1 has no agent
+radius for 2D baking, so the inset would have to be built by hand, which is harder
+to maintain than a grid. Hand-placed waypoints were also rejected, since they break as soon as the
 player rearranges the town.
 
 Tests: EndgameSmokeTest `HIDEOUT-WALKS-REACH-EVERY-STATION` (all eight stations
@@ -104,7 +126,7 @@ from the plaza, into E range, never into the portal) and
   as a dot in its colour, you as an arrow, and the route of a station walk in
   progress. Clicking it opens the big map.
 - **Big map (M or Tab):** the same map full-screen over a dark veil. Each station
-  is its own pixel-art icon (`tools/art/sprites/mapicons.ts`: the mirror, a coin
+  is its own pixel-art icon (`tools/art/sculpt/figures/icons.py`: the mirror, a coin
   purse for Odran, a shard for Arehucaz, a potted plant for Ysolde, an anvil for
   the forge, a chest, the altar's orb, the rift) in a badge ringed with its
   colour, with its name above (below when it would collide with a neighbour's).
@@ -341,7 +363,7 @@ entry and an icon; no new code paths.
 | **Storm Strike** | `MeleeSkillDefinition` (arc) | Attack, Melee, Lightning (4105) | range 85, arc 60°, 1 strike, base damage 20, use time 0.40 s | shocks like any Lightning hit; Rogue `RiftSkills` (and fits the Warrior's Duelist border) |
 | **Glacial Hammer** | `MeleeSkillDefinition` (arc) | Attack, Melee, Area, Cold (1049) | range 95, arc 110°, base damage 30, use time 0.70 s, knockback 120 | cold always chills; Warrior `RiftSkills` |
 
-Icons: three 16×16 icons in `tools/art/sprites/icons.ts` (`icon_frost_shards`,
+Icons: three icons in `tools/art/sculpt/figures/icons.py` (`icon_frost_shards`,
 `icon_storm_strike`, `icon_glacial_hammer`), the existing style; rebuild the art and
 re-import. Damage numbers are a starting point for the autoplay bot
 (`scripts/autoplay.sh --mode=reality --class=<id>`); the reference is the existing
@@ -406,7 +428,7 @@ Capture: `RunCapture --only=crafting` gains `odran-gems-skills.png`,
 - The three new skills are in `UpgradeCatalog.Skills` and therefore also offered as
   Survival Rift new-skill cards; each is in its class's `RiftSkills` (the Arcanist's Frost
   Shards, the Rogue's Storm Strike, the Warrior's Glacial Hammer). Icons are in
-  `tools/art/sprites/endgame.ts` (not `icons.ts`, next to the other melee icons).
+  `tools/art/sculpt/figures/icons.py`.
   progression.md's skills table lists them.
 - Tests: `GEMSHOP-*` and `ALTAR-CONFIRM` in `EndgameSmokeTest` (`EndgameSmokeTest.GemShop.cs`),
   plus `GEMSHOP-AFFORDABLE-AFTER-INTRO` (the introduction's boss alone drops 70 gold, a

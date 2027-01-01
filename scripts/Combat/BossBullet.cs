@@ -25,12 +25,14 @@ public partial class BossBullet : Node2D
     /// <summary>Its animation (co-op: replayed on clients by resource path).</summary>
     public SpriteFrames? Frames => _sprite?.SpriteFrames;
 
+    /// <summary>Fires one. <paramref name="scale"/> is its size: 2 shows its art at x1 (docs/design/art-pipeline.md
+    /// -> "Style contract") and gives it a hit radius of 10.</summary>
     public static BossBullet Spawn(Node parent, Vector2 origin, Vector2 velocity, HitProfile hit, SpriteFrames? frames, float scale = 2f)
     {
         var bullet = new BossBullet { Velocity = velocity, Hit = hit, ZIndex = 2 };
         if (frames is not null)
         {
-            bullet._sprite = new AnimatedSprite2D { SpriteFrames = frames, Scale = Vector2.One * scale, TextureFilter = TextureFilterEnum.Nearest };
+            bullet._sprite = new AnimatedSprite2D { SpriteFrames = frames, Scale = Vector2.One * scale / 2f, TextureFilter = TextureFilterEnum.Nearest };
             bullet.AddChild(bullet._sprite);
             bullet._sprite.Play();
         }

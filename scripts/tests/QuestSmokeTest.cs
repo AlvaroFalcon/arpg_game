@@ -430,7 +430,7 @@ public partial class QuestSmokeTest : Node2D
         HideoutHud hud = hideout.Hud;
         QuestToast toast = hideout.GetNode<QuestToast>("QuestToast");
         string banner = hud.BannerSub;
-        Check("QUEST-ARRIVAL", QuestService.StatusOf(hideout, QuestCatalog.AscendId) == QuestStatus.New && banner == "1 new quest · J opens your quests"
+        Check("QUEST-ARRIVAL", QuestService.StatusOf(hideout, QuestCatalog.AscendId) == QuestStatus.New && banner == "1 new quest. J opens your quests."
             && toast.Showing is null && toast.Queued == 0 && hud.Tracker.RowIds.Contains(QuestCatalog.AscendId) && Sfx.RequestCount("quest_new") > newSounds,
             $"entering the hideout with 4 ascendancy points: ascend is {QuestService.StatusOf(hideout, QuestCatalog.AscendId)}, banner '{banner}', no new-quest card (showing {toast.Showing?.Kind} '{toast.Showing?.Title}', {toast.Queued} queued), in the tracker={hud.Tracker.RowIds.Contains(QuestCatalog.AscendId)}, quest_new requested={Sfx.RequestCount("quest_new") > newSounds}");
 
@@ -445,7 +445,7 @@ public partial class QuestSmokeTest : Node2D
         hideout.Player.GlobalPosition = altarAt + new Vector2(0f, 40f);
         await Process(3);
         string prompt = hud.PromptText;
-        bool promptCarries = prompt.Contains("New quest") && hud.PromptMarker == QuestMarker.New && !marker.Visible;
+        bool promptCarries = prompt.Contains("new quest") && hud.PromptMarker == QuestMarker.New && !marker.Visible;
         bool tracked = hud.Tracker.Visible && hud.Tracker.RowIds.Count == 1 && hud.Tracker.RowIds[0] == QuestCatalog.AscendId;
         int badge = hud.ChipBadge("J");
         Check("QUEST-HIDEOUT-MARKERS", inWorld && onRow && onMaps && promptCarries && tracked && badge == 1,
@@ -583,7 +583,7 @@ public partial class QuestSmokeTest : Node2D
         profile.Quests[QuestCatalog.JewelId] = new QuestProgress { Status = QuestStatus.Ready };
         log.Open();
         await Process(1);
-        string[] expected = { "READY TO TURN IN (1)", QuestCatalog.JewelId, "ACTIVE (2)", QuestCatalog.AscendId, QuestCatalog.ArehucazId, "COMPLETED (1)" };
+        string[] expected = { "Ready to turn in (1)", QuestCatalog.JewelId, "Active (2)", QuestCatalog.AscendId, QuestCatalog.ArehucazId, "Completed (1)" };
         bool sections = log.Listing.SequenceEqual(expected) && log.SelectedId == QuestCatalog.JewelId;
         log.OpenOn(QuestCatalog.AscendId);
         await Process(1);

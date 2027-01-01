@@ -6,6 +6,7 @@ using Godot;
 using ArpgGame.Combat;
 using ArpgGame.Enemies;
 using ArpgGame.Run;
+using ArpgGame.Skills;
 
 namespace ArpgGame.Net;
 
@@ -407,7 +408,7 @@ public abstract partial class CoopHost : Node, IRunLink
 
     private void OnNodeAdded(Node node)
     {
-        if (node is Enemy or Projectile or AreaBurst or LineStrike or BossBullet or SlashEffect or OrbitBlades)
+        if (node is Enemy or Projectile or AreaBurst or LineStrike or BossBullet or SlashEffect or OrbitBlades or Totem)
         {
             _pending.Add(node);
         }
@@ -449,6 +450,9 @@ public abstract partial class CoopHost : Node, IRunLink
                         break;
                     case OrbitBlades orbit:
                         CaptureOrbit(orbit);
+                        break;
+                    case Totem totem:
+                        CaptureTotem(totem);
                         break;
                 }
             }
@@ -581,6 +585,7 @@ public abstract partial class CoopHost : Node, IRunLink
         float delay = Mathf.Max(0f, b.TimeToImpact);
         Color tint = b.Tint;
         float inner = b.InnerRadius;
+        byte look = (byte)b.Look;
         byte flags = (byte)((b.Hit.Faction == Faction.Player ? 1 : 0) | (b.Harmless ? 2 : 0));
         Broadcast(w =>
         {
@@ -591,6 +596,7 @@ public abstract partial class CoopHost : Node, IRunLink
             w.Colour(tint);
             w.F32(inner);
             w.U8(flags);
+            w.U8(look);
         }, at);
     }
 
@@ -644,6 +650,7 @@ public abstract partial class CoopHost : Node, IRunLink
         float range = s.Range;
         float arc = s.ArcDegrees;
         Color tint = s.Tint;
+        byte look = (byte)s.Look;
         Broadcast(w =>
         {
             w.U8(RiftProtocol.Slash);
@@ -652,32 +659,59 @@ public abstract partial class CoopHost : Node, IRunLink
             w.F32(range);
             w.F32(arc);
             w.Colour(tint);
+            w.U8(look);
         }, at);
     }
 
     private void CaptureOrbit(OrbitBlades o)
     {
-        if (o.Anchor is not Player anchor)
+        // Whom they go round: a player's peer, or a totem's number below zero.
+        int whose = o.Anchor switch { Player p => (int)p.PeerId, Totem t => -t.NetId, _ => 0 };
+        if (whose == 0)
         {
             return;
         }
 
-        int peer = (int)anchor.PeerId;
         int count = o.Count;
         float radius = o.Radius;
         float duration = o.Duration;
         float speed = o.AngularSpeed;
-        ushort frames = Intern(FramesPath(o.Frames));
+        float hits = o.HitRadius;
         Broadcast(w =>
         {
             w.U8(RiftProtocol.Orbit);
-            w.I32(peer);
+            w.I32(whose);
             w.U8((byte)Mathf.Clamp(count, 0, 255));
             w.F32(radius);
             w.F32(duration);
             w.F32(speed);
-            w.U16(frames);
-        }, anchor.GlobalPosition);
+            w.F32(hits);
+        }, o.Anchor!.GlobalPosition);
+    }
+
+    private ushort _nextTotemId;
+
+    private void CaptureTotem(Totem t)
+    {
+        if (++_nextTotemId == 0)
+        {
+            _nextTotemId = 1;
+        }
+
+        t.NetId = _nextTotemId;
+        t.Changed += change => Broadcast(w => WriteTotem(w, t, change));
+        Broadcast(w => WriteTotem(w, t, Totem.Change.Stands));
+    }
+
+    private static void WriteTotem(NetWriter w, Totem t, Totem.Change change)
+    {
+        w.U8(RiftProtocol.TotemState);
+        w.U16(t.NetId);
+        w.U8((byte)change);
+        w.Pos(t.GlobalPosition);
+        w.F32(t.Standing);
+        w.F32(t.Lifetime);
+        w.U8((byte)Mathf.CeilToInt(t.LifeFraction * 255f));
     }
 
     // --- bosses -----------------------------------------------------------------------
@@ -935,6 +969,13 @@ public abstract partial class CoopHost : Node, IRunLink
             w.U8((byte)Mathf.RoundToInt(Mathf.Clamp(p?.ReviveProgress ?? 0f, 0f, 1f) * 255f));
             w.U8((byte)Mathf.RoundToInt(Mathf.Clamp(p?.GetUpProgress ?? 0f, 0f, 1f) * 255f));
             w.U8(RevivingIndex(rp));
+            AuraShow? auras = p is null ? null : AuraShow.Find(p);
+            byte up = auras?.Up ?? 0;
+            w.U8(up);
+            if ((up & 1 << (int)AuraKind.Immolation) != 0)
+            {
+                w.U8((byte)Mathf.Clamp(Mathf.RoundToInt(auras!.Burning / RiftProtocol.AuraRadiusStep), 1, 255));
+            }
         }
 
         // The receiver's own extras: input ack, flask charges, cast timers.
@@ -953,7 +994,7 @@ public abstract partial class CoopHost : Node, IRunLink
         w.U16(enemy.NetId);
         w.Pos(enemy.GlobalPosition);
         w.U8((byte)Mathf.Clamp(Mathf.CeilToInt(enemy.LifeFraction * 255f), 0, 255));
-        byte flags = (byte)((enemy.Ailments?.TintCode ?? 0) << 1);
+        byte flags = (byte)((enemy.Ailments?.TintCode ?? 0) << 1 | (CurseSigns.Find(enemy)?.Shown ?? 0) << RiftProtocol.EnemyCurses);
         if (enemy.LastHurtMsec > _lastSnapshotMsec)
         {
             flags |= RiftProtocol.EnemyHurt;
@@ -1075,6 +1116,14 @@ public abstract partial class CoopHost : Node, IRunLink
             if (IsInstanceValid(enemy) && enemy.NetId != 0)
             {
                 WriteEnemySpawn(link.Events, enemy);
+            }
+        }
+
+        foreach (Node node in GetTree().GetNodesInGroup(Totem.Group))
+        {
+            if (node is Totem { NetId: not 0 } t && !t.IsQueuedForDeletion())
+            {
+                WriteTotem(link.Events, t, Totem.Change.Stands);
             }
         }
 

@@ -11,10 +11,10 @@ using LoadoutSlot = ArpgGame.Characters.LoadoutSlot;
 namespace ArpgGame.UI;
 
 /// <summary>
-/// The skills panel (K) — docs/design/classes.md -> "Gems as items". Four
+/// The skills panel (K) — docs/design/classes.md -> "Gems as items". Seven
 /// loadout slots, each a skill gem plus support sockets (2, +1 at levels 12
 /// and 28). Click a slot or socket to target it, then click a gem from the
-/// collection below to socket it there; a gem already socketed elsewhere moves.
+/// collection beside them to socket it there; a gem already socketed elsewhere moves.
 /// Right-click a slot or socket to empty it. Supports only list when they fit
 /// the targeted skill.
 /// </summary>
@@ -22,12 +22,16 @@ public partial class SkillsPanel : ModalPanel
 {
     public Player Player { get; set; } = null!;
 
-    protected override string Title => Features.SupportGems ? "Skills & Supports" : "Skills";
+    protected override string Title => Features.SupportGems ? "Skills and supports" : "Skills";
+
+    protected override Vector2 FrameSize => new(1120f, 0f);
 
     private VBoxContainer _slots = null!;
+    private Label _listTitle = null!;
     private Label _hint = null!;
-    private HFlowContainer _gems = null!;
-    private Label _detail = null!;
+    private VBoxContainer _gems = null!;
+    private VBoxContainer _detail = null!;
+    private GemData? _shown;
     private int _targetSlot;
     private int _targetSocket = -1;
 
@@ -38,21 +42,41 @@ public partial class SkillsPanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        _slots = UiTheme.VBox(body, 6);
-        _hint = UiTheme.Label("", 15, UiTheme.TextDim);
+        HBoxContainer columns = UiTheme.HBox(body, 32);
+
+        // The keys, and what sits on each.
+        VBoxContainer left = UiTheme.VBox(columns, 8);
+        left.CustomMinimumSize = new Vector2(320f, 0f);
+        UiTheme.Caption(left, "Your keys", "Right-click to empty");
+        _slots = UiTheme.VBox(left, 4);
+
+        // What can go on the chosen one.
+        VBoxContainer middle = UiTheme.VBox(columns, 8);
+        middle.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _listTitle = UiTheme.Label("");
+        middle.AddChild(_listTitle);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(0f, 400f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        middle.AddChild(scroll);
+        _gems = UiTheme.VBox(scroll, 0);
+        _gems.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+
+        // What the one under the mouse does.
+        PanelContainer sheet = UiTheme.Sheet(columns, out _detail, 20f, 8, 97);
+        sheet.CustomMinimumSize = new Vector2(DetailWidth + 40f, 0f);
+
+        _hint = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         body.AddChild(_hint);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(940f, 200f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        body.AddChild(scroll);
-        _gems = new HFlowContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        _gems.AddThemeConstantOverride("h_separation", 6);
-        _gems.AddThemeConstantOverride("v_separation", 6);
-        scroll.AddChild(_gems);
-        body.AddChild(UiTheme.Label("More gems: reality bosses drop them, and Escaldón sells every one (Buy skills tab).", 13, UiTheme.TextDim));
-        _detail = UiTheme.Label("", 15, UiTheme.Text);
-        _detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _detail.CustomMinimumSize = new Vector2(940f, 44f);
-        body.AddChild(_detail);
     }
+
+    private const float DetailWidth = 280f;
+
+    private static string KeyName(int slot) => CharacterData.SlotLabels[slot] switch { "LMB" => "Left click", "RMB" => "Right click", var key => key };
+
+    /// <summary>A key inside a sentence: "left click", but "Q" and "Space" as they are written on it.</summary>
+    private static string InWords(string key) => key.Contains(' ') ? key.ToLowerInvariant() : key;
+
+    private static Texture2D? IconOf(GemData? g, int size = 48) => g is null ? null
+        : Items.ItemArt.Fit(g.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(g)?.Icon, size);
 
     public static string GemName(GemData g) => GemLoot.NameOf(g.Id, g.IsSupport);
 
@@ -70,37 +94,21 @@ public partial class SkillsPanel : ModalPanel
         ClearChildren(_slots);
         for (int i = 0; i < CharacterData.LoadoutSlots; i++)
         {
-            int slotIndex = i;
             LoadoutSlot slot = c.Loadout[i];
             GemData? skill = c.FindGem(slot.SkillUid);
-            HBoxContainer row = UiTheme.HBox(_slots, 6);
-            Label key = UiTheme.Label(CharacterData.SlotLabels[i], 20, UiTheme.Gold);
-            key.CustomMinimumSize = new Vector2(52f, 0f);
-            row.AddChild(key);
-            Button skillButton = GemButton(skill is null ? "— empty skill —" : $"{GemName(skill)}  Lv{skill.Level}", skill, _targetSlot == i && _targetSocket == -1, 260f);
-            skillButton.Pressed += () => Target(slotIndex, -1);
-            skillButton.GuiInput += e => RightClickClear(e, slotIndex, -1);
-            row.AddChild(skillButton);
+            AddSlot(skill, skill is null ? "Empty" : GemName(skill), skill is null ? "" : $"Level {skill.Level}", KeyName(i), i, -1);
 
             // A totem holds one skill of its own (docs/design/skills.md -> "Totems").
             if (SkillOf(skill) is TotemSkillDefinition)
             {
                 GemData? held = c.FindGem(skill!.Socket);
-                Button socketButton = GemButton(held is null ? "+ skill for the totem" : $"Totem casts: {GemName(held)}", held, _targetSlot == i && _targetSocket == TotemSocket, 220f);
-                socketButton.Pressed += () => Target(slotIndex, TotemSocket);
-                socketButton.GuiInput += e => RightClickClear(e, slotIndex, TotemSocket);
-                row.AddChild(socketButton);
+                AddSlot(held, held is null ? "Choose what it casts" : GemName(held), "", "Totem casts", i, TotemSocket);
             }
 
-            for (int s = 0; s < (Features.SupportGems ? c.SupportSockets : 0); s++)
+            for (int s = 0; s < (Features.SupportGems && skill is not null && _targetSlot == i ? c.SupportSockets : 0); s++)
             {
-                int socket = s;
                 GemData? sup = s < slot.SupportUids.Count ? c.FindGem(slot.SupportUids[s]) : null;
-                Button b = GemButton(sup is null ? "+ support" : GemName(sup), sup, _targetSlot == i && _targetSocket == s, 160f);
-                b.Disabled = skill is null;
-                b.Pressed += () => Target(slotIndex, socket);
-                b.GuiInput += e => RightClickClear(e, slotIndex, socket);
-                row.AddChild(b);
+                AddSlot(sup, sup is null ? "Add a support" : GemName(sup), "", "Support", i, s);
             }
         }
 
@@ -114,11 +122,14 @@ public partial class SkillsPanel : ModalPanel
         bool supports = _targetSocket >= 0 && targetSkill is not null;
         bool totem = _targetSocket == TotemSocket;
         bool space = _targetSlot == CharacterData.SpaceSlot && !totem;
-        _hint.Text = supports
-            ? $"Socketing a support into {CharacterData.SlotLabels[_targetSlot]} ({targetSkill!.DisplayName}) — only supports that fit it are listed. Right-click a socket to empty it."
-            : totem ? $"Choosing what the totem on {CharacterData.SlotLabels[_targetSlot]} casts: any skill that hits, with its own level and tree. Right-click to empty."
-            : space ? "Choosing the skill for Space: movement skills only (Blink, Leap Slam). Empty, Space is the dodge roll. Right-click to empty."
-            : $"Choosing the skill for {CharacterData.SlotLabels[_targetSlot]}. Escaldón raises skill levels for gold" + (Features.SupportGems ? "; supports never level" : "") + ". Right-click to empty.";
+        _listTitle.Text = supports ? $"Supports that fit {targetSkill!.DisplayName}"
+            : totem ? "Skills the totem can cast"
+            : space ? "Movement skills, for Space"
+            : $"Skills for {InWords(KeyName(_targetSlot))}";
+        _hint.Text = supports ? "Supports never level up. Rare monsters and bosses drop them."
+            : totem ? "A totem casts any skill that hits, with that skill's own level and tree."
+            : space ? "While Space is empty it is the dodge roll. Blink and Leap Slam fit here."
+            : "Reality bosses drop more skills, and Escaldón sells them all and raises their level.";
 
         ClearChildren(_gems);
         IEnumerable<GemData> list = c.Gems.Where(g => g.IsSupport == supports).OrderBy(g => GemName(g)).ThenByDescending(g => g.Level);
@@ -139,55 +150,85 @@ public partial class SkillsPanel : ModalPanel
                 continue;
             }
 
+            InkButton b = UiTheme.Row(GemName(g), () => Socket(g), 60f);
+            b.Icon = IconOf(g);
+            b.Sub = g.IsSupport ? "Support" : $"Level {g.Level}";
             string where = WhereSocketed(c, g.Uid);
-            string text = g.IsSupport ? GemName(g) : $"{GemName(g)} Lv{g.Level}";
-            Button b = GemButton(where.Length > 0 ? $"{text}  [{where}]" : text, g, false, 0f);
-            b.Pressed += () => Socket(g);
+            b.Note = where.Length > 0 ? $"On {InWords(where)}" : "";
+            b.MouseEntered += () => Show(g);
             _gems.AddChild(b);
         }
 
         if (_gems.GetChildCount() == 0)
         {
-            _gems.AddChild(UiTheme.Label(supports ? "No support gems that fit this skill yet — rare monsters and bosses drop them."
-                : space ? "No movement skills yet — Escaldón sells Blink and Leap Slam." : "No skill gems.", 16, UiTheme.TextDim));
-        }
-    }
-
-    private Button GemButton(string text, GemData? gem, bool selected, float width)
-    {
-        Button b = UiTheme.Button(text, () => { }, 15, width);
-        b.CustomMinimumSize = new Vector2(width, 40f);
-        Color color = gem is null ? UiTheme.TextDim : gem.IsSupport ? new Color(0.5f, 1f, 0.6f) : new Color(1f, 0.65f, 0.4f);
-        b.AddThemeColorOverride("font_color", color);
-        if (selected)
-        {
-            b.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.24f, 0.18f, 0.32f), UiTheme.Gold, 2));
+            _gems.AddChild(UiTheme.Wrapped(supports ? "None of your supports fits this skill yet. Rare monsters and bosses drop them."
+                : space ? "No movement skills yet. Escaldón sells Blink and Leap Slam." : "No skills yet. Escaldón sells them.", 320f, UiTheme.Tone.Dim));
         }
 
-        b.MouseEntered += () => _detail.Text = Describe(gem);
-        return b;
+        Show(c.FindGem(_shown?.Uid) ?? CurrentGem(c));
     }
 
-    private static string Describe(GemData? gem)
+    /// <summary>What sits in the socket being filled.</summary>
+    private GemData? CurrentGem(CharacterData c)
     {
+        LoadoutSlot slot = c.Loadout[_targetSlot];
+        GemData? skill = c.FindGem(slot.SkillUid);
+        return _targetSocket == TotemSocket ? c.FindGem(skill?.Socket) ?? skill
+            : _targetSocket >= 0 && _targetSocket < slot.SupportUids.Count ? c.FindGem(slot.SupportUids[_targetSocket]) : skill;
+    }
+
+    private void AddSlot(GemData? gem, string text, string sub, string note, int slot, int socket)
+    {
+        InkButton b = UiTheme.Row(text, () => Target(slot, socket), socket == -1 ? 60f : 36f);
+        b.Icon = IconOf(gem, socket == -1 ? 48 : 32);
+        b.Sub = sub;
+        b.Note = note;
+        b.NoteColor = Ink.White;
+        b.WordColor = gem is null ? Ink.Quiet : null;
+        b.Chosen = _targetSlot == slot && _targetSocket == socket;
+        b.GuiInput += e => RightClickClear(e, slot, socket);
+        b.MouseEntered += () => Show(gem ?? _shown);
+        _slots.AddChild(b);
+    }
+
+    /// <summary>Writes on the sheet what <paramref name="gem"/> does.</summary>
+    private void Show(GemData? gem)
+    {
+        _shown = gem;
+        ClearChildren(_detail);
         if (gem is null)
         {
-            return "";
+            _detail.AddChild(UiTheme.Wrapped("Choose a key on the left, then the skill it uses.", DetailWidth, UiTheme.Tone.Dim));
+            return;
         }
 
-        if (SupportOf(gem) is { } sup)
+        HBoxContainer head = UiTheme.HBox(_detail, 12);
+        head.AddChild(UiTheme.PixelIcon(gem.IsSupport ? GD.Load<Texture2D>("res://assets/sprites/icons/icon_support.png") : SkillOf(gem)?.Icon, 48f));
+        VBoxContainer titles = UiTheme.VBox(head, 0);
+        titles.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        titles.AddChild(UiTheme.Label(GemName(gem), UiTheme.Letter.Lead));
+        SkillDefinition? skill = SkillOf(gem);
+        titles.AddChild(UiTheme.Wrapped(skill is null ? "Support" : skill.Tags.ToString(), DetailWidth - 60f, UiTheme.Tone.Dim));
+        UiTheme.Rule(_detail);
+        _detail.AddChild(UiTheme.Wrapped((skill?.Description ?? SupportOf(gem)?.Description ?? gem.Id).Replace('\n', ' '), DetailWidth));
+        if (skill is null)
         {
-            return $"{sup.Name} (support): {sup.Description.Replace('\n', ' ')}";
+            return;
         }
 
-        if (SkillOf(gem) is { } skill)
+        VBoxContainer numbers = UiTheme.VBox(_detail, 0);
+        UiTheme.Pair(numbers, "Level", $"{gem.Level} of {GemData.MaxLevel}");
+        UiTheme.Pair(numbers, "Damage", $"{skill.BaseDamage:0.#}");
+        UiTheme.Pair(numbers, "Time to use", $"{skill.BaseUseTime:0.00} s");
+        if (skill.Cooldown > 0f)
         {
-            string xp = gem.Level >= GemData.MaxLevel ? "max level" : $"{gem.Experience:0}/{GemData.ExperienceToNext(gem.Level):0} xp";
-            string effectiveness = Mathf.IsEqualApprox(skill.AddedDamageEffectiveness, 1f) ? "" : $" Added damage effectiveness {skill.AddedDamageEffectiveness * 100f:0}%.";
-            return $"{skill.DisplayName} Lv{gem.Level} ({xp}) — {skill.Tags}: {skill.Description.Replace('\n', ' ')}{effectiveness}";
+            UiTheme.Pair(numbers, "Cooldown", $"{skill.Cooldown:0.#} s");
         }
 
-        return gem.Id;
+        if (!Mathf.IsEqualApprox(skill.AddedDamageEffectiveness, 1f))
+        {
+            UiTheme.Pair(numbers, "Use of added damage", $"{skill.AddedDamageEffectiveness * 100f:0}%");
+        }
     }
 
     private static string WhereSocketed(CharacterData c, string uid)
@@ -196,7 +237,7 @@ public partial class SkillsPanel : ModalPanel
         {
             if (c.Loadout[i].SkillUid == uid || c.Loadout[i].SupportUids.Contains(uid))
             {
-                return CharacterData.SlotLabels[i];
+                return KeyName(i);
             }
         }
 
@@ -207,6 +248,7 @@ public partial class SkillsPanel : ModalPanel
     {
         _targetSlot = slot;
         _targetSocket = socket;
+        _shown = null;
         Refresh();
     }
 

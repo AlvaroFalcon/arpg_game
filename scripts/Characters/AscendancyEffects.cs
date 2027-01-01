@@ -207,7 +207,7 @@ public partial class AscendancyEffects : Node, IDamageHook
         {
             _radianceCooldown = 0.25f;
             var hit = new HitProfile { Damage = taken * 0.3f, Type = DamageType.Holy, Source = Player, Faction = Faction.Player, Tags = SkillTags.Holy | SkillTags.Area };
-            AreaBurst.Spawn(GetTree().CurrentScene, target.GetParent<Node2D>().GlobalPosition, 60f, 0f, new Color(1f, 0.9f, 0.5f), hit);
+            AreaBurst.Spawn(GetTree().CurrentScene, target.GetParent<Node2D>().GlobalPosition, 60f, 0f, new Color(1f, 0.9f, 0.5f), hit, look: EffectLook.Holy);
         }
     }
 
@@ -222,7 +222,7 @@ public partial class AscendancyEffects : Node, IDamageHook
         {
             _parryReady = true;
             dodge.AddCharge();
-            FloatingText(Player.GlobalPosition, "Parry!", new Color(1f, 0.85f, 0.4f));
+            FloatingText(Player.GlobalPosition, "Parry", new Color(1f, 0.85f, 0.4f));
             Core.Sfx.Play(this, "ui");
         }
     }
@@ -302,9 +302,9 @@ public partial class AscendancyEffects : Node, IDamageHook
 
     private void FloatingText(Vector2 at, string text, Color color)
     {
-        var label = new Label { Text = text, ZIndex = 50 };
-        label.AddThemeColorOverride("font_color", color);
-        label.AddThemeFontSizeOverride("font_size", 16);
+        Label label = UI.UiTheme.OverWorld(UI.UiTheme.Label(text, UI.UiTheme.Letter.Text, UI.Ink.Calm(color)));
+        label.Theme = UI.UiTheme.Theme;
+        label.ZIndex = 50;
         GetTree().CurrentScene.AddChild(label);
         label.GlobalPosition = at + new Vector2(-20f, -50f);
         Tween tween = label.CreateTween();

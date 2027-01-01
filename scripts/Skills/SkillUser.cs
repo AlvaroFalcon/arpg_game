@@ -625,13 +625,14 @@ public partial class SkillUser : Node
 
         // Knockback is an upgrade, not a default, for skills whose tree grants it (Frost Nova's Gale).
         HitProfile hit = BuildHitProfile(instance, context, definition.Knockback + context.ExtraKnockback);
-        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, definition.Delay, definition.Tint, hit);
+        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, definition.Delay, definition.Tint, hit, look: definition.Look);
     }
 
     /// <summary>
     /// Curses (docs/design/classes.md -> "The Witch's curses"): every hostile in the circle
     /// at the target point — or the one nearest it, for a single-target curse — gets the
-    /// curse for its duration. A harmless ring shows where it landed.
+    /// curse for its duration. A harmless burst shows where it landed: the circle, or
+    /// what a single-target curse caught.
     /// </summary>
     private void ExecuteCurse(SkillInstance instance, CurseSkillDefinition definition, CastContext context, Node2D anchor)
     {
@@ -668,7 +669,13 @@ public partial class SkillUser : Node
             });
         }
 
-        AreaBurst.Spawn(GetTree().CurrentScene, centre, definition.MaxTargets > 0 ? 34f : radius, 0f, definition.Tint, hit, harmless: true);
+        IEnumerable<(Vector2 At, float Reach)> shown = definition.MaxTargets == 0 ? new[] { (centre, radius) }
+            : targets.Count == 0 ? new[] { (centre, 20f) }
+            : targets.Select(t => (t.GetParent<Node2D>().GlobalPosition, 34f));
+        foreach ((Vector2 at, float reach) in shown.ToArray())
+        {
+            AreaBurst.Spawn(GetTree().CurrentScene, at, reach, 0f, definition.Tint, hit, harmless: true, look: definition.Look);
+        }
     }
 
     private void ExecuteMelee(SkillInstance instance, MeleeSkillDefinition definition, CastContext context, Node2D anchor)
@@ -716,7 +723,7 @@ public partial class SkillUser : Node
         float range = definition.Range * area;
         float halfArc = Mathf.DegToRad(definition.ArcDegrees) / 2f;
         Vector2 origin = anchor.GlobalPosition;
-        SlashEffect.Spawn(GetTree().CurrentScene, origin, aim, range, definition.ArcDegrees, definition.Tint);
+        SlashEffect.Spawn(GetTree().CurrentScene, origin, aim, range, definition.ArcDegrees, definition.Tint, definition.Look);
         Core.Sfx.Play(this, "hit", -4f);
         foreach (Health health in CombatQuery.HostilesInRadius(GetTree(), origin, range, hit.Faction, 16f))
         {
@@ -744,7 +751,6 @@ public partial class SkillUser : Node
             HitRadius = definition.HitRadius * Mathf.Sqrt(area),
             HitCooldown = definition.HitCooldown,
             Hit = BuildHitProfile(instance, context, 60f),
-            Frames = definition.Frames,
         };
         GetTree().CurrentScene.AddChild(blades);
         blades.GlobalPosition = anchor.GlobalPosition;
@@ -765,7 +771,18 @@ public partial class SkillUser : Node
 
         Core.Sfx.Play(this, "dodge");
         float time = Mathf.Max(0.04f, definition.TravelTime);
-        dodge.Travel(point - _caster.GlobalPosition, time, time + 0.15f, new Color(0.75f, 0.6f, 1f), () => { });
+        Vector2 left = _caster.GlobalPosition;
+        dodge.Travel(point - left, time, time + 0.15f, Dodge.RewindRim, () => BlinkLight(left, point - left, definition));
+    }
+
+    /// <summary>The light from where a Blink left to where it has come out: a stroke like a blow's, so co-op shows it too.</summary>
+    private void BlinkLight(Vector2 left, Vector2 meant, MovementSkillDefinition definition)
+    {
+        if (IsInstanceValid(this) && IsInstanceValid(_caster) && _caster.IsInsideTree())
+        {
+            Vector2 way = _caster.GlobalPosition - left; // a wall may have stopped it
+            SlashEffect.Spawn(GetTree().CurrentScene, left, way.LengthSquared() > 1f ? way : meant, way.Length(), 0f, definition.Tint, EffectLook.Blink);
+        }
     }
 
     private void ExecuteMovement(SkillInstance instance, MovementSkillDefinition definition, CastContext context)
@@ -799,21 +816,23 @@ public partial class SkillUser : Node
             wake.Damage *= Mathf.Max(context.DepartBurst, context.ArriveBurst ? 0.6f : 0f);
             if (context.DepartBurst > 0f)
             {
-                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, definition.Tint, wake);
+                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, definition.Tint, wake, look: EffectLook.Blink);
             }
 
             float speed = context.AfterMoveSpeed;
             bool arrive = context.ArriveBurst;
-            dodge.Travel(offset, time, invulnerable, definition.Tint, () =>
+            Vector2 left = _caster.GlobalPosition;
+            dodge.Travel(offset, time, invulnerable, Dodge.BlinkRim, () =>
             {
                 if (!IsInstanceValid(this) || !IsInstanceValid(_caster))
                 {
                     return;
                 }
 
+                BlinkLight(left, offset, definition);
                 if (arrive)
                 {
-                    AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, new Color(0.55f, 0.85f, 1f), wake);
+                    AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, 60f * context.AreaMultiplier, 0f, new Color(0.55f, 0.85f, 1f), wake, look: EffectLook.Frost);
                 }
 
                 if (speed > 0f)
@@ -836,7 +855,7 @@ public partial class SkillUser : Node
         float radius = definition.LandRadius * context.AreaMultiplier * Mathf.Max(0.1f, _stats.Get(StatId.AreaOfEffect).Value);
         int aftershocks = context.Aftershocks;
         Color tint = definition.Tint;
-        dodge.Travel(offset, time, invulnerable, tint, () =>
+        dodge.Travel(offset, time, invulnerable, Dodge.LeapRim, () =>
         {
             if (!IsInstanceValid(this) || !IsInstanceValid(_caster) || radius <= 0f)
             {
@@ -844,13 +863,13 @@ public partial class SkillUser : Node
             }
 
             Core.Sfx.Play(this, "hit");
-            AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius, 0f, tint, hit);
+            AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius, 0f, tint, hit, look: EffectLook.Slam);
             ReportHit(_caster, hit.Damage);
             for (int i = 1; i <= aftershocks; i++)
             {
                 HitProfile echo = hit.Clone();
                 echo.Damage *= 0.6f;
-                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius * 1.15f, 0.35f * i, tint, echo);
+                AreaBurst.Spawn(GetTree().CurrentScene, _caster.GlobalPosition, radius * 1.15f, 0.35f * i, tint, echo, look: EffectLook.Slam);
             }
         });
     }
@@ -883,11 +902,10 @@ public partial class SkillUser : Node
             MaxLife = Mathf.Max(definition.MinLife, (_stats.Life?.Max ?? 0f) * definition.LifeFraction),
             Reach = definition.Reach * context.RangeMultiplier,
             DamageEffectiveness = definition.DamageEffectiveness * instance.LevelDamageMultiplier,
-            Tint = definition.Tint,
             Faction = _stats.Faction,
+            Position = _caster.GlobalPosition + offset,
         };
         GetTree().CurrentScene.AddChild(totem);
-        totem.GlobalPosition = _caster.GlobalPosition + offset;
         Totems.Add(totem);
         Core.Sfx.Play(this, "hit", -6f);
     }
@@ -907,7 +925,7 @@ public partial class SkillUser : Node
         float potency = definition.Kind == AfflictionKind.Oil
             ? (definition.Potency + context.AfflictionPotency) * (1f + AuraCatalog.EffectPerLevel * (instance.Level - 1))
             : definition.Potency + context.AfflictionPotency;
-        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, 0f, definition.Tint, hit, harmless: true);
+        AreaBurst.Spawn(GetTree().CurrentScene, centre, radius, 0f, definition.Tint, hit, harmless: true, look: definition.Look);
 
         foreach (Health target in CombatQuery.HostilesInRadius(GetTree(), centre, radius, _stats.Faction))
         {
@@ -955,7 +973,11 @@ public partial class SkillUser : Node
         target.ApplyResolvedDamage(burst, _caster, fire ? "Combust" : "Exsanguinate");
         ReportHit(body, burst);
         Color colour = fire ? new Color(1f, 0.5f, 0.15f) : new Color(0.85f, 0.1f, 0.1f);
-        AreaBurst.Spawn(GetTree().CurrentScene, body.GlobalPosition, 26f + Mathf.Min(40f, stacks * 2f), 0f, colour, hit, harmless: true);
+        EffectLook look = fire ? EffectLook.Fire : EffectLook.Blood;
+        if (context.DetonationSplash <= 0f) // else the splash is what is seen
+        {
+            AreaBurst.Spawn(GetTree().CurrentScene, body.GlobalPosition, 26f + Mathf.Min(40f, stacks * 2f), 0f, colour, hit, harmless: true, look: look);
+        }
 
         // Stacks kept back (tree): a fraction of the stacks is re-applied, so the next
         // detonation does not start from zero.
@@ -989,7 +1011,7 @@ public partial class SkillUser : Node
             BleedChance = fire ? 0f : 1f,
             Skill = hit.Skill,
         };
-        AreaBurst.SpawnOnKill(GetTree().CurrentScene, body.GlobalPosition, 80f * context.AreaMultiplier, colour, splash);
+        AreaBurst.SpawnOnKill(GetTree().CurrentScene, body.GlobalPosition, 80f * context.AreaMultiplier, colour, splash, look);
     }
 
     private void ExecuteProjectile(SkillInstance instance, CastContext context)

@@ -41,7 +41,7 @@ public partial class PartyOverlay : CanvasLayer, IClosablePanel
         Layer = 35;
         ProcessMode = ProcessModeEnum.Always;
         _root = UiTheme.FullRect(this);
-        UiTheme.Dim(_root, 0.7f);
+        UiTheme.Dim(_root);
         CenterContainer center = UiTheme.Center(_root);
         Panel = new CoopPanel { Purpose = CoopPanel.PanelPurpose.Invite, BeforeHost = BeforeHost, NoUpnp = NoUpnp, AutoCode = Code };
         Panel.Back += Close;

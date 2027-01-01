@@ -13,6 +13,8 @@ config_version=5
 config/name="ARPG Game"
 run/main_scene="res://scenes/menus/MainMenu.tscn"
 config/features=PackedStringArray("4.1", "C#", "Forward Plus")
+config/icon="res://assets/ui/icon.png"
+config/windows_native_icon="res://assets/ui/icon.ico"
 
 [autoload]
 
@@ -170,6 +172,14 @@ toggle_quests={
 player_pos={
 "type": "vec3",
 "value": Vector3(0, -100, 0)
+}
+camera_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+player_window={
+"type": "float",
+"value": 0.0
 }
 
 [rendering]

@@ -10,7 +10,8 @@ namespace ArpgGame.Combat;
 /// filling from its origin for <see cref="Delay"/> seconds, then damaging every
 /// hostile inside it once (beam flash). Same visual language as
 /// <see cref="AreaBurst"/>: hostile red, faint zone + filling progress + solid
-/// outline, so "how long until it hits" is always readable.
+/// outline, so "how long until it hits" is always readable. A player's lane (Sunder)
+/// has no warning to give: the ground splits along it (<see cref="SkillArt.Split"/>).
 /// </summary>
 public partial class LineStrike : Node2D
 {
@@ -26,6 +27,7 @@ public partial class LineStrike : Node2D
     public bool Harmless;
 
     private float _elapsed;
+    private bool _begun;
 
     /// <summary>Seconds until impact (0 once it has landed).</summary>
     public float TimeToImpact => _fired ? 0f : Mathf.Max(0f, Delay - _elapsed);
@@ -42,6 +44,15 @@ public partial class LineStrike : Node2D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!_begun)
+        {
+            _begun = true;
+            if (Hit.Faction == Faction.Player)
+            {
+                SkillArt.Split(GetParent(), GlobalPosition, Vector2.Right.Rotated(Rotation), Length, Width, Mathf.Max(0.05f, Delay));
+            }
+        }
+
         _elapsed += (float)delta;
         if (!_fired && _elapsed >= Delay)
         {
@@ -91,8 +102,12 @@ public partial class LineStrike : Node2D
 
     public override void _Draw()
     {
-        // Hostile lanes are always red; the player's own (Sunder) use warm white.
-        var red = Hit.Faction == Faction.Player ? new Color(1f, 0.85f, 0.55f) : new Color(1f, 0.15f, 0.1f);
+        if (Hit.Faction == Faction.Player)
+        {
+            return;
+        }
+
+        var red = new Color(1f, 0.15f, 0.1f);
         float hw = Width / 2f;
         if (!_fired)
         {

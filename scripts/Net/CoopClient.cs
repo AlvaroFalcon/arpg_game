@@ -5,6 +5,7 @@ using Godot;
 using ArpgGame.Combat;
 using ArpgGame.Enemies;
 using ArpgGame.Run;
+using ArpgGame.Skills;
 
 namespace ArpgGame.Net;
 
@@ -64,6 +65,14 @@ public abstract partial class CoopClient : Node, IRunLink
     public static float Sane(float v, float min, float max, float fallback = 0f) =>
         float.IsFinite(v) ? Mathf.Clamp(v, min, max) : fallback;
 
+    /// <summary>A look from the host: one this game knows, else the plain one.</summary>
+    private EffectLook LookOf(byte b)
+    {
+        EffectLook look = System.Enum.IsDefined((EffectLook)b) ? (EffectLook)b : EffectLook.Plain;
+        LooksSeen |= 1 << (int)look;
+        return look;
+    }
+
     protected static string Text(string s) => s.Length > MaxTextChars ? s[..MaxTextChars] : s;
 
     /// <summary>Room for one more node spawned from a host event?</summary>
@@ -73,13 +82,16 @@ public abstract partial class CoopClient : Node, IRunLink
     public int Refused { get; private set; }
 
     /// <summary>Effects replayed here from host events, by kind ("slash", "line", "burst",
-    /// "bullet", "orbit", "projectile"): tests check every skill's visual reaches clients.</summary>
+    /// "bullet", "orbit", "projectile", "totem"): tests check every skill's visual reaches clients.</summary>
     public IReadOnlyDictionary<string, int> Replayed => _replayed;
 
     private readonly Dictionary<string, int> _replayed = new();
 
     /// <summary>The arc (degrees) of the last swing replayed here (tests).</summary>
     public float LastSlashArc { get; private set; }
+
+    /// <summary>The looks the host's bursts and blows came with, a bit for each (tests).</summary>
+    public int LooksSeen { get; private set; }
 
     private void CountReplay(string kind) => _replayed[kind] = _replayed.GetValueOrDefault(kind) + 1;
 
@@ -101,6 +113,10 @@ public abstract partial class CoopClient : Node, IRunLink
     private readonly Dictionary<ushort, NetTrack> _enemyTracks = new();
     private readonly Dictionary<long, NetTrack> _playerTracks = new();
     private readonly Dictionary<ushort, Projectile> _projectiles = new();
+    private readonly Dictionary<ushort, Totem> _totems = new();
+
+    /// <summary>The totems standing here (tests).</summary>
+    public IEnumerable<Totem> Totems => _totems.Values;
     private readonly Dictionary<uint, Pickup> _pickups = new();
     private readonly Dictionary<string, PackedScene?> _scenes = new();
     private readonly Queue<(double Time, byte[] Data)> _eventBatches = new();
@@ -385,7 +401,7 @@ public abstract partial class CoopClient : Node, IRunLink
         // A level-up round holds everyone: no movement reaches the host meanwhile.
         bool held = GetTree().Paused;
         _input.Dir8(held ? Vector2.Zero : TestMove ?? Local.LastMoveDir);
-        _input.Pos(Local.GetGlobalMousePosition());
+        _input.Pos(View3D.Diorama.Mouse(Local));
         byte flags = 0;
         if (Local.IsSprinting && !held)
         {
@@ -490,6 +506,7 @@ public abstract partial class CoopClient : Node, IRunLink
             float max = enemy.Stats.Life?.Max ?? 0f;
             enemy.Health.SetNetState(max * life / 255f, false);
             enemy.ReplicaTint = (byte)((flags >> 1) & 7);
+            CurseSigns.Show(enemy, (byte)(flags >> RiftProtocol.EnemyCurses & 7));
             if ((flags & RiftProtocol.EnemyHurt) != 0)
             {
                 enemy.ReplicaFlash();
@@ -514,6 +531,8 @@ public abstract partial class CoopClient : Node, IRunLink
             float revive = r.U8() / 255f;
             float getUp = r.U8() / 255f;
             byte reviving = r.U8();
+            byte auras = r.U8();
+            float burning = (auras & 1 << (int)AuraKind.Immolation) != 0 ? r.U8() * RiftProtocol.AuraRadiusStep : 0f;
             _players.TryGetValue(peer, out Player? p);
             _snapshotPlayers.Add(p is not null && IsInstanceValid(p) ? p : null);
             _revivingIndex.Add(reviving);
@@ -525,6 +544,7 @@ public abstract partial class CoopClient : Node, IRunLink
             bool dead = (pflags & RiftProtocol.PlayerDead) != 0;
             p.ReviveProgress = revive;
             p.GetUpProgress = getUp;
+            AuraShow.Of(p).Read(auras, burning);
             if (p == Local)
             {
                 myHostPos = at;
@@ -757,13 +777,14 @@ public abstract partial class CoopClient : Node, IRunLink
                 Color tint = r.Colour();
                 float inner = Sane(r.F32(), 0f, 4000f);
                 byte flags = r.U8();
+                EffectLook look = LookOf(r.U8());
                 if (!Room)
                 {
                     Refused++;
                     return true;
                 }
 
-                AreaBurst.Spawn(Scene, at, radius, delay, tint, new HitProfile { Faction = (flags & 1) != 0 ? Faction.Player : Faction.Enemy }, inner, (flags & 2) != 0);
+                AreaBurst.Spawn(Scene, at, radius, delay, tint, new HitProfile { Faction = (flags & 1) != 0 ? Faction.Player : Faction.Enemy }, inner, (flags & 2) != 0, look);
                 CountReplay("burst");
                 return true;
             }
@@ -819,17 +840,26 @@ public abstract partial class CoopClient : Node, IRunLink
                 // Tau as if it were radians: every swing showed as a sliver of at most 6.3°.
                 float arc = Sane(r.F32(), 0f, 360f);
                 Color tint = r.Colour();
+                EffectLook look = LookOf(r.U8());
                 if (!Room)
                 {
                     Refused++;
                     return true;
                 }
 
-                SlashEffect.Spawn(Scene, at, Vector2.Right.Rotated(angle), range, arc, tint);
+                SlashEffect.Spawn(Scene, at, Vector2.Right.Rotated(angle), range, arc, tint, look);
                 LastSlashArc = arc;
                 CountReplay("slash");
-                // The swing's sound, as the caster's machine plays it (SkillUser.Strike).
-                Core.Sfx.Play(this, "hit", -4f);
+                // Its sound, as the caster's machine plays it (SkillUser.Strike, ExecuteMovement).
+                if (look == EffectLook.Blink)
+                {
+                    Core.Sfx.Play(this, "dodge");
+                }
+                else
+                {
+                    Core.Sfx.Play(this, "hit", -4f);
+                }
+
                 return true;
             }
 
@@ -840,15 +870,55 @@ public abstract partial class CoopClient : Node, IRunLink
                 float radius = Sane(r.F32(), 0f, 2000f);
                 float duration = Sane(r.F32(), 0f, 60f);
                 float speed = Sane(r.F32(), -100f, 100f);
-                SpriteFrames? frames = Frames(r.U16());
-                if (_players.TryGetValue(peer, out Player? anchor) && IsInstanceValid(anchor) && Room)
+                float hits = Sane(r.F32(), 0f, 400f);
+                Node2D? anchor = peer < 0 ? _totems.GetValueOrDefault((ushort)-peer) : _players.GetValueOrDefault(peer);
+                if (anchor is not null && IsInstanceValid(anchor) && Room)
                 {
-                    var blades = new OrbitBlades { Anchor = anchor, Count = count, Radius = radius, Duration = duration, AngularSpeed = speed, Frames = frames, Hit = new HitProfile { Faction = Faction.Player } };
+                    var blades = new OrbitBlades { Anchor = anchor, Count = count, Radius = radius, Duration = duration, AngularSpeed = speed, HitRadius = hits, Hit = new HitProfile { Faction = Faction.Player } };
                     Scene.AddChild(blades);
                     blades.GlobalPosition = anchor.GlobalPosition;
                     CountReplay("orbit");
                 }
 
+                return true;
+            }
+
+            case RiftProtocol.TotemState:
+            {
+                ushort id = r.U16();
+                byte what = r.U8();
+                Vector2 at = r.Pos();
+                float age = Sane(r.F32(), 0f, 600f);
+                float lasts = Sane(r.F32(), 0f, 600f);
+                float life = r.U8() / 255f;
+                Totem.Change change = System.Enum.IsDefined((Totem.Change)what) ? (Totem.Change)what : Totem.Change.Stands;
+                if (!_totems.TryGetValue(id, out Totem? totem) || !IsInstanceValid(totem))
+                {
+                    if (change is Totem.Change.Expired or Totem.Change.Broken)
+                    {
+                        return true; // never seen here: nothing to take away
+                    }
+
+                    if (!Room)
+                    {
+                        Refused++;
+                        return true;
+                    }
+
+                    _totems[id] = totem = new Totem { Cosmetic = true, Age = age, Lifetime = lasts, Position = at, NetId = id };
+                    Scene.AddChild(totem);
+                    Totem placed = totem;
+                    totem.TreeExiting += () =>
+                    {
+                        if (_totems.GetValueOrDefault(id) == placed)
+                        {
+                            _totems.Remove(id);
+                        }
+                    };
+                    CountReplay("totem");
+                }
+
+                totem.NetChange(change, life);
                 return true;
             }
 

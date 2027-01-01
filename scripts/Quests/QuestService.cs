@@ -70,7 +70,7 @@ public static class QuestService
             if (ok)
             {
                 // Before the change is announced: the toast reads it when the signal arrives.
-                LastClaim = (id, string.Join(" · ", got));
+                LastClaim = (id, string.Join(", ", got));
             }
         });
         lines = got;

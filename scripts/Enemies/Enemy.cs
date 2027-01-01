@@ -144,6 +144,9 @@ public partial class Enemy : CharacterBody2D
     /// <summary>Co-op client: ailment tint code from the host (see <see cref="Ailments.TintCode"/>).</summary>
     public byte ReplicaTint { get; set; }
 
+    /// <summary>What floats over it while it is cursed; none until its first curse. Kept here because every snapshot asks.</summary>
+    public CurseSigns? CurseSigns { get; set; }
+
     /// <summary>Engine msec of the last time this monster was damaged (hit flash on clients).</summary>
     public ulong LastHurtMsec { get; private set; }
 
@@ -651,6 +654,62 @@ public partial class Enemy : CharacterBody2D
 
     private static readonly StringName TotemGroupName = Combat.Totem.Group;
 
+    // Four-direction sheets (docs/design/art-pipeline.md -> "Sculpted sprites"): "move" and "idle",
+    // each with a "_side" and an "_up" view. The names are kept: this runs every tick for every monster.
+    private static readonly (StringName Front, StringName Side, StringName Back) MoveViews = ("move", "move_side", "move_up");
+    private static readonly (StringName Front, StringName Side, StringName Back) IdleViews = ("idle", "idle_side", "idle_up");
+    private string _facing = Core.Facing.Front;
+    private Vector2 _heading;
+    private float _stillTime;
+    private bool _poseHeld;
+    private StringName? _shownView;
+    private (StringName Front, StringName Side, StringName Back)? _pose;
+
+    /// <summary>Holds an attack's pose ("windup", "primed") in whichever direction the monster
+    /// faces, until <see cref="EndPose"/>.</summary>
+    public void Pose(string name) => _pose = (name, name + Core.Facing.Side, name + Core.Facing.Back);
+
+    public void EndPose() => _pose = null;
+
+    /// <summary>Shows the view for the way the monster faces: the way it walks (its own steps, not
+    /// a knockback), or its target while it stands. Frozen, it keeps the pose it had.</summary>
+    private void ShowView(AnimatedSprite2D sprite, float delta)
+    {
+        bool frozen = Ailments is { IsFrozen: true };
+        if (frozen != _poseHeld)
+        {
+            _poseHeld = frozen;
+            sprite.SpeedScale = frozen ? 0f : 1f;
+        }
+
+        if (frozen)
+        {
+            return;
+        }
+
+        Vector2 walk = Velocity - _knockback;
+        bool walking = walk.LengthSquared() > 64f;
+        _stillTime = walking ? 0f : _stillTime + delta;
+        Vector2 toward = walking ? walk.Normalized()
+            : Target is not null && !Dormant ? GlobalPosition.DirectionTo(Target.GlobalPosition) : Vector2.Zero;
+        if (toward != Vector2.Zero)
+        {
+            // Smoothed over about a fifth of a second and held 14 degrees past the diagonal: chasers
+            // weave that much, and being jostled in a pack shouldn't turn them either.
+            _heading = _heading == Vector2.Zero ? toward : _heading.Lerp(toward, 1f - Mathf.Exp(-6f * delta));
+            _facing = Core.Facing.For(_facing, _heading, 1.7f);
+            sprite.FlipH = _facing == Core.Facing.Side && _heading.X < 0f;
+        }
+
+        var views = _pose ?? (_stillTime > 0.12f ? IdleViews : MoveViews);
+        StringName view = _facing == Core.Facing.Side ? views.Side : _facing == Core.Facing.Back ? views.Back : views.Front;
+        if (view != _shownView)
+        {
+            _shownView = view;
+            sprite.Play(view);
+        }
+    }
+
     protected virtual void UpdateVisual(float delta)
     {
         if (Sprite is null)
@@ -658,10 +717,7 @@ public partial class Enemy : CharacterBody2D
             return;
         }
 
-        if (Mathf.Abs(Velocity.X) > 2f)
-        {
-            Sprite.FlipH = Velocity.X < 0f;
-        }
+        ShowView(Sprite, delta);
 
         if (_flashTimer > 0f)
         {

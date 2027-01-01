@@ -143,13 +143,13 @@ public abstract partial class BossEnemy : Enemy
         PhaseChanged?.Invoke(phase, PhaseMessage(phase));
         Core.Sfx.Play(this, "boss_warn");
         Core.CameraShake.Request(this, 8f);
-        Sprite?.Play("windup");
+        Pose("windup");
         if (!await Wait(PhaseTransitionTime) && !IsInstanceValid(this))
         {
             return;
         }
 
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 0.6f;
     }
 

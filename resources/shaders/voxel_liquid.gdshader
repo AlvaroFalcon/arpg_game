@@ -1,21 +1,23 @@
 // Liquid surface over the voxel hazard tiles — docs/design/art-pipeline.md ->
 // "Liquids". One quad per liquid tile (instanced), animated in world space so the
 // pattern flows across tiles without seams: rolling fbm waves displace the
-// vertices and bend the normal, bright caustic ridges drift over it, and foam
+// vertices, bright caustic ridges drift over it, and foam
 // laps at the shore. The shoreline comes from a blurred mask of the liquid
 // tiles, so it is smooth and rounded rather than following the square tiles.
 // The same shader is water, lava and ooze through its uniforms; `style` switches lava to drifting crust plates
 // over glowing cracks with popping bubbles, and ooze to slow fat bubbles.
+// Everything is sampled on the art's pixel grid (32 per metre), moves in steps like a drawn
+// animation and ends in one of the six tones of `ramp`, so it is pixel art like the floor around it.
 shader_type spatial;
 render_mode cull_back, specular_schlick_ggx;
 
 uniform vec4 deep_color : source_color = vec4(0.03, 0.14, 0.28, 1.0);
 uniform vec4 shallow_color : source_color = vec4(0.1, 0.42, 0.58, 1.0);
 uniform vec4 foam_color : source_color = vec4(0.82, 0.94, 1.0, 1.0);
+uniform vec4 ramp[6] : source_color;
 uniform float emission_strength = 0.0;
 uniform float flow_speed = 1.0;
 uniform float wave_height = 0.035;
-uniform float roughness_value = 0.06;
 uniform float caustics = 0.4;
 // 0 water, 1 lava (drifting crust plates over glowing cracks), 2 ooze (bubbling).
 uniform int style = 0;
@@ -27,6 +29,9 @@ uniform vec2 mask_step = vec2(1.0);
 uniform vec2 mask_size = vec2(1.0);
 
 varying vec3 world_pos;
+
+const float PIXELS = 32.0;
+const float STEPS_PER_SECOND = 8.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -84,18 +89,27 @@ float bubbles(vec2 p, float t, float density) {
 	return ring;
 }
 
+vec3 nearest_tone(vec3 c) {
+	vec3 best = ramp[0].rgb;
+	float least = 99.0;
+	for (int i = 0; i < 6; i++) {
+		// Compared about as the eye sees them (the ramp is in linear light here).
+		float d = distance(sqrt(max(c, vec3(0.0))), sqrt(ramp[i].rgb));
+		if (d < least) { least = d; best = ramp[i].rgb; }
+	}
+	return best;
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	VERTEX.y += (waves(world_pos.xz, TIME) - 0.5) * wave_height;
 }
 
 void fragment() {
-	float t = TIME;
-	vec2 p = world_pos.xz;
-	float e = 0.06;
+	float t = floor(TIME * STEPS_PER_SECOND) / STEPS_PER_SECOND;
+	vec2 p = (floor(world_pos.xz * PIXELS) + 0.5) / PIXELS;
 	float h = waves(p, t);
-	vec3 n = normalize(vec3((h - waves(p + vec2(e, 0.0), t)) * 5.0, 1.0, (h - waves(p + vec2(0.0, e), t)) * 5.0));
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 
 	// The shoreline: the blurred liquid mask (one texel per tile, see
 	// VoxelStage.AddLiquidSurface) crosses one half along a smooth, rounded curve
@@ -148,10 +162,9 @@ void fragment() {
 		glow = 1.0;
 	}
 
-	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	ALBEDO = col + vec3(0.12) * fresnel;
-	ROUGHNESS = roughness_value;
-	METALLIC = 0.0;
-	SPECULAR = 0.65;
-	EMISSION = col * emission_strength * glow;
+	col = nearest_tone(col);
+	ALBEDO = col;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+	EMISSION = col * emission_strength * min(glow, 1.0);
 }

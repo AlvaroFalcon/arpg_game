@@ -19,10 +19,6 @@ namespace ArpgGame.UI;
 /// </summary>
 public partial class GemShopView : VBoxContainer
 {
-    public static readonly Color SkillColor = new(1f, 0.6f, 0.35f);
-    public static readonly Color SupportColor = new(0.45f, 1f, 0.55f);
-    private static readonly Color OwnedColor = new(0.5f, 0.75f, 0.55f);
-
     private static readonly (string Id, string Label, SkillTags Tag)[] SkillFilters =
     {
         ("all", "All", SkillTags.None), ("attack", "Attack", SkillTags.Attack), ("spell", "Spell", SkillTags.Spell),
@@ -59,104 +55,98 @@ public partial class GemShopView : VBoxContainer
     public Button? OpenSkillsButton => _openSkills;
 
     private readonly List<GemOffer> _visible = new();
-    private readonly Dictionary<GemOffer, Control> _rows = new();
-    private Button _skillsKind = null!;
-    private Button _supportsKind = null!;
+    private readonly Dictionary<GemOffer, InkButton> _rows = new();
+    private InkButton _skillsKind = null!;
+    private InkButton _supportsKind = null!;
     private CheckBox _only = null!;
-    private HFlowContainer _chips = null!;
+    private VBoxContainer _chips = null!;
     private ScrollContainer _scroll = null!;
     private VBoxContainer _list = null!;
     private TextureRect _detailIcon = null!;
     private Label _detailName = null!;
     private Label _detailKind = null!;
-    private Label _detailFavoured = null!;
     private Label _detailText = null!;
-    private Label _detailNumbers = null!;
+    private VBoxContainer _detailNumbers = null!;
     private Label _detailFits = null!;
     private Label _detailUnlock = null!;
-    private Button _buy = null!;
+    private InkButton _buy = null!;
     private Label _reason = null!;
     private Button _openSkills = null!;
-    private Label _footer = null!;
+    private Label _gold = null!;
     private int _newSince;
     private GemOffer? _justBought;
 
     public override void _Ready()
     {
-        AddThemeConstantOverride("separation", 6);
-        HBoxContainer columns = UiTheme.HBox(this, 14);
+        AddThemeConstantOverride("separation", 12);
+        HBoxContainer columns = UiTheme.HBox(this, 24);
         columns.SizeFlagsVertical = SizeFlags.ExpandFill;
 
-        VBoxContainer left = UiTheme.VBox(columns, 6);
-        left.CustomMinimumSize = new Vector2(600f, 0f);
-        HBoxContainer top = UiTheme.HBox(left, 6);
-        _skillsKind = UiTheme.Button("", () => SetKind(false), 14, 130f);
-        _supportsKind = UiTheme.Button("", () => SetKind(true), 14, 130f);
-        foreach (Button b in new[] { _skillsKind, _supportsKind })
+        // What to look for.
+        VBoxContainer side = UiTheme.VBox(columns, 0);
+        side.CustomMinimumSize = new Vector2(128f, 0f);
+        _skillsKind = UiTheme.Tab("Skills", () => SetKind(false), 128f);
+        _supportsKind = UiTheme.Tab("Supports", () => SetKind(true), 128f);
+        foreach (InkButton b in new[] { _skillsKind, _supportsKind })
         {
-            b.CustomMinimumSize = new Vector2(130f, 30f);
             b.FocusMode = FocusModeEnum.None;
-            top.AddChild(b);
+            // With supports parked there is nothing to toggle between.
+            b.Visible = Features.SupportGems;
+            side.AddChild(b);
         }
 
-        // With supports parked there is nothing to toggle between.
-        _skillsKind.Visible = _supportsKind.Visible = Features.SupportGems;
+        _chips = UiTheme.VBox(side, 0);
 
-        top.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        _only = new CheckBox { Text = "Only what I can buy", FocusMode = FocusModeEnum.None };
-        _only.AddThemeFontSizeOverride("font_size", 14);
-        _only.Toggled += on => { OnlyBuyable = on; Rebuild(); };
-        top.AddChild(_only);
-
-        _chips = new HFlowContainer();
-        _chips.AddThemeConstantOverride("h_separation", 4);
-        _chips.AddThemeConstantOverride("v_separation", 4);
-        left.AddChild(_chips);
-
-        _scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(600f, 250f) };
+        // What there is.
+        VBoxContainer left = UiTheme.VBox(columns, 8);
+        left.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _scroll = new ScrollContainer { SizeFlagsVertical = SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(0f, 360f) };
         left.AddChild(_scroll);
-        _list = UiTheme.VBox(_scroll, 4);
+        _list = UiTheme.VBox(_scroll, 0);
         _list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _only = UiTheme.Check("Only what I can buy", false, on => { OnlyBuyable = on; Rebuild(); });
+        _only.FocusMode = FocusModeEnum.None;
+        left.AddChild(_only);
 
-        VBoxContainer right = UiTheme.VBox(columns, 6);
-        right.CustomMinimumSize = new Vector2(340f, 0f);
-        HBoxContainer head = UiTheme.HBox(right, 10);
+        // What the chosen one does, and its price.
+        VBoxContainer right = UiTheme.VBox(columns, 12);
+        PanelContainer sheet = UiTheme.Sheet(right, out VBoxContainer page, 20f, 8, 23);
+        sheet.SizeFlagsVertical = SizeFlags.ExpandFill;
+        HBoxContainer head = UiTheme.HBox(page, 12);
         _detailIcon = UiTheme.PixelIcon(null, 48f);
         head.AddChild(_detailIcon);
         VBoxContainer titles = UiTheme.VBox(head, 0);
-        _detailName = UiTheme.Label("", 22, SkillColor);
+        titles.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        _detailName = UiTheme.Label("", UiTheme.Letter.Lead);
         titles.AddChild(_detailName);
-        _detailKind = UiTheme.Label("", 12, UiTheme.TextDim);
-        _detailKind.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _detailKind.CustomMinimumSize = new Vector2(270f, 0f);
+        _detailKind = UiTheme.Wrapped("", DetailWidth - 60f, UiTheme.Tone.Dim);
         titles.AddChild(_detailKind);
-        _detailFavoured = Wrapped(right, 13, UiTheme.TextDim);
-        _detailText = Wrapped(right, 14, UiTheme.Text);
-        _detailNumbers = Wrapped(right, 13, UiTheme.TextDim);
-        _detailFits = Wrapped(right, 13, UiTheme.TextDim);
-        _detailUnlock = Wrapped(right, 14, UiTheme.Text);
-        right.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
-        _buy = UiTheme.PrimaryButton("Buy", () => Buy(), 20, 300f);
+        UiTheme.Rule(page);
+        _detailText = UiTheme.Wrapped("", DetailWidth);
+        page.AddChild(_detailText);
+        _detailNumbers = UiTheme.VBox(page, 0);
+        _detailFits = UiTheme.Wrapped("", DetailWidth, UiTheme.Tone.Dim);
+        page.AddChild(_detailFits);
+        _detailUnlock = UiTheme.Wrapped("", DetailWidth, UiTheme.Tone.Dim);
+        page.AddChild(_detailUnlock);
+
+        _reason = UiTheme.Wrapped("", DetailWidth, UiTheme.Tone.Bad);
+        right.AddChild(_reason);
+        _buy = UiTheme.PrimaryButton("Buy", () => Buy(), DetailWidth);
         _buy.FocusMode = FocusModeEnum.None;
         right.AddChild(_buy);
-        _reason = Wrapped(right, 14, new Color(1f, 0.55f, 0.4f));
-        _openSkills = UiTheme.Button("Open skills (K)", () => OpenSkills?.Invoke(), 15, 300f);
+        _openSkills = UiTheme.Button("Open skills (K)", () => OpenSkills?.Invoke(), DetailWidth);
         _openSkills.FocusMode = FocusModeEnum.None;
         _openSkills.Visible = false;
         right.AddChild(_openSkills);
 
-        _footer = UiTheme.Label("", 14, UiTheme.Gold);
-        AddChild(_footer);
+        HBoxContainer foot = UiTheme.HBox(this, 24);
+        _gold = UiTheme.Amount(foot, "gold", 0);
+        _gold.GetParent<Control>().CustomMinimumSize = new Vector2(128f, 0f);
+        foot.AddChild(UiTheme.Label("Skills go to your skills (K) at level 1, not to your bag", UiTheme.Letter.Text, UiTheme.Tone.Dim));
     }
 
-    private static Label Wrapped(Control parent, int size, Color color)
-    {
-        Label l = UiTheme.Label("", size, color);
-        l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        l.CustomMinimumSize = new Vector2(330f, 0f);
-        parent.AddChild(l);
-        return l;
-    }
+    private const float DetailWidth = 280f;
 
     /// <summary>Called when the tab is shown: remembers what was new, marks it seen, selects the first row.</summary>
     public void OnShown(bool firstSinceOpen)
@@ -206,7 +196,7 @@ public partial class GemShopView : VBoxContainer
 
         Selected = offer;
         Rebuild();
-        Callable.From(() => { if (IsInstanceValid(this) && Selected is { } s && _rows.TryGetValue(s, out Control? row) && IsInstanceValid(row)) { _scroll.EnsureControlVisible(row); } }).CallDeferred();
+        Callable.From(() => { if (IsInstanceValid(this) && Selected is { } s && _rows.TryGetValue(s, out InkButton? row) && IsInstanceValid(row)) { _scroll.EnsureControlVisible(row); } }).CallDeferred();
     }
 
     private bool Matches(CharacterData c, GemOffer o)
@@ -233,14 +223,10 @@ public partial class GemShopView : VBoxContainer
             return;
         }
 
-        int skillCount = GemShop.Offers.Count(o => !o.Support);
-        int supportCount = GemShop.Offers.Count(o => o.Support);
-        _skillsKind.Text = $"Skills {skillCount}";
-        _supportsKind.Text = $"Supports {supportCount}";
-        StyleToggle(_skillsKind, !ShowingSupports);
-        StyleToggle(_supportsKind, ShowingSupports);
+        _skillsKind.Chosen = !ShowingSupports;
+        _supportsKind.Chosen = ShowingSupports;
 
-        // Chips.
+        // Filters.
         foreach (Node n in _chips.GetChildren())
         {
             _chips.RemoveChild(n);
@@ -250,12 +236,10 @@ public partial class GemShopView : VBoxContainer
         foreach ((string id, string label, SkillTags _) in ShowingSupports ? SupportFilters : SkillFilters)
         {
             string chipId = id;
-            var chip = new Button { Text = label, FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0f, 26f), Name = $"Chip_{id}" };
-            chip.AddThemeFontSizeOverride("font_size", 12);
-            bool on = Filter == id;
-            chip.AddThemeStyleboxOverride("normal", UiTheme.Box(on ? new Color(0.24f, 0.18f, 0.32f) : new Color(0.1f, 0.085f, 0.14f), on ? UiTheme.Gold : UiTheme.PanelBorder, on ? 2 : 1, 4, 6));
-            chip.AddThemeColorOverride("font_color", on ? UiTheme.Gold : UiTheme.TextDim);
-            chip.Pressed += () => { Core.Sfx.Play(this, "ui", -6f); SetFilter(chipId); };
+            InkButton chip = UiTheme.Row(label, () => SetFilter(chipId));
+            chip.FocusMode = FocusModeEnum.None;
+            chip.Name = $"Chip_{id}";
+            chip.Chosen = Filter == id;
             _chips.AddChild(chip);
         }
 
@@ -286,27 +270,18 @@ public partial class GemShopView : VBoxContainer
 
         foreach (GemOffer o in _visible)
         {
-            Control row = BuildRow(c, o, gold);
+            InkButton row = BuildRow(c, o, gold);
             _rows[o] = row;
             _list.AddChild(row);
         }
 
         if (_visible.Count == 0)
         {
-            Label none = UiTheme.Label(OnlyBuyable ? "Nothing here you can buy right now. Untick \"Only what I can buy\" to see the whole shelf." : "Nothing matches this filter.", 15, UiTheme.TextDim);
-            none.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            none.CustomMinimumSize = new Vector2(560f, 0f);
-            _list.AddChild(none);
+            _list.AddChild(UiTheme.Wrapped(OnlyBuyable ? "Nothing here you can buy right now. Untick \"Only what I can buy\" to see the whole shelf." : "Nothing matches this filter", 400f, UiTheme.Tone.Dim));
         }
 
         RefreshDetail(c, gold);
-        _footer.Text = $"Gold {gold:N0}  ·  Gems go to your skills (K) at level 1, not to your bag.";
-    }
-
-    private static void StyleToggle(Button b, bool on)
-    {
-        b.AddThemeStyleboxOverride("normal", UiTheme.Box(on ? new Color(0.2f, 0.15f, 0.3f) : new Color(0.08f, 0.07f, 0.11f), on ? UiTheme.Gold : UiTheme.PanelBorder, on ? 2 : 1, 4, 4));
-        b.AddThemeColorOverride("font_color", on ? UiTheme.Gold : UiTheme.TextDim);
+        _gold.Text = $"{gold:N0}";
     }
 
     private static Texture2D? IconOf(GemOffer o) => o.Support
@@ -327,100 +302,55 @@ public partial class GemShopView : VBoxContainer
 
         // Elements last, like the plan's tables.
         names = names.OrderBy(n => n is "Fire" or "Cold" or "Lightning" ? 1 : 0).ToList();
-        return string.Join(" · ", names);
+        return string.Join(", ", names);
     }
 
-    private Control BuildRow(CharacterData c, GemOffer o, long gold)
+    private InkButton BuildRow(CharacterData c, GemOffer o, long gold)
     {
         bool locked = GemShop.Locked(c, o);
         int owned = GemShop.Owned(c, o);
-        bool selected = o == Selected;
-        var row = new Button { CustomMinimumSize = new Vector2(0f, 52f), FocusMode = FocusModeEnum.None, Name = $"Row_{o.Id}", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        row.AddThemeStyleboxOverride("normal", UiTheme.Box(selected ? new Color(0.2f, 0.15f, 0.3f) : new Color(0.08f, 0.07f, 0.11f), selected ? UiTheme.Gold : UiTheme.PanelBorder with { A = 0.5f }, selected ? 2 : 1, 4, 4));
-        row.AddThemeStyleboxOverride("hover", UiTheme.Box(new Color(0.16f, 0.13f, 0.22f), UiTheme.Gold, 1, 4, 4));
-        row.AddThemeStyleboxOverride("pressed", UiTheme.Box(new Color(0.2f, 0.15f, 0.3f), UiTheme.Gold, 2, 4, 4));
+        InkButton row = UiTheme.Row(GemShop.NameOf(o), () => Select(o), 60f);
+        row.Name = $"Row_{o.Id}";
+        row.FocusMode = FocusModeEnum.None;
+        row.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        row.Icon = Items.ItemArt.Fit(IconOf(o), 48);
+        row.Sub = TagText(o);
+        row.Chosen = o == Selected;
         if (locked)
         {
             row.Modulate = new Color(1f, 1f, 1f, 0.55f);
-        }
-
-        row.Pressed += () => { Core.Sfx.Play(this, "ui", -8f); Select(o); };
-
-        var line = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        line.AddThemeConstantOverride("separation", 10);
-        row.AddChild(line);
-        line.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.Minsize, 6);
-        TextureRect icon = UiTheme.PixelIcon(IconOf(o), 40f);
-        icon.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        line.AddChild(icon);
-
-        VBoxContainer text = UiTheme.VBox(line, 0);
-        text.MouseFilter = MouseFilterEnum.Ignore;
-        text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        text.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        HBoxContainer nameLine = UiTheme.HBox(text, 6);
-        nameLine.MouseFilter = MouseFilterEnum.Ignore;
-        nameLine.AddChild(Ignore(UiTheme.Label(GemShop.NameOf(o), 16, o.Support ? SupportColor : SkillColor)));
-        if (!locked && owned == 0 && o.Level > _newSince)
-        {
-            nameLine.AddChild(Ignore(UiTheme.Label("NEW", 11, UiTheme.Ember)));
-        }
-
-        text.AddChild(Ignore(UiTheme.Label(TagText(o), 12, UiTheme.TextDim)));
-
-        HBoxContainer state = UiTheme.HBox(line, 4);
-        state.MouseFilter = MouseFilterEnum.Ignore;
-        state.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-        state.CustomMinimumSize = new Vector2(124f, 0f);
-        state.Alignment = BoxContainer.AlignmentMode.End;
-        string stateText;
-        Color stateColor;
-        if (locked)
-        {
-            state.AddChild(new LockGlyph { MouseFilter = MouseFilterEnum.Ignore });
-            stateText = $"Level {o.Level}";
-            stateColor = UiTheme.TextDim;
+            row.Note = $"Level {o.Level}";
         }
         else if (!o.Support && owned > 0)
         {
-            stateText = $"Owned · Lv {GemShop.OwnedLevel(c, o)}";
-            stateColor = OwnedColor;
+            row.Note = $"Owned, level {GemShop.OwnedLevel(c, o)}";
         }
         else if (o.Support && owned >= GemShop.MaxCopies(o))
         {
-            stateText = $"{owned} / {GemShop.MaxCopies(o)} owned";
-            stateColor = OwnedColor;
+            row.Note = $"{owned} of {GemShop.MaxCopies(o)} owned";
         }
         else
         {
-            string price = $"{o.Price:N0} g";
-            stateText = o.Support && owned > 0 ? $"{owned} / {GemShop.MaxCopies(o)} owned · {price}" : price;
-            stateColor = gold >= o.Price ? UiTheme.Gold : UiTheme.Ember;
+            row.Note = o.Support && owned > 0 ? $"{owned} of {GemShop.MaxCopies(o)} owned, {o.Price:N0} gold" : $"{o.Price:N0} gold";
+            row.NoteColor = gold >= o.Price ? Ink.White : UiTheme.BadInk;
+            if (owned == 0 && o.Level > _newSince)
+            {
+                // What the last levels unlocked, until the shop is next opened.
+                row.Note = $"New, {row.Note}";
+            }
         }
 
-        state.AddChild(Ignore(UiTheme.Label(stateText, 14, stateColor, HorizontalAlignment.Right)));
         return row;
-    }
-
-    private static Label Ignore(Label l)
-    {
-        l.MouseFilter = MouseFilterEnum.Ignore;
-        return l;
     }
 
     /// <summary>The state text of a row (tests).</summary>
     public string RowStateText(string id)
     {
-        if (GemShop.Offers.FirstOrDefault(o => o.Id == id && o.Support == ShowingSupports) is not { } offer || !_rows.TryGetValue(offer, out Control? row))
-        {
-            return "";
-        }
-
-        return string.Join(" ", row.FindChildren("*", "Label", true, false).OfType<Label>().Select(l => l.Text));
+        return GemShop.Offers.FirstOrDefault(o => o.Id == id && o.Support == ShowingSupports) is { } offer && _rows.TryGetValue(offer, out InkButton? row) ? $"{row.Text} {row.Sub} {row.Note}" : "";
     }
 
     public bool RowLocked(string id) =>
-        GemShop.Offers.FirstOrDefault(o => o.Id == id && o.Support == ShowingSupports) is { } offer && _rows.TryGetValue(offer, out Control? row) && row.Modulate.A < 0.9f;
+        GemShop.Offers.FirstOrDefault(o => o.Id == id && o.Support == ShowingSupports) is { } offer && _rows.TryGetValue(offer, out InkButton? row) && row.Modulate.A < 0.9f;
 
     private void RefreshDetail(CharacterData c, long gold)
     {
@@ -429,7 +359,8 @@ public partial class GemShopView : VBoxContainer
             _detailIcon.Texture = null;
             _detailName.Text = "";
             _detailKind.Text = "";
-            foreach (Label l in new[] { _detailFavoured, _detailText, _detailNumbers, _detailFits, _detailUnlock, _reason })
+            ClearNumbers();
+            foreach (Label l in new[] { _detailText, _detailFits, _detailUnlock, _reason })
             {
                 l.Text = "";
             }
@@ -442,44 +373,53 @@ public partial class GemShopView : VBoxContainer
         _buy.Visible = true;
         _detailIcon.Texture = IconOf(o);
         _detailName.Text = GemShop.NameOf(o);
-        _detailName.AddThemeColorOverride("font_color", o.Support ? SupportColor : SkillColor);
-        _detailKind.Text = (o.Support ? "Support gem" : "Skill gem") + (o.Support ? $" · fits {(TagText(o).Length > 0 ? TagText(o) : "any skill")}" : $" · {TagText(o)}");
+        string tags = TagText(o);
+        _detailKind.Text = o.Support ? $"Support for {(tags.Length > 0 ? tags.ToLowerInvariant() : "any skill")}" : tags;
+        ClearNumbers();
         if (o.Support)
         {
-            _detailFavoured.Text = "";
             _detailText.Text = GemShop.SupportOf(o)?.Description.Replace("\n", " ") ?? "";
-            _detailNumbers.Text = "";
             string[] fits = GemShop.FitNames(c, o).ToArray();
             _detailFits.Text = fits.Length > 0 ? $"Fits your: {string.Join(", ", fits)}" : "None of your skills can use this yet";
-            _detailFits.AddThemeColorOverride("font_color", fits.Length > 0 ? SupportColor : UiTheme.Ember);
+            UiTheme.SetTone(_detailFits, fits.Length > 0 ? UiTheme.Tone.Good : UiTheme.Tone.Bad);
         }
         else
         {
-            // Skills belong to no class (owner, 2026-10-30): no "favoured by" line.
-            _detailFavoured.Text = "";
             SkillDefinition? def = GemShop.SkillOf(o);
             _detailText.Text = def?.Description.Replace("\n", " ") ?? "";
-            _detailNumbers.Text = def is null ? "" : $"Damage {def.BaseDamage:0.#} · use {def.BaseUseTime:0.00} s" + (def.Cooldown > 0f ? $" · cooldown {def.Cooldown:0.#} s" : "");
+            if (def is not null)
+            {
+                UiTheme.Pair(_detailNumbers, "Damage", $"{def.BaseDamage:0.#}");
+                UiTheme.Pair(_detailNumbers, "Time to use", $"{def.BaseUseTime:0.00} s");
+                if (def.Cooldown > 0f)
+                {
+                    UiTheme.Pair(_detailNumbers, "Cooldown", $"{def.Cooldown:0.#} s");
+                }
+            }
+
             _detailFits.Text = "";
         }
 
-        _detailUnlock.Text = GemShop.Locked(c, o) ? $"Unlocks at character level {o.Level} · you are {c.Level}" : $"Unlocked at level {o.Level}";
-        _buy.Text = $"Buy · {o.Price:N0} g";
+        _detailFits.Visible = _detailFits.Text.Length > 0;
+        _detailUnlock.Text = GemShop.Locked(c, o) ? $"Unlocks at character level {o.Level}. You are level {c.Level}." : $"Unlocked at level {o.Level}";
+        _buy.Text = $"Buy for {o.Price:N0} gold";
         string? why = GemShop.CannotBuy(c, Player.Wallet, o);
         _buy.Disabled = why is not null;
+        _buy.QueueRedraw();
         bool boughtNow = _justBought == o;
-        if (boughtNow)
-        {
-            _reason.Text = $"Bought {GemShop.NameOf(o)}. It's in your skills (K) at level 1.";
-            _reason.AddThemeColorOverride("font_color", SupportColor);
-        }
-        else
-        {
-            _reason.Text = why ?? "";
-            _reason.AddThemeColorOverride("font_color", new Color(1f, 0.55f, 0.4f));
-        }
-
+        _reason.Text = boughtNow ? $"Bought {GemShop.NameOf(o)}. It's in your skills (K) at level 1." : why ?? "";
+        UiTheme.SetTone(_reason, boughtNow ? UiTheme.Tone.Good : UiTheme.Tone.Bad);
         _openSkills.Visible = boughtNow;
+        _buy.Visible = !boughtNow;
+    }
+
+    private void ClearNumbers()
+    {
+        foreach (Node n in _detailNumbers.GetChildren())
+        {
+            _detailNumbers.RemoveChild(n);
+            n.QueueFree();
+        }
     }
 
     /// <summary>Buys the selected gem (the Buy button, Enter).</summary>
@@ -522,19 +462,6 @@ public partial class GemShopView : VBoxContainer
         {
             Buy();
             GetViewport().SetInputAsHandled();
-        }
-    }
-
-    /// <summary>A small padlock for locked rows.</summary>
-    private sealed partial class LockGlyph : Control
-    {
-        public LockGlyph() => CustomMinimumSize = new Vector2(12f, 16f);
-
-        public override void _Draw()
-        {
-            Color c = UiTheme.TextDim;
-            DrawRect(new Rect2(1f, 7f, 10f, 8f), c);
-            DrawArc(new Vector2(6f, 7f), 3.5f, Mathf.Pi, Mathf.Tau, 10, c, 1.6f);
         }
     }
 }

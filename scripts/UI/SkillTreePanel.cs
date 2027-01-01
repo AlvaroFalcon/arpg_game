@@ -4,6 +4,7 @@ using System.Linq;
 using Godot;
 using ArpgGame.Characters;
 using ArpgGame.Core;
+using ArpgGame.Items;
 using ArpgGame.Progression;
 using ArpgGame.Skills;
 
@@ -35,23 +36,23 @@ public partial class SkillTreePanel : ModalPanel
 
     public override string? StationUid => "escaldon";
 
-    protected override Vector2 FrameSize => new(1060f, 620f);
+    protected override Vector2 FrameSize => new(1120f, 0f);
 
-    public static readonly Color Accent = new(0.4f, 0.85f, 0.75f);
+    public static readonly Color Accent = UiTheme.AccentInk;
 
     private VBoxContainer _list = null!;
     private Label _name = null!;
     private Label _level = null!;
     private Label _desc = null!;
-    private Button _raise = null!;
+    private InkButton _raise = null!;
     private Label _gold = null!;
     private Label _message = null!;
     private TreeCanvas _canvas = null!;
     private GemData? _gem;
     private Control _upgradePage = null!;
-    private Button _upgradeTab = null!;
-    private Button _buyTab = null!;
-    private Panel _buyDot = null!;
+    private InkButton _upgradeTab = null!;
+    private InkButton _buyTab = null!;
+    private Control _buyDot = null!;
     private bool _gemsSeenThisVisit;
 
     /// <summary>The tab showing (the quest dialogue's "Open Buy skills" sets it).</summary>
@@ -79,63 +80,60 @@ public partial class SkillTreePanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        TitleLabel.AddThemeColorOverride("font_color", Accent);
-        Label quote = UiTheme.Label("\"Every skill can be more than it is. Gold buys the practice; the choices are yours.\"", 15, UiTheme.TextDim);
-        quote.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        body.AddChild(quote);
-
-        HBoxContainer tabs = UiTheme.HBox(body, 6);
-        _upgradeTab = UiTheme.Button("Your skills", () => ShowTab(EscaldonTab.Upgrade), 16, 170f);
-        _buyTab = UiTheme.Button("Buy skills", () => ShowTab(EscaldonTab.BuySkills), 16, 170f);
-        foreach (Button t in new[] { _upgradeTab, _buyTab })
-        {
-            t.CustomMinimumSize = new Vector2(170f, 38f);
-            tabs.AddChild(t);
-        }
-
-        _buyDot = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, Position = new Vector2(154f, 6f), Size = new Vector2(10f, 10f) };
-        var dot = new StyleBoxFlat { BgColor = UiTheme.Ember };
-        dot.SetCornerRadiusAll(5);
-        _buyDot.AddThemeStyleboxOverride("panel", dot);
+        HBoxContainer tabs = UiTheme.HBox(body, 12);
+        _upgradeTab = UiTheme.Tab("Your skills", () => ShowTab(EscaldonTab.Upgrade));
+        _buyTab = UiTheme.Tab("Buy skills", () => ShowTab(EscaldonTab.BuySkills));
+        tabs.AddChild(_upgradeTab);
+        tabs.AddChild(_buyTab);
+        // A red bead on the tab: something new to buy.
+        _buyDot = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false, Size = new Vector2(8f, 8f) };
+        _buyDot.AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Disc(c, r.GetCenter(), 4f, Ink.Red.Light)));
         _buyTab.AddChild(_buyDot);
+        _buyDot.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        _buyDot.Position = new Vector2(_buyTab.GetCombinedMinimumSize().X - 10f, 4f);
+        Label quote = UiTheme.Label("\"Gold buys the practice, the choices are yours.\"", UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Right);
+        quote.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        quote.VerticalAlignment = VerticalAlignment.Center;
+        tabs.AddChild(quote);
 
         Gems = new GemShopView { Player = Player, CharacterSource = () => Who, OpenSkills = OpenSkillsPanel, SizeFlagsVertical = Control.SizeFlags.ExpandFill, Name = "GemShopView", Visible = false };
         body.AddChild(Gems);
 
-        HBoxContainer columns = UiTheme.HBox(body, 18);
-        _upgradePage = columns;
-        columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        VBoxContainer left = UiTheme.VBox(columns, 6);
-        left.CustomMinimumSize = new Vector2(240f, 0f);
-        left.AddChild(UiTheme.Label("Your skills", 16, Accent));
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(240f, 420f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        var page = UiTheme.VBox(body, 8);
+        _upgradePage = page;
+        HBoxContainer columns = UiTheme.HBox(page, 20);
+        VBoxContainer left = UiTheme.VBox(columns, 0);
+        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(240f, 440f), SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         left.AddChild(scroll);
-        _list = UiTheme.VBox(scroll, 4);
+        _list = UiTheme.VBox(scroll, 0);
         _list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _gold = UiTheme.Label("", 15, UiTheme.Gold);
-        left.AddChild(_gold);
 
-        VBoxContainer right = UiTheme.VBox(columns, 6);
+        VBoxContainer right = UiTheme.VBox(columns, 8);
         right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        HBoxContainer head = UiTheme.HBox(right, 12);
+        HBoxContainer head = UiTheme.HBox(right, 16);
         VBoxContainer titles = UiTheme.VBox(head, 0);
         titles.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _name = UiTheme.Label("", 22, UiTheme.Gold);
+        _name = UiTheme.Label("", UiTheme.Letter.Head);
         titles.AddChild(_name);
-        _level = UiTheme.Label("", 14, UiTheme.Text);
+        _level = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         titles.AddChild(_level);
-        _raise = UiTheme.PrimaryButton("", () => RaiseLevel(), 15, 250f);
+        _raise = UiTheme.PrimaryButton("", () => RaiseLevel(), 280f);
         _raise.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         head.AddChild(_raise);
-        UiTheme.InstantTooltip(_raise, () => _gem is null ? "" : CannotRaiseLevel(_gem) ?? $"+1 point for the tree, {SkillInstance.DamagePerLevel * 100f:0}% more damage and {SkillInstance.CostPerLevel * 100f:0}% more mana cost per level");
-        _desc = UiTheme.Label("", 13, UiTheme.TextDim);
-        _desc.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _desc.CustomMinimumSize = new Vector2(700f, 0f);
+        UiTheme.Gap(head, 0f);
+        UiTheme.InstantTooltip(_raise, () => _gem is null ? "" : CannotRaiseLevel(_gem) ?? $"One more point for its tree, {SkillInstance.DamagePerLevel * 100f:0}% more damage and {SkillInstance.CostPerLevel * 100f:0}% more mana cost per level");
+        _desc = UiTheme.Wrapped("", TreeCanvas.Wide);
         right.AddChild(_desc);
-        _canvas = new TreeCanvas { Panel = this, CustomMinimumSize = new Vector2(740f, 380f) };
+        _canvas = new TreeCanvas { Panel = this, CustomMinimumSize = new Vector2(TreeCanvas.Wide, TreeCanvas.High) };
         right.AddChild(_canvas);
-        _message = UiTheme.Label("", 14, UiTheme.Text);
-        right.AddChild(_message);
+
+        HBoxContainer foot = UiTheme.HBox(page, 32);
+        _gold = UiTheme.Amount(foot, "gold", 0);
+        _gold.GetParent<Control>().CustomMinimumSize = new Vector2(224f, 0f);
+        _message = UiTheme.Label("");
+        _message.ClipText = true;
+        _message.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        foot.AddChild(_message);
         StyleTabs();
     }
 
@@ -162,11 +160,8 @@ public partial class SkillTreePanel : ModalPanel
 
     private void StyleTabs()
     {
-        foreach ((Button b, bool on) in new[] { (_upgradeTab, Tab == EscaldonTab.Upgrade), (_buyTab, Tab == EscaldonTab.BuySkills) })
-        {
-            b.AddThemeStyleboxOverride("normal", UiTheme.Box(on ? new Color(0.1f, 0.2f, 0.18f) : new Color(0.08f, 0.07f, 0.11f), on ? Accent : UiTheme.PanelBorder, on ? 2 : 1));
-            b.AddThemeColorOverride("font_color", on ? Accent : UiTheme.TextDim);
-        }
+        _upgradeTab.Chosen = Tab == EscaldonTab.Upgrade;
+        _buyTab.Chosen = Tab == EscaldonTab.BuySkills;
     }
 
     private void UpdateDot() => _buyDot.Visible = Tab != EscaldonTab.BuySkills && Who is { } c && GemShop.NewCount(c) > 0;
@@ -220,14 +215,19 @@ public partial class SkillTreePanel : ModalPanel
         ClearChildren(_list);
         foreach (GemData g in skills)
         {
-            _list.AddChild(SkillRow(c, g));
+            Control row = SkillRow(c, g);
+            _list.AddChild(row);
+            if (g == _gem)
+            {
+                _list.GetParent<ScrollContainer>().CallDeferred("ensure_control_visible", row);
+            }
         }
 
-        _gold.Text = $"Gold: {Player.Wallet.GetBalance(Profile.GoldId):N0}";
+        _gold.Text = $"{Player.Wallet.GetBalance(Profile.GoldId):N0}";
         if (_gem is null || SkillTrees.For(_gem.Id) is not { } tree)
         {
             _name.Text = "No skills yet";
-            _level.Text = "Buy your first skill in the Buy skills tab.";
+            _level.Text = "Buy your first skill in the Buy skills tab";
             _desc.Text = "";
             _raise.Visible = false;
             _canvas.Tree = null;
@@ -237,12 +237,13 @@ public partial class SkillTreePanel : ModalPanel
 
         SkillDefinition? def = UpgradeCatalog.FindSkill(_gem.Id)?.Definition;
         _name.Text = def?.DisplayName ?? _gem.Id;
-        _level.Text = $"Level {_gem.Level} / {GemData.MaxLevel}   ·   {_gem.TreePointsFree} point{(_gem.TreePointsFree == 1 ? "" : "s")} to spend   ·   {_gem.TreePointsSpent} spent";
+        _level.Text = $"Level {_gem.Level} of {GemData.MaxLevel}, {_gem.TreePointsFree} point{(_gem.TreePointsFree == 1 ? "" : "s")} to spend, {_gem.TreePointsSpent} spent";
         _desc.Text = def?.Description ?? "";
         _raise.Visible = true;
         string? why = CannotRaiseLevel(_gem);
-        _raise.Text = _gem.Level >= GemData.MaxLevel ? "Mastered" : $"Raise to level {_gem.Level + 1} · {SkillTrees.LevelCost(_gem.Level):N0} g";
+        _raise.Text = _gem.Level >= GemData.MaxLevel ? "Mastered" : $"Raise to level {_gem.Level + 1} for {SkillTrees.LevelCost(_gem.Level):N0} gold";
         _raise.Disabled = why is not null;
+        _raise.QueueRedraw();
         _canvas.Tree = tree;
         _canvas.Gem = _gem;
         _canvas.QueueRedraw();
@@ -263,24 +264,13 @@ public partial class SkillTreePanel : ModalPanel
 
     private Control SkillRow(CharacterData c, GemData g)
     {
-        bool selected = g == _gem;
-        string name = GemLoot.NameOf(g.Id, false);
-        string slot = Slot(c, g) is { } s ? $"  [{s}]" : "";
-        Button row = UiTheme.Button($"{name}{slot}", () => Select(g), 14, 230f);
-        row.Alignment = HorizontalAlignment.Left;
-        row.Text = $"{name}{slot}   Lv {g.Level}" + (g.TreePointsFree > 0 ? $"  · {g.TreePointsFree} pt" : "");
-        if (selected)
-        {
-            row.AddThemeStyleboxOverride("normal", UiTheme.Box(new Color(0.12f, 0.22f, 0.2f), Accent, 2, 4, 8));
-        }
-
-        if (UpgradeCatalog.FindSkill(g.Id)?.Definition.Icon is { } icon)
-        {
-            row.Icon = icon;
-            row.ExpandIcon = false;
-            row.AddThemeConstantOverride("icon_max_width", 20);
-        }
-
+        InkButton row = UiTheme.Row(GemLoot.NameOf(g.Id, false), () => Select(g), 60f);
+        row.Icon = ItemArt.Fit(UpgradeCatalog.FindSkill(g.Id)?.Definition.Icon, 48);
+        row.Sub = $"Level {g.Level}" + (Slot(c, g) is { } slot ? $", on {slot}" : "");
+        row.Note = g.TreePointsFree > 0 ? $"+{g.TreePointsFree}" : "";
+        row.NoteColor = UiTheme.AccentInk;
+        row.Chosen = g == _gem;
+        UiTheme.InstantTooltip(row, () => g.TreePointsFree > 0 ? $"{GemLoot.NameOf(g.Id, false)}\n{g.TreePointsFree} point{(g.TreePointsFree == 1 ? "" : "s")} to spend on its tree" : "");
         return row;
     }
 
@@ -307,7 +297,7 @@ public partial class SkillTreePanel : ModalPanel
 
         Player.Wallet.TrySpend(Profile.GoldId, SkillTrees.LevelCost(_gem.Level));
         _gem.Level++;
-        _message.Text = $"{GemLoot.NameOf(_gem.Id, false)} reached level {_gem.Level}: one more point for its tree.";
+        _message.Text = $"{GemLoot.NameOf(_gem.Id, false)} reached level {_gem.Level}: one more point for its tree";
         Sfx.Play(this, "levelup", -6f);
         Apply();
         return true;
@@ -356,7 +346,7 @@ public partial class SkillTreePanel : ModalPanel
         }
 
         SkillTreeRules.Lower(_gem, tree, node);
-        _message.Text = $"Took a point back from {node.Name} ({cost:N0} gold).";
+        _message.Text = $"Took a point back from {node.Name} for {cost:N0} gold";
         Sfx.Play(this, "ui", -4f);
         Apply();
         return true;
@@ -377,10 +367,14 @@ public partial class SkillTreePanel : ModalPanel
         public GemData? Gem;
         private string? _hover;
 
-        private const float ColW = 240f;
-        private const float NodeW = 214f;
+        private const float ColW = 292f;
+        private const float NodeW = 236f;
         private const float RowH = 124f;
-        private const float NodeH = 74f;
+        private const float NodeH = 76f;
+        private const float PairH = 46f;
+
+        /// <summary>Three branches of three steps.</summary>
+        public const float Wide = 2f * ColW + NodeW + 4f, High = 3f * RowH;
 
         public override void _Ready()
         {
@@ -408,16 +402,14 @@ public partial class SkillTreePanel : ModalPanel
         /// <summary>Where a node is drawn; two notables at the same spot (a choice) share it, one above the other.</summary>
         public Rect2 RectOf(SkillTreeNode node)
         {
-            float x = 28f + node.Depth * ColW;
-            float y = 26f + node.Branch * RowH;
+            float x = 2f + node.Depth * ColW;
+            float y = 22f + node.Branch * RowH;
             if (Tree is not null && node.Exclusive is not null)
             {
                 List<SkillTreeNode> pair = Tree.Nodes.Where(n => n.Branch == node.Branch && n.Depth == node.Depth).ToList();
                 if (pair.Count > 1)
                 {
-                    int i = pair.IndexOf(node);
-                    float h = NodeH * 0.62f;
-                    return new Rect2(x, y - 12f + i * (h + 6f), NodeW, h);
+                    return new Rect2(x, y + pair.IndexOf(node) * (PairH + 4f), NodeW, PairH);
                 }
             }
 
@@ -465,25 +457,24 @@ public partial class SkillTreePanel : ModalPanel
 
             int rank = SkillTreeRules.RankOf(Gem, node.Id);
             bool notable = node.Kind == SkillTreeNodeKind.Notable;
-            tip.Begin($"{node.Name}  ({rank}/{node.MaxRank})", notable ? UiTheme.Gold : Accent);
-            tip.AddLine(notable ? "Notable · one rank, changes how the skill plays" : $"Lesser · {node.MaxRank} rank{(node.MaxRank == 1 ? "" : "s")}", UiTheme.TextDim, 12);
+            tip.Begin(node.Name, Ink.White);
+            tip.AddLine(notable ? "Notable, changes how the skill plays" : $"Rank {rank} of {node.MaxRank}", UiTheme.AccentInk);
             for (int i = 1; i <= node.MaxRank; i++)
             {
-                bool now = i == rank;
-                string label = node.MaxRank == 1 ? "" : $"Rank {i}: ";
-                tip.AddLine($"{(now ? "▶ " : "")}{label}{node.Describe(i)}", now ? Colors.White : i < rank ? UiTheme.TextDim : UiTheme.Text, 14);
+                string label = node.MaxRank == 1 ? "" : i == rank ? $"Rank {i}, now: " : $"Rank {i}: ";
+                tip.AddLine($"{label}{node.Describe(i)}", i == rank || node.MaxRank == 1 ? Ink.White : Ink.Quiet);
             }
 
             List<(string Id, int Ranks)> ways = node.Parents.ToList();
             if (ways.Count > 0)
             {
                 string needs = string.Join(" or ", ways.Select(p => $"{p.Ranks} point{(p.Ranks == 1 ? "" : "s")} in {Tree.Node(p.Id)?.Name ?? p.Id}"));
-                tip.AddLine($"Needs {needs}", UiTheme.TextDim, 12);
+                tip.AddLine($"Needs {needs}", Ink.Quiet);
             }
 
             if (node.Exclusive is { } group && Tree.Nodes.Where(n => n.Exclusive == group && n.Id != node.Id).Select(n => n.Name).ToList() is { Count: > 0 } others)
             {
-                tip.AddLine($"Choose one: excludes {string.Join(", ", others)}", UiTheme.Ember, 12);
+                tip.AddLine($"Choose one: excludes {string.Join(", ", others)}", UiTheme.BadInk);
             }
 
             if (rank < node.MaxRank)
@@ -492,14 +483,14 @@ public partial class SkillTreePanel : ModalPanel
                 // "Needs ... first" is already the line above.
                 if (why is null || !why.StartsWith("Needs"))
                 {
-                    tip.AddLine(why ?? "Left click: spend a point", why is null ? Accent : UiTheme.TextDim, 13);
+                    tip.AddLine(why ?? "Left-click to spend a point", why is null ? UiTheme.GoodInk : Ink.Quiet);
                 }
             }
 
             if (rank > 0)
             {
                 string? why = SkillTreeRules.CannotLower(Gem, Tree, node);
-                tip.AddLine(why ?? $"Right click: take one back ({SkillTrees.RefundCost(Gem.Level):N0} gold)", UiTheme.TextDim, 13);
+                tip.AddLine(why ?? $"Right-click to take one back for {SkillTrees.RefundCost(Gem.Level):N0} gold", Ink.Quiet);
             }
         }
 
@@ -510,13 +501,13 @@ public partial class SkillTreePanel : ModalPanel
                 return;
             }
 
-            Font font = ThemeDB.FallbackFont;
+            Rid canvas = GetCanvasItem();
             for (int b = 0; b < Tree.Branches.Length; b++)
             {
-                DrawString(font, new Vector2(28f, 16f + b * RowH), Tree.Branches[b].ToUpperInvariant(), HorizontalAlignment.Left, -1, 11, UiTheme.TextDim);
+                UiTheme.Write(this, new Vector2(2f, b * RowH + UiTheme.Ascent()), Tree.Branches[b], Ink.Quiet);
             }
 
-            // Links first, under the nodes.
+            // Links first, under the nodes: a pen line, red once what it asks for is there.
             foreach (SkillTreeNode node in Tree.Nodes)
             {
                 foreach ((string parentId, int ranks) in node.Parents)
@@ -526,61 +517,45 @@ public partial class SkillTreePanel : ModalPanel
                         continue;
                     }
 
-                    Rect2 from = RectOf(parent);
-                    Rect2 to = RectOf(node);
+                    Rect2 from = RectOf(parent), to = RectOf(node);
                     bool met = SkillTreeRules.RankOf(Gem, parentId) >= ranks;
-                    Vector2 a = new(from.End.X, from.GetCenter().Y);
-                    Vector2 c = new(to.Position.X, to.GetCenter().Y);
-                    DrawLine(a, c, met ? Accent : new Color(0.35f, 0.32f, 0.45f), met ? 2.5f : 1.5f, true);
-                    DrawString(font, (a + c) / 2f + new Vector2(-12f, -4f), $"{ranks} pt", HorizontalAlignment.Left, -1, 10, met ? Accent : UiTheme.TextDim);
+                    Color line = met ? Ink.Red.Light : Ink.Knot;
+                    float y0 = Ink.Snap(from.GetCenter().Y), y1 = Ink.Snap(to.GetCenter().Y), x0 = from.End.X + 4f, x1 = to.Position.X - 4f, turn = Ink.Snap(x0 + 8f);
+                    Ink.Px(canvas, x0, y0, turn - x0, Ink.U, line);
+                    Ink.Px(canvas, turn, Mathf.Min(y0, y1), Ink.U, Mathf.Abs(y1 - y0) + Ink.U, line);
+                    Ink.Px(canvas, turn, y1, x1 - turn, Ink.U, line);
+                    if (!met)
+                    {
+                        // How many points it asks for.
+                        UiTheme.Write(this, new Vector2(turn + 6f, y1 - 5f), $"{ranks} pt", Ink.Quiet);
+                    }
                 }
             }
 
             foreach (SkillTreeNode node in Tree.Nodes)
             {
-                DrawNode(font, node);
+                DrawNode(canvas, node);
             }
         }
 
-        private void DrawNode(Font font, SkillTreeNode node)
+        private void DrawNode(Rid canvas, SkillTreeNode node)
         {
             Rect2 r = RectOf(node);
             int rank = SkillTreeRules.RankOf(Gem!, node.Id);
-            bool notable = node.Kind == SkillTreeNodeKind.Notable;
-            bool can = SkillTreeRules.CannotRaise(Gem!, Tree!, node) is null;
-            bool hover = node.Id == _hover;
-            Color border = rank > 0 ? (notable ? UiTheme.Gold : Accent) : can ? Accent with { A = 0.7f } : new Color(0.3f, 0.27f, 0.4f);
-            Color bg = rank > 0 ? new Color(0.1f, 0.2f, 0.18f, 0.95f) : new Color(0.07f, 0.06f, 0.1f, 0.95f);
-            if (hover)
+            bool can = SkillTreeRules.CannotRaise(Gem!, Tree!, node) is null, hover = node.Id == _hover, taken = rank > 0;
+            Ink.Ramp ground = taken ? (hover ? Ink.RedLit : Ink.Red) : hover ? Ink.AshLit : can ? Ink.Ash : Ink.AshOff;
+            Ink.Stroke(canvas, r, ground, node.Id.Length + node.Branch * 7 + node.Depth, 8f);
+            if (node.Kind == SkillTreeNodeKind.Notable)
             {
-                bg = bg.Lightened(0.08f);
+                // A notable is framed: it changes the skill, the others only its numbers.
+                Ink.Frame(canvas, r.Grow(3f), taken ? Ink.White : can ? Ink.Quiet : Ink.Knot);
             }
 
-            var box = new StyleBoxFlat { BgColor = bg, BorderColor = border };
-            box.SetBorderWidthAll(notable ? 3 : 2);
-            box.SetCornerRadiusAll(notable ? 10 : 4);
-            DrawStyleBox(box, r);
-            float textW = r.Size.X - 16f;
-            bool compact = r.Size.Y < NodeH;
-            DrawString(font, r.Position + new Vector2(8f, 18f), node.Name, HorizontalAlignment.Left, textW - 40f, 15, rank > 0 || can ? Colors.White : UiTheme.TextDim);
-            DrawString(font, r.Position + new Vector2(8f, 18f), $"{rank}/{node.MaxRank}", HorizontalAlignment.Right, textW, 13, rank >= node.MaxRank ? UiTheme.Gold : UiTheme.TextDim);
-            string line = node.Describe(rank > 0 ? rank : 1);
-            DrawString(font, r.Position + new Vector2(8f, compact ? 36f : 38f), line, HorizontalAlignment.Left, textW, 12, UiTheme.Text);
-            if (!compact && rank > 0 && rank < node.MaxRank)
-            {
-                DrawString(font, r.Position + new Vector2(8f, 58f), $"next: {node.Describe(rank + 1)}", HorizontalAlignment.Left, textW, 11, UiTheme.TextDim);
-            }
-            else if (!compact && node.Exclusive is not null)
-            {
-                DrawString(font, r.Position + new Vector2(8f, 58f), "one of two", HorizontalAlignment.Left, textW, 11, UiTheme.TextDim);
-            }
-
-            // Rank pips along the bottom edge.
-            for (int i = 0; i < node.MaxRank && node.MaxRank > 1; i++)
-            {
-                Vector2 p = new(r.End.X - 12f - i * 10f, r.End.Y - 8f);
-                DrawCircle(p, 3f, i < rank ? Accent : new Color(0.25f, 0.23f, 0.32f));
-            }
+            Color words = taken ? Ink.OnRed : can ? Ink.White : Ink.Faint.Lightened(0.15f), quiet = taken ? Ink.OnRed with { A = 0.85f } : can ? Ink.Quiet : Ink.Faint;
+            float x = r.Position.X + 12f, y = r.Position.Y + (r.Size.Y < NodeH ? 3f : 8f) + UiTheme.Ascent(), wide = r.Size.X - 24f;
+            UiTheme.Write(this, new Vector2(x, y), node.Name, words);
+            UiTheme.Write(this, new Vector2(x, y), node.MaxRank > 1 ? $"{rank}/{node.MaxRank}" : taken ? "Taken" : "", quiet, UiTheme.Letter.Text, HorizontalAlignment.Right, wide);
+            UiTheme.WriteWrapped(this, new Vector2(x, y + UiTheme.LineHeight), node.Describe(rank > 0 ? rank : 1), quiet, wide, r.Size.Y < NodeH ? 1 : 2);
         }
     }
 }

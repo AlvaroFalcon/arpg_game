@@ -2,6 +2,7 @@
 using Godot;
 using ArpgGame.Combat;
 using ArpgGame.Stats;
+using ArpgGame.View3D;
 
 namespace ArpgGame;
 
@@ -47,7 +48,11 @@ public partial class Dodge : Node
     private Vector2 _dashVelocity;
     private float _ghostTimer;
     private System.Action? _onArrive;
-    private Color _ghostTint = new(0.5f, 0.9f, 1f, 0.55f);
+    private Color _ghostRim = RolledRim;
+
+    // The lit edge of what is left behind, from the palette (tools/art/sculpt/palette.json).
+    private static readonly Color RolledRim = new("7fe9ea");
+    public static readonly Color BlinkRim = new("83c6ff"), RewindRim = new("b98cff"), LeapRim = new("ead9b6");
 
     /// <summary>Charges currently banked (0..<see cref="MaxCharges"/>).</summary>
     public int Charges { get; private set; }
@@ -129,7 +134,7 @@ public partial class Dodge : Node
         else if (InputEnabled && _body is not Player { IsLocal: false } && !UI.LevelUpScreen.BlocksInput && Input.IsActionJustPressed("dodge"))
         {
             Vector2 input = Input.GetVector("move_left", "move_right", "move_up", "move_down");
-            Vector2 mouse = _body.GetGlobalMousePosition();
+            Vector2 mouse = View3D.Diorama.Mouse(_body);
             Vector2 direction = input != Vector2.Zero
                 ? input.Normalized()
                 : _body.GlobalPosition.DirectionTo(mouse);
@@ -174,7 +179,8 @@ public partial class Dodge : Node
     /// <paramref name="onArrive"/> — Blink and Leap Slam (<see cref="Skills.MovementSkillDefinition"/>).
     /// Spends no dodge charge.
     /// </summary>
-    public void Travel(Vector2 offset, float time, float invulnerable, Color tint, System.Action? onArrive)
+    /// <param name="rim">The lit edge of the shapes it leaves behind.</param>
+    public void Travel(Vector2 offset, float time, float invulnerable, Color rim, System.Action? onArrive)
     {
         // Whole physics frames, so the body covers exactly the offset (the body moves before
         // this node counts down, so a fractional last frame would overshoot by a frame).
@@ -184,8 +190,9 @@ public partial class Dodge : Node
         _dashRemaining = time - step * 0.5f;
         _dashVelocity = offset / time;
         _onArrive = onArrive;
-        _ghostTint = tint with { A = 0.55f };
-        _ghostTimer = 0f;
+        _ghostRim = rim;
+        _ghostTimer = 0.035f;
+        SpawnGhost();
         _health?.GrantInvulnerability(invulnerable);
     }
 
@@ -203,13 +210,14 @@ public partial class Dodge : Node
         }
 
         Charges--;
-        _ghostTint = new Color(0.5f, 0.9f, 1f, 0.55f);
+        _ghostRim = RolledRim;
         _onArrive = null;
         LastDodgeTime = Time.GetTicksMsec() / 1000.0;
         _dashRemaining = DashTime;
         _dashVelocity = direction.Normalized() * (DashDistance / DashTime);
         _health?.GrantInvulnerability(DashTime + InvulnerabilityTail);
-        _ghostTimer = 0f;
+        _ghostTimer = 0.035f;
+        SpawnGhost();
         Core.Sfx.Play(this, "dodge");
         EmitSignal(SignalName.Dodged);
         return true;
@@ -238,27 +246,37 @@ public partial class Dodge : Node
         }
     }
 
-    /// <summary>Afterimage: a fading copy of the current sprite frame.</summary>
+    /// <summary>What is left behind: the outline of the body as it was, that breaks up (resources/shaders/ghost.gdshader).
+    /// It is part of the 3D view, so there is nothing to see without one (tests).</summary>
     private void SpawnGhost()
     {
-        if (_sprite?.SpriteFrames is not { } frames || !IsInsideTree())
+        // None on the last stretch: it would stand on top of the body that arrives.
+        if (_dashRemaining * _dashVelocity.Length() < 34f || _sprite?.SpriteFrames is not { } frames || VoxelStage.Of(this) is not { } stage)
         {
             return;
         }
 
-        var ghost = new Sprite2D
+        Texture2D frame = frames.GetFrameTexture(_sprite.Animation, _sprite.Frame);
+        var shape = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/ghost.gdshader") };
+        shape.SetShaderParameter("art", frame is AtlasTexture { Atlas: { } sheet } ? sheet : frame);
+        shape.SetShaderParameter("age", 0f);
+        shape.SetShaderParameter("rim", new Vector3(_ghostRim.R, _ghostRim.G, _ghostRim.B)); // a Color would be made linear
+        shape.SetShaderParameter("seed", GD.Randf() * 90f);
+        var ghost = new Sprite3D
         {
-            Texture = frames.GetFrameTexture(_sprite.Animation, _sprite.Frame),
+            Texture = frame,
             FlipH = _sprite.FlipH,
-            Scale = _sprite.Scale,
-            Modulate = _ghostTint,
-            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-            ZIndex = -1,
+            Offset = new Vector2(0f, frame.GetHeight() / 2f),
+            PixelSize = _sprite.GlobalScale.Y / VoxelStage.PixelsPerMeter,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, // for culling: the shader turns it
+            MaterialOverride = shape,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            TopLevel = true,
         };
-        GetTree().CurrentScene.AddChild(ghost);
-        ghost.GlobalPosition = _sprite.GlobalPosition;
+        stage.World.AddChild(ghost);
+        ghost.GlobalPosition = stage.World.ToGlobal(VoxelStage.Ground(_body.GlobalPosition)) + new Vector3(0f, 0.15f, 0f);
         Tween tween = ghost.CreateTween();
-        tween.TweenProperty(ghost, "modulate:a", 0f, 0.25f);
+        tween.TweenProperty(shape, "shader_parameter/age", 1f, 0.28f);
         tween.TweenCallback(Callable.From(ghost.QueueFree));
     }
 }

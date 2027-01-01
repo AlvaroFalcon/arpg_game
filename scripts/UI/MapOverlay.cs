@@ -10,7 +10,7 @@ namespace ArpgGame.UI;
 /// The full-screen overlay map — docs/design/menus.md -> "Overlay map". Tab
 /// toggles it, Diablo / Path of Exile style: a large, see-through map drawn
 /// over the game and centred on the player, so you can keep fighting while
-/// you read it. Explored floor is a faint wash, walls are bright outlines, and
+/// you read it. Explored floor is a thin wash of ink, walls are pale lines, and
 /// markers show you, the entrance, the boss arena (or the exit portal once the
 /// boss is down) and the monsters you can currently see.
 /// </summary>
@@ -24,10 +24,8 @@ public partial class MapOverlay : Control
     [Export]
     public float CellPx = 14f;
 
-    private static readonly Color Floor = new(0.55f, 0.6f, 0.95f, 0.13f);
-    private static readonly Color BossFloor = new(1f, 0.3f, 0.25f, 0.12f);
-    private static readonly Color Wall = new(0.72f, 0.8f, 1f, 0.75f);
-    private static readonly Color Gate = new(1f, 0.55f, 0.2f, 0.9f);
+    private static readonly Color Floor = Ink.Black with { A = 0.42f }, BossFloor = Ink.Red.Dark with { A = 0.5f };
+    private static readonly Color Wall = Ink.Bone.Dark with { A = 0.8f };
 
     public override void _Ready()
     {
@@ -93,21 +91,22 @@ public partial class MapOverlay : Control
         foreach (Vector2I c in r.Gate.Where(Reality.Explored.Contains))
         {
             Vector2 at = CellCorner(c);
-            DrawRect(new Rect2(at + Vector2.One, Vector2.One * (CellPx - 2f)), Gate with { A = Reality.BossFightActive ? 0.9f : 0.35f });
+            DrawRect(new Rect2(at + Vector2.One, Vector2.One * (CellPx - 2f)), Ink.Ochre.Base with { A = Reality.BossFightActive ? 1f : 0.45f });
         }
 
-        // Entrance (a blue waypoint), boss arena or exit portal.
-        Marker(RasterLayout.World(r.Entrance), new Color(0.4f, 0.7f, 1f), 5f, square: true);
+        // Entrance (a blue square), boss arena (a red ring) or exit portal (a pale one).
+        Rid canvas = GetCanvasItem();
+        MapSigns.Entrance(canvas, ToScreen(RasterLayout.World(r.Entrance)));
         if (Reality.ExitPortal is { } portal && IsInstanceValid(portal))
         {
-            Marker(portal.GlobalPosition, new Color(0.75f, 0.55f, 1f), 6f, ring: true);
+            MapSigns.Exit(canvas, ToScreen(portal.GlobalPosition));
         }
         else if (Reality.Explored.Contains(r.BossCell) && !Reality.Completed)
         {
-            Marker(RasterLayout.World(r.BossCell), new Color(1f, 0.3f, 0.25f), 6f, ring: true);
+            Ink.Ring(canvas, Ink.Snap(ToScreen(RasterLayout.World(r.BossCell))), 10f, 4f, Ink.Red.Light);
         }
 
-        // Monsters in explored ground: red dots (bosses and rares bigger).
+        // Monsters in explored ground: red dots, diamonds in their rarity's colour, a skull for the boss.
         foreach (Enemy e in Reality.GetChildren().OfType<Enemy>())
         {
             if (e.Health.IsDead || !Reality.Explored.Contains(Reality.Field.CellOf(e.GlobalPosition)))
@@ -115,14 +114,20 @@ public partial class MapOverlay : Control
                 continue;
             }
 
-            float size = e.IsBoss ? 4.5f : e.Rarity >= MonsterRarity.Rare ? 3.2f : 2f;
-            Color color = e.IsBoss ? new Color(1f, 0.25f, 0.2f) : e.Rarity switch
+            Vector2 at = Ink.Snap(ToScreen(e.GlobalPosition));
+            if (e.IsBoss)
             {
-                MonsterRarity.Magic => new Color(0.45f, 0.6f, 1f),
-                MonsterRarity.Rare or MonsterRarity.Unique => new Color(1f, 0.85f, 0.3f),
-                _ => new Color(0.95f, 0.3f, 0.25f, 0.9f),
-            };
-            DrawCircle(ToScreen(e.GlobalPosition), size, color);
+                MapSigns.Boss(canvas, at);
+            }
+            else if (e.Rarity == MonsterRarity.Normal)
+            {
+                Ink.Rect(canvas, new Rect2(at - Vector2.One * 2f, Vector2.One * 4f), Ink.Red.Light);
+            }
+            else
+            {
+                Ink.Diamond(canvas, at, e.Rarity == MonsterRarity.Magic ? 6f : 8f, Ink.Black);
+                Ink.Diamond(canvas, at, e.Rarity == MonsterRarity.Magic ? 4f : 6f, MonsterRarities.Color(e.Rarity));
+            }
         }
 
         // Allies (docs/design/multiplayer.md -> "Allies on the maps"): wherever they are, explored
@@ -134,18 +139,18 @@ public partial class MapOverlay : Control
             PartyMarkers.Draw(this, off ? PartyMarkers.ClampInto(screen, at, 24f) : at, ally, 6f, label: true);
         }
 
-        // The player, at the centre: a bright arrow in the facing direction.
+        // The player, at the centre, pointing the way they go.
         Vector2 me = Size / 2f;
-        Vector2 dir = Reality.Player.Velocity.LengthSquared() > 25f ? Reality.Player.Velocity.Normalized() : Vector2.Up;
-        Vector2 side = new(-dir.Y, dir.X);
-        DrawColoredPolygon(new[] { me + dir * 8f, me - dir * 5f + side * 5f, me - dir * 2f, me - dir * 5f - side * 5f }, new Color(0.4f, 1f, 0.55f));
-        DrawPolyline(new[] { me + dir * 8f, me - dir * 5f + side * 5f, me - dir * 2f, me - dir * 5f - side * 5f, me + dir * 8f }, new Color(0f, 0f, 0f, 0.7f), 1.5f, true);
+        PartyMarkers.DrawYou(this, me, Reality.Player.Velocity.LengthSquared() > 25f ? Reality.Player.Velocity : Vector2.Up, 12f);
 
-        Font font = ThemeDB.FallbackFont;
-        string title = $"{Reality.Layout.Name}  ·  Tab to close";
-        float w = font.GetStringSize(title, HorizontalAlignment.Left, -1, 15).X;
-        DrawStringOutline(font, new Vector2((Size.X - w) / 2f, 88f), title, HorizontalAlignment.Left, -1, 15, 4, new Color(0f, 0f, 0f, 0.8f));
-        DrawString(font, new Vector2((Size.X - w) / 2f, 88f), title, HorizontalAlignment.Left, -1, 15, new Color(0.8f, 0.85f, 1f, 0.9f));
+        // Its name is with the reality's info, top left; here only how to close it.
+        const string hint = "closes the map";
+        float key = UiTheme.Measure("Tab") + 16f, wide = key + 8f + UiTheme.Measure(hint);
+        var foot = new Vector2(Ink.Snap((Size.X - wide) / 2f), Size.Y - 196f);
+        Ink.Stroke(canvas, new Rect2(foot - new Vector2(20f, 4f), new Vector2(wide + 40f, 32f)), Ink.Ramp.Flat(Ink.Black), 29, 16f);
+        UiTheme.KeyShape(canvas, new Rect2(foot, new Vector2(key, 24f)), Ink.Faint);
+        UiTheme.Write(this, foot + new Vector2(0f, 17f), "Tab", Ink.White, UiTheme.Letter.Text, HorizontalAlignment.Center, key);
+        UiTheme.Write(this, foot + new Vector2(key + 8f, 17f), hint, Ink.Quiet);
     }
 
     private void Edge(Vector2I c, Vector2I dir, Vector2 a, Vector2 b)
@@ -153,21 +158,34 @@ public partial class MapOverlay : Control
         Vector2I n = c + dir;
         if (!Reality.Raster.Walkable(n) && !Reality.Raster.Gate.Contains(n))
         {
-            DrawLine(a, b, Wall, 2f);
+            Ink.Line2(GetCanvasItem(), a, b, Wall);
         }
     }
+}
 
-    private void Marker(Vector2 world, Color color, float size, bool square = false, bool ring = false)
+/// <summary>The signs every map shares, so a place looks the same on all of them.</summary>
+public static class MapSigns
+{
+    public static void Entrance(Rid c, Vector2 at)
     {
-        Vector2 p = ToScreen(world);
-        if (square)
-        {
-            DrawRect(new Rect2(p - Vector2.One * size / 2f, Vector2.One * size), color);
-        }
-        else if (ring)
-        {
-            DrawArc(p, size, 0f, Mathf.Tau, 24, color, 2f, true);
-            DrawCircle(p, size * 0.4f, color);
-        }
+        at = Ink.Snap(at);
+        Ink.Rect(c, new Rect2(at - Vector2.One * 6f, Vector2.One * 12f), Ink.Black);
+        Ink.Rect(c, new Rect2(at - Vector2.One * 4f, Vector2.One * 8f), Ink.Blue.Light);
+    }
+
+    public static void Exit(Rid c, Vector2 at)
+    {
+        at = Ink.Snap(at);
+        Ink.Disc(c, at, 10f, Ink.Black);
+        Ink.Ring(c, at, 8f, 2f, Ink.White);
+        Ink.Disc(c, at, 2f, Ink.White);
+    }
+
+    public static void Boss(Rid c, Vector2 at)
+    {
+        at = Ink.Snap(at);
+        Ink.Disc(c, at, 12f, Ink.Black);
+        Ink.Disc(c, at, 10f, Ink.Red.Base);
+        HudGlyphs.Draw(c, at, HudGlyphs.Skull, Ink.OnRed, 1.5f);
     }
 }

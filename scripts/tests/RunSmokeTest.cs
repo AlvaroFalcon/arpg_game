@@ -261,6 +261,7 @@ public partial class RunSmokeTest : Node2D
         await Frames(1);
         state.AddExperience(RunState.ExperienceToNext(1) + 0.1f);
         await Frames(1);
+        ulong opens = Time.GetTicksMsec();
         bool opened = screen.IsOpen && UI.LevelUpScreen.BlocksInput;
 
         Key[] stray = { Key.Space, Key.Enter, Key.Escape, Key.I, Key.Key1 };
@@ -273,7 +274,12 @@ public partial class RunSmokeTest : Node2D
         Check("LEVELUP-IGNORES-STRAY-KEYS", opened && screen.IsOpen && state.PendingLevelUps == 1 && _keysSeen >= stray.Length,
             $"opened={opened}, still open={screen.IsOpen}, pending={state.PendingLevelUps} after Space/Enter/Esc/I and an early 1 (screen saw {_keysSeen} presses)");
 
-        await ToSignal(GetTree().CreateTimer(UI.LevelUpScreen.ArmDelay + 0.15f, true, false, true), SceneTreeTimer.SignalName.Timeout);
+        // The cards arm on the wall clock, and a timer of the tree runs ahead of it after a slow frame.
+        for (ulong armed = opens + (ulong)((UI.LevelUpScreen.ArmDelay + 0.15f) * 1000f); Time.GetTicksMsec() < armed;)
+        {
+            await Frames(1);
+        }
+
         PressKey(Key.Space);
         PressKey(Key.Enter);
         await Frames(2);
@@ -557,11 +563,26 @@ public partial class RunSmokeTest : Node2D
         // Cataclysm: on-screen enemies die, off-screen ones don't, bosses only lose life.
         Enemy near = SpawnEnemy("Slime", player.GlobalPosition + new Vector2(120f, 40f));
         Enemy far = SpawnEnemy("Slime", player.GlobalPosition + new Vector2(5000f, 0f));
+        Enemy boss = SpawnEnemy("EmberColossus", player.GlobalPosition + new Vector2(-200f, -40f));
         state.RegisterEnemy(near);
         state.RegisterEnemy(far);
         await Frames(2);
+        Core.GameSettings? settings = Core.GameSettings.Get(this);
+        Core.DamageNumberMode modeBefore = settings?.DamageNumberMode ?? Core.DamageNumberMode.Full;
+        settings?.SetDamageNumberMode(Core.DamageNumberMode.Full);
         int killed = state.Nuke(player);
         Check("NUKE-KILLS-ON-SCREEN", near.Health.IsDead && !far.Health.IsDead && killed >= 1, $"near dead={near.Health.IsDead}, far dead={far.Health.IsDead}, killed={killed}");
+        Check("NUKE-CREDITS-THE-PLAYER", near.Health.LastHitSource == player, $"the slain slime's killer is {near.Health.LastHitSource?.Name ?? "nobody"}");
+
+        // The kills draw no number (they were float.MaxValue / 4 each); the tenth of its life a
+        // boss loses is real damage and still does, which also proves numbers are on.
+        UI.DamageNumberLayer? layer = UI.DamageNumberLayer.Get(this, create: false);
+        string slain = string.Join(", ", layer?.RowsOf(near).Select(r => r.Text) ?? Enumerable.Empty<string>());
+        float bossLoss = boss.Stats.Life!.Max * 0.1f;
+        bool bossShown = layer?.RowsOf(boss) is { Count: 1 } bossRows && Mathf.IsEqualApprox(bossRows[0].Amount, bossLoss);
+        Check("NUKE-NO-HUGE-NUMBER", bossShown && slain.Length == 0, $"numbers over the slain slime: '{slain}' (none expected); the boss shows its {bossLoss:0}={bossShown}");
+        settings?.SetDamageNumberMode(modeBefore);
+        boss.QueueFree();
         await Frames(2); // kill drops spawn from a queue, a few per frame
         Check("NUKE-GIVES-EXPERIENCE", GetTree().GetNodesInGroup(RunState.PickupGroup).OfType<Pickup>().Any(p => p.Kind == PickupKind.Experience), "the slain drop their gems");
 

@@ -28,7 +28,7 @@ namespace ArpgGame.UI;
 /// / <see cref="ClosePartyRound"/>. The whole game is paused by the host meanwhile
 /// (not by this screen). A choice is not applied here: it is raised as
 /// <see cref="PartyChosen"/>, the host applies it (and on a client tells it back),
-/// and the screen shows the party's "1/2 chosen" line and the host's countdown —
+/// and the screen shows the party's "1 of 2 chosen" line and the host's countdown —
 /// red from <see cref="Net.PartyRules.LevelUpUrgentSeconds"/>, a tick every second.
 /// </summary>
 public partial class LevelUpScreen : CanvasLayer
@@ -91,7 +91,7 @@ public partial class LevelUpScreen : CanvasLayer
     /// <summary>Co-op: the local player has chosen in this round (waiting for the others).</summary>
     public bool PartyChosenThisRound => _partyRound != 0 && _partyChosen;
 
-    /// <summary>Co-op: the "1/2 chosen" text on screen (tests, captures).</summary>
+    /// <summary>Co-op: the "1 of 2 chosen" text on screen (tests, captures).</summary>
     public string PartyCountText => _partyCount.Text;
 
     /// <summary>Co-op: whole seconds left on the countdown shown (-1 when none).</summary>
@@ -104,15 +104,17 @@ public partial class LevelUpScreen : CanvasLayer
     public int TicksPlayed { get; private set; }
 
     /// <summary>The red of the last seconds.</summary>
-    public static readonly Color Urgent = new(1f, 0.32f, 0.28f);
+    public static readonly Color Urgent = UiTheme.BadInk;
 
     private Control _root = null!;
     private Label _title = null!;
     private Label _hint = null!;
     private UpgradeCards _cards = null!;
+    private Control _foot = null!;
     private Label _rerollInfo = null!;
+    private Label _banishInfo = null!;
+    private Control _banishKeys = null!;
     private Button _skip = null!;
-    private Label _buildSummary = null!;
     private readonly RandomNumberGenerator _rng = new();
     private int _offeringLevel;
     private bool _startPick;
@@ -124,30 +126,51 @@ public partial class LevelUpScreen : CanvasLayer
         ProcessMode = ProcessModeEnum.Always;
         _rng.Randomize();
         _root = UiTheme.FullRect(this);
-        UiTheme.Dim(_root, 0.72f);
+        UiTheme.Dim(_root, 0.6f);
         CenterContainer center = UiTheme.Center(_root);
-        VBoxContainer box = UiTheme.VBox(center, 18);
-        BuildPartyBar(box);
-        _title = UiTheme.Label("", 40, UiTheme.Gold, HorizontalAlignment.Center);
-        box.AddChild(_title);
-        _hint = UiTheme.Label("", 18, UiTheme.TextDim, HorizontalAlignment.Center);
-        box.AddChild(_hint);
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", UiTheme.Blot(24f, 40f, 17));
+        center.AddChild(frame);
+        VBoxContainer box = UiTheme.VBox(frame, 16);
+        HBoxContainer head = UiTheme.HBox(box, 24);
+        VBoxContainer words = UiTheme.VBox(head, 4);
+        words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _title = UiTheme.Label("", UiTheme.Letter.Title);
+        words.AddChild(_title);
+        _hint = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        words.AddChild(_hint);
+        (_partyBar, _partyCount, _partyClock) = PartyBar(head);
         _cards = new UpgradeCards();
         box.AddChild(_cards);
         _cards.Chosen += OnChosen;
         _cards.RerollRequested += Reroll;
         _cards.BanishRequested += i => BanishCard(i);
-        _waiting = UiTheme.Label("", 22, UiTheme.Text, HorizontalAlignment.Center);
-        _waiting.CustomMinimumSize = new Vector2(820f, 120f);
+        _waiting = UiTheme.Label("", UiTheme.Letter.Lead, align: HorizontalAlignment.Center);
+        _waiting.CustomMinimumSize = new Vector2(824f, 120f);
         _waiting.VerticalAlignment = VerticalAlignment.Center;
         _waiting.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _waiting.Visible = false;
         box.AddChild(_waiting);
-        _rerollInfo = UiTheme.Label("", 15, UiTheme.TextDim, HorizontalAlignment.Center);
-        box.AddChild(_rerollInfo);
-        // Skip (docs/design/survival-roadmap.md -> M1): close the row for part of its experience.
-        _skip = new Button { Text = "Skip  [S]", FocusMode = Control.FocusModeEnum.None, Name = "Skip", SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(160f, 32f) };
-        _skip.AddThemeFontSizeOverride("font_size", 15);
+
+        // What the keys do, once for the whole row, and Skip (docs/design/survival-roadmap.md -> M1): close the
+        // row for part of its experience.
+        HBoxContainer foot = UiTheme.HBox(box, 8);
+        foot.AddChild(UiTheme.KeyCap("Shift"));
+        _rerollInfo = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        foot.AddChild(_rerollInfo);
+        HBoxContainer banish = UiTheme.HBox(foot, 8);
+        UiTheme.Gap(banish, 8f);
+        banish.AddChild(UiTheme.KeyCap("Ctrl"));
+        _banishInfo = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        banish.AddChild(_banishInfo);
+        _banishKeys = banish;
+        foot.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+        InkButton skip = InkButton.Create("Skip", InkButton.Look.Plain, null, new Vector2(128f, 36f));
+        skip.FocusMode = Control.FocusModeEnum.None;
+        skip.Name = "Skip";
+        skip.Note = "S";
+        skip.Alignment = HorizontalAlignment.Left;
+        _skip = skip;
         UiTheme.InstantTooltip(_skip, () => SkipTip);
         _skip.Pressed += () =>
         {
@@ -156,34 +179,30 @@ public partial class LevelUpScreen : CanvasLayer
                 SkipRow();
             }
         };
-        box.AddChild(_skip);
-        _buildSummary = UiTheme.Label("", 15, UiTheme.TextDim, HorizontalAlignment.Center);
-        _buildSummary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _buildSummary.CustomMinimumSize = new Vector2(820f, 0f);
-        box.AddChild(_buildSummary);
+        foot.AddChild(_skip);
+        _foot = foot;
         _root.Visible = false;
 
         State.LevelUpReady += _ => TryOpen();
         State.RunEnded += _ => ClosePartyRound();
     }
 
-    /// <summary>Co-op: "1 / 2 chosen" and the countdown, at the top of the screen.</summary>
-    private void BuildPartyBar(VBoxContainer box)
+    /// <summary>Co-op: "1 of 2 chosen" and the countdown, at the right of a screen's title.</summary>
+    internal static (Control Bar, Label Count, Label Clock) PartyBar(Node head)
     {
-        var panel = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, Name = "PartyBar" };
-        panel.AddThemeStyleboxOverride("panel", UiTheme.Box(UiTheme.Panel, UiTheme.PanelBorder, 2, 8, 12));
-        box.AddChild(panel);
-        HBoxContainer row = UiTheme.HBox(panel, 28);
-        row.Alignment = BoxContainer.AlignmentMode.Center;
-        _partyCount = UiTheme.Label("", 26, UiTheme.Text, HorizontalAlignment.Center);
-        _partyCount.Name = "PartyCount";
-        row.AddChild(_partyCount);
-        _partyClock = UiTheme.Label("", 30, UiTheme.Gold, HorizontalAlignment.Center);
-        _partyClock.Name = "PartyClock";
-        _partyClock.CustomMinimumSize = new Vector2(90f, 0f);
-        row.AddChild(_partyClock);
-        _partyBar = panel;
-        _partyBar.Visible = false;
+        HBoxContainer row = UiTheme.HBox(head, 16);
+        row.Name = "PartyBar";
+        row.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        row.Visible = false;
+        Label count = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        count.Name = "PartyCount";
+        count.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        row.AddChild(count);
+        Label clock = UiTheme.Label("", UiTheme.Letter.Figure, align: HorizontalAlignment.Right);
+        clock.Name = "PartyClock";
+        clock.CustomMinimumSize = new Vector2(80f, 0f);
+        row.AddChild(clock);
+        return (row, count, clock);
     }
 
     /// <summary>The run-start pick (docs/design/progression.md -> "The start pick"):
@@ -201,11 +220,10 @@ public partial class LevelUpScreen : CanvasLayer
     {
         _offeringLevel = 0;
         bool skillLess = !Build.Skills.Any();
-        _title.Text = skillLess ? "Choose your first skill" : "Start of the run — choose a skill card";
+        _title.Text = skillLess ? "Choose your first skill" : "Start of the run";
         SetHint(skillLess
-            ? (Features.SupportGems ? "Your build grows from here: every level adds a skill, a support or a power-up." : "Your build grows from here: every level adds a skill or a power-up.")
-            : "Your skills start at level 1 here. Learn a new one or level one up.  (1 / 2 / 3)");
-        _buildSummary.Text = skillLess ? "" : BuildSummary(Build);
+            ? (Features.SupportGems ? "Your build grows from here: every level adds a skill, a support or an upgrade" : "Your build grows from here: every level adds a skill or an upgrade")
+            : "Your skills start at level 1 here. Learn a new one, or make one of yours stronger");
         ShowRow(true);
         _cards.SetOffers(Build.RollStartOffers(_rng));
         RefreshReroll();
@@ -239,19 +257,13 @@ public partial class LevelUpScreen : CanvasLayer
         _offeringLevel = level;
         List<UpgradeOffer> offers = Build.RollLevelOffers(_offeringLevel, _rng);
         KeystoneTier? tier = offers.Count > 0 && offers.All(o => o.Kind == UpgradeKind.Keystone) ? OfferRules.KeystoneTierAt(_offeringLevel) : null;
-        _title.Text = tier switch
-        {
-            KeystoneTier.Great => $"Level {_offeringLevel} — choose a Great Keystone",
-            KeystoneTier.Lesser => $"Level {_offeringLevel} — choose a Lesser Keystone",
-            _ => $"Level {_offeringLevel}",
-        };
+        _title.Text = $"Level {_offeringLevel}";
         SetHint(tier switch
         {
-            KeystoneTier.Great => "Great keystones change how your whole build works. Choose carefully.",
-            KeystoneTier.Lesser => "A lesser keystone: a smaller trade that bends one part of your build.",
-            _ => offers.Count > 3 ? "Choose an upgrade  (1 / 2 / 3 / 4) — Luck gave you a fourth card" : "Choose an upgrade  (1 / 2 / 3)",
+            KeystoneTier.Great => "Choose a great keystone. It changes how your whole build works",
+            KeystoneTier.Lesser => "Choose a lesser keystone, a smaller trade that bends one part of your build",
+            _ => offers.Count > 3 ? "Choose an upgrade. Luck gave you a fourth card" : "Choose an upgrade",
         });
-        _buildSummary.Text = BuildSummary(Build);
         ShowRow(true);
         _cards.SetOffers(offers);
         RefreshReroll();
@@ -269,27 +281,22 @@ public partial class LevelUpScreen : CanvasLayer
         bool pick = Features.RiftPickControl;
         long price = Build.RerollPrice;
         bool can = Build.CanReroll;
-        string rerolls = left > 0
-            ? $"Rerolls: {left} free left"
-            : pick ? $"Rerolls: {price} gold each now (you have {Build.Gold})" : "No rerolls left this run";
-        string extra = pick
-            ? $"   ·   Banish: {Build.BanishesLeft} left (Ctrl + number)   ·   Skip: {Build.SkipsLeft} left (S)"
-            : "";
-        _rerollInfo.Text = rerolls + (can ? "  (Shift + number)" : "") + extra;
+        _hint.Text = _hintText;
+        _rerollInfo.Text = "+ number: reroll a card, " + (left > 0 ? $"{left} free" : !pick ? "none left" : $"{price} of your {Build.Gold:N0} gold");
+        _banishKeys.Visible = pick;
+        _banishInfo.Text = $"+ number: banish it, {(Build.BanishesLeft > 0 ? $"{Build.BanishesLeft} left" : "none left")}";
         _cards.SetRerollState(can,
-            left > 0 ? "Replace this card only" : can ? $"Replace this card only, for {price} gold" : pick ? $"A reroll costs {price} gold now" : "No rerolls left this run",
-            left > 0 || !pick ? "Reroll" : $"Reroll {price}g");
+            left > 0 ? "Replace this card only" : can ? $"Replace this card only, for {price} gold" : pick ? $"A reroll costs {price} gold now" : "No rerolls left this run");
         _cards.ShowBanish = pick;
         _cards.SetBanishState(pick && Build.BanishesLeft > 0,
             Build.BanishesLeft > 0 ? "Never offer this again this run (the card is replaced)" : "No banishes left this run");
         bool skippable = !_startPick && Build.CanSkip(_offeringLevel);
         _skip.Visible = pick && !_startPick && _offeringLevel > 0;
         _skip.Disabled = !skippable;
-        _skip.Text = $"Skip  [S]  ({Build.SkipsLeft} left)";
     }
 
     private string SkipTip => Build.CanSkip(_offeringLevel)
-        ? (Coop ? "Take nothing this level" : $"Take nothing, get {Mathf.RoundToInt(OfferRules.SkipRefund * 100)}% of this level's experience back")
+        ? (Coop ? "Take nothing this level" : $"Take nothing, get {Mathf.RoundToInt(OfferRules.SkipRefund * 100)}% of this level's experience back") + $"\n{Build.SkipsLeft} left this run"
         : Build.SkipsLeft <= 0 ? "No skips left this run" : "Keystone rows cannot be skipped";
 
     /// <summary>Skips the row (docs/design/survival-roadmap.md -> M1). Public for tools and tests.</summary>
@@ -360,7 +367,7 @@ public partial class LevelUpScreen : CanvasLayer
         {
             if (Build.CanReroll)
             {
-                _rerollInfo.Text = "Nothing else to offer for that card.";
+                _hint.Text = "Nothing else to offer for that card";
             }
 
             return false;
@@ -407,7 +414,7 @@ public partial class LevelUpScreen : CanvasLayer
         else if (key.PhysicalKeycode == Key.R)
         {
             // The old "reroll everything" key: rerolls are per card now.
-            _rerollInfo.Text = Build.RerollsLeft > 0 ? "To reroll one card, press Shift + its number (or the button under it)." : "No rerolls left this run";
+            _hint.Text = Build.CanReroll ? "To reroll one card, hold Shift and press its number, or use the button under it" : "No rerolls left this run";
         }
         else if (key.PhysicalKeycode is >= Key.Key1 and <= Key.Key9)
         {
@@ -438,7 +445,7 @@ public partial class LevelUpScreen : CanvasLayer
         {
             // Co-op: the host applies it (and tells a client back); wait for the others.
             _partyChosen = true;
-            ShowWaiting($"You chose {offer.Title}.");
+            ShowWaiting($"You chose {offer.Title}");
             PartyChosen?.Invoke(_partyRound, offer);
             return;
         }
@@ -537,11 +544,11 @@ public partial class LevelUpScreen : CanvasLayer
             ShowLevel(level);
             if (remaining > 1)
             {
-                _title.Text += $"   ({remaining - 1} more after this)";
+                _hintText += $", {remaining - 1} more after this";
             }
         }
 
-        SetHint(_hintText + "\nWhen the time runs out, the first card is taken for you.");
+        SetHint(_hintText + "\nWhen the time runs out, the first card is taken for you");
         _partyBar.Visible = true;
         if (start)
         {
@@ -561,12 +568,12 @@ public partial class LevelUpScreen : CanvasLayer
 
         _partyTotal = Mathf.Max(1, total);
         _partyDeadlineMsec = deadlineMsec;
-        _partyCount.Text = $"{Mathf.Clamp(picked, 0, _partyTotal)} / {_partyTotal} chosen";
+        _partyCount.Text = $"{Mathf.Clamp(picked, 0, _partyTotal)} of {_partyTotal} chosen";
         if (mineChosen && !_partyChosen)
         {
             // The host took a card for this player (the timer) before a choice reached it.
             _partyChosen = true;
-            ShowWaiting("Time's up — a card was taken for you.");
+            ShowWaiting("Time's up: a card was taken for you");
         }
 
         UpdatePartyClock();
@@ -581,7 +588,7 @@ public partial class LevelUpScreen : CanvasLayer
         }
 
         _partyChosen = true;
-        ShowWaiting(forced ? $"Time's up — {title} was taken for you." : $"You chose {title}.");
+        ShowWaiting(forced ? $"Time's up: {title} was taken for you" : $"You chose {title}");
     }
 
     /// <summary>Co-op: the round is over (everyone chose, the timer ran out, or the run ended).</summary>
@@ -604,26 +611,22 @@ public partial class LevelUpScreen : CanvasLayer
     private void ShowWaiting(string chosen)
     {
         // The line takes the row's place at the row's height, so nothing jumps.
-        float rowHeight = _cards.Size.Y + (_rerollInfo.Visible ? _rerollInfo.Size.Y + 18f : 0f);
+        float rowHeight = _cards.Size.Y + (_foot.Visible ? _foot.Size.Y + 16f : 0f);
         if (_cards.Visible && rowHeight > 0f)
         {
-            _waiting.CustomMinimumSize = new Vector2(820f, rowHeight);
+            _waiting.CustomMinimumSize = new Vector2(Mathf.Max(824f, _cards.Size.X), rowHeight);
         }
 
         ShowRow(false);
-        _hint.Text = "The game resumes when everyone has chosen.";
-        _waiting.Text = $"{chosen}\nWaiting for the others…";
+        _hint.Text = "The game resumes when everyone has chosen";
+        _waiting.Text = $"{chosen}\nWaiting for the others";
     }
 
     /// <summary>The card row, or (co-op, after choosing) the waiting line.</summary>
     private void ShowRow(bool cards)
     {
         _cards.Visible = cards;
-        _rerollInfo.Visible = cards;
-        if (!cards)
-        {
-            _skip.Visible = false;
-        }
+        _foot.Visible = cards;
         _waiting.Visible = !cards;
         if (cards)
         {
@@ -655,20 +658,17 @@ public partial class LevelUpScreen : CanvasLayer
 
         _lastShownSecond = seconds;
         _partyClock.Text = seconds < 0 ? "" : $"{seconds} s";
-        _partyClock.AddThemeColorOverride("font_color", urgent ? Urgent : UiTheme.Gold);
+        _partyClock.AddThemeColorOverride("font_color", urgent ? Urgent : Ink.White);
     }
 
-    /// <summary>One-paragraph description of the build so far.</summary>
+    /// <summary>The build so far in a line or two: the skills with their level and supports, then the rest.</summary>
     public static string BuildSummary(RunBuild build)
     {
-        var parts = new List<string>();
-        foreach (Skills.SkillInstance skill in build.Skills)
+        string text = string.Join(", ", build.Skills.Select(skill =>
         {
             string supports = string.Join(", ", skill.Attached.OfType<SupportGem>().Select(g => g.Definition.Name));
-            parts.Add(supports.Length > 0 ? $"{skill.DisplayName} Lv{skill.Level} [{supports}]" : $"{skill.DisplayName} Lv{skill.Level}");
-        }
-
-        string text = string.Join("   ·   ", parts);
+            return $"{skill.DisplayName} {skill.Level}{(supports.Length > 0 ? $" ({supports})" : "")}";
+        }));
         if (build.Keystones.Count > 0)
         {
             text += "\nKeystones: " + string.Join(", ", build.Keystones.Select(id => UpgradeCatalog.Keystones.First(k => k.Id == id).Name));

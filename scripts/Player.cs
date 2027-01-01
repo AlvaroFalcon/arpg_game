@@ -119,7 +119,7 @@ public partial class Player : CharacterBody2D
     public Net.PlayerCommand? Command { get; set; }
 
     /// <summary>Where the player aims: the mouse locally, the sent aim point remotely.</summary>
-    public Vector2 AimPoint => Command is { } c ? c.Aim : GetGlobalMousePosition();
+    public Vector2 AimPoint => Command is { } c ? c.Aim : View3D.Diorama.Mouse(this);
 
     /// <summary>The movement direction actually used on the last physics step
     /// (WASD or a click-to-move path), scaled 0..1. A co-op client sends this to
@@ -243,20 +243,13 @@ public partial class Player : CharacterBody2D
             skills.SetProcessUnhandledInput(false);
         }
 
-        var tag = new Label
-        {
-            Name = "NameTag",
-            Text = NetName,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            Position = new Vector2(-80f, -66f),
-            Size = new Vector2(160f, 20f),
-            ZIndex = 5,
-        };
-        tag.AddThemeFontSizeOverride("font_size", 13);
         // The party colour, as on every map (docs/design/multiplayer.md -> "Allies on the maps").
-        tag.AddThemeColorOverride("font_color", UI.PartyMarkers.ColorOf(this, PeerId));
-        tag.AddThemeColorOverride("font_outline_color", Colors.Black);
-        tag.AddThemeConstantOverride("outline_size", 4);
+        Label tag = UI.UiTheme.OverWorld(UI.UiTheme.Label(NetName, UI.UiTheme.Letter.Text, UI.PartyMarkers.ColorOf(this, PeerId), HorizontalAlignment.Center));
+        tag.Name = "NameTag";
+        tag.Theme = UI.UiTheme.Theme;
+        tag.Position = new Vector2(-100f, -82f); // over the life and mana bars (UI.OverheadBars)
+        tag.Size = new Vector2(200f, 20f);
+        tag.ZIndex = 5;
         AddChild(tag);
     }
 
@@ -278,20 +271,28 @@ public partial class Player : CharacterBody2D
                 DrawArc(centre, 22f, -Mathf.Pi / 2f, -Mathf.Pi / 2f + Mathf.Tau * Mathf.Min(1f, ReviveProgress), 32, new Color(0.45f, 1f, 0.55f), 4f, true);
             }
 
-            Font font = ThemeDB.FallbackFont;
-            const string down = "DOWN";
-            float w = font.GetStringSize(down, HorizontalAlignment.Left, -1, 12).X;
-            var at = new Vector2(-w / 2f, -32f);
-            DrawStringOutline(font, at, down, HorizontalAlignment.Left, -1, 12, 4, new Color(0f, 0f, 0f, 0.85f));
-            DrawString(font, at, down, HorizontalAlignment.Left, -1, 12, new Color(1f, 0.5f, 0.45f));
+        }
+        else if (RevivingTarget is { } target && IsInstanceValid(target))
+        {
+            DrawArc(new Vector2(0f, -4f), 18f, 0f, Mathf.Tau, 28, new Color(0.45f, 1f, 0.55f, 0.35f), 2f, true);
+        }
+    }
+
+    private View3D.UprightPainter? _overhead;
+
+    /// <summary>What stands over the rings of <see cref="_Draw"/>.</summary>
+    private void DrawOverhead(CanvasItem on)
+    {
+        if (ShowsDowned)
+        {
+            UI.UiTheme.Write(on, new Vector2(-60f, -32f), "Down", UI.UiTheme.BadInk, UI.UiTheme.Letter.Text, HorizontalAlignment.Center, 120f, outlined: true);
         }
         else if (RevivingTarget is { } target && IsInstanceValid(target))
         {
             // The reviver: the same channel as a bar over their head, for everyone to see.
-            var bar = new Rect2(-20f, -50f, 40f, 5f);
-            DrawRect(bar.Grow(1f), new Color(0f, 0f, 0f, 0.8f));
-            DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * Mathf.Clamp(target.ReviveProgress, 0f, 1f), bar.Size.Y)), new Color(0.45f, 1f, 0.55f));
-            DrawArc(new Vector2(0f, -4f), 18f, 0f, Mathf.Tau, 28, new Color(0.45f, 1f, 0.55f, 0.35f), 2f, true);
+            var bar = new Rect2(-20f, -50f, 40f, 4f);
+            on.DrawRect(bar.Grow(2f), UI.Ink.Black);
+            on.DrawRect(new Rect2(bar.Position, new Vector2(bar.Size.X * Mathf.Clamp(target.ReviveProgress, 0f, 1f), bar.Size.Y)), UI.Ink.Green.Light);
         }
     }
 
@@ -300,7 +301,7 @@ public partial class Player : CharacterBody2D
 
     /// <summary>Co-op: this player is down (docs/design/multiplayer.md -> "Deaths") and is drawn
     /// so: lying on the ground (the 2D sprite and its voxel body, <see cref="View3D.VoxelActor"/>),
-    /// greyed, with the revive ring and "DOWN" over it.</summary>
+    /// greyed, with the revive ring and "Down" over it.</summary>
     public bool ShowsDowned => Health is { IsDead: true } && !IsLocalOffline;
 
     /// <summary>
@@ -494,20 +495,9 @@ public partial class Player : CharacterBody2D
             return;
         }
 
-        float ax = Mathf.Abs(toward.X);
-        float ay = Mathf.Abs(toward.Y);
-        bool side = _facing == "_side" ? ax * 1.3f >= ay : ax > ay * 1.3f;
         bool directional = _sprite.SpriteFrames?.HasAnimation("idle_side") == true;
-        if (!directional || side)
-        {
-            _facing = directional ? "_side" : "";
-            _sprite.FlipH = toward.X < 0f;
-        }
-        else
-        {
-            _facing = toward.Y < 0f ? "_up" : "";
-            _sprite.FlipH = false;
-        }
+        _facing = directional ? Core.Facing.For(_facing, toward) : Core.Facing.Front;
+        _sprite.FlipH = (!directional || _facing == Core.Facing.Side) && toward.X < 0f;
     }
 
     /// <summary>A skill was cast: play the attack animation once, from its first frame
@@ -554,6 +544,12 @@ public partial class Player : CharacterBody2D
         if (!IsLocalOffline)
         {
             QueueRedraw();
+            if (_overhead is null)
+            {
+                AddChild(_overhead = new View3D.UprightPainter { Name = "Overhead", Paint = DrawOverhead });
+            }
+
+            _overhead.QueueRedraw();
         }
 
         // Co-op: downed, waiting for a revive — lying on the ground (it used to stand there,
@@ -561,7 +557,7 @@ public partial class Player : CharacterBody2D
         _sprite.Rotation = ShowsDowned ? Mathf.Pi / 2f : 0f;
         if (ShowsDowned)
         {
-            _sprite.Modulate = new Color(0.45f, 0.45f, 0.55f, 0.6f);
+            _sprite.Modulate = new Color(0.8f, 0.8f, 0.95f, 0.8f); // faded, but seen on a dark floor
         }
         else if (_hurtFlash > 0f)
         {
@@ -729,7 +725,7 @@ public partial class Player : CharacterBody2D
         {
             CancelPendingPickup();
             AutoWalk = null;
-            _navigationAgent.TargetPosition = GetGlobalMousePosition();
+            _navigationAgent.TargetPosition = View3D.Diorama.Mouse(this);
         }
 
         // Before the navigation guard below: reaching an item is a question of

@@ -307,6 +307,7 @@ public partial class CoopTestHost : CoopTestDriver
             $"host's party minimap: {string.Join(", ", hostMap.Select(a => $"{a.Name} {a.Color.ToHtml(false)}"))}, shown={run.Hud.PartyMap.Party}");
 
         await SkillEffectChecks(run, alpha, beta);
+        await TotemReaches(alpha, beta);
 
         await WaitFor(() => _lobbyReports == 2, 5f);
         Check("LOBBY-REPORTED-BY-BOTH-CLIENTS", _lobbyReports == 2, $"{_lobbyReports} of 2 clients reported the lobby");
@@ -324,6 +325,8 @@ public partial class CoopTestHost : CoopTestDriver
             Dictionary<string, string> f = Fields(answer ?? "");
             Check($"ENEMY-REPLICATED-{m.Name.ToUpperInvariant()}", F(f, "count") == 1f && F(f, "dist") < 6f, answer ?? "no answer");
         }
+
+        await SignsReach(slime, alphaRp.Player!, alpha, beta);
 
         // --- client input moves its player on the host -----------------------------------
         Vector2 before = alphaRp.Player!.GlobalPosition;
@@ -564,19 +567,72 @@ public partial class CoopTestHost : CoopTestDriver
         await BuildsMatch("LEVEL-UP-SAME-BUILD-BOTH-SIDES", run, alpha, beta);
     }
 
-    /// <summary>The 13 run skills and the visual each one leaves: (resource, kind, how many).</summary>
+    /// <summary>Every skill that leaves a visual of its own, and which: (resource, kind, how many).</summary>
     private static readonly (string Skill, string Kind, int Count)[] RunSkills =
     {
         ("cleave", "slash", 1), ("double_strike", "slash", 2), ("glacial_hammer", "slash", 1), ("storm_strike", "slash", 1),
         ("sunder", "line", 1), ("frost_nova", "burst", 1), ("ground_slam", "burst", 1), ("meteor", "burst", 1),
         ("blades", "orbit", 1), ("fireball", "projectile", 1), ("frost_shards", "projectile", 1), ("spark", "projectile", 1),
-        ("throwing_knives", "projectile", 1),
+        ("throwing_knives", "projectile", 1), ("douse", "burst", 1), ("combust", "burst", 1), ("exsanguinate", "burst", 1),
+        ("corruption", "burst", 1), ("curse_elements", "burst", 1), ("curse_time", "burst", 1),
+        ("totem", "totem", 1), ("blink", "slash", 1),
     };
+
+    /// <summary>The auras a player has up and the curses on a monster are seen on every machine while they last
+    /// (docs/design/skill-art.md): neither was sent until protocol 10.</summary>
+    private async Task SignsReach(Enemy monster, Player caster, LobbyMember alpha, LobbyMember beta)
+    {
+        const byte both = 1 << (int)CurseKind.Elements | 1 << (int)CurseKind.Time;
+        const byte auras = 1 << (int)AuraKind.Immolation | 1 << (int)AuraKind.Precision;
+        foreach (CurseKind kind in new[] { CurseKind.Elements, CurseKind.Time })
+        {
+            Curses.On(monster)!.Apply(new CurseEffect { Kind = kind, Duration = 60f, Potency = 10f });
+        }
+
+        AuraShow.Of(caster).Set(AuraKind.Immolation, true, 132f);
+        AuraShow.Of(caster).Set(AuraKind.Precision, true);
+        await Seconds(0.4f);
+        string[] during = await Task.WhenAll(new[] { alpha, beta }.Select(async m => await Ask(m.PeerId, $"signs peer={alpha.PeerId}") ?? ""));
+        foreach (CurseEffect c in Curses.On(monster)!.Active.Values)
+        {
+            c.Left = 0.01f;
+        }
+
+        AuraShow.Of(caster).Set(AuraKind.Immolation, false);
+        AuraShow.Of(caster).Set(AuraKind.Precision, false);
+        await Seconds(1f);
+        string[] after = await Task.WhenAll(new[] { alpha, beta }.Select(async m => await Ask(m.PeerId, $"signs peer={alpha.PeerId}") ?? ""));
+        for (int i = 0; i < 2; i++)
+        {
+            Dictionary<string, string> on = Fields(during[i]), off = Fields(after[i]);
+            Check($"AURAS-AND-CURSES-ON-CLIENT-{(i == 0 ? alpha : beta).Name.ToUpperInvariant()}",
+                F(on, "auras") == auras && F(on, "burning") == 132f && F(on, "curses") == both && F(on, "marks") == 2f && F(off, "auras") == 0f && F(off, "curses") == 0f && F(off, "marks") == 0f,
+                $"while they last: {during[i]} (sent: auras={auras} burning=132 curses={both}); then: {after[i]}");
+        }
+    }
+
+    /// <summary>A totem stands on every machine with the life it has left, and goes when it breaks (docs/design/skills.md ->
+    /// "Totems"): guests saw only what it cast until protocol 11. It is the one <see cref="SkillEffectChecks"/> placed.</summary>
+    private async Task TotemReaches(LobbyMember alpha, LobbyMember beta)
+    {
+        Totem? totem = GetTree().GetNodesInGroup(Totem.Group).OfType<Totem>().LastOrDefault(t => !t.IsQueuedForDeletion());
+        DamagePayload Hit(float share) => new(share * (totem?.MaxLife ?? 0f), DamageType.Physical, null, Faction.Enemy, SkillTags.Melee, DamageDeliveryKind.Hit);
+        string L(Dictionary<string, string> f) => string.Join(" ", f.Select(kv => $"{kv.Key}={kv.Value}"));
+        totem?.Health.TakeDamage(Hit(0.5f));
+        await Seconds(0.4f);
+        float left = totem?.LifeFraction ?? 0f;
+        var during = new[] { Fields(await Ask(alpha.PeerId, "totems") ?? ""), Fields(await Ask(beta.PeerId, "totems") ?? "") };
+        totem?.Health.TakeDamage(Hit(5f)); // it breaks
+        await Seconds(0.4f);
+        var after = new[] { Fields(await Ask(alpha.PeerId, "totems") ?? ""), Fields(await Ask(beta.PeerId, "totems") ?? "") };
+        Check("TOTEM-ON-CLIENTS", totem is not null && during.All(d => F(d, "count") == 1f && Mathf.Abs(F(d, "life") - 100f * left) < 1f && F(d, "target") == 0f) && after.All(d => F(d, "count") == 0f),
+            $"the host's has {100f * left:0}% of its life; the guests see {string.Join(" / ", during.Select(L))}; once it breaks: {string.Join(" / ", after.Select(L))}");
+    }
 
     /// <summary>
     /// Every skill's visual reaches the clients (the owner's report 2026-10-23: "my
     /// friend was a warrior and the slash showed for me, but not for him"). The host's
-    /// copy of alpha casts each of the 13 run skills through its real SkillUser, and the
+    /// copy of alpha casts each of these skills through its real SkillUser, and the
     /// host casts Cleave: alpha must replay its own casts, beta alpha's, and both the
     /// host's, each swing at its real arc (it used to arrive clamped to 6.3°).
     /// </summary>
@@ -600,7 +656,13 @@ public partial class CoopTestHost : CoopTestDriver
                 continue;
             }
 
-            a.SkillUser.EquipSkill(SkillSlotId.Slot4, new SkillInstance(def));
+            var instance = new SkillInstance(def);
+            if (def is TotemSkillDefinition)
+            {
+                instance.Socketed = new SkillInstance((SkillDefinition)ResourceLoader.Load("res://resources/skills/run/blades.tres"));
+            }
+
+            a.SkillUser.EquipSkill(SkillSlotId.Slot4, instance);
             CastFailure? failure = a.SkillUser.TryCast(SkillSlotId.Slot4, Vector2.Right, a.GlobalPosition + new Vector2(120f, 0f));
             if (failure is null)
             {
@@ -653,6 +715,17 @@ public partial class CoopTestHost : CoopTestDriver
             string who = m == alpha ? "OWN-AND-OTHERS" : "OTHERS";
             Check($"SKILL-VISUALS-ON-CLIENT-{m.Name.ToUpperInvariant()}-{who}", missing.Count == 0 && F(after, "arc") >= 140f,
                 $"{string.Join(" ", after.Select(kv => $"{kv.Key}={kv.Value}"))}; missing: {(missing.Count == 0 ? "none" : string.Join(", ", missing))}; last swing {after.GetValueOrDefault("arc")}° (the host's cleave: {(cleave is MeleeSkillDefinition md ? md.ArcDegrees : 0f)}°)");
+            int looks = RunSkills.Select(k => ResourceLoader.Load($"res://resources/skills/run/{k.Item1}.tres")).Aggregate(0, (bits, d) => bits | 1 << (int)(d switch
+            {
+                AreaSkillDefinition a => a.Look,
+                MeleeSkillDefinition b => b.Look,
+                AfflictionSkillDefinition f => f.Look,
+                CurseSkillDefinition c => c.Look,
+                MovementSkillDefinition { LandRadius: > 0f } => EffectLook.Slam,
+                MovementSkillDefinition => EffectLook.Blink,
+                _ => EffectLook.Plain,
+            }));
+            Check($"SKILL-LOOKS-ON-CLIENT-{m.Name.ToUpperInvariant()}-{who}", ((int)F(after, "looks") & looks) == looks, $"looks seen {after.GetValueOrDefault("looks")}, the skills' {looks}");
         }
     }
 
@@ -1076,7 +1149,7 @@ public partial class CoopTestClient : CoopTestDriver
     private string RoundLine(RunController run)
     {
         LevelUpScreen lu = run.LevelUp;
-        string count = lu.PartyRound != 0 ? lu.PartyCountText.Replace(" chosen", "").Replace(" ", "") : "-";
+        string count = lu.PartyRound != 0 ? lu.PartyCountText.Replace(" of ", "/").Replace(" chosen", "").Replace(" ", "") : "-";
         return $"open={(lu.PartyRound != 0 ? 1 : 0)} round={lu.PartyRound} start={(lu.PartyRound != 0 && lu.PartyRoundIsStart ? 1 : 0)} "
             + $"paused={(GetTree().Paused ? 1 : 0)} chosen={(lu.PartyChosenThisRound ? 1 : 0)} count={count} secs={lu.PartySecondsShown} urgent={(lu.PartyClockUrgent ? 1 : 0)} ticks={lu.TicksPlayed} "
             + $"ticks={lu.TicksPlayed} level={run.State.Level} cards={lu.Offers.Count}";
@@ -1119,8 +1192,19 @@ public partial class CoopTestClient : CoopTestDriver
                 return $"x={Num(run.Player.GlobalPosition.X)} y={Num(run.Player.GlobalPosition.Y)}";
             case "effects":
             {
-                string counts = string.Join(" ", new[] { "slash", "line", "burst", "bullet", "orbit", "projectile" }.Select(k => $"{k}={client.Replayed.GetValueOrDefault(k)}"));
-                return $"{counts} arc={Num(client.LastSlashArc)}";
+                string counts = string.Join(" ", new[] { "slash", "line", "burst", "bullet", "orbit", "projectile", "totem" }.Select(k => $"{k}={client.Replayed.GetValueOrDefault(k)}"));
+                return $"{counts} arc={Num(client.LastSlashArc)} looks={client.LooksSeen}";
+            }
+
+            case "totems":
+                return $"count={client.Totems.Count()} life={Num(100f * (client.Totems.FirstOrDefault()?.LifeFraction ?? -1f))} target={(client.Totems.Any(t => t.IsInGroup(CombatQuery.PlayerGroup)) ? 1 : 0)}";
+            case "signs":
+            {
+                Player? p = run.State.PlayerByPeer(long.TryParse(f.GetValueOrDefault("peer"), out long whose) ? whose : 0)?.Player;
+                AuraShow? show = p is null ? null : AuraShow.Find(p);
+                int curses = client.Enemies.Where(e => IsInstanceValid(e)).Aggregate(0, (bits, e) => bits | (CurseSigns.Find(e)?.Shown ?? 0));
+                int marks = GetTree().CurrentScene.GetChildren().OfType<FloorMark>().Count(m => m.Shape is FloorMark.Look.Aura or FloorMark.Look.Immolation);
+                return $"auras={show?.Up ?? 0} burning={Num(show?.Burning ?? 0f)} curses={curses} marks={marks}";
             }
 
             case "downed":

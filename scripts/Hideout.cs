@@ -197,9 +197,9 @@ public partial class Hideout : Node2D
             EnterEvent();
             int pending = profile?.Overflow.Count ?? 0;
             string line = pending > 0
-                ? $"{pending} reward{(pending == 1 ? " is" : "s are")} waiting in the stash — the Pending tab"
-                : IsGuest ? "Your friends are here — everything you use is your own"
-                : "Your town between realities — ? opens the guide";
+                ? $"{pending} reward{(pending == 1 ? " is" : "s are")} waiting in the stash, in the Pending tab"
+                : IsGuest ? "Your friends are here. Everything you use is your own."
+                : "Your town between realities. The ? key opens the guide.";
             _hud.ShowBanner(IsGuest ? $"{_session!.HostName}'s hideout" : "Hideout", QuestBanner(line, pending > 0));
         }
     }
@@ -387,7 +387,7 @@ public partial class Hideout : Node2D
     {
         if (_session is { Active: true })
         {
-            Toast("In a party, rifts open for everyone: choose one at the Mirror or walk into the portal", UiTheme.Ember);
+            Toast("In a party, rifts open for everyone: choose one at the Mirror or walk into the portal", UiTheme.BadInk);
             return;
         }
 
@@ -426,13 +426,13 @@ public partial class Hideout : Node2D
 
         if (s.PartyPhase != SessionPhase.Hideout)
         {
-            Toast("The party is in a rift — wait for them to return", UiTheme.Ember);
+            Toast("The party is in a rift: wait for them to return", UiTheme.BadInk);
             return;
         }
 
         if (s.OpenProposal is { } open)
         {
-            Toast($"{open.ProposerName} is already opening a rift", UiTheme.Ember);
+            Toast($"{open.ProposerName} is already opening a rift", UiTheme.BadInk);
             return;
         }
 
@@ -465,8 +465,8 @@ public partial class Hideout : Node2D
             return line;
         }
 
-        string quests = string.Join(" · ", fresh) + " · J opens your quests";
-        return keepLine ? $"{line} · {quests}" : quests;
+        string quests = string.Join(", ", fresh) + ". J opens your quests.";
+        return keepLine ? $"{line}. {quests}" : quests;
     }
 
     /// <summary>Where the quest toast's card goes: under the quest tracker (under the character plate while it is empty).</summary>
@@ -516,13 +516,13 @@ public partial class Hideout : Node2D
             "portal" => _portal,
             "altar" => new Altar { Name = "Altar" },
             "training_dummy" => Dummy(),
-            "merchant" => Station("Merchant", def, ("paladin", new Vector2(0f, 14f))),
+            "merchant" => Station("Merchant", def, ("paladin", new Vector2(56f, 16f))),
             "forge" => Station("Artificer", def, ("sage", new Vector2(-50f, 10f))),
             "decorator" => Decorator(),
             "mirror" => Station("Mirror", def),
             "stash" => Station("Stash", def),
             "arehucaz" => Station("Arehucaz", def),
-            "escaldon" => Station("Escaldon", def, ("assassin", new Vector2(22f, 10f))),
+            "escaldon" => Station("Escaldon", def, ("assassin", new Vector2(37f, 14f))),
             _ => Station($"Prop_{prop.Uid}", def),
         };
         if (node.GetParent() is null)
@@ -542,11 +542,9 @@ public partial class Hideout : Node2D
             AddLabel(node, def.Name, 70f);
         }
 
-        if (def.Radius > 0f && def.Id is not ("training_dummy" or "portal"))
+        if (def.Base.HasArea())
         {
-            var body = new StaticBody2D { CollisionLayer = Combat.CollisionLayers.World, CollisionMask = 0, Name = "Body" };
-            body.AddChild(new CollisionShape2D { Shape = new CircleShape2D { Radius = def.Radius } });
-            node.AddChild(body);
+            node.AddChild(SolidBase.Of(def.Base, def.Low));
         }
 
         _props[prop.Uid] = node;
@@ -560,7 +558,7 @@ public partial class Hideout : Node2D
         "altar" => 64f,
         "merchant" => 86f,
         "decorator" => 64f,
-        _ => SpriteHeight(def) * def.Scale + 16f,
+        _ => SpriteHeight(def) + 16f,
     };
 
     private static float SpriteHeight(PropDef def) =>
@@ -568,24 +566,12 @@ public partial class Hideout : Node2D
             ? frames.GetFrameTexture("idle", 0)?.GetHeight() ?? 24f
             : 24f;
 
-    /// <summary>A sprite standing on the node's origin (drawn above it in 2D; the
-    /// voxel view stands its model on the same point).</summary>
-    private static AnimatedSprite2D Sprite(string path, float scale)
-    {
-        var sprite = GD.Load<PackedScene>($"res://assets/sprites/{path}.tscn").Instantiate<AnimatedSprite2D>();
-        sprite.Scale = Vector2.One * scale;
-        float h = sprite.SpriteFrames?.GetFrameTexture("idle", 0)?.GetHeight() ?? 0f;
-        sprite.Offset = new Vector2(0f, -h / 2f);
-        sprite.Play("idle");
-        return sprite;
-    }
-
     private Node2D Station(string name, PropDef def, params (string Sprite, Vector2 At)[] npcs)
     {
         var node = new Node2D { Name = name, YSortEnabled = true };
         if (def.Sprite.Length > 0)
         {
-            node.AddChild(Sprite(def.Sprite, def.Scale));
+            node.AddChild(PropArt.Standing(def.Sprite));
         }
 
         foreach ((string sprite, Vector2 at) in npcs)
@@ -600,15 +586,15 @@ public partial class Hideout : Node2D
     {
         var node = new Node2D { Name = "Decorator", YSortEnabled = true };
         node.AddChild(Npc("ascendant", new Vector2(0f, 8f)));
-        AnimatedSprite2D crate = Sprite("props/crate", 2f);
-        crate.Position = new Vector2(-34f, 0f);
-        node.AddChild(crate);
-        AnimatedSprite2D plant = Sprite("props/potted_plant", 2f);
-        plant.Position = new Vector2(32f, 2f);
-        node.AddChild(plant);
-        AnimatedSprite2D banner = Sprite("props/banner_blue", 2f);
-        banner.Position = new Vector2(-22f, -14f);
-        node.AddChild(banner);
+        foreach ((string id, Vector2 at) in new[] { ("crate", new Vector2(-34f, 0f)), ("potted_plant", new Vector2(32f, 2f)), ("banner_blue", new Vector2(-22f, -14f)) })
+        {
+            PropDef def = HideoutCatalog.Prop(id)!;
+            var piece = new Node2D { Position = at };
+            piece.AddChild(PropArt.Standing(def.Sprite));
+            piece.AddChild(SolidBase.Of(def.Base, def.Low));
+            node.AddChild(piece);
+        }
+
         return node;
     }
 
@@ -619,6 +605,7 @@ public partial class Hideout : Node2D
         var body = GD.Load<PackedScene>($"res://assets/sprites/player/{sprite}.tscn").Instantiate<AnimatedSprite2D>();
         body.Position = new Vector2(0f, -6f);
         npc.AddChild(body);
+        npc.AddChild(SolidBase.Of(new Rect2(-9f, -13f, 18f, 14f))); // around their feet
         body.Play("idle");
         return npc;
     }
@@ -638,14 +625,14 @@ public partial class Hideout : Node2D
         AnimatedSprite2D sprite = GD.Load<PackedScene>("res://assets/sprites/props/training_dummy.tscn").Instantiate<AnimatedSprite2D>();
         sprite.Name = "Sprite";
         sprite.Position = new Vector2(0f, -12f);
-        sprite.Scale = new Vector2(2.5f, 2.5f);
         dummy.AddChild(sprite);
         return dummy;
     }
 
     private static void AddLabel(Node2D node, string text, float above)
     {
-        Label l = UiTheme.Label(text, 14, new Color(0.85f, 0.8f, 1f), HorizontalAlignment.Center);
+        Label l = UiTheme.OverWorld(UiTheme.Label(text, align: HorizontalAlignment.Center));
+        l.Theme = UiTheme.Theme;
         l.Name = "Label";
         l.Size = new Vector2(220f, 20f);
         l.Position = new Vector2(-110f, -above - 10f);
@@ -724,7 +711,7 @@ public partial class Hideout : Node2D
     /// <summary>Why this player can't edit the town now (null: they can). Offline and
     /// for the host always null; a guest needs the host's permission.</summary>
     public string? EditBlockedReason => IsGuest && _session is { } s && !s.CanEditOf(s.LocalPeerId)
-        ? $"Only {s.HostName} can edit this town — ask them to allow it (their Party menu)"
+        ? $"Only {s.HostName} can edit this town. Ask them to allow it in their Party menu."
         : null;
 
     private bool _askedToEdit;
@@ -742,7 +729,7 @@ public partial class Hideout : Node2D
             // docs/design/hideout.md -> "Edit permission": the host's lock, the host's town.
             if (EditBlockedReason is { } why)
             {
-                Toast(why, UiTheme.Ember);
+                Toast(why, UiTheme.BadInk);
                 return;
             }
 
@@ -750,7 +737,7 @@ public partial class Hideout : Node2D
             {
                 _askedToEdit = true;
                 _session!.RequestEdit();
-                Toast($"Asking {_session.HostName} for the editor…", UiTheme.TextDim);
+                Toast($"Asking {_session.HostName} for the editor", Ink.Quiet);
             }
 
             return;
@@ -758,7 +745,7 @@ public partial class Hideout : Node2D
 
         if (_session is { IsHost: true } host && !host.TryHostEditLock(out string holder))
         {
-            Toast($"{holder} is editing the town — wait until they're done", UiTheme.Ember);
+            Toast($"{holder} is editing the town. Wait until they're done.", UiTheme.BadInk);
             return;
         }
 
@@ -815,7 +802,7 @@ public partial class Hideout : Node2D
     private void OnEditEnded(string why)
     {
         _askedToEdit = false;
-        Toast(why, UiTheme.Ember);
+        Toast(why, UiTheme.BadInk);
         if (Editing)
         {
             _discardEdit = true;
@@ -951,6 +938,7 @@ public partial class Hideout : Node2D
     /// walking into would enter the Rift. One field per station.</summary>
     private void RebuildPaths()
     {
+        Town.CarveNavigation(GetTree().GetNodesInGroup(SolidBase.Group).OfType<SolidBase>().Where(IsAncestorOf).Select(s => s.WorldArea).ToList());
         PhysicsDirectSpaceState2D space = GetWorld2D().DirectSpaceState;
         var query = new PhysicsShapeQueryParameters2D
         {
@@ -1210,7 +1198,7 @@ public partial class Hideout : Node2D
 
         if (World.Playground.Enter(this, _player) is { } why)
         {
-            Toast(why, UiTheme.Ember);
+            Toast(why, UiTheme.BadInk);
             return;
         }
 
@@ -1307,35 +1295,26 @@ public partial class Hideout : Node2D
         Scenes.Go(this, scene);
     }
 
+    /// <summary>The Altar of Ascension; it burns gold while an ascendancy point waits.</summary>
     private sealed partial class Altar : Node2D
     {
-        private float _t;
+        private AnimatedSprite2D _sprite = null!;
+
+        public override void _Ready()
+        {
+            _sprite = PropArt.Standing("props/altar");
+            _sprite.Position = new Vector2(0f, 24f);
+            AddChild(_sprite);
+        }
 
         public override void _Process(double delta)
         {
-            _t += (float)delta;
-            QueueRedraw();
-        }
-
-        public override void _Draw()
-        {
             bool ready = Profile.Get(this)?.Active is { AscendancyPointsFree: > 0 } || Profile.Get(this)?.Active is { AscendancyPoints: > 0, Ascendancy: null };
-            Color glow = ready ? new Color(1f, 0.8f, 0.35f) : new Color(0.55f, 0.45f, 0.8f);
-            float pulse = 0.6f + 0.4f * Mathf.Sin(_t * (ready ? 4f : 1.5f));
-            DrawSetTransform(Vector2.Zero, 0f, new Vector2(1f, 0.55f));
-            DrawCircle(Vector2.Zero, 40f, new Color(0.12f, 0.1f, 0.16f));
-            DrawArc(Vector2.Zero, 38f, 0f, Mathf.Tau, 40, glow with { A = 0.5f + 0.5f * pulse }, 3f);
-            DrawArc(Vector2.Zero, 28f, _t * 0.5f, _t * 0.5f + Mathf.Tau * 0.8f, 32, glow with { A = 0.7f }, 2f);
-            for (int i = 0; i < 6; i++)
+            string animation = ready ? "ready" : "idle";
+            if (_sprite.Animation != animation)
             {
-                float a = _t * 0.3f + i * Mathf.Tau / 6f;
-                DrawCircle(Vector2.FromAngle(a) * 33f, 3f, glow);
+                _sprite.Play(animation);
             }
-
-            DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
-            DrawRect(new Rect2(-8f, -34f, 16f, 30f), new Color(0.3f, 0.26f, 0.36f));
-            DrawRect(new Rect2(-12f, -38f, 24f, 6f), new Color(0.42f, 0.36f, 0.5f));
-            DrawCircle(new Vector2(0f, -44f), 6f + pulse * 2f, glow with { A = 0.9f });
         }
     }
 }

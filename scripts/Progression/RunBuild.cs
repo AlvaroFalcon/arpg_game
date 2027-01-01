@@ -81,11 +81,17 @@ public partial class RunBuild : Node, IBuildContext
     public SkillUser SkillUser => Player.SkillUser;
 
     private readonly Dictionary<string, int> _passiveRanks = new();
+    private readonly Dictionary<string, float> _passivePower = new();
     private readonly List<string> _keystones = new();
     private readonly List<string> _history = new();
 
     public IReadOnlyList<string> Keystones => _keystones;
     public IReadOnlyDictionary<string, int> PassiveRanks => _passiveRanks;
+
+    /// <summary>Every upgrade taken, in the order of its first card: how many times, and the sum of the
+    /// cards' multipliers (what <see cref="PassiveDefinition.Describe"/> takes to say the total).</summary>
+    public IEnumerable<(PassiveDefinition Passive, int Rank, float Power)> Upgrades =>
+        _passiveRanks.Select(kv => (UpgradeCatalog.Passives.First(p => p.Id == kv.Key), kv.Value, _passivePower[kv.Key]));
 
     /// <summary>Human-readable log of every pick, for the results screen.</summary>
     public IReadOnlyList<string> History => _history;
@@ -188,6 +194,7 @@ public partial class RunBuild : Node, IBuildContext
     {
         passive.Apply(Stats, multiplier, Source);
         _passiveRanks[passive.Id] = _passiveRanks.GetValueOrDefault(passive.Id) + 1;
+        _passivePower[passive.Id] = _passivePower.GetValueOrDefault(passive.Id) + multiplier;
         Stats.RecomputeAttributeDerivations();
     }
 
@@ -277,7 +284,7 @@ public partial class RunBuild : Node, IBuildContext
 
         var exclude = new HashSet<string>(onScreen.Select(o => o.Identity));
         _banished.Add(onScreen[index].Identity);
-        List<UpgradeOffer> one = Roll(level, rng, 1, exclude, guarantee: false);
+        List<UpgradeOffer> one = RollReplacement(level, rng, exclude);
         BanishesLeft--;
         Log($"Banished: {onScreen[index].Title}");
         return one.Count > 0 ? one[0] : null;
@@ -326,7 +333,7 @@ public partial class RunBuild : Node, IBuildContext
         }
 
         var exclude = new HashSet<string>(onScreen.Select(o => o.Identity));
-        List<UpgradeOffer> one = Roll(level, rng, 1, exclude, guarantee: false);
+        List<UpgradeOffer> one = RollReplacement(level, rng, exclude);
         if (one.Count == 0)
         {
             return null;
@@ -351,11 +358,23 @@ public partial class RunBuild : Node, IBuildContext
         return one[0];
     }
 
-    private List<UpgradeOffer> Roll(int level, RandomNumberGenerator rng, int count, HashSet<string> exclude, bool guarantee = true)
+    /// <summary>One card in place of another: by the row's own rules, or an ordinary card when the row has
+    /// nothing else (from level 50 on every keystone left is already on screen). A reroll always gives something.</summary>
+    private List<UpgradeOffer> RollReplacement(int level, RandomNumberGenerator rng, HashSet<string> exclude)
+    {
+        List<UpgradeOffer> one = Roll(level, rng, 1, exclude, guarantee: false);
+        return one.Count > 0 ? one : Roll(level, rng, 1, exclude, guarantee: false, ordinary: true);
+    }
+
+    private List<UpgradeOffer> Roll(int level, RandomNumberGenerator rng, int count, HashSet<string> exclude, bool guarantee = true, bool ordinary = false)
     {
         List<Candidate> candidates;
         bool start = level <= 0;
-        if (start)
+        if (ordinary)
+        {
+            candidates = RegularCandidates();
+        }
+        else if (start)
         {
             candidates = StartCandidates();
         }
@@ -514,7 +533,7 @@ public partial class RunBuild : Node, IBuildContext
                         Kind = UpgradeKind.NewSkill,
                         Id = entry.Id,
                         Title = entry.Definition.DisplayName,
-                        Subtitle = onClass && pool.Count > 0 ? $"New skill · {Character?.Class.Name}" : "New skill",
+                        Subtitle = onClass && pool.Count > 0 ? $"New {Character?.Class.Name} skill" : "New skill",
                         Description = entry.Definition.Description,
                         Icon = entry.Definition.Icon,
                         Key = "s:" + entry.Id,
@@ -542,12 +561,12 @@ public partial class RunBuild : Node, IBuildContext
                 {
                     Kind = UpgradeKind.SkillLevel,
                     Id = id,
-                    Title = $"{s.Definition.DisplayName}  Lv {s.Level + 1}",
-                    Subtitle = $"Skill level ({s.Level + 1}/{MaxSkillLevel})",
+                    Title = $"{s.Definition.DisplayName} {s.Level + 1}",
+                    Subtitle = $"Level {s.Level + 1} of {MaxSkillLevel}",
                     Description = $"+{Mathf.RoundToInt(SkillInstance.DamagePerLevel * 100)}% more damage than the previous level." + SkillEvolutionHint(id, s.Level + 1),
                     Icon = s.Definition.Icon,
                     Key = "l:" + id,
-                    Apply = () => { s.Level++; Log($"{s.Definition.DisplayName} → Lv {s.Level}"); },
+                    Apply = () => { s.Level++; Log($"{s.Definition.DisplayName} level {s.Level}"); },
                 },
             });
         }
@@ -591,11 +610,11 @@ public partial class RunBuild : Node, IBuildContext
                         Kind = UpgradeKind.Support,
                         Id = sup.Id,
                         Title = sup.Name,
-                        Subtitle = $"Support → {s.Definition.DisplayName}",
+                        Subtitle = $"Support for {s.Definition.DisplayName}",
                         Description = sup.Description,
                         Icon = LoadIcon("icon_support"),
                         Key = $"g:{sup.Id}:{skillId}",
-                        Apply = () => { AddSupport(s, sup); Log($"{sup.Name} → {s.Definition.DisplayName}"); },
+                        Apply = () => { AddSupport(s, sup); Log($"{sup.Name} on {s.Definition.DisplayName}"); },
                     },
                 });
             }
@@ -629,7 +648,7 @@ public partial class RunBuild : Node, IBuildContext
                         Rarity = rarity,
                         Id = p.Id,
                         Title = p.Name,
-                        Subtitle = p.Scales ? $"{rarity} power-up" : "Notable power-up",
+                        Subtitle = p.Scales ? $"{rarity} upgrade" : "Notable upgrade",
                         Description = p.Describe(mult) + EvolutionHint(p.Id),
                         Icon = LoadIcon("icon_passive"),
                         Key = $"p:{p.Id}:{(int)rarity}:{(p.Scales ? 1 : 0)}",
@@ -684,13 +703,13 @@ public partial class RunBuild : Node, IBuildContext
                 return added;
             case "l" when FindSkill(k[1]) is { } skill && skill.Level < MaxSkillLevel:
                 skill.Level++;
-                Log($"{skill.Definition.DisplayName} → Lv {skill.Level}");
+                Log($"{skill.Definition.DisplayName} level {skill.Level}");
                 return true;
             case "g" when Features.SupportGems && k.Length >= 3 && FindSkill(k[2]) is { } target && UpgradeCatalog.Supports.FirstOrDefault(x => x.Id == k[1]) is { } support:
                 bool ok = AddSupport(target, support);
                 if (ok)
                 {
-                    Log($"{support.Name} → {target.Definition.DisplayName}");
+                    Log($"{support.Name} on {target.Definition.DisplayName}");
                 }
 
                 return ok;
@@ -793,7 +812,7 @@ public partial class RunBuild : Node, IBuildContext
 
         skill.Attached.Add(new EvolutionUpgrade(evo));
         skill.EvolvedName = evo.Name;
-        Log($"Evolved: {skill.Definition.DisplayName} → {evo.Name}");
+        Log($"Evolved: {skill.Definition.DisplayName} into {evo.Name}");
         Evolved?.Invoke(skill, evo);
         if (Player is { IsLocal: true })
         {
@@ -882,13 +901,13 @@ public partial class RunBuild : Node, IBuildContext
         return keys;
     }
 
-    /// <summary>What a chest key reads as in the loot feed ("Spark → Lv 4", "Might (Magic)").</summary>
+    /// <summary>What a chest key reads as in the loot feed ("Spark level 4", "Might (Magic)").</summary>
     public string DescribeKey(string key)
     {
         string[] k = key.Split(':');
         return k[0] switch
         {
-            "l" when FindSkill(k[1]) is { } sk => $"{sk.DisplayName} → Lv {sk.Level}",
+            "l" when FindSkill(k[1]) is { } sk => $"{sk.DisplayName} level {sk.Level}",
             "p" when UpgradeCatalog.Passives.FirstOrDefault(p => p.Id == k[1]) is { } p => k.Length >= 3 && p.Scales ? $"{p.Name} ({(UpgradeRarity)k[2].ToInt()})" : p.Name,
             "e" when FindSkill(k[1]) is { } sk => $"Evolved: {sk.DisplayName}",
             _ when key.StartsWith(Run.ChestRules.GoldPrefix) => $"{key[Run.ChestRules.GoldPrefix.Length..]} gold",

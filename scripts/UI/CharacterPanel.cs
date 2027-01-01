@@ -19,61 +19,53 @@ public partial class CharacterPanel : ModalPanel
 
     protected override string Title => "Character";
 
-    protected override Vector2 FrameSize => new(1000f, 640f);
-
-    private HBoxContainer _columns = null!;
-    private Label _header = null!;
+    protected override Vector2 FrameSize => new(1160f, 0f);
 
     // The character plate: it lived on the hideout HUD until 2026-10-29 (owner: show it
     // with the character panel instead) — docs/design/menus.md -> "Hideout HUD".
     private Control _portraitHost = null!;
     private string _portraitSprite = "";
     private Label _name = null!;
+    private Label _header = null!;
     private ProgressBar _xp = null!;
     private Label _xpText = null!;
     private Label _gold = null!;
-    private Label _points = null!;
+    private VBoxContainer _who = null!;
+    private HBoxContainer _columns = null!;
 
     protected override void Build(VBoxContainer body)
     {
-        var plate = new PanelContainer { Name = "CharacterPlate" };
-        plate.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.06f, 0.05f, 0.09f, 0.9f), UiTheme.Gold with { A = 0.6f }, 1, 6, 10));
-        body.AddChild(plate);
-        HBoxContainer row = UiTheme.HBox(plate, 12);
-        _portraitHost = new Control { CustomMinimumSize = new Vector2(56f, 56f) };
-        row.AddChild(_portraitHost);
-        VBoxContainer text = UiTheme.VBox(row, 1);
-        text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        _name = UiTheme.Label("", 20, UiTheme.Gold);
+        HBoxContainer halves = UiTheme.HBox(body, 32);
+
+        // Who you are, on the ink.
+        VBoxContainer left = UiTheme.VBox(halves, 8);
+        left.Name = "CharacterPlate";
+        left.CustomMinimumSize = new Vector2(LeftWidth, 0f);
+        HBoxContainer plate = UiTheme.HBox(left, 16);
+        _portraitHost = new Control { CustomMinimumSize = new Vector2(112f, 112f) };
+        plate.AddChild(_portraitHost);
+        VBoxContainer text = UiTheme.VBox(plate, 0);
+        text.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        _name = UiTheme.Label("", UiTheme.Letter.Head);
         text.AddChild(_name);
-        _header = UiTheme.Label("", 14, UiTheme.TextDim);
+        _header = UiTheme.Wrapped("", LeftWidth - 128f, UiTheme.Tone.Dim);
         text.AddChild(_header);
-        HBoxContainer xpRow = UiTheme.HBox(text, 6);
-        _xp = UiTheme.Bar(UiTheme.Experience, 6f);
-        _xp.CustomMinimumSize = new Vector2(220f, 6f);
-        _xp.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        xpRow.AddChild(_xp);
-        _xpText = UiTheme.Label("", 12, UiTheme.TextDim);
-        xpRow.AddChild(_xpText);
-        VBoxContainer right = UiTheme.VBox(row, 4);
-        right.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
-        HBoxContainer goldRow = UiTheme.HBox(right, 4);
-        goldRow.Alignment = BoxContainer.AlignmentMode.End;
-        goldRow.AddChild(UiTheme.PixelIcon(ItemArt.ForCurrency("gold"), 18f));
-        _gold = UiTheme.Label("", 16, UiTheme.Gold);
-        goldRow.AddChild(_gold);
-        _points = UiTheme.Label("", 13, new Color(0.12f, 0.08f, 0.02f), HorizontalAlignment.Center);
-        var pill = new StyleBoxFlat { BgColor = UiTheme.Gold };
-        pill.SetCornerRadiusAll(9);
-        pill.SetContentMarginAll(3f);
-        pill.ContentMarginLeft = 8f;
-        pill.ContentMarginRight = 8f;
-        _points.AddThemeStyleboxOverride("normal", pill);
-        _points.AddThemeConstantOverride("outline_size", 0);
-        _points.AddThemeColorOverride("font_shadow_color", Colors.Transparent);
-        right.AddChild(_points);
-        _columns = UiTheme.HBox(body, 28);
+        UiTheme.Gap(text, 8f);
+        _gold = UiTheme.Amount(text, "gold", 0);
+        UiTheme.Gap(left, 0f);
+        _xp = UiTheme.Bar(Ink.Green.Base, 12f);
+        left.AddChild(_xp);
+        _xpText = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        left.AddChild(_xpText);
+        _who = UiTheme.VBox(left, 4);
+
+        // The numbers, on paper.
+        PanelContainer sheet = UiTheme.Sheet(halves, out VBoxContainer page, 24f, 8, 89);
+        sheet.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _columns = UiTheme.HBox(page, 40);
     }
+
+    private const float LeftWidth = 300f;
 
     private ActorStats S => Player.Stats;
 
@@ -89,110 +81,112 @@ public partial class CharacterPanel : ModalPanel
         CharacterBuild? build = CharacterBuild.Of(Player);
         if (c is not null)
         {
-            string xp = c.Level >= CharacterData.MaxLevel ? "max level" : $"{N(c.Experience)} / {N(CharacterData.ExperienceToNext(c.Level))} XP";
             _name.Text = c.Name;
-            _header.Text = $"Level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}   ·   best tier {c.HighestTierCleared}   ·   {c.PassivePointsFree} passive / {c.AscendancyPointsFree} ascendancy points free";
-            float frac = build?.ExperienceFraction ?? 0f;
-            _xp.Value = frac;
-            _xpText.Text = $"{Mathf.RoundToInt(frac * 100f)}%  ·  {xp}";
+            _header.Text = $"Level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}";
+            _xp.Value = build?.ExperienceFraction ?? 0f;
+            _xpText.Text = c.Level >= CharacterData.MaxLevel ? "Highest level" : $"{N(c.Experience)} of {N(CharacterData.ExperienceToNext(c.Level))} experience to level {c.Level + 1}";
             _gold.Text = Player.Wallet.GetBalance(Profile.GoldId).ToString("N0");
-            int passive = c.PassivePointsFree;
-            bool ascend = c.AscendancyPointsFree > 0 || c is { AscendancyPoints: > 0, Ascendancy: null };
-            _points.Visible = passive > 0 || ascend;
-            _points.Text = passive > 0 ? $"{passive} passive point{(passive == 1 ? "" : "s")} to spend (P)" : "Ascendancy ready at the altar";
             string sprite = c.AscendancyDef?.Sprite is { Length: > 0 } sp ? sp : c.Class.Sprite;
             if (sprite != _portraitSprite)
             {
                 _portraitSprite = sprite;
                 ClearChildren(_portraitHost);
-                _portraitHost.AddChild(UiTheme.Portrait(sprite, 56f));
+                _portraitHost.AddChild(UiTheme.Portrait(sprite, 112f));
             }
         }
 
+        ClearChildren(_who);
         ClearChildren(_columns);
+        if (c is not null)
+        {
+            bool choose = c is { AscendancyPoints: > 0, Ascendancy: null };
+            UiTheme.Pair(_who, "Passive points to spend", $"{c.PassivePointsFree}", c.PassivePointsFree > 0 ? UiTheme.Tone.Accent : UiTheme.Tone.Dim);
+            UiTheme.Pair(_who, "Ascendancy points to spend", choose ? "Choose at the altar" : $"{c.AscendancyPointsFree}", choose || c.AscendancyPointsFree > 0 ? UiTheme.Tone.Accent : UiTheme.Tone.Dim);
+        }
 
-        VBoxContainer attributes = Column("Attributes");
+        UiTheme.Rule(_who);
         float str = V(StatId.Strength), dex = V(StatId.Dexterity), intel = V(StatId.Intelligence);
-        Row(attributes, "Strength", N(str), $"+{N(str * 2f)} life, +{N(str)} armour");
-        Row(attributes, "Dexterity", N(dex), $"+{N(dex * 0.5f)}% critical chance");
-        Row(attributes, "Intelligence", N(intel), $"+{N(intel * 2f)} mana, +{intel * 0.05f:0.##} mana/s");
+        Attribute("Strength", N(str), $"{N(str * 2f)} life and {N(str)} armour");
+        Attribute("Dexterity", N(dex), $"{N(dex * 0.5f)}% critical chance");
+        Attribute("Intelligence", N(intel), $"{N(intel * 2f)} mana and {intel * 0.05f:0.##} mana per second");
         if (build?.Resource is { } res)
         {
-            Section(attributes, "Class");
-            Row(attributes, res.Label, $"{res.Value} / {res.Max}", "");
+            UiTheme.Rule(_who);
+            UiTheme.Pair(_who, res.Label, $"{res.Value} / {res.Max}");
+        }
+
+        if (c is not null)
+        {
+            UiTheme.Rule(_who);
+            UiTheme.Pair(_who, "Highest tier cleared", c.HighestTierCleared == 0 ? "None" : $"{c.HighestTierCleared}");
+            UiTheme.Pair(_who, "Realities cleared", $"{c.RealitiesCleared:N0}");
+            UiTheme.Pair(_who, "Monsters slain", $"{c.TotalKills:N0}");
+            UiTheme.Pair(_who, "Deaths", $"{c.Deaths:N0}");
         }
 
         VBoxContainer defence = Column("Defence");
-        Row(defence, "Life", $"{N(S.Life?.Current ?? 0f)} / {N(S.Life?.Max ?? 0f)}", $"{V(StatId.LifeRegen):0.#}/s regen");
-        Row(defence, "Mana", $"{N(S.Mana?.Current ?? 0f)} / {N(S.Mana?.Max ?? 0f)}", $"{V(StatId.ManaRegen):0.#}/s regen");
-        Row(defence, "Stamina", $"{N(Player.Stamina)} / {N(Player.MaxStamina)}", $"{N(V(StatId.StaminaRegen))}/s regen");
-        Row(defence, "Armour", N(V(StatId.Armour)), "");
-        Row(defence, "Fire resistance", $"{N(V(StatId.FireResistance))}%", "");
-        Row(defence, "Cold resistance", $"{N(V(StatId.ColdResistance))}%", "");
-        Row(defence, "Lightning resistance", $"{N(V(StatId.LightningResistance))}%", "");
-        Row(defence, "Damage taken", Pct(V(StatId.DamageTaken)), "");
-        Row(defence, "Elemental damage taken", Pct(V(StatId.ElementalDamageTaken)), "");
-        Row(defence, "Physical damage taken", Pct(V(StatId.PhysicalDamageTaken)), "");
-        Row(defence, "Dodge charges", N(V(StatId.DodgeCharges)), $"recovery {Pct(V(StatId.DodgeRecovery))}");
+        Row(defence, "Life", $"{N(S.Life?.Current ?? 0f)} / {N(S.Life?.Max ?? 0f)}");
+        Row(defence, "Life per second", $"{V(StatId.LifeRegen):0.#}");
+        Row(defence, "Mana", $"{N(S.Mana?.Current ?? 0f)} / {N(S.Mana?.Max ?? 0f)}");
+        Row(defence, "Mana per second", $"{V(StatId.ManaRegen):0.#}");
+        Row(defence, "Stamina", $"{N(Player.Stamina)} / {N(Player.MaxStamina)}");
+        Row(defence, "Stamina per second", N(V(StatId.StaminaRegen)));
+        Row(defence, "Armour", N(V(StatId.Armour)));
+        Row(defence, "Fire resistance", $"{N(V(StatId.FireResistance))}%");
+        Row(defence, "Cold resistance", $"{N(V(StatId.ColdResistance))}%");
+        Row(defence, "Lightning resistance", $"{N(V(StatId.LightningResistance))}%");
+        Row(defence, "Damage taken", Pct(V(StatId.DamageTaken)));
+        Row(defence, "Elemental damage taken", Pct(V(StatId.ElementalDamageTaken)));
+        Row(defence, "Physical damage taken", Pct(V(StatId.PhysicalDamageTaken)));
+        Row(defence, "Dodge charges", N(V(StatId.DodgeCharges)));
+        Row(defence, "Dodge recovery", Pct(V(StatId.DodgeRecovery)));
 
         VBoxContainer offence = Column("Offence");
-        Row(offence, "Attack speed", Pct(V(StatId.AttackSpeed)), "");
-        Row(offence, "Cast speed", Pct(V(StatId.CastSpeed)), "");
-        Row(offence, "Cooldown recovery", Pct(V(StatId.CooldownRecovery)), "");
-        Row(offence, "Critical chance", $"{V(StatId.CritChance) * 100f:0.#}%", "");
-        Row(offence, "Critical multiplier", $"{V(StatId.CritMultiplier) * 100f:0}%", "");
-        Row(offence, "Area of effect", Pct(V(StatId.AreaOfEffect)), "");
-        Row(offence, "Projectile speed", Pct(V(StatId.ProjectileSpeed)), "");
-        Row(offence, "Extra projectiles", N(V(StatId.ExtraProjectiles)), $"+{N(V(StatId.ExtraChains))} chains, +{N(V(StatId.ExtraPierce))} pierce");
-        Row(offence, "Ignite / shock chance", $"{V(StatId.IgniteChance) * 100f:0}% / {V(StatId.ShockChance) * 100f:0}%", "");
-        Row(offence, "Freeze chance", $"{V(StatId.FreezeChance) * 100f:0}%", "");
-        Row(offence, "Life leech", $"{V(StatId.LifeLeech):0.#}%", "");
-        Row(offence, "Skill duration", Pct(V(StatId.SkillDuration)), "");
+        Row(offence, "Attack speed", Pct(V(StatId.AttackSpeed)));
+        Row(offence, "Cast speed", Pct(V(StatId.CastSpeed)));
+        Row(offence, "Cooldown recovery", Pct(V(StatId.CooldownRecovery)));
+        Row(offence, "Critical chance", $"{V(StatId.CritChance) * 100f:0.#}%");
+        Row(offence, "Critical damage", $"{V(StatId.CritMultiplier) * 100f:0}%");
+        Row(offence, "Area of effect", Pct(V(StatId.AreaOfEffect)));
+        Row(offence, "Skill duration", Pct(V(StatId.SkillDuration)));
+        Row(offence, "Projectile speed", Pct(V(StatId.ProjectileSpeed)));
+        Row(offence, "Extra projectiles", N(V(StatId.ExtraProjectiles)));
+        Row(offence, "Extra chains", N(V(StatId.ExtraChains)));
+        Row(offence, "Extra pierce", N(V(StatId.ExtraPierce)));
+        Row(offence, "Ignite chance", $"{V(StatId.IgniteChance) * 100f:0}%");
+        Row(offence, "Shock chance", $"{V(StatId.ShockChance) * 100f:0}%");
+        Row(offence, "Freeze chance", $"{V(StatId.FreezeChance) * 100f:0}%");
+        Row(offence, "Life leech", $"{V(StatId.LifeLeech):0.#}%");
 
         VBoxContainer utility = Column("Utility");
-        Row(utility, "Movement speed", N(V(StatId.MovementSpeed)), $"sprint ×{Player.SprintMultiplier:0.##}");
-        Row(utility, "Pickup radius", N(V(StatId.PickupRadius)), "");
-        Row(utility, "Experience gain", Pct(V(StatId.ExperienceGain)), "");
-        Row(utility, "Life on kill", N(V(StatId.LifeOnKill)), "");
-        Row(utility, "Mana on kill", N(V(StatId.ManaOnKill)), "");
-        Row(utility, "Mana cost of skills", Pct(V(StatId.ManaCostMultiplier)), "");
-        Row(utility, "Thorns", N(V(StatId.ThornsDamage)), "");
-        if (c is not null)
-        {
-            Section(utility, "Records");
-            Row(utility, "Realities cleared", c.RealitiesCleared.ToString(), "");
-            Row(utility, "Monsters slain", c.TotalKills.ToString(), "");
-            Row(utility, "Deaths", c.Deaths.ToString(), "");
-        }
+        Row(utility, "Movement speed", N(V(StatId.MovementSpeed)));
+        Row(utility, "Sprint speed", $"+{(Player.SprintMultiplier - 1f) * 100f:0}%");
+        Row(utility, "Pickup radius", N(V(StatId.PickupRadius)));
+        Row(utility, "Experience gain", Pct(V(StatId.ExperienceGain)));
+        Row(utility, "Life on kill", N(V(StatId.LifeOnKill)));
+        Row(utility, "Mana on kill", N(V(StatId.ManaOnKill)));
+        Row(utility, "Mana cost of skills", Pct(V(StatId.ManaCostMultiplier)));
+        Row(utility, "Thorns", N(V(StatId.ThornsDamage)));
+    }
+
+    private void Attribute(string name, string value, string grants)
+    {
+        VBoxContainer entry = UiTheme.VBox(_who, 0);
+        UiTheme.Pair(entry, name, value).GetParent().GetChild<Label>(0).ThemeTypeVariation = "InkTextNormal";
+        entry.AddChild(UiTheme.Label(grants, UiTheme.Letter.Text, UiTheme.Tone.Dim));
     }
 
     private VBoxContainer Column(string title)
     {
         VBoxContainer col = UiTheme.VBox(_columns, 4);
-        col.CustomMinimumSize = new Vector2(220f, 0f);
         col.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        Section(col, title);
+        col.AddChild(UiTheme.Label(title, UiTheme.Letter.Lead));
         return col;
     }
 
-    private static void Section(VBoxContainer col, string title)
-    {
-        col.AddChild(UiTheme.Label(title, 19, UiTheme.Ember));
-    }
-
-    private static void Row(VBoxContainer col, string name, string value, string note)
-    {
-        HBoxContainer row = UiTheme.HBox(col, 6);
-        Label n = UiTheme.Label(name, 15, UiTheme.TextDim);
-        n.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        row.AddChild(n);
-        row.AddChild(UiTheme.Label(value, 15, UiTheme.Text, HorizontalAlignment.Right));
-        if (note.Length > 0)
-        {
-            Label sub = UiTheme.Label("   " + note, 12, new Color(0.55f, 0.6f, 0.75f));
-            col.AddChild(sub);
-        }
-    }
+    /// <summary>One number; what nothing has changed yet stays quiet.</summary>
+    private static void Row(VBoxContainer col, string name, string value) =>
+        UiTheme.Pair(col, name, value, value is "0" or "0%" or "+0%" ? UiTheme.Tone.Dim : UiTheme.Tone.Normal);
 
     public override void _Process(double delta)
     {

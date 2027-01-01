@@ -25,8 +25,9 @@ public partial class RiftEntryPanel : ModalPanel
 
     private GridContainer _tiers = null!;
     private VBoxContainer _fears = null!;
-    private Label _summary = null!;
-    private Label _tierInfo = null!;
+    private Label _fearCount = null!;
+    private VBoxContainer _tierInfo = null!;
+    private Control _challengePage = null!;
     private VBoxContainer _challenges = null!;
     private Label _challengeCount = null!;
 
@@ -40,45 +41,42 @@ public partial class RiftEntryPanel : ModalPanel
 
     protected override void Build(VBoxContainer body)
     {
-        body.AddChild(UiTheme.Label("Survive the waves, slay the Ember Colossus, then stay as long as you dare. A harder Rift pays more.", 16, UiTheme.TextDim));
-        HBoxContainer columns = UiTheme.HBox(body, 24);
+        body.AddChild(UiTheme.Label("Survive the waves, slay the Ember Colossus, then stay as long as you dare. A harder Rift pays more", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        HBoxContainer columns = UiTheme.HBox(body, 28);
         columns.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
 
         VBoxContainer left = UiTheme.VBox(columns, 8);
-        left.AddChild(UiTheme.Label("Tier", 20, UiTheme.Text));
+        left.AddChild(UiTheme.Label("Tier"));
         _tiers = new GridContainer { Columns = 5 };
-        _tiers.AddThemeConstantOverride("h_separation", 6);
-        _tiers.AddThemeConstantOverride("v_separation", 6);
+        _tiers.AddThemeConstantOverride("h_separation", 8);
+        _tiers.AddThemeConstantOverride("v_separation", 8);
         left.AddChild(_tiers);
-        _tierInfo = UiTheme.Label("", 15, UiTheme.TextDim);
-        _tierInfo.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _tierInfo.CustomMinimumSize = new Vector2(330f, 0f);
-        left.AddChild(_tierInfo);
-
-        VBoxContainer right = UiTheme.VBox(columns, 6);
-        right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        right.AddChild(UiTheme.Label($"Fear cards (up to {RiftDifficulty.MaxFears}, +{Mathf.RoundToInt(RiftDifficulty.FearReward * 100)}% rewards each)", 20, UiTheme.Text));
-        _fears = UiTheme.VBox(right, 4);
-        _summary = UiTheme.Label("", 16, UiTheme.Gold);
-        _summary.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        right.AddChild(_summary);
-
-        // Rift challenges (docs/design/survival-roadmap.md -> M7).
-        VBoxContainer third = UiTheme.VBox(columns, 4);
-        third.CustomMinimumSize = new Vector2(330f, 0f);
-        _challengeCount = UiTheme.Label("Challenges", 20, UiTheme.Text);
-        third.AddChild(_challengeCount);
-        var scroll = new ScrollContainer { CustomMinimumSize = new Vector2(330f, 420f), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        third.AddChild(scroll);
-        _challenges = UiTheme.VBox(scroll, 6);
-        _challenges.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-
-        body.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
-        HBoxContainer buttons = UiTheme.HBox(body, 12);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        Button enter = UiTheme.Button("Enter the Rift", Go, 22, 300f);
+        UiTheme.Gap(left, 8f);
+        _tierInfo = UiTheme.VBox(left, 4);
+        left.AddChild(new Control { SizeFlagsVertical = Control.SizeFlags.ExpandFill });
+        InkButton enter = UiTheme.PrimaryButton("Enter the Rift", Go, 312f);
         enter.Name = "EnterRift";
-        buttons.AddChild(enter);
+        left.AddChild(enter);
+
+        VBoxContainer right = UiTheme.VBox(columns, 8);
+        right.CustomMinimumSize = new Vector2(400f, 0f);
+        _fearCount = UiTheme.Label("");
+        HBoxContainer fearHead = UiTheme.HBox(right, 12);
+        _fearCount.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        fearHead.AddChild(_fearCount);
+        fearHead.AddChild(UiTheme.Label($"+{Mathf.RoundToInt(RiftDifficulty.FearReward * 100)}% rewards each", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+        _fears = UiTheme.VBox(right, 4);
+
+        // Rift challenges (docs/design/survival-roadmap.md -> M7), on the page they are read from.
+        PanelContainer page = UiTheme.Sheet(columns, out VBoxContainer third, 24f, 8, 71);
+        page.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _challengeCount = UiTheme.Label("Challenges", UiTheme.Letter.Lead);
+        third.AddChild(_challengeCount);
+        var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        third.AddChild(scroll);
+        _challenges = UiTheme.VBox(scroll, 4);
+        _challenges.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        _challengePage = page;
     }
 
     public override void Refresh()
@@ -86,27 +84,24 @@ public partial class RiftEntryPanel : ModalPanel
         Tier = Mathf.Clamp(Tier, 1, Unlocked);
         foreach (Node c in _tiers.GetChildren())
         {
+            _tiers.RemoveChild(c);
             c.QueueFree();
         }
 
         for (int t = 1; t <= RiftDifficulty.MaxTier; t++)
         {
             int tier = t;
-            Button b = UiTheme.Button(t.ToString(), () => { Tier = tier; Refresh(); }, 18, 56f);
+            InkButton b = UiTheme.Button(t.ToString(), () => { Tier = tier; Refresh(); }, 56f);
             b.Name = $"Tier{t}";
             b.Disabled = t > Unlocked;
-            if (t == Tier)
-            {
-                b.AddThemeColorOverride("font_color", UiTheme.Gold);
-                b.AddThemeColorOverride("font_disabled_color", UiTheme.Gold);
-            }
-
+            b.Chosen = t == Tier;
             UiTheme.InstantTooltip(b, () => tier > Unlocked ? $"Slay the Ember Colossus on tier {tier - 1} to open it" : $"Tier {tier}");
             _tiers.AddChild(b);
         }
 
         foreach (Node c in _fears.GetChildren())
         {
+            _fears.RemoveChild(c);
             c.QueueFree();
         }
 
@@ -114,51 +109,65 @@ public partial class RiftEntryPanel : ModalPanel
         {
             FearDefinition f = fear;
             bool on = Fears.Contains(f.Id);
-            Button b = UiTheme.Button($"{(on ? "[x]" : "[  ]")}  {f.Name} — {f.Description}", () => ToggleFear(f.Id), 15, 460f);
+            InkButton b = UiTheme.Row(f.Name, () => ToggleFear(f.Id), 56f);
             b.Name = $"Fear_{f.Id}";
-            b.Alignment = HorizontalAlignment.Left;
+            b.Sub = f.Description.TrimEnd('.');
+            b.Chosen = on;
             b.Disabled = !on && Fears.Count >= RiftDifficulty.MaxFears;
-            if (on)
-            {
-                b.AddThemeColorOverride("font_color", UiTheme.Ember);
-            }
-
             _fears.AddChild(b);
         }
 
+        _fearCount.Text = $"Fear cards, {Fears.Count} of {RiftDifficulty.MaxFears}";
         RefreshChallenges();
         RiftDifficulty d = Preview();
-        _tierInfo.Text = $"Tier {Tier}: monsters ×{d.Life:0.0} life and ×{d.Damage:0.0} damage"
-            + (d.MagicChance > 0f ? $", {Mathf.RoundToInt(d.MagicChance * 100)}% come as magic monsters" : "")
-            + $".\nItems +{d.ItemLevelBonus} item levels.\nHighest cleared: {(Profile.Get(this)?.RiftTierCleared ?? 0)}.";
-        _summary.Text = $"Rewards: gold and orbs ×{d.Gold:0.00}, item rarity +{Mathf.RoundToInt(d.RarityBonus * 100)}%";
+        foreach (Node c in _tierInfo.GetChildren())
+        {
+            _tierInfo.RemoveChild(c);
+            c.QueueFree();
+        }
+
+        Row("Monster life", d.Life - 1f);
+        Row("Monster damage", d.Damage - 1f);
+        Row("Magic monsters", d.MagicChance);
+        UiTheme.Gap(_tierInfo, 8f);
+        Row("Gold and orbs", d.Gold - 1f);
+        Row("Item rarity", d.RarityBonus);
+        UiTheme.Pair(_tierInfo, "Item level", $"+{d.ItemLevelBonus}", d.ItemLevelBonus > 0 ? UiTheme.Tone.Normal : UiTheme.Tone.Dim);
+        UiTheme.Gap(_tierInfo, 8f);
+        int best = Profile.Get(this)?.RiftTierCleared ?? 0;
+        UiTheme.Pair(_tierInfo, "Highest cleared", best > 0 ? $"Tier {best}" : "None yet", best > 0 ? UiTheme.Tone.Normal : UiTheme.Tone.Dim);
+
+        void Row(string name, float more) =>
+            UiTheme.Pair(_tierInfo, name, $"+{Mathf.RoundToInt(more * 100f)}%", more > 0.004f ? UiTheme.Tone.Normal : UiTheme.Tone.Dim);
     }
 
     private void RefreshChallenges()
     {
         foreach (Node c in _challenges.GetChildren())
         {
+            _challenges.RemoveChild(c);
             c.QueueFree();
         }
 
-        _challenges.GetParent<Control>().GetParent<Control>().Visible = Features.RiftChallenges;
+        _challengePage.Visible = Features.RiftChallenges;
         Dictionary<string, int> progress = Profile.Get(this)?.RiftChallenges ?? new Dictionary<string, int>();
         int done = 0;
         foreach (ChallengeDef c in RiftChallenges.All)
         {
             bool complete = RiftChallenges.IsDone(progress, c);
             done += complete ? 1 : 0;
-            string count = c.Count > 1 ? $"  ({RiftChallenges.ProgressOf(progress, c)}/{c.Count})" : "";
-            Label title = UiTheme.Label((complete ? "✓ " : "") + c.Title + count, 15, complete ? UiTheme.Experience : UiTheme.Text);
+            HBoxContainer row = UiTheme.HBox(_challenges, 12);
+            Label title = UiTheme.Label(c.Title);
             title.Name = $"Challenge_{c.Id}";
-            _challenges.AddChild(title);
-            Label line = UiTheme.Label($"{c.Description}\nReward: {c.RewardText}", 12, UiTheme.TextDim);
-            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            line.CustomMinimumSize = new Vector2(310f, 0f);
+            title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            row.AddChild(title);
+            row.AddChild(UiTheme.Label(complete ? "Done" : c.Count > 1 ? $"{RiftChallenges.ProgressOf(progress, c)} of {c.Count}" : "", UiTheme.Letter.Text, complete ? UiTheme.Tone.Good : UiTheme.Tone.Dim));
+            Label line = UiTheme.Wrapped($"{c.Description.TrimEnd('.')}. {c.RewardText}", 280f, UiTheme.Tone.Dim);
             _challenges.AddChild(line);
+            UiTheme.Gap(_challenges, 8f);
         }
 
-        _challengeCount.Text = $"Challenges  {done}/{RiftChallenges.All.Count}";
+        _challengeCount.Text = $"Challenges, {done} of {RiftChallenges.All.Count}";
     }
 
     private void ToggleFear(string id)

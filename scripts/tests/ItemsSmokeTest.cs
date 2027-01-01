@@ -281,7 +281,7 @@ public partial class ItemsSmokeTest : Node2D
     {
         string text = ItemTooltipText.Build(_equipmentForClick);
         DisplayStyle expectedStyle = FilterChain.Default.Evaluate(_equipmentForClick.Descriptor);
-        string expectedColorTag = $"[color=#{(expectedStyle.TextColor ?? Colors.White).ToHtml(false)}]";
+        string expectedColorTag = $"[color=#{ItemTooltipText.OnPaper(expectedStyle.TextColor ?? Colors.White)}]";
 
         Check("TOOLTIP-NAME-LINE-USES-FILTERCHAIN-COLOUR", text.StartsWith(expectedColorTag),
             $"tooltip must open with the exact colour FilterChain.Default resolved for this item's descriptor " +
@@ -290,7 +290,7 @@ public partial class ItemsSmokeTest : Node2D
         Check("TOOLTIP-INCLUDES-BASE-TYPE", text.Contains(_equipmentForClick.Base!.DisplayName),
             $"tooltip must include the base type name '{_equipmentForClick.Base.DisplayName}' — got:\n{text}");
 
-        Check("TOOLTIP-INCLUDES-ITEM-LEVEL", text.Contains($"Item Level {_equipmentForClick.Descriptor.ItemLevel}"),
+        Check("TOOLTIP-INCLUDES-ITEM-LEVEL", text.Contains($"item level {_equipmentForClick.Descriptor.ItemLevel}"),
             $"tooltip must state the item level ({_equipmentForClick.Descriptor.ItemLevel}) — got:\n{text}");
 
         // docs/design/crafting.md -> "Tooltip": tiers only while Alt is held,
@@ -300,7 +300,7 @@ public partial class ItemsSmokeTest : Node2D
         int tier = hasAffix ? _equipmentForClick.RolledAffixes[0].Tier : 0;
         Check("TOOLTIP-HIDES-TIER-BY-DEFAULT", hasAffix && !text.Contains($"(T{tier} ") && text.Contains("Hold Alt"),
             $"the default tooltip shows the modifier line without its tier, plus an Alt hint — got:\n{text}");
-        Check("TOOLTIP-ALT-SHOWS-TIER-SMALL", hasAffix && detailed.Contains($"[font_size=11][color=#6f6987](T{tier} ") && !detailed.Contains("Hold Alt"),
+        Check("TOOLTIP-ALT-SHOWS-TIER-SMALL", hasAffix && detailed.Contains($"[color=#{ItemTooltipText.Muted}](T{tier} ") && !detailed.Contains("Hold Alt"),
             $"with Alt the tier appears in parentheses, small and dim — got:\n{detailed}");
     }
 
@@ -314,13 +314,13 @@ public partial class ItemsSmokeTest : Node2D
         string same = ItemTooltipText.BuildComparison(_equipmentForClick, _equipmentForClick);
         string empty = ItemTooltipText.BuildComparison(_equipmentWalkOver, null);
 
-        Check("TOOLTIP-COMPARE-GAIN-IS-GREEN-PLUS", upgrade.Contains("[color=#6ee06e]+"),
+        Check("TOOLTIP-COMPARE-GAIN-IS-GREEN-PLUS", upgrade.Contains($"[color=#{ItemTooltipText.Better}]+"),
             $"an extra affix must show as a green + line — got:\n{upgrade}");
-        Check("TOOLTIP-COMPARE-LOSS-IS-RED-MINUS", downgrade.Contains("[color=#ff6a5a]-"),
+        Check("TOOLTIP-COMPARE-LOSS-IS-RED-MINUS", downgrade.Contains($"[color=#{ItemTooltipText.Worse}]-"),
             $"losing that affix must show as a red - line — got:\n{downgrade}");
         Check("TOOLTIP-COMPARE-IDENTICAL", same.Contains("No stat changes"),
             $"an item compared with itself has no differences — got:\n{same}");
-        Check("TOOLTIP-COMPARE-EMPTY-SLOT", empty.Contains("Empty slot") && !empty.Contains("ff6a5a"),
+        Check("TOOLTIP-COMPARE-EMPTY-SLOT", empty.Contains("Empty slot") && !empty.Contains(ItemTooltipText.Worse),
             $"against an empty slot everything is a gain — got:\n{empty}");
     }
 

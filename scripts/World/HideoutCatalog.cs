@@ -29,13 +29,16 @@ public sealed class PropDef
 
     /// <summary>Sprite scene under assets/sprites (props/x, player/x), or "" for code-drawn.</summary>
     public string Sprite { get; init; } = "";
-    public float Scale { get; init; } = 2f;
 
     /// <summary>Gold in the decorator's shop (0 = not sold).</summary>
     public long Price { get; init; }
 
-    /// <summary>Collision radius in pixels (0 = walk-through).</summary>
-    public float Radius { get; init; }
+    /// <summary>The floor its base takes up, in pixels around where it stands: nobody walks over it
+    /// (docs/design/hideout.md -> "What stands is solid"). Empty = walk-through.</summary>
+    public Rect2 Base { get; init; }
+
+    /// <summary>Stops steps but not projectiles, like the canal.</summary>
+    public bool Low { get; init; }
 
     /// <summary>Stations can be moved but never stored or sold.</summary>
     public bool Station { get; init; }
@@ -86,6 +89,17 @@ public static class HideoutCatalog
 
     public static FloorStyle Floor(string id) => Floors.FirstOrDefault(f => f.Id == id) ?? Floors[0];
 
+    /// <summary>One tile of a floor, for the shop and the editor.</summary>
+    public static Texture2D? TilePicture(FloorStyle style)
+    {
+        if (!ResourceLoader.Exists(style.Tileset) || GD.Load<TileSet>(style.Tileset) is not { } set || set.GetSourceCount() == 0 || set.GetSource(set.GetSourceId(0)) is not TileSetAtlasSource source)
+        {
+            return null;
+        }
+
+        return new AtlasTexture { Atlas = source.Texture, Region = source.GetTileTextureRegion(style.Atlas[0]) };
+    }
+
     public static IEnumerable<FloorStyle> FloorsForSale => Floors.Where(f => f.PackPrice > 0);
 
     public static IEnumerable<string> Tilesets => Floors.Select(f => f.Tileset).Distinct();
@@ -93,39 +107,39 @@ public static class HideoutCatalog
     public static readonly IReadOnlyList<PropDef> Props = new PropDef[]
     {
         // Stations.
-        new() { Id = "mirror", Name = "Mirror of Realities", Sprite = "props/mirror", Scale = 2.5f, Station = true, Radius = 18f, PickRadius = 40f,
+        new() { Id = "mirror", Name = "Mirror of Realities", Sprite = "props/mirror", Station = true, PickRadius = 40f, Base = new Rect2(-34, -9, 68, 18),
             Verb = "Open realities", Blurb = "Spend Mirror Shards to step into an Altered Reality.", Accent = new Color(0.55f, 0.75f, 1f) },
-        new() { Id = "merchant", Name = "Odran the Trader", Sprite = "props/market_stall", Station = true, PickRadius = 44f,
+        new() { Id = "merchant", Name = "Odran the Trader", Sprite = "props/market_stall", Station = true, PickRadius = 44f, Base = new Rect2(-41, -18, 82, 36),
             Verb = "Trade", Blurb = "Sell gear, buy crafting shards and skill gems.", Accent = new Color(0.95f, 0.75f, 0.35f) },
-        new() { Id = "arehucaz", Name = "Arehucaz", Sprite = "props/arehucaz", Station = true, Radius = 10f, PickRadius = 34f,
+        new() { Id = "arehucaz", Name = "Arehucaz", Sprite = "props/arehucaz", Station = true, PickRadius = 34f, Base = new Rect2(-25, -9, 58, 18),
             Verb = "Deal", Blurb = "Sells Mirror Shards of tiers you have cleared. Five at a time.", Accent = new Color(0.68f, 0.45f, 1f) },
         new() { Id = "decorator", Name = "Ysolde's Furnishings", Sprite = "props/crate", Station = true, PickRadius = 36f,
             Verb = "Browse", Blurb = "Floor tiles and decorations for your town.", Accent = new Color(0.55f, 0.85f, 0.75f) },
-        new() { Id = "forge", Name = "Artificer's Forge", Sprite = "props/forge", Station = true, Radius = 22f, PickRadius = 40f,
+        new() { Id = "forge", Name = "Artificer's Forge", Sprite = "props/forge", Station = true, PickRadius = 40f, Base = new Rect2(-34, -20, 68, 34),
             Verb = "Craft", Blurb = "Disenchant gear into dust and forge items with a chosen modifier.", Accent = new Color(1f, 0.55f, 0.25f) },
-        new() { Id = "escaldon", Name = "Escaldón", Sprite = "props/weapon_rack", Station = true, Radius = 10f, PickRadius = 36f,
+        new() { Id = "escaldon", Name = "Escaldón", Sprite = "props/weapon_rack", Station = true, PickRadius = 36f, Base = new Rect2(-22, -7, 44, 14),
             Verb = "Hone skills", Blurb = "Raises your skills' levels for gold and shapes each one with its upgrade tree.", Accent = new Color(0.4f, 0.85f, 0.75f) },
-        new() { Id = "stash", Name = "Stash", Sprite = "props/stash_chest", Station = true, Radius = 16f, PickRadius = 30f,
+        new() { Id = "stash", Name = "Stash", Sprite = "props/stash_chest", Station = true, PickRadius = 30f, Base = new Rect2(-23, -15, 46, 30),
             Verb = "Open stash", Blurb = "Storage shared by all your characters.", Accent = new Color(0.8f, 0.6f, 0.4f) },
-        new() { Id = "altar", Name = "Altar of Ascension", Station = true, PickRadius = 40f,
+        new() { Id = "altar", Name = "Altar of Ascension", Station = true, PickRadius = 40f, Base = new Rect2(-36, -12, 72, 72),
             Verb = "Ascend", Blurb = "Choose an ascendancy and spend ascendancy points.", Accent = new Color(0.8f, 0.6f, 1f) },
         new() { Id = "portal", Name = "Survival Rift", Station = true, PickRadius = 40f,
             Verb = "Walk in", Blurb = "Endless waves: survive as long as you can.", Accent = new Color(0.75f, 0.5f, 1f) },
         // Decorations sold by Ysolde.
-        new() { Id = "brazier", Name = "Brazier", Sprite = "props/brazier", Price = 120, Radius = 8f },
-        new() { Id = "lamp_post", Name = "Lamp post", Sprite = "props/lamp_post", Price = 80, Radius = 5f },
-        new() { Id = "banner_red", Name = "Crimson banner", Sprite = "props/banner_red", Price = 60, Radius = 4f },
-        new() { Id = "banner_blue", Name = "Azure banner", Sprite = "props/banner_blue", Price = 60, Radius = 4f },
-        new() { Id = "potted_plant", Name = "Potted plant", Sprite = "props/potted_plant", Price = 40, Radius = 6f },
-        new() { Id = "crate", Name = "Crate", Sprite = "props/crate", Price = 25, Radius = 10f },
-        new() { Id = "barrel", Name = "Barrel", Sprite = "props/barrel", Price = 25, Radius = 8f },
-        new() { Id = "bench", Name = "Bench", Sprite = "props/bench", Price = 70 },
-        new() { Id = "flower_bed", Name = "Flower bed", Sprite = "props/flower_bed", Price = 50 },
-        new() { Id = "weapon_rack", Name = "Weapon rack", Sprite = "props/weapon_rack", Price = 90, Radius = 6f },
-        new() { Id = "tree", Name = "Oak tree", Sprite = "props/tree", Price = 150, Radius = 10f, PickRadius = 34f },
-        new() { Id = "well", Name = "Well", Sprite = "props/well", Price = 300, Radius = 18f, PickRadius = 34f },
-        new() { Id = "statue", Name = "Hero statue", Sprite = "props/statue", Price = 400, Radius = 12f, PickRadius = 34f },
-        new() { Id = "training_dummy", Name = "Training dummy", Sprite = "props/training_dummy", Price = 100, Radius = 0f },
+        new() { Id = "brazier", Name = "Brazier", Sprite = "props/brazier", Price = 120, Base = new Rect2(-11, -10, 22, 20) },
+        new() { Id = "lamp_post", Name = "Lamp post", Sprite = "props/lamp_post", Price = 80, Base = new Rect2(-7, -7, 14, 14) },
+        new() { Id = "banner_red", Name = "Crimson banner", Sprite = "props/banner_red", Price = 60, Base = new Rect2(-14, -5, 10, 10) },
+        new() { Id = "banner_blue", Name = "Azure banner", Sprite = "props/banner_blue", Price = 60, Base = new Rect2(-14, -5, 10, 10) },
+        new() { Id = "potted_plant", Name = "Potted plant", Sprite = "props/potted_plant", Price = 40, Base = new Rect2(-9, -9, 18, 18) },
+        new() { Id = "crate", Name = "Crate", Sprite = "props/crate", Price = 25, Base = new Rect2(-14, -14, 28, 28) },
+        new() { Id = "barrel", Name = "Barrel", Sprite = "props/barrel", Price = 25, Base = new Rect2(-12, -12, 24, 24) },
+        new() { Id = "bench", Name = "Bench", Sprite = "props/bench", Price = 70, Base = new Rect2(-21, -7, 42, 14), Low = true },
+        new() { Id = "flower_bed", Name = "Flower bed", Sprite = "props/flower_bed", Price = 50, Base = new Rect2(-19, -9, 38, 18), Low = true },
+        new() { Id = "weapon_rack", Name = "Weapon rack", Sprite = "props/weapon_rack", Price = 90, Base = new Rect2(-22, -7, 44, 14) },
+        new() { Id = "tree", Name = "Oak tree", Sprite = "props/tree", Price = 150, PickRadius = 34f, Base = new Rect2(-14, -12, 28, 24) },
+        new() { Id = "well", Name = "Well", Sprite = "props/well", Price = 300, PickRadius = 34f, Base = new Rect2(-20, -19, 40, 38) },
+        new() { Id = "statue", Name = "Hero statue", Sprite = "props/statue", Price = 400, PickRadius = 34f, Base = new Rect2(-18, -15, 36, 30) },
+        new() { Id = "training_dummy", Name = "Training dummy", Sprite = "props/training_dummy", Price = 100, Base = new Rect2(-11, -9, 22, 18), Low = true },
     };
 
     public static PropDef? Prop(string id) => Props.FirstOrDefault(p => p.Id == id);

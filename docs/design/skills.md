@@ -2002,8 +2002,10 @@ fine-tuning.
   `ExplodeDamageFraction` on `ProjectileSkillDefinition`; the blast is an `AreaBurst`
   added after the overlap callback). The target takes the hit and the blast.
 - **Spark:** 260 px/s (was 640), range 720, two sparks. Its flight **zigzags** through
-  random knots up to 12 px either side (`Zigzag`), faces where it actually goes, and
-  leaves a short fading trail, so it reads as lightning without changing the sprite.
+  random knots up to 12 px either side (`Zigzag`) and faces where it actually goes.
+  It has no body: `SparkArc` draws a bolt some 50 px long over the last stretch it flew, on the art's
+  pixel grid and in the palette's colours, breaking into a new zigzag about 15 times a second with short
+  blue side arcs (owner decision 2026-12-31: the old star-shaped sprite looked like a head).
   It **passes through one enemy** (pierce 1, chains moved to its tree) and **bounces
   off walls** three times (`Bounces`, player projectiles only).
   `FIREBALL-BURSTS`, `SPARK-PIERCES-ONE`, `SPARK-BOUNCES-AND-ZIGZAGS` in the new
@@ -2162,7 +2164,8 @@ holds while its gem sits in any slot (rebuilt on every loadout change from the g
 resolved cast context, so its level and tree apply); its **active** is the button: a
 stronger dose for a few seconds, then the cooldown. Every modifier carries its own
 source object, so unequipping removes exactly what it granted. Numbers scale 3% per gem
-level (`AuraCatalog.EffectPerLevel`). The slot glows green while an active runs.
+level (`AuraCatalog.EffectPerLevel`). The slot glows green while an active runs, and a ring
+at the caster's feet carries the sign of each ([skill-art.md](skill-art.md) -> "Auras").
 
 | Aura (level) | Passive | Active (duration / cooldown) |
 |---|---|---|
@@ -2206,9 +2209,10 @@ fits (`SkillRules.FitsTotem`); auras, movement skills and other totems do not. A
 with nothing socketed refuses to be cast (no mana spent). Since 2026-11-04 totems have
 life and monsters attack them (below, "Balance pass of 2026-11-04").
 
-Open questions: a totem model in the voxel view (it is a
-drawn pole on the 2D canvas); whether a socketed skill should also need to be owned at a
-level (it is any owned gem).
+How it looks, and how the time and the life it has left are shown: [skill-art](skill-art.md) -> "Totems".
+
+Open question: whether a socketed skill should also need to be owned at a level (it is any
+owned gem).
 
 ### The skill tree editor
 

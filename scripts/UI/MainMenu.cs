@@ -43,15 +43,14 @@ public partial class MainMenu : Node2D
 		var layer = new CanvasLayer { Layer = 5 };
 		AddChild(layer);
 		_menuRoot = UiTheme.FullRect(layer);
-		var shade = new ColorRect { Color = new Color(0.03f, 0.02f, 0.05f, 0.55f), MouseFilter = Control.MouseFilterEnum.Ignore };
+		var shade = new ColorRect { Color = Ink.Hex("0d0a0b", 0.35f), MouseFilter = Control.MouseFilterEnum.Ignore };
 		_menuRoot.AddChild(shade);
 		shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
 		_center = UiTheme.Center(_menuRoot);
 		_menu = UiTheme.VBox(_center, 6);
-		_menu.AddChild(UiTheme.Label("ARPG GAME", 72, UiTheme.Gold, HorizontalAlignment.Center));
-		_menu.AddChild(UiTheme.Label("— Altered Realities —", 24, UiTheme.Ember, HorizontalAlignment.Center));
-		_menu.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 40f) });
+		AddName(_menu);
+		UiTheme.Gap(_menu, 32f);
 		ShowNotice();
 
 		// Three entries, text only, a brush stroke under the selected one (docs/design/menus.md -> "Title screen").
@@ -63,13 +62,15 @@ public partial class MainMenu : Node2D
 		if (profile is not null && profile.HasCharacters)
 		{
 			Characters.CharacterData c = profile.Active;
-			_menu.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 18f) });
-			_menu.AddChild(UiTheme.Label(
-				$"{profile.Characters.Count} character{(profile.Characters.Count == 1 ? "" : "s")}  ·  last played: {c.Name}, level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}, best tier {c.HighestTierCleared}",
-				16, UiTheme.TextDim, HorizontalAlignment.Center));
+			UiTheme.Gap(_menu, 20f);
+			// On ink of its own: the creatures of the background walk under it.
+			var ground = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+			ground.AddThemeStyleboxOverride("panel", UiTheme.Stain(20f, 8f));
+			ground.AddChild(UiTheme.Label($"{profile.Characters.Count} character{(profile.Characters.Count == 1 ? "" : "s")}, last played {c.Name}, level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}, best tier {c.HighestTierCleared}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+			_menu.AddChild(ground);
 		}
 
-		Label version = UiTheme.Label("Godot 4 · C# · art made with EasyPixel", 14, UiTheme.TextDim, HorizontalAlignment.Right);
+		Label version = UiTheme.OverWorld(UiTheme.Label(Feedback.GameVersion(), UiTheme.Letter.Text, UiTheme.Tone.Dim, HorizontalAlignment.Right));
 		_menuRoot.AddChild(version);
 		version.SetAnchorsPreset(Control.LayoutPreset.BottomRight, true);
 		version.OffsetLeft = -420f;
@@ -95,6 +96,17 @@ public partial class MainMenu : Node2D
 		}
 	}
 
+	/// <summary>The name of the game, on one wide stroke of ink.</summary>
+	private static void AddName(Node on)
+	{
+		var stroke = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+		stroke.AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Blot(c, r, 4, 56f), 56f, 12f));
+		on.AddChild(stroke);
+		VBoxContainer name = UiTheme.VBox(stroke, 0);
+		name.AddChild(UiTheme.Label("ARPG Game", UiTheme.Letter.Display, align: HorizontalAlignment.Center));
+		name.AddChild(UiTheme.Label("Altered Realities", UiTheme.Letter.Head, UiTheme.Tone.Accent, HorizontalAlignment.Center));
+	}
+
 	/// <summary>The notice card shown above the buttons (tests); null when none.</summary>
 	public string? NoticeText { get; private set; }
 
@@ -109,20 +121,18 @@ public partial class MainMenu : Node2D
 		session.MenuNotice = null;
 		NoticeText = notice;
 		var card = new PanelContainer { Name = "Notice", SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-		card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.1f, 0.08f, 0.14f, 0.95f), UiTheme.Gold, 2, 8, 14));
+		card.AddThemeStyleboxOverride("panel", UiTheme.Blot(16f, 24f));
 		_menu.AddChild(card);
 		HBoxContainer row = UiTheme.HBox(card, 14);
 		VBoxContainer text = UiTheme.VBox(row, 2);
-		text.AddChild(UiTheme.Label("The party ended", 20, UiTheme.Gold));
-		Label why = UiTheme.Label(notice, 16, UiTheme.Text);
-		why.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		why.CustomMinimumSize = new Vector2(420f, 0f);
+		text.AddChild(UiTheme.Label("The party ended", UiTheme.Letter.Lead));
+		Label why = UiTheme.Wrapped(notice, 420f, UiTheme.Tone.Dim);
 		text.AddChild(why);
 		Button ok = UiTheme.Button("OK", () =>
 		{
 			card.QueueFree();
 			NoticeText = null;
-		}, 16, 80f);
+		}, 80f);
 		ok.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
 		row.AddChild(ok);
 	}
@@ -168,27 +178,26 @@ public partial class MainMenu : Node2D
 		DropTitle();
 		CloseChooser();
 		_menu.Visible = false;
-		_chooser = UiTheme.VBox(_center, 12);
+		var ground = new PanelContainer();
+		ground.AddThemeStyleboxOverride("panel", UiTheme.Blot(28f));
+		_center.AddChild(ground);
+		_chooser = UiTheme.VBox(ground, 8);
 		_chooser.Name = "PlayChooser";
-		_chooser.AddChild(UiTheme.Label("How do you want to play?", 34, UiTheme.Gold, HorizontalAlignment.Center));
-		_soloButton = ChoiceButton("Solo", "Your hideout, your rifts, at your pace.", PressSolo);
-		_friendsButton = ChoiceButton("With friends", $"Host a party or join one — up to {Net.PartyRules.MaxPlayers} players, each with their own character and loot.", PressWithFriends);
-		_chooser.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 8f) });
-		Button back = UiTheme.Button("Back", BackToMenu, 18, 160f);
-		back.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+		_chooser.AddChild(UiTheme.Label("How do you want to play?", UiTheme.Letter.Title, align: HorizontalAlignment.Center));
+		UiTheme.Gap(_chooser, 8f);
+		_soloButton = ChoiceButton("Solo", "Your hideout and your rifts, at your pace", PressSolo);
+		_friendsButton = ChoiceButton("With friends", $"Host a party or join one, up to {Net.PartyRules.MaxPlayers} players, each with their own character and loot", PressWithFriends);
+		UiTheme.Gap(_chooser, 8f);
+		Button back = BrushMenuOption.Create("Back", BackToMenu);
 		_chooser.AddChild(back);
 		UiTheme.FocusLater(_soloButton);
 	}
 
 	private Button ChoiceButton(string text, string blurb, System.Action press)
 	{
-		Button b = UiTheme.Button(text, press, 24, 400f);
-		b.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+		Button b = BrushMenuOption.Create(text, press);
 		_chooser!.AddChild(b);
-		Label l = UiTheme.Label(blurb, 15, UiTheme.TextDim, HorizontalAlignment.Center);
-		l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		l.CustomMinimumSize = new Vector2(440f, 0f);
-		_chooser.AddChild(l);
+		_chooser.AddChild(UiTheme.Wrapped(blurb, 440f, UiTheme.Tone.Dim, HorizontalAlignment.Center));
 		return b;
 	}
 
@@ -200,7 +209,7 @@ public partial class MainMenu : Node2D
 	{
 		if (_chooser is not null && IsInstanceValid(_chooser))
 		{
-			_chooser.QueueFree();
+			_chooser.GetParent().QueueFree();
 		}
 
 		_chooser = null;
@@ -316,14 +325,11 @@ public partial class MainMenu : Node2D
 		_menu.Visible = false;
 		_title = UiTheme.VBox(_center, 6);
 		_title.Name = "TitleScreen";
-		_title.AddChild(UiTheme.Label("ARPG GAME", 72, UiTheme.Gold, HorizontalAlignment.Center));
-		_title.AddChild(UiTheme.Label("— Altered Realities —", 24, UiTheme.Ember, HorizontalAlignment.Center));
+		AddName(_title);
 		// The prompt sits where the menu will be, so the title doesn't move when it opens.
 		float menuHeight = _menu.GetCombinedMinimumSize().Y;
 		_title.AddChild(new Control { CustomMinimumSize = new Vector2(0f, 90f) });
-		_pressAny = UiTheme.Label("Press any key to continue", 24, UiTheme.Text, HorizontalAlignment.Center);
-		_pressAny.AddThemeConstantOverride("outline_size", 6);
-		_pressAny.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.75f));
+		_pressAny = UiTheme.OverWorld(UiTheme.Label("Press any key to continue", UiTheme.Letter.Lead, align: HorizontalAlignment.Center));
 		_title.AddChild(_pressAny);
 		float used = _title.GetCombinedMinimumSize().Y;
 		_title.AddChild(new Control { CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, menuHeight - used - 6f)) });

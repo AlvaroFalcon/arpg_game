@@ -87,7 +87,7 @@ public sealed class UpnpGateway : IPortGateway
 /// <summary>No router at all (UPnP turned off, or a test).</summary>
 public sealed class NoGateway : IPortGateway
 {
-    public const string Reason = "no UPnP router answered — it may be off in the router's settings";
+    public const string Reason = "no UPnP router answered: it may be off in the router's settings";
 
     public string? Discover() => Reason;
     public string ExternalAddress() => "";
@@ -160,7 +160,7 @@ public sealed class PortMapper
     public PortMapper(Func<IPortGateway> factory) => _factory = factory;
 
     public static string FallbackMessage(int port) =>
-        $"Your router didn't open the port automatically — forward UDP {port} manually or use a VPN like Tailscale/Radmin.";
+        $"Your router didn't open the port automatically: forward UDP {port} manually or use a VPN like Tailscale or Radmin.";
 
     /// <summary>Starts opening <paramref name="port"/>; returns at once.</summary>
     public void Open(int port)
@@ -170,7 +170,7 @@ public sealed class PortMapper
         _wanted = generation;
         Port = port;
         State = MapState.Working;
-        Message = $"Opening UDP {port} on your router (UPnP)…";
+        Message = $"Opening UDP {port} on your router (UPnP)";
         ExternalAddress = "";
         Permanent = false;
         Changed?.Invoke();
@@ -319,7 +319,7 @@ public sealed class PortMapper
         {
             // CG-NAT (100.64.0.0/10) or a second router in front: opening this
             // router's port would not make the PC reachable, so don't leave one open.
-            string what = external.Length == 0 ? "the router did not report a public address" : $"the router's internet address {external} is not public — your provider or a second router shares it (CG-NAT), so forwarding won't work either";
+            string what = external.Length == 0 ? "the router did not report a public address" : $"the router's internet address {external} is not public: your provider or a second router shares it (CG-NAT), so forwarding won't work either";
             return (false, "", false, what);
         }
 

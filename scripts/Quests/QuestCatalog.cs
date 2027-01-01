@@ -175,13 +175,13 @@ public static class QuestCatalog
                 int total = AscendancyCatalog.FirstPoints + AscendancyCatalog.SecondPoints;
                 int nodes = ch.Class.Ascendancies.Count > 0 ? AscendancyCatalog.For(ch.Class.Ascendancies[0]).Count() : 8;
                 return $"You defeated a tier-{AscendancyCatalog.Tier1Unlock} guardian, and the altar has woken for you.\n\n"
-                    + $"An **ascendancy** is your class's specialisation. As a {ch.Class.Name} you can become {list}. Each has {nodes} nodes with effects found nowhere else.\n\n"
+                    + $"It shows you who you could have been in other realities. An **ascendancy** is one of those other versions of you: choose it and you become it, face and all. As a {ch.Class.Name} you can become {list}. Each has {nodes} nodes with effects found nowhere else.\n\n"
                     + $"You have **{ch.AscendancyPoints} ascendancy points** now, and a tier-{AscendancyCatalog.Tier2Unlock} guardian grants {AscendancyCatalog.SecondPoints} more: {total} points for {nodes} nodes, so pick the ones that fit your build.\n\n"
                     + "**The choice of ascendancy is permanent.** Its nodes can be refunded later for gold.";
             },
             Objective = "Choose an ascendancy at the Altar of Ascension",
             Hint = "Read all of them first; you can't change your mind.",
-            TurnIn = "The path is chosen. Spend your points on its nodes; hover one to read it.",
+            TurnIn = "The one in the reflection is you now. Spend your points on its nodes; hover one to read it.",
             Rewards = new[]
             {
                 new QuestReward(RewardKind.Gold, "", 1000),

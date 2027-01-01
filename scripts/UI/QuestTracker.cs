@@ -11,7 +11,7 @@ namespace ArpgGame.UI;
 
 /// <summary>
 /// The hideout HUD's quest tracker — docs/design/quests.md -> "The quest tracker". Under the
-/// character plate: up to three rows (the glyph, the title, the station), a "+N more · J" line,
+/// character plate: up to three rows (the glyph, the title, the station), a "2 more" line,
 /// each a click away from the quest log. Hidden when nothing is New, Active or Ready. Rebuilt
 /// when a quest changes, not every frame.
 /// </summary>
@@ -29,7 +29,7 @@ public partial class QuestTracker : PanelContainer
     /// <summary>Quest ids of the rows showing, top to bottom (tests).</summary>
     public IReadOnlyList<string> RowIds => _ids;
 
-    /// <summary>The "+N more" line, or "" (tests).</summary>
+    /// <summary>The "2 more" line, or "" (tests).</summary>
     public string MoreText { get; private set; } = "";
 
     private VBoxContainer _rows = null!;
@@ -63,20 +63,13 @@ public partial class QuestTracker : PanelContainer
         Name = "QuestTracker";
         CustomMinimumSize = new Vector2(PanelWidth, 0f);
         MouseFilter = MouseFilterEnum.Pass;
-        var box = new StyleBoxFlat { BgColor = new Color(0.05f, 0.04f, 0.08f, 0.82f), BorderColor = UiTheme.Gold };
-        box.SetBorderWidthAll(1);
-        box.BorderWidthTop = 2;
-        box.SetCornerRadiusAll(6);
-        box.SetContentMarginAll(8f);
-        box.ShadowColor = new Color(0f, 0f, 0f, 0.35f);
-        box.ShadowSize = 6;
-        AddThemeStyleboxOverride("panel", box);
+        AddThemeStyleboxOverride("panel", UiTheme.Blot(8f, 12f, 109));
         VBoxContainer column = UiTheme.VBox(this, 2);
         HBoxContainer head = UiTheme.HBox(column, 6);
-        Label title = UiTheme.Label("QUESTS", 12, UiTheme.TextDim);
+        Label title = UiTheme.Label("Quests", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         head.AddChild(title);
-        PanelContainer key = UiTheme.KeyCap("J", 11);
+        PanelContainer key = UiTheme.KeyCap("J");
         key.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         head.AddChild(key);
         _rows = UiTheme.VBox(column, 0);
@@ -125,8 +118,8 @@ public partial class QuestTracker : PanelContainer
 
         if (open.Count > MaxRows)
         {
-            MoreText = $"+{open.Count - MaxRows} more · J";
-            _rows.AddChild(UiTheme.Label(MoreText, 11, UiTheme.TextDim));
+            MoreText = $"{open.Count - MaxRows} more";
+            _rows.AddChild(UiTheme.Label(MoreText, UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
 
         ResetSize();
@@ -151,7 +144,7 @@ public partial class QuestTracker : PanelContainer
 
         public override void _Ready()
         {
-            CustomMinimumSize = new Vector2(RowWidth, 26f);
+            CustomMinimumSize = new Vector2(RowWidth, 44f);
             MouseFilter = MouseFilterEnum.Stop;
             MouseDefaultCursorShape = CursorShape.PointingHand;
             MouseEntered += () => { _hover = true; QueueRedraw(); };
@@ -169,18 +162,15 @@ public partial class QuestTracker : PanelContainer
 
         public override void _Draw()
         {
-            Font font = ThemeDB.FallbackFont;
             if (_hover)
             {
-                DrawRect(new Rect2(Vector2.Zero, Size), new Color(1f, 1f, 1f, 0.06f));
+                Ink.Stroke(GetCanvasItem(), new Rect2(Vector2.Zero, Size).Grow(-1f), Ink.Ash, 37, 8f);
             }
 
-            QuestGlyphs.DrawMarker(this, new Vector2(10f, Size.Y / 2f), 9f, Marker, 13f);
-            string station = HideoutCatalog.Prop(Quest.Station)?.Name ?? "";
-            float stationWidth = font.GetStringSize(station, HorizontalAlignment.Left, -1, 11).X;
-            float titleRoom = Size.X - 26f - stationWidth - 6f;
-            DrawString(font, new Vector2(26f, 17f), Quest.Title, HorizontalAlignment.Left, titleRoom, 13, _hover ? Colors.White : UiTheme.Text);
-            DrawString(font, new Vector2(Size.X - stationWidth, 17f), station, HorizontalAlignment.Left, -1, 11, UiTheme.TextDim);
+            QuestGlyphs.DrawMarker(this, new Vector2(12f, Size.Y / 2f), 9f, Marker);
+            float y = (Size.Y - 2f * UiTheme.LineHeight) / 2f + UiTheme.Ascent(), room = Size.X - 32f;
+            UiTheme.WriteWrapped(this, new Vector2(30f, y), Quest.Title, Ink.White, room, 1);
+            UiTheme.WriteWrapped(this, new Vector2(30f, y + UiTheme.LineHeight), HideoutCatalog.Prop(Quest.Station)?.Name ?? "", Ink.Quiet, room, 1);
         }
     }
 }

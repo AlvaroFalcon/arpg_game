@@ -12,7 +12,7 @@ namespace ArpgGame.UI;
 /// </summary>
 public partial class HoverTooltip : PanelContainer
 {
-    private const float MaxWidth = 360f;
+    private const float MaxWidth = 340f;
     private VBoxContainer _lines = null!;
 
     /// <summary>The control this tooltip is currently showing for (UiTheme.InstantTooltip).</summary>
@@ -24,9 +24,10 @@ public partial class HoverTooltip : PanelContainer
         MouseFilter = MouseFilterEnum.Ignore;
         ZIndex = 100;
         Visible = false;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.06f, 0.05f, 0.09f, 0.97f), UiTheme.PanelBorder, 2, 4, 8));
+        Theme = UiTheme.PaperTheme;
+        AddThemeStyleboxOverride("panel", UiTheme.PaperBox(18f, 7));
         _lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-        _lines.AddThemeConstantOverride("separation", 2);
+        _lines.AddThemeConstantOverride("separation", 4);
         AddChild(_lines);
     }
 
@@ -34,7 +35,7 @@ public partial class HoverTooltip : PanelContainer
     public void Begin(string title, Color color)
     {
         Clear();
-        AddLine(title, color, 18);
+        AddLine(title, color, UiTheme.Letter.Lead);
     }
 
     /// <summary>Removes every line (the caller adds its own, title included).</summary>
@@ -52,12 +53,13 @@ public partial class HoverTooltip : PanelContainer
     /// <summary>The text of every line, top to bottom (tests).</summary>
     public string AllText => string.Join("\n", _lines.GetChildren().OfType<Label>().Select(l => l.Text));
 
-    public void AddLine(string text, Color color, int size = 15)
+    /// <summary>A line; its colour is given as it would be on ink and turned into its reading on paper.</summary>
+    public void AddLine(string text, Color color, UiTheme.Letter letter = UiTheme.Letter.Text)
     {
-        Label label = UiTheme.Label(text, size, color);
+        Label label = UiTheme.Label(text, letter, Ink.ForPaper(color));
         label.MouseFilter = MouseFilterEnum.Ignore;
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(Mathf.Min(MaxWidth, Mathf.Max(160f, text.Length * size * 0.5f)), 0f);
+        label.CustomMinimumSize = new Vector2(Mathf.Min(MaxWidth, Mathf.Ceil(UiTheme.Measure(text, letter)) + 2f), 0f);
         _lines.AddChild(label);
     }
 
@@ -84,7 +86,7 @@ public partial class HoverTooltip : PanelContainer
         Vector2 screen = GetViewportRect().Size;
         Vector2 size = GetCombinedMinimumSize();
         Size = size;
-        Vector2 at = mouse + new Vector2(18f, 18f);
+        Vector2 at = mouse + new Vector2(20f, 16f);
         if (at.X + size.X > screen.X - 8f)
         {
             at.X = mouse.X - size.X - 12f;

@@ -1,19 +1,28 @@
 #nullable enable
 using System.Collections.Generic;
 using Godot;
+using ArpgGame.View3D;
 
 namespace ArpgGame.Combat;
 
 /// <summary>
 /// Runtime instance of an <see cref="Skills.OrbitSkillDefinition"/> cast: a set
-/// of objects circling an anchor (the caster) that damage whatever they touch.
+/// of blades circling an anchor (the caster) that damage whatever they touch.
 /// Follows the anchor rather than being its child so it can outlive a dead
 /// caster for a frame without crashing, and so it does not inherit the
-/// caster's sprite flip.
+/// caster's sprite flip. They are drawn on a sheet that lies in the 3D world at the
+/// height of the hands (resources/shaders/orbit.gdshader), like a blow
+/// (<see cref="SlashEffect"/>); without a 3D view (tests) there is nothing to see.
 /// </summary>
 [GlobalClass]
 public partial class OrbitBlades : Node2D
 {
+    private const float HandsMetres = 0.45f;
+
+    private static readonly StringName AngleName = "angle";
+    private static readonly StringName DrawnName = "drawn";
+    private static readonly StringName GoneName = "gone";
+
     public Node2D? Anchor;
     public int Count = 2;
     public float Radius = 70f;
@@ -22,31 +31,61 @@ public partial class OrbitBlades : Node2D
     public float HitRadius = 14f;
     public float HitCooldown = 0.5f;
     public HitProfile Hit = new();
-    public SpriteFrames? Frames;
+
+    /// <summary>How long a blade is drawn: across the circle it hits, or less if there are so many that they would touch.</summary>
+    public float Length => Mathf.Min(2f * HitRadius + 2f, 0.9f * Mathf.Tau * Radius / Mathf.Max(1, Count));
 
     private float _elapsed;
     private float _angle;
-    private readonly List<Node2D> _blades = new();
     private readonly Dictionary<ulong, float> _lastHit = new();
+    private MeshInstance3D? _sheet;
+    private ShaderMaterial? _look;
 
     public override void _Ready()
     {
-        for (int i = 0; i < Count; i++)
+        if (Count < 1 || VoxelStage.Of(this) is not { } stage)
         {
-            Node2D blade;
-            if (Frames is not null)
-            {
-                var sprite = new AnimatedSprite2D { SpriteFrames = Frames, Scale = new Vector2(2f, 2f), TextureFilter = TextureFilterEnum.Nearest };
-                sprite.Play();
-                blade = sprite;
-            }
-            else
-            {
-                blade = new Polygon2D { Color = new Color(0.8f, 0.85f, 0.95f), Polygon = new[] { new Vector2(10, 0), new Vector2(0, 4), new Vector2(-10, 0), new Vector2(0, -4) } };
-            }
+            return;
+        }
 
-            AddChild(blade);
-            _blades.Add(blade);
+        float side = 2f * Mathf.Ceil(Radius + Length);
+        _look = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/orbit.gdshader") };
+        _look.SetShaderParameter("blades", (float)Count);
+        _look.SetShaderParameter("reach", Radius);
+        _look.SetShaderParameter("turn", AngularSpeed < 0f ? -1f : 1f);
+        _look.SetShaderParameter("size", Length);
+        _look.SetShaderParameter("side", side);
+        _look.SetShaderParameter("seed", GD.Randf() * 50f);
+        _look.SetShaderParameter(DrawnName, 0f);
+        _sheet = new MeshInstance3D
+        {
+            Mesh = new PlaneMesh { Size = Vector2.One * side / VoxelStage.PixelsPerMeter },
+            MaterialOverride = _look,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Visible = false,
+        };
+        stage.World.AddChild(_sheet);
+    }
+
+    public override void _Process(double delta)
+    {
+        if (_sheet is null || _look is null || Anchor is null || !IsInstanceValid(Anchor))
+        {
+            return;
+        }
+
+        _sheet.Visible = true;
+        _sheet.Position = VoxelStage.Ground(Anchor.GlobalPosition.Round(), HandsMetres);
+        _look.SetShaderParameter(AngleName, _angle);
+        _look.SetShaderParameter(DrawnName, Mathf.Min(1f, _elapsed / 0.2f));
+        _look.SetShaderParameter(GoneName, Mathf.Clamp(1f - (Duration - _elapsed) / 0.3f, 0f, 1f));
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(_sheet))
+        {
+            _sheet!.QueueFree();
         }
     }
 
@@ -63,28 +102,20 @@ public partial class OrbitBlades : Node2D
         GlobalPosition = Anchor.GlobalPosition;
         _angle += AngularSpeed * dt;
 
-        // Fade in/out at the ends so blades don't pop.
-        float fade = Mathf.Min(1f, Mathf.Min(_elapsed / 0.2f, (Duration - _elapsed) / 0.3f));
-        Modulate = new Color(1f, 1f, 1f, fade);
-
         float now = _elapsed;
         // One scan of the hostiles per frame for all the blades (a blade's hits are
         // all within Radius + HitRadius of the centre), and none on a co-op client,
         // which never resolves damage — docs/design/performance.md -> "Co-op".
         List<Health>? near = Net.NetMode.ClientSide ? null : CombatQuery.HostilesInRadius(GetTree(), GlobalPosition, Radius + HitRadius + 12f, Hit.Faction, 0f);
-        float reach = HitRadius + 12f;
-        for (int i = 0; i < _blades.Count; i++)
+        if (near is null)
         {
-            float a = _angle + Mathf.Tau * i / _blades.Count;
-            Vector2 offset = Vector2.Right.Rotated(a) * Radius;
-            Node2D blade = _blades[i];
-            blade.Position = offset;
-            blade.Rotation = a * 3f;
-            if (near is null)
-            {
-                continue;
-            }
+            return;
+        }
 
+        float reach = HitRadius + 12f;
+        for (int i = 0; i < Count; i++)
+        {
+            Vector2 offset = Vector2.Right.Rotated(_angle + Mathf.Tau * i / Count) * Radius;
             Vector2 at = GlobalPosition + offset;
             foreach (Health health in near)
             {

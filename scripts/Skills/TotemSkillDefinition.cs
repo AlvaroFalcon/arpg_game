@@ -45,7 +45,4 @@ public partial class TotemSkillDefinition : SkillDefinition
     /// <summary>The socketed skill deals this much of its damage when a totem casts it.</summary>
     [Export]
     public float DamageEffectiveness = 0.7f;
-
-    [Export]
-    public Color Tint = new(0.95f, 0.75f, 0.45f);
 }

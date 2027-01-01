@@ -61,7 +61,7 @@ public partial class BoneHerald : BossEnemy
     private async Task BoneSpiral()
     {
         Announce("Bone Spiral");
-        Sprite?.Play("cast");
+        Pose("windup");
         if (!await Wait(0.7f)) return;
 
         int arms = Phase >= 2 ? 5 : 3;
@@ -79,14 +79,14 @@ public partial class BoneHerald : BossEnemy
             if (!await Wait(0.16f)) return;
         }
 
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = Phase >= 2 ? 1.2f : 1.8f;
     }
 
     private async Task GraveCircles()
     {
         Announce("Grave Circles");
-        Sprite?.Play("cast");
+        Pose("windup");
         int count = Phase >= 2 ? 6 : 4;
         for (int i = 0; i < count; i++)
         {
@@ -96,14 +96,14 @@ public partial class BoneHerald : BossEnemy
         }
 
         if (!await Wait(0.8f)) return;
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 1.5f;
     }
 
     private async Task RaiseDead()
     {
         Announce("Raise Dead");
-        Sprite?.Play("cast");
+        Pose("windup");
         int count = Phase >= 2 ? 8 : 5;
         var marks = new Vector2[count];
         for (int i = 0; i < count; i++)
@@ -135,7 +135,7 @@ public partial class BoneHerald : BossEnemy
             }
         }
 
-        Sprite?.Play("idle");
+        EndPose();
         AttackCooldown = 2f;
     }
 

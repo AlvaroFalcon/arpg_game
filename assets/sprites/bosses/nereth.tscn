@@ -5,5 +5,5 @@
 [node name="Nereth" type="AnimatedSprite2D"]
 texture_filter = 1
 sprite_frames = ExtResource("1_frames")
-animation = &"idle"
-autoplay = "idle"
+animation = &"move"
+autoplay = "move"

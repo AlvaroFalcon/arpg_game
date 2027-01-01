@@ -181,7 +181,7 @@ public sealed class RunRewards
             NextTierAt = tier == 0 ? 0f : TierStart(nextTier),
             NextTierText = tier == 0 ? "" : $"Tier {Roman(nextTier)} at {UI.UiTheme.FormatTime(TierStart(nextTier))}: {TierAdd(nextTier)}",
             ItemsEarned = earned,
-            NoItemReason = earned ? "" : $"No item this time: a Rift pays an item after {Mathf.RoundToInt(MinItemSeconds)} s or {MinItemKills} kills (this one: {Mathf.FloorToInt(elapsed)} s, {kills} kills).",
+            NoItemReason = earned ? "" : $"No item this time: a Rift pays an item after {Mathf.RoundToInt(MinItemSeconds)} s or {MinItemKills} kills. This one had {Mathf.FloorToInt(elapsed)} s and {kills} {(kills == 1 ? "kill" : "kills")}",
             Gold = Mathf.RoundToInt((15f * Mathf.Pow(m, 1.6f) + kills * 0.05f + (victory ? 150f : 0f)) * d.Gold),
             Orbs = orbs,
             Choices = earned ? 3 + (m >= 7f ? 1 : 0) + (m >= 12f ? 1 : 0) : 0,

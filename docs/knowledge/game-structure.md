@@ -11,7 +11,7 @@ code layers depend on each other are in `docs/PROJECT_MAP.md`.
 - Gameplay events other systems may listen to (quests) go through the static `GameEvents` bus (`scripts/Core/GameEvents.cs`); UI tooltips go through `UiTheme.InstantTooltip`, never the built-in `TooltipText`.
 - Quests: `scripts/Quests/` (pure `QuestBook` rules, `QuestCatalog` with all the copy, `QuestService` facade) and `scripts/UI/Quest*.cs` (world marker, dialogue, toast, tracker, log on J). Six tutorial quests unlock by themselves and teach one station each; they listen to `GameEvents` (via the `Profile` autoload), pay through `Player.Wallet`, and save in `CharacterData.Quests` / `Profile.Quests` — `docs/design/quests.md`.
 - Autoloads (`scenes/core/`): `GameSettings` (user://settings.cfg), `Profile` (characters + stash, user://profile.json), `Sfx` (procedural sounds/music), `HdView` (voxel HD-2D view), `NetSession` (co-op session and every RPC — `scripts/Net/`). Code must tolerate their absence: tests run scenes directly.
-- **Graphics: 2D simulation, voxel presentation.** Gameplay is all 2D nodes; `scripts/View3D/` renders a voxel 3D world under the 2D canvas with an orthographic camera synced to the Camera2D (ground plane lines up pixel-for-pixel with 2D overlays). 2D sprites are hidden via `SelfModulate` alpha 0 — don't use `SelfModulate` for gameplay effects. Headless runs never create the 3D stage. Forward+ captures in the cloud: install `mesa-vulkan-drivers`, run with `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` and `--rendering-driver vulkan` (Compatibility/opengl3 works but has no shadows/glow/DOF in 4.1).
+- **Graphics: 2D simulation, voxel presentation.** Gameplay is all 2D nodes; `scripts/View3D/` renders a voxel 3D world under the 2D canvas with a camera that follows the Camera2D. By default it is the diorama view, a perspective camera: `DioramaOverlay` lays what is drawn in 2D on the 3D floor and `Diorama` answers where a point is on screen and what the mouse points at. `-- --classic-view` is the previous orthographic one, where the ground lines up pixel for pixel with the 2D world. 2D sprites are hidden via `SelfModulate` alpha 0 — don't use `SelfModulate` for gameplay effects. Headless runs never create the 3D stage. Forward+ captures in the cloud: install `mesa-vulkan-drivers`, run with `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json` and `--rendering-driver vulkan` (Compatibility/opengl3 works but has no shadows/glow/DOF in 4.1).
 - Design docs per system: endgame, classes, run, progression, quests, dodge, enemies, bosses, menus, art-pipeline, distribution, tutorial, crafting, hideout, multiplayer, playground (plus the earlier movement, skills, stats, items, affixes).
 
 ## Repo layout
@@ -20,9 +20,8 @@ code layers depend on each other are in `docs/PROJECT_MAP.md`.
 project.godot
 scenes/            # .tscn, organized by feature/area
 scripts/           # .gd / .cs, mirrors scenes/ structure where sensible
-assets/            # art, audio, fonts (sprites/tiles exported by EasyPixel)
-assets/art_src/    # editable EasyPixel .epx.json sources of every sprite
-tools/art/         # EasyPixel-core art pipeline (Node/TypeScript)
+assets/            # art, audio, fonts (all of it built by tools/art/sculpt)
+tools/art/         # sculpt/ builds all the art (Python)
 addons/            # third-party plugins
 docs/
   design/          # design decisions, written AFTER a system is decided/implemented (see below)

@@ -99,6 +99,23 @@ public partial class RunCapture
         await Wait(0.4f);
         await Snap("coop-failed.png");
 
+        // An ally down next to you, and the card a rift is proposed on.
+        profile.Hideout.GuideSeen = true;
+        GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.Hideout);
+        await Wait(1.2f);
+        var town = (Hideout)GetTree().CurrentScene;
+        Player ally = PartySpawner.Build(town.Player.GetParent(), new LobbyMember { PeerId = 2, Name = "Nyx" }, true, false, town.Player.GlobalPosition + new Vector2(60f, 10f));
+        ally.Health!.Kill();
+        ally.ReviveProgress = 0.4f;
+        town.AddChild(new ReviveControl { Local = town.Player });
+        await Wait(0.4f);
+        await Snap("coop-revive.png");
+        var popup = new RiftProposalPopup();
+        town.AddChild(popup);
+        popup.Confirm("Open the Survival Rift?", "The endless arena: survive, break the Ember Colossus, take the reward home\nYour friends are asked if they join", "Ask the party", () => { });
+        await Wait(0.3f);
+        await Snap("coop-proposal.png");
+
         GD.Print("[CAPTURE] done");
         GetTree().Quit();
     }
@@ -139,6 +156,12 @@ public partial class RunCapture
         await Snap("menus-main.png");
         if (GetTree().CurrentScene is MainMenu menu)
         {
+            menu.SkipTitle();
+            await Wait(0.4f);
+            await Snap("menus-start.png");
+            menu.OpenPlayChooser();
+            await Wait(0.4f);
+            await Snap("menus-play.png");
             menu.OpenCharactersForCapture();
             await Wait(0.4f);
             await Snap("menus-characters.png");
@@ -175,10 +198,16 @@ public partial class RunCapture
         await Wait(0.4f);
         await Snap("menus-pause.png");
         Run()?.Pause.Close();
+        await PauseBuildShots();
+        Run()?.Pause.Open();
+        Run()?.Pause.Close();
         await Wait(0.3f);
         Run()?.State.EndRun(false);
         await Wait(1.5f);
         await Snap("menus-results.png");
+        ArpgGame.Core.Scenes.Go(this, ArpgGame.Core.Scenes.Hideout);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await Snap("menus-loading.png");
 
         GD.Print("[CAPTURE] done");
         GetTree().Quit();
@@ -205,5 +234,45 @@ public partial class RunCapture
             await Wait(0.1f);
             waited += 0.1f;
         }
+    }
+
+    /// <summary>The pause menu beside a build of 30 levels, then of 75 (longer than the sheet), and the cards over it.</summary>
+    private async Task PauseBuildShots()
+    {
+        if (Run() is not { } run)
+        {
+            return;
+        }
+
+        _autoPick = false;
+        var rng = new RandomNumberGenerator { Seed = 5 };
+        for (int level = 2; level <= 75; level++)
+        {
+            if (run.Build.RollLevelOffers(level, rng) is { Count: > 0 } row)
+            {
+                row[0].Apply();
+            }
+
+            if (level is 30 or 75)
+            {
+                run.Pause.Open();
+                await Wait(0.4f);
+                await Snap($"menus-pause-build-{level}.png");
+                if (run.Pause.FindChildren("*", "ScrollContainer", true, false).OfType<ScrollContainer>().FirstOrDefault() is { } scroll)
+                {
+                    scroll.ScrollVertical = 100000;
+                    await Wait(0.2f);
+                    await Snap($"menus-pause-build-{level}-end.png");
+                }
+
+                run.Pause.Close();
+            }
+        }
+
+        await LevelTo(run.State.Level + 1);
+        await Snap("menus-levelup.png");
+        PickFirstCard();
+        await Wait(0.3f);
+        _autoPick = true;
     }
 }

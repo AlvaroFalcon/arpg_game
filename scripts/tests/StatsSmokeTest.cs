@@ -517,7 +517,7 @@ public partial class StatsSmokeTest : Node2D
         _sourceStats.Get(StatId.CritChance).BaseValue = 1f;
         Hit(DamageType.Physical);
         UI.DamageNumber crit = rows[0];
-        Check("DMGNUM-CRIT-TAG-AND-BIG", crit.Big && crit.TagText.StartsWith("CRITICAL") && (crit.Tags & UI.HitTag.Critical) != 0,
+        Check("DMGNUM-CRIT-TAG-AND-BIG", crit.Big && crit.TagText.StartsWith("Critical") && (crit.Tags & UI.HitTag.Critical) != 0,
             $"big={crit.Big}, tags='{crit.TagText}'");
 
         // Many crits (never merged): the column stops at its cap, the overflow leaves.

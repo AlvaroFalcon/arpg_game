@@ -27,38 +27,39 @@ Opens a PR from the current branch into `main` with the project's description fo
    `head=<owner>:<branch>`, state open). If one exists, update its body instead of
    opening a second one. A merged PR is never reused.
 7. **Open the PR** (`mcp__github__create_pull_request`, base `main`) with a short
-   imperative title and the body below, in the user's language (Spanish unless they
-   write otherwise). Then give the user the full PR link and offer to watch it.
+   imperative title and the body below, both in **English**: they are part of the
+   repository, like the code and the docs, whatever language the owner chats in. Then,
+   in Spanish, give the owner the full PR link and offer to watch it.
 
 ## Description template
 
 ```markdown
-## Qué hay de nuevo
+## What's new
 <!-- What the player or developer gets that didn't exist before. 1–4 bullets, plain words. -->
 
-## Qué ha cambiado
+## What changed
 <!-- Behaviour that is different now, grouped by system, naming the main files.
      Include what was removed/disabled and what deliberately stayed. -->
 
-## Qué probar
+## What to test
 <!-- Concrete steps the owner can follow in the game: where to go, what to press,
      what they should see. Then the automated tests run, with the result. -->
 - [ ] ...
 
-**Tests automáticos:** <suites run and their result; flakes re-run and why>
+**Automated checks:** <suites run and their result; flakes re-run and why>
 
-## Criterios de aceptación
+## Acceptance criteria
 <!-- Checkable statements that must all be true to merge. Observable, not "works well". -->
 - [ ] ...
 
-## Notas
+## Notes
 <!-- Optional: risks, follow-ups, open questions, design doc updated. -->
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 ```
 
 Rules for the body:
-- Every "Qué probar" step is something a person can do; every acceptance criterion
+- Every "What to test" step is something a person can do; every acceptance criterion
   is something a person or a test can verify as true/false.
 - Report test results faithfully: a failed or skipped suite is stated, never hidden.
 - No credentials, tokens, internal hostnames or model identifiers.

@@ -38,4 +38,8 @@ public partial class MeleeSkillDefinition : SkillDefinition
 
     [Export]
     public Color Tint = new(1f, 0.9f, 0.75f);
+
+    /// <summary>What the blow looks like (docs/design/skill-art.md).</summary>
+    [Export]
+    public Combat.EffectLook Look = Combat.EffectLook.Plain;
 }

@@ -97,12 +97,6 @@ offset_right = -432.0
 offset_bottom = 70.0
 grow_horizontal = 0
 
-[node name="Background" type="ColorRect" parent="InventoryUI/Panel"]
-layout_mode = 0
-offset_right = 416.0
-offset_bottom = 552.0
-color = Color(0.07, 0.06, 0.1, 0.97)
-
 [node name="GridControl" type="Control" parent="InventoryUI/Panel"]
 anchors_preset = 0
 offset_left = 16.0
@@ -112,14 +106,6 @@ offset_bottom = 332.0
 script = ExtResource("12")
 InventoryPath = NodePath("../../../Inventory")
 EquipmentPath = NodePath("../../../Equipment")
-
-[node name="SortButton" type="Button" parent="InventoryUI/Panel"]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 506.0
-offset_right = 116.0
-offset_bottom = 536.0
-text = "Sort"
 
 [node name="StripControl" type="Control" parent="InventoryUI/Panel"]
 anchors_preset = 0

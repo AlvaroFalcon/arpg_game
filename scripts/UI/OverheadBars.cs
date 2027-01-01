@@ -6,11 +6,11 @@ namespace ArpgGame.UI;
 /// <summary>
 /// Small life and mana bars floating over the player — docs/design/menus.md ->
 /// "Overhead bars". The owner's ask: "so you don't have to keep looking down".
-/// A world-space child of the Player (it follows the character, and lines up
-/// with the voxel figure because the 2D canvas and the 3D ground are aligned),
+/// A world-space child of the Player (it follows the character; it stands, so
+/// <see cref="View3D.DioramaOverlay"/> puts it over the figure in the diorama view),
 /// drawn above everything in the world. Turn it off in Settings.
 /// </summary>
-public partial class OverheadBars : Node2D
+public partial class OverheadBars : Node2D, View3D.IUpright
 {
     private const float Width = 40f;
     private const float LifeH = 4f;
@@ -67,33 +67,29 @@ public partial class OverheadBars : Node2D
         // Stamina under the mana bar (owner, 2026-10-29: its only place now).
         bool stamina = _player.MaxStamina > 0f;
         float height = LifeH + (mana ? ManaH + 1f : 0f) + (stamina ? StaminaH + 1f : 0f);
-        var frame = new Rect2(-Width / 2f - 1f, -1f, Width + 2f, height + 2f);
-        DrawRect(frame, new Color(0.03f, 0.02f, 0.05f, 0.85f));
+        Rid c = GetCanvasItem();
+        Ink.Rect(c, new Rect2(-Width / 2f - 2f, -2f, Width + 4f, height + 4f), Ink.Black);
 
         float life = Fraction(_player.Stats.Life);
         if (_trail > life)
         {
-            DrawRect(new Rect2(-Width / 2f, 0f, Width * _trail, LifeH), new Color(1f, 0.85f, 0.6f, 0.6f));
+            Ink.Px(c, -Width / 2f, 0f, Width * _trail, LifeH, UiTheme.BadInk);
         }
 
-        // Low life turns the bar brighter and makes it pulse, so it reads at a glance.
-        Color lifeColor = life < 0.3f
-            ? new Color(1f, 0.25f + 0.2f * Mathf.Sin((float)Time.GetTicksMsec() * 0.012f), 0.2f)
-            : new Color(0.9f, 0.18f, 0.16f);
-        DrawRect(new Rect2(-Width / 2f, 0f, Width * life, LifeH), lifeColor);
-        DrawRect(new Rect2(-Width / 2f, 0f, Width * life, 1f), new Color(1f, 1f, 1f, 0.3f));
+        // Low life turns the bar pale and back, so it reads at a glance.
+        bool alarm = life < 0.3f && Time.GetTicksMsec() / 240 % 2 == 0;
+        Ink.Px(c, -Width / 2f, 0f, Width * life, LifeH, alarm ? Ink.Red.Light : Ink.RedLit.Base);
+        Ink.Px(c, -Width / 2f, 0f, Width * life, 1f, alarm ? Ink.OnRed : Ink.Red.Light);
         if (mana)
         {
-            DrawRect(new Rect2(-Width / 2f, LifeH + 1f, Width * Fraction(_player.Stats.Mana), ManaH), new Color(0.2f, 0.7f, 1f));
+            Ink.Px(c, -Width / 2f, LifeH + 1f, Width * Fraction(_player.Stats.Mana), ManaH, Ink.Blue.Light);
         }
 
         if (stamina)
         {
             float s = Mathf.Clamp(Mathf.Max(0f, _player.Stamina) / _player.MaxStamina, 0f, 1f);
             float y = LifeH + 1f + (mana ? ManaH + 1f : 0f);
-            DrawRect(new Rect2(-Width / 2f, y, Width * s, StaminaH), _player.Exhausted ? new Color(1f, 0.45f, 0.4f) : new Color(0.95f, 0.85f, 0.35f));
+            Ink.Px(c, -Width / 2f, y, Width * s, StaminaH, _player.Exhausted ? Ink.Red.Light : Ink.Ochre.Light);
         }
-
-        DrawRect(frame, new Color(0f, 0f, 0f, 0.9f), false, 1f);
     }
 }

@@ -10,8 +10,8 @@ namespace ArpgGame.UI;
 /// Damage numbers as columns (docs/design/menus.md -> "Damage numbers"). Every hit on a
 /// target joins one column anchored just right of the target's head: the newest line at
 /// the bottom, older lines pushed up, the oldest fading out at the top. A crit or a hit
-/// far above the recent average is big (huge slanted number, a punch, a golden streak
-/// behind it); ordinary hits are compact lines; another player's hits get no number at all;
+/// far above the recent average is big (huge number, a punch, a brush stroke behind
+/// it, red for a crit); ordinary hits are compact lines; another player's hits get no number at all;
 /// damage over time sums into one small line per target; damage the player takes floats
 /// up in red on the other side of the character, never in a column.
 ///
@@ -55,6 +55,9 @@ public partial class DamageNumberLayer : Node2D
         public ulong TargetId;
         public Node2D? Target;
         public Vector2 Offset;
+
+        /// <summary>Where the target stands; <see cref="Anchor"/> is where that and the offset are seen.</summary>
+        public Vector2 At;
         public Vector2 Anchor;
         public readonly List<DamageNumber> Rows = new(FullCap + 1);
         public DamageNumber? TickRow;
@@ -168,7 +171,7 @@ public partial class DamageNumberLayer : Node2D
 
         Color tint = ailments is { IsIgnited: true } ? UiTheme.DamageFire
             : ailments is { PoisonStacks: > 0 } ? UiTheme.DamagePoison
-            : UiTheme.DamagePhysical.Darkened(0.15f);
+            : Ink.Quiet;
         return layer.Hit(target, offset, new DamageHit { Amount = amount, Kind = DamageNumberKind.Tick, Tint = tint });
     }
 
@@ -252,7 +255,7 @@ public partial class DamageNumberLayer : Node2D
     public static DamageNumber? ShowAvoided(Node2D player)
     {
         return Get(player) is { } layer
-            ? layer.Float(player.GlobalPosition + new Vector2(-24f, -18f), new DamageHit { Kind = DamageNumberKind.Incoming, Word = "AVOIDED" })
+            ? layer.Float(player.GlobalPosition + new Vector2(-24f, -18f), new DamageHit { Kind = DamageNumberKind.Incoming, Word = "Avoided" })
             : null;
     }
 
@@ -339,7 +342,7 @@ public partial class DamageNumberLayer : Node2D
             return null;
         }
 
-        // In a crowd only elites, bosses and heavy hits keep the flash; a trash crit is
+        // In a crowd only elites, bosses and heavy hits keep the stroke; a trash crit is
         // a medium gold line, so overlapping columns never stack huge digits.
         bool crowd = busy && !hit.Important;
         bool big = wantBig && !crowd;
@@ -396,7 +399,7 @@ public partial class DamageNumberLayer : Node2D
     public DamageNumber? Float(Vector2 at, in DamageHit hit)
     {
         if (hit.Word is null && _lastIncoming is { } last && IsInstanceValid(last) && last.Visible && last.Column is null
-            && last.Kind == DamageNumberKind.Incoming && last.Age < 0.12f && last.Text != "AVOIDED")
+            && last.Kind == DamageNumberKind.Incoming && last.Age < 0.12f && last.Text != "Avoided")
         {
             last.Add(hit.Amount, 0f);
             MergedHits++;
@@ -415,10 +418,16 @@ public partial class DamageNumberLayer : Node2D
         row.WorldAnchor = at;
         row.Y = 0f;
         row.TargetY = 0f;
-        row.Step(0f, _inv, at);
+        row.Step(0f, _inv, Seen(at, Vector2.Zero, Lens()));
         _lastIncoming = row;
         return row;
     }
+
+    /// <summary>The diorama view's camera; null when the numbers are drawn straight on the 2D world.</summary>
+    private View3D.Diorama.Lens? Lens() =>
+        GetViewport() is { } viewport && View3D.Diorama.Shows(viewport) ? View3D.Diorama.LensOf(viewport) : null;
+
+    private static Vector2 Seen(Vector2 at, Vector2 above, in View3D.Diorama.Lens? lens) => lens?.ToFlat(at, above) ?? at + above;
 
     private Column ColumnFor(Node2D target, Vector2 offset)
     {
@@ -435,7 +444,8 @@ public partial class DamageNumberLayer : Node2D
 
         col.Target = target;
         col.Offset = offset;
-        col.Anchor = target.GlobalPosition + offset;
+        col.At = target.GlobalPosition;
+        col.Anchor = Seen(col.At, offset, Lens());
         return col;
     }
 
@@ -555,25 +565,28 @@ public partial class DamageNumberLayer : Node2D
         float zoom = camera is not null ? Mathf.Max(0.05f, camera.Zoom.X) : 1f;
         _inv = 1f / zoom;
 
+        View3D.Diorama.Lens? lens = Lens();
         foreach (Column col in _columns.Values)
         {
             if (col.Target is { } target)
             {
                 if (IsInstanceValid(target) && target.IsInsideTree())
                 {
-                    col.Anchor = target.GlobalPosition + col.Offset;
+                    col.At = target.GlobalPosition;
                 }
                 else
                 {
                     col.Target = null; // gone: the column stays where it was and fades
                 }
             }
+
+            col.Anchor = Seen(col.At, col.Offset, lens);
         }
 
         for (int i = _live.Count - 1; i >= 0; i--)
         {
             DamageNumber row = _live[i];
-            Vector2 anchor = row.Column?.Anchor ?? row.WorldAnchor;
+            Vector2 anchor = row.Column?.Anchor ?? Seen(row.WorldAnchor, Vector2.Zero, lens);
             if (!row.Step(dt, _inv, anchor))
             {
                 _live[i] = _live[^1];

@@ -33,3 +33,6 @@ graphify-out/.graphify_*
 !graphify-out/.graphify_labels.json
 # graphify's optional Obsidian export (`graphify --obsidian`), regenerated on demand
 graphify-out/obsidian
+
+# Python bytecode (tools/)
+__pycache__/

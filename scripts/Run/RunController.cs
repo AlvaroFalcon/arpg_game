@@ -125,7 +125,7 @@ public partial class RunController : Node2D
             LeaveText = Session is null ? "Abandon run" : Session.IsHost ? "End the run for everyone" : "Leave the run",
             LeaveTextNow = LeaveLabel,
             OnLeave = OnPauseLeave,
-            Summary = () => LevelUpScreen.BuildSummary(Build),
+            Side = () => RunBuildSheet.Create(Build),
             NoPause = Coop,
         };
         AddChild(Pause);
@@ -366,7 +366,7 @@ public partial class RunController : Node2D
         {
             rp.DownedFor = 0f;
             rp.ReviveChannel = 0f;
-            NetHost?.ToastAll($"{RiftHost.NameOf(rp)} is down — back in {Net.PartyRules.RespawnSeconds:0} s, or hold E next to them to revive", new Color(1f, 0.45f, 0.4f));
+            NetHost?.ToastAll($"{RiftHost.NameOf(rp)} is down, back in {Net.PartyRules.RespawnSeconds:0} s, or hold F next to them to revive", new Color(1f, 0.45f, 0.4f));
         }
 
         if (State.AllDown)
@@ -394,7 +394,7 @@ public partial class RunController : Node2D
             Tags = tags,
             KnockbackForce = 220f,
         };
-        Combat.AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit);
+        Combat.AreaBurst.Spawn(this, player.GlobalPosition, 110f * player.Stats.Get(StatId.AreaOfEffect).Value, 0f, new Color(0.45f, 0.8f, 1f), hit, look: Combat.EffectLook.Frost);
     }
 
     private void ApplyAutoLevels(int count)
@@ -424,8 +424,8 @@ public partial class RunController : Node2D
         Director.Spawning = !NetSessionIsClient;
         string bonus = Net.PartyRules.LootBonusText(State.PartySize);
         Hud.ShowBanner("Survival Rift", Coop
-            ? $"A party of {State.PartySize}{(bonus.Length > 0 ? $" · {bonus}" : "")} — reach the Ember Colossus and break it"
-            : "Reach the Ember Colossus — and break it", UiTheme.Gold);
+            ? $"A party of {State.PartySize}{(bonus.Length > 0 ? $" with {bonus}" : "")}. Reach the Ember Colossus and break it"
+            : "Reach the Ember Colossus and break it", Ink.White);
     }
 
     public override void _Process(double delta)

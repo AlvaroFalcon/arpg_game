@@ -33,23 +33,26 @@ public partial class DpsMeter : PanelContainer
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.06f, 0.05f, 0.09f, 0.92f), UiTheme.Gold, 2, 6, 12));
+        AddThemeStyleboxOverride("panel", new InkBox((c, r) => Ink.Blot(c, r, 27, 12f), 16f, 12f));
         VBoxContainer box = UiTheme.VBox(this, 4);
         HBoxContainer head = UiTheme.HBox(box, 8);
-        Label title = UiTheme.Label("DPS meter · F3", 15, UiTheme.Gold);
+        Label title = UiTheme.Label("Damage per second", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         head.AddChild(title);
-        Button reset = UiTheme.Button("Reset", Tracker.Reset, 12, 64f);
-        reset.FocusMode = FocusModeEnum.None;
-        head.AddChild(reset);
-        _big = UiTheme.Label("0", 30, UiTheme.Text);
+        head.AddChild(UiTheme.KeyCap("F3"));
+        _big = UiTheme.Label("0", UiTheme.Letter.Figure);
         box.AddChild(_big);
-        _stats = UiTheme.Label("", 12, UiTheme.TextDim);
+        _stats = UiTheme.Label("", UiTheme.Letter.Text, UiTheme.Tone.Dim);
         // Wrap inside the panel's width instead of pushing it off the right edge.
         _stats.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _stats.CustomMinimumSize = new Vector2(236f, 0f);
         box.AddChild(_stats);
-        _rows = UiTheme.VBox(box, 2);
+        _rows = UiTheme.VBox(box, 0);
+        UiTheme.Gap(box, 4f);
+        Button reset = UiTheme.Button("Reset", Tracker.Reset, 96f);
+        reset.FocusMode = FocusModeEnum.None;
+        reset.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        box.AddChild(reset);
         Health.AnyHitResolved += OnHit;
         Health.AnyResolvedDamage += OnResolved;
         Show();
@@ -99,13 +102,13 @@ public partial class DpsMeter : PanelContainer
         DpsTracker t = Tracker;
         float now = Now;
         bool idle = t.Started && now - t.Last > DpsTracker.IdleReset;
-        _big.Text = t.Started ? $"{Short(idle ? t.FightDps : t.Recent(now))} DPS" : "— DPS";
-        _big.AddThemeColorOverride("font_color", idle ? UiTheme.TextDim : UiTheme.Text);
+        _big.Text = t.Started ? Short(idle ? t.FightDps : t.Recent(now)) : "0";
+        UiTheme.SetTone(_big, idle || !t.Started ? UiTheme.Tone.Dim : UiTheme.Tone.Normal, UiTheme.Letter.Figure);
         _stats.Text = !t.Started
             ? "Hit something to start. A pause of 5 s starts a new fight."
-            : $"{(idle ? "Last fight" : "Last 5 s")}  ·  fight {Short(t.FightDps)} DPS over {t.FightSeconds:0.0} s\n"
-              + $"Total {Short(t.Total)}  ·  peak {Short(t.PeakSecond)} in 1 s\n"
-              + $"{t.Hits} hits" + (t.Hits > 0 ? $"  ·  {100f * t.Crits / t.Hits:0}% crits" : "");
+            : $"{(idle ? "Last fight" : "Last 5 s")}, {Short(t.FightDps)} over {t.FightSeconds:0.0} s\n"
+              + $"{Short(t.Total)} in total, best second {Short(t.PeakSecond)}\n"
+              + $"{t.Hits} hits" + (t.Hits > 0 ? $", {100f * t.Crits / t.Hits:0}% critical" : "");
         foreach (Node n in _rows.GetChildren())
         {
             n.QueueFree();
@@ -114,15 +117,18 @@ public partial class DpsMeter : PanelContainer
         foreach ((string label, float total) in t.Breakdown.Take(7))
         {
             float share = t.Total > 0f ? total / t.Total : 0f;
-            HBoxContainer row = UiTheme.HBox(_rows, 6);
-            Label name = UiTheme.Label(label, 12, UiTheme.Text);
-            name.CustomMinimumSize = new Vector2(104f, 0f);
+            HBoxContainer row = UiTheme.HBox(_rows, 8);
+            Label name = UiTheme.Label(label);
+            name.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             name.ClipText = true;
             row.AddChild(name);
-            var bar = new ColorRect { Color = UiTheme.Gold with { A = 0.75f }, CustomMinimumSize = new Vector2(Mathf.Max(2f, 70f * share), 10f), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-            row.AddChild(bar);
-            Label value = UiTheme.Label($"{share * 100f:0}% · {Short(total / t.FightSeconds)}/s", 11, UiTheme.TextDim);
-            row.AddChild(value);
+            row.AddChild(UiTheme.Label(Short(total / t.FightSeconds), UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            Label part = UiTheme.Label($"{share * 100f:0}%", align: HorizontalAlignment.Right);
+            part.CustomMinimumSize = new Vector2(44f, 0f);
+            row.AddChild(part);
+            ProgressBar bar = UiTheme.Bar(Ink.Bone.Base, 6f);
+            bar.Value = share;
+            _rows.AddChild(bar);
         }
     }
 }

@@ -53,7 +53,7 @@ public partial class GroundLabelPool : CanvasLayer
     /// <summary>Vertical pixel gap between labels stacked in the same horizontal
     /// bucket — see <see cref="StackBucketWidthPx"/>.</summary>
     [Export]
-    public float StackSpacingPx = 16f;
+    public float StackSpacingPx = 20f;
 
     /// <summary>Screen-space bucket width used to decide "these labels are close
     /// enough to stack." Wide enough that two items a few pixels apart still
@@ -87,7 +87,8 @@ public partial class GroundLabelPool : CanvasLayer
 
     private Slot CreateSlot()
     {
-        var label = new GroundLabel { Visible = false };
+        var label = new GroundLabel { Visible = false, Theme = UI.UiTheme.Theme, ThemeTypeVariation = "InkTextNormal" };
+        UI.UiTheme.OverWorld(label);
         AddChild(label);
         return new Slot { Label = label };
     }
@@ -127,11 +128,9 @@ public partial class GroundLabelPool : CanvasLayer
         slot.GetWorldPosition = worldPosition;
         slot.Hidden = style.Hidden == true;
         slot.Label.Text = text;
-        slot.Label.AddThemeColorOverride("font_color", style.TextColor ?? Colors.White);
-        if (style.FontSize is { } fontSize)
-        {
-            slot.Label.AddThemeFontSizeOverride("font_size", fontSize);
-        }
+        slot.Label.AddThemeColorOverride("font_color", UI.Ink.Calm(style.TextColor ?? UI.Ink.White));
+        // A rule's size picks between the interface's two: pixel letters have no sizes in between.
+        slot.Label.ThemeTypeVariation = style.FontSize > UI.UiTheme.TextSize ? "InkLeadNormal" : "InkTextNormal";
 
         slot.Label.OnClicked = onClicked;
         slot.Label.OnHoverChanged = onHoverChanged;
@@ -199,11 +198,11 @@ public partial class GroundLabelPool : CanvasLayer
             return;
         }
 
-        Transform2D canvasTransform = GetViewport().CanvasTransform;
+        Viewport viewport = GetViewport();
         var anchors = new Dictionary<Slot, Vector2>();
         foreach (Slot slot in active)
         {
-            anchors[slot] = canvasTransform * (slot.GetWorldPosition!() + WorldOffset);
+            anchors[slot] = View3D.Diorama.ToScreen(viewport, slot.GetWorldPosition!(), WorldOffset);
         }
 
         // Vertical stacking: labels whose projected X lands in the same bucket

@@ -123,8 +123,13 @@ public partial class NetSession : Node
     /// send ClientRevive (start/stop a 5 s channel on a downed ally).
     /// 8: damage numbers (docs/design/menus.md -> "Damage numbers"): the DamageNumber event
     /// carries the hit's qualities (crit, type, ailments applied, heavy) and the skill's
-    /// loadout slot, two more bytes.</summary>
-    public const int Protocol = 8;
+    /// loadout slot, two more bytes.
+    /// 9: bursts and blows carry how they look (docs/design/skill-art.md), one more byte each.
+    /// 10: the auras each player has up and the curses on each monster (docs/design/skill-art.md):
+    /// a byte or two more per player, and three bits of a monster's flags.
+    /// 11: totems (RiftProtocol.TotemState), and an Orbit record says how big its blades are instead of
+    /// which picture they have, and can be a totem's.</summary>
+    public const int Protocol = 11;
 
     /// <summary>First bytes of the authentication message ("ARPG").</summary>
     private static readonly byte[] AuthMagic = { 0x41, 0x52, 0x50, 0x47 };
@@ -471,12 +476,13 @@ public partial class NetSession : Node
         _me = MemberFor(character, ViewSize());
         Members.Clear();
         ResetParty();
-        Status = $"Connecting to {address}:{port}…";
+        Status = $"Connecting to {address}:{port}";
         LobbyChanged?.Invoke();
         return Error.Ok;
     }
 
-    private Vector2 ViewSize() => GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f);
+    private Vector2 ViewSize() =>
+        View3D.Diorama.ViewSize(GetViewport()?.GetVisibleRect().Size ?? new Vector2(1280f, 720f), View3D.HdView.Enabled(this));
 
     /// <summary>Leaves quietly (the player chose to). Safe to call offline.</summary>
     public void Leave()
@@ -585,7 +591,7 @@ public partial class NetSession : Node
             return;
         }
 
-        Status = "Connected — joining the party…";
+        Status = "Connected, joining the party";
         SetPhase(JoinPhase.Joining);
         if (TestSkipHello)
         {
@@ -601,7 +607,7 @@ public partial class NetSession : Node
     private void OnServerDisconnected()
     {
         string host = HostName == "someone" ? "The host" : HostName;
-        End(InRun ? $"{host} left — the run is over." : LocalPlace != MemberPlace.Menu ? $"{host} closed the party." : "The host closed the session.",
+        End(InRun ? $"{host} left, the run is over." : LocalPlace != MemberPlace.Menu ? $"{host} closed the party." : "The host closed the session.",
             InRun ? SessionEnd.HostLeftRun : SessionEnd.HostClosed);
     }
 
@@ -623,7 +629,7 @@ public partial class NetSession : Node
             // Reached the host: from here on a slow link may stall as long as ENet allows.
             NetTransport.RestoreTimeout(_api.MultiplayerPeer);
             SetPhase(JoinPhase.CheckingCode);
-            Status = "Connected — checking the join code…";
+            Status = "Connected, checking the join code";
             LobbyChanged?.Invoke();
             return;
         }
@@ -724,7 +730,7 @@ public partial class NetSession : Node
                 // target peer; on a client that's always the host.
                 _scene.CompleteAuth(1);
                 SetPhase(JoinPhase.Joining);
-                Status = "Join code accepted — joining the party…";
+                Status = "Join code accepted, joining the party";
                 LobbyChanged?.Invoke();
             }
             else
@@ -973,7 +979,7 @@ public partial class NetSession : Node
         Members.Clear();
         Members.AddRange(members);
         Joined = Members.Any(m => m.PeerId == LocalPeerId);
-        Status = Joined ? "In the party — waiting for the host to start." : Status;
+        Status = Joined ? "In the party, waiting for the host to start" : Status;
         if (Joined)
         {
             SetPhase(JoinPhase.InLobby);

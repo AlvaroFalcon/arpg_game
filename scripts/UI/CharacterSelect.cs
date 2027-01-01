@@ -51,8 +51,9 @@ public partial class CharacterSelect : PanelContainer
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(860f, 0f);
-        _body = UiTheme.VBox(this, 10);
+        CustomMinimumSize = new Vector2(880f, 0f);
+        AddThemeStyleboxOverride("panel", UiTheme.Blot(24f));
+        _body = UiTheme.VBox(this, 16);
         if (StartInCreate)
         {
             ShowCreate();
@@ -98,11 +99,11 @@ public partial class CharacterSelect : PanelContainer
         _creating = false;
         StartInCreate = false;
         TitleText = Purpose == PlayPurpose.Coop ? "Choose who plays with friends" : "Choose your hero";
-        _body.AddChild(UiTheme.Label(TitleText, 34, UiTheme.Gold, HorizontalAlignment.Center));
+        _body.AddChild(UiTheme.Label(TitleText, UiTheme.Letter.Title));
         Profile? profile = Profile;
         if (profile is null || !profile.HasCharacters)
         {
-            _body.AddChild(UiTheme.Label("No characters yet.", 18, UiTheme.TextDim, HorizontalAlignment.Center));
+            _body.AddChild(UiTheme.Label("No characters yet", UiTheme.Letter.Text, UiTheme.Tone.Dim));
         }
         else
         {
@@ -110,35 +111,35 @@ public partial class CharacterSelect : PanelContainer
             var scroll = new ScrollContainer
             {
                 HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-                CustomMinimumSize = new Vector2(0f, Mathf.Min(profile.Characters.Count, 4) * 101f),
+                CustomMinimumSize = new Vector2(0f, Mathf.Min(profile.Characters.Count, 4) * 100f),
             };
             _body.AddChild(scroll);
-            VBoxContainer list = UiTheme.VBox(scroll, 10);
+            VBoxContainer list = UiTheme.VBox(scroll, 4);
             list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             for (int i = 0; i < profile.Characters.Count; i++)
             {
                 int index = i;
                 CharacterData c = profile.Characters[i];
+                bool last = index == profile.ActiveIndex;
                 var row = new PanelContainer();
+                row.AddThemeStyleboxOverride("panel", new InkBox((_, _) => { }, 12f, 10f));
                 list.AddChild(row);
-                HBoxContainer h = UiTheme.HBox(row, 12);
-                h.AddChild(UiTheme.Portrait(c.AscendancyDef?.Sprite ?? c.Class.Sprite, 72f));
-                VBoxContainer info = UiTheme.VBox(h, 2);
+                HBoxContainer h = UiTheme.HBox(row, 24);
+                h.AddChild(UiTheme.Portrait(c.AscendancyDef?.Sprite ?? c.Class.Sprite, 76f, last));
+                VBoxContainer info = UiTheme.VBox(h, 4);
                 info.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-                info.AddChild(UiTheme.Label($"{c.Name}{(index == profile.ActiveIndex ? "  (last played)" : "")}", 20, UiTheme.Text));
-                info.AddChild(UiTheme.Label($"Level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}  ·  best tier {c.HighestTierCleared}  ·  {c.RealitiesCleared} realities  ·  {c.Deaths} deaths", 15, UiTheme.TextDim));
-                Button play = UiTheme.Button("Play", () => Play(index), 18, 110f);
+                info.Alignment = BoxContainer.AlignmentMode.Center;
+                info.AddChild(UiTheme.Label(c.Name, UiTheme.Letter.Lead));
+                info.AddChild(UiTheme.Label($"Level {c.Level} {c.AscendancyDef?.Name ?? c.Class.Name}{(last ? ", last played" : "")}"));
+                info.AddChild(UiTheme.Label($"Best tier {c.HighestTierCleared}, {Count(c.RealitiesCleared, "reality", "realities")}, {Count(c.Deaths, "death", "deaths")}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+                Button play = last ? UiTheme.PrimaryButton("Play", () => Play(index), 112f) : UiTheme.Button("Play", () => Play(index), 112f);
+                play.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
                 h.AddChild(play);
-                Button delete = UiTheme.Button(_confirmDelete == index ? "Delete — sure?" : "Delete", () => Delete(index), 15, _confirmDelete == index ? 150f : 110f);
-                if (_confirmDelete == index)
-                {
-                    delete.AddThemeColorOverride("font_color", UiTheme.Life);
-                    delete.AddThemeColorOverride("font_focus_color", UiTheme.Life);
-                    delete.AddThemeColorOverride("font_hover_color", UiTheme.Life);
-                }
-
+                // Asked twice: the second press deletes.
+                Button delete = _confirmDelete == index ? UiTheme.DangerButton("Delete for good", () => Delete(index), 152f) : UiTheme.Button("Delete", () => Delete(index), 112f);
+                delete.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
                 h.AddChild(delete);
-                if (index == profile.ActiveIndex)
+                if (last)
                 {
                     UiTheme.FocusLater(play);
                     // Keep the last-played row in view when the list scrolls.
@@ -147,18 +148,19 @@ public partial class CharacterSelect : PanelContainer
             }
         }
 
-        HBoxContainer buttons = UiTheme.HBox(_body, 12);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
+        HBoxContainer buttons = UiTheme.HBox(_body, 20);
         Button create = profile is null || !profile.HasCharacters
-            ? UiTheme.PrimaryButton("New character", ShowCreate, 18, 240f)
-            : UiTheme.Button("New character", ShowCreate, 18, 240f);
+            ? UiTheme.PrimaryButton("New character", ShowCreate, 240f)
+            : UiTheme.Button("New character", ShowCreate, 240f);
         buttons.AddChild(create);
-        buttons.AddChild(UiTheme.Button("Back", () => Back?.Invoke(), 18, 160f));
+        buttons.AddChild(UiTheme.Button("Back", () => Back?.Invoke(), 160f));
         if (profile is null || !profile.HasCharacters)
         {
             UiTheme.FocusLater(create);
         }
     }
+
+    private static string Count(int n, string one, string many) => n == 1 ? $"1 {one}" : $"{n} {many}";
 
     /// <summary>Back, as the button or Esc (tests).</summary>
     public void PressBack() => Back?.Invoke();
@@ -194,19 +196,16 @@ public partial class CharacterSelect : PanelContainer
         Clear();
         TutorialPromptShowing = true;
         TitleText = $"{c.Name} hasn't played the introduction";
-        _body.AddChild(UiTheme.Label(TitleText, 30, UiTheme.Gold, HorizontalAlignment.Center));
-        Label text = UiTheme.Label("The Threshold takes about 5 minutes and is played alone: it shows the basics, then leads home to your hideout. "
-            + "Play it first and join your friends after, or skip it now — the same as \"Skip the introduction\" in its menu.", 17, UiTheme.Text, HorizontalAlignment.Center);
-        text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        text.CustomMinimumSize = new Vector2(760f, 0f);
+        _body.AddChild(UiTheme.Label(TitleText, UiTheme.Letter.Title));
+        Label text = UiTheme.Wrapped("The Threshold takes about 5 minutes and is played alone: it shows the basics, then leads home to your hideout. "
+            + "Play it first and join your friends after, or skip it now, the same as \"Skip the introduction\" in its menu.", 760f);
         _body.AddChild(text);
-        HBoxContainer buttons = UiTheme.HBox(_body, 12);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        Button first = UiTheme.Button("Play it first (solo)", Enter, 18, 260f);
-        Button skip = UiTheme.PrimaryButton("Skip it and play with friends", SkipTutorial, 18, 340f);
+        HBoxContainer buttons = UiTheme.HBox(_body, 20);
+        Button first = UiTheme.Button("Play it first (solo)", Enter, 260f);
+        Button skip = UiTheme.PrimaryButton("Skip it and play with friends", SkipTutorial, 340f);
         buttons.AddChild(first);
         buttons.AddChild(skip);
-        buttons.AddChild(UiTheme.Button("Back", ShowList, 18, 140f));
+        buttons.AddChild(UiTheme.Button("Back", ShowList, 140f));
         UiTheme.FocusLater(skip);
     }
 
@@ -254,48 +253,49 @@ public partial class CharacterSelect : PanelContainer
     {
         Clear();
         _creating = true;
-        _body.AddChild(UiTheme.Label("New character", 34, UiTheme.Gold, HorizontalAlignment.Center));
-        HBoxContainer nameRow = UiTheme.HBox(_body, 10);
-        nameRow.AddChild(UiTheme.Label("Name", 18, UiTheme.Text));
-        _name = new LineEdit { Text = _name?.Text ?? "", PlaceholderText = "Hero", MaxLength = 20, CustomMinimumSize = new Vector2(320f, 40f) };
+        HBoxContainer head = UiTheme.HBox(_body, 24);
+        Label title = UiTheme.Label("New character", UiTheme.Letter.Title);
+        title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        head.AddChild(title);
+        Label nameLabel = UiTheme.Label("Name", UiTheme.Letter.Text, UiTheme.Tone.Dim);
+        nameLabel.SizeFlagsVertical = SizeFlags.ShrinkCenter;
+        head.AddChild(nameLabel);
+        string typed = _name?.Text ?? "";
+        _name = UiTheme.Field("Hero", 280f);
+        _name.Text = typed;
+        _name.MaxLength = 20;
+        _name.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         _name.TextSubmitted += _ => Create();
-        nameRow.AddChild(_name);
-        nameRow.AddChild(UiTheme.Label("Enter creates · Esc goes back", 14, UiTheme.TextDim));
+        head.AddChild(_name);
 
-        HBoxContainer cards = UiTheme.HBox(_body, 10);
+        HBoxContainer cards = UiTheme.HBox(_body, 36);
         foreach (ClassDefinition cls in ClassCatalog.Classes)
         {
             string id = cls.Id;
             bool selected = id == _newClass;
-            var card = new PanelContainer { CustomMinimumSize = new Vector2(276f, 0f) };
-            if (selected)
-            {
-                card.AddThemeStyleboxOverride("panel", UiTheme.Box(new Color(0.16f, 0.12f, 0.22f), UiTheme.Gold, 3));
-            }
-
-            cards.AddChild(card);
-            VBoxContainer v = UiTheme.VBox(card, 6);
-            HBoxContainer head = UiTheme.HBox(v, 8);
-            head.AddChild(UiTheme.Portrait(cls.Sprite, 96f));
-            VBoxContainer titles = UiTheme.VBox(head, 0);
-            titles.AddChild(UiTheme.Label(cls.Name, 24, selected ? UiTheme.Gold : UiTheme.Text));
-            titles.AddChild(UiTheme.Label($"STR {cls.Strength} · DEX {cls.Dexterity} · INT {cls.Intelligence}", 13, UiTheme.TextDim));
-            v.AddChild(Wrapped(cls.Description, 14, UiTheme.Text));
-            v.AddChild(Wrapped(cls.Mechanic, 14, UiTheme.Ember));
+            VBoxContainer v = UiTheme.VBox(cards, 12);
+            v.CustomMinimumSize = new Vector2(CardWidth, 0f);
+            v.AddChild(UiTheme.Portrait(cls.Sprite, new Vector2(CardWidth, 132f), selected));
+            VBoxContainer titles = UiTheme.VBox(v, 0);
+            titles.AddChild(UiTheme.Label(cls.Name, UiTheme.Letter.Head));
+            titles.AddChild(UiTheme.Label($"Str {cls.Strength}, Dex {cls.Dexterity}, Int {cls.Intelligence}", UiTheme.Letter.Text, UiTheme.Tone.Dim));
+            v.AddChild(UiTheme.Wrapped(cls.Description, CardWidth));
+            v.AddChild(UiTheme.Wrapped(cls.Mechanic, CardWidth));
             string skill = GemLoot.NameOf(cls.StartingSkill, false);
             string support = GemLoot.NameOf(cls.StartingSupport, true);
-            v.AddChild(Wrapped(Features.SupportGems ? $"Starts with {skill} + {support}." : $"Starts with {skill}.", 13, UiTheme.TextDim));
-            v.AddChild(Wrapped($"Ascends into: {string.Join(" or ", cls.Ascendancies.Select(id => ClassCatalog.GetAscendancy(id)?.Name ?? id))}", 13, UiTheme.TextDim));
-            v.AddChild(UiTheme.Button(selected ? "Selected" : "Choose", () => { _newClass = id; ShowCreate(); }, 16, 240f));
+            string starts = Features.SupportGems ? $"{skill} + {support}" : skill;
+            v.AddChild(UiTheme.Wrapped($"Starts with {starts}, ascends into {string.Join(" or ", cls.Ascendancies.Select(a => ClassCatalog.GetAscendancy(a)?.Name ?? a))}", CardWidth, UiTheme.Tone.Dim));
+            InkButton choose = UiTheme.Button(selected ? "✓ Chosen" : "Choose", () => { _newClass = id; ShowCreate(); }, CardWidth);
+            choose.SizeFlagsVertical = SizeFlags.Expand | SizeFlags.ShrinkEnd;
+            v.AddChild(choose);
         }
 
-        HBoxContainer buttons = UiTheme.HBox(_body, 12);
-        buttons.Alignment = BoxContainer.AlignmentMode.Center;
-        Button create = UiTheme.PrimaryButton("Create & play", Create, 20, 260f);
+        HBoxContainer buttons = UiTheme.HBox(_body, 20);
+        Button create = UiTheme.PrimaryButton("Create and play", Create, 260f);
         buttons.AddChild(create);
         if (Core.GameSettings.Get(this) is { AdminMode: true })
         {
-            buttons.AddChild(UiTheme.Button($"Test character (lv {CharacterData.MaxLevel})", CreateTest, 16, 240f));
+            buttons.AddChild(UiTheme.Button($"Test character, level {CharacterData.MaxLevel}", CreateTest, 240f));
         }
 
         buttons.AddChild(UiTheme.Button("Back", () =>
@@ -308,17 +308,11 @@ public partial class CharacterSelect : PanelContainer
             {
                 ShowList();
             }
-        }, 18, 160f));
+        }, 160f));
         UiTheme.FocusLater(_name);
     }
 
-    private static Label Wrapped(string text, int size, Color color)
-    {
-        Label l = UiTheme.Label(text, size, color);
-        l.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        l.CustomMinimumSize = new Vector2(250f, 0f);
-        return l;
-    }
+    private const float CardWidth = 260f;
 
     /// <summary>Admin mode: a max-level character with gold, shards and orbs, straight to the hideout.</summary>
     private void CreateTest()

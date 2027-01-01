@@ -23,7 +23,7 @@ public static class RiftProtocol
     public const float InterpolationDelay = 0.1f;
 
     // host → client events. Shared by every co-op mode (CoopHost/CoopClient): 1-16,
-    // 18-22, 26-29. Survival Rift only (RiftHost/RiftClient): Progress 17, Portal 23,
+    // 18-22, 26-29, 36. Survival Rift only (RiftHost/RiftClient): Progress 17, Portal 23,
     // RunBegin 24, RunEnded 25, PartyRound 30, PickApplied 31. Altered Realities:
     // RealityProtocol, 64-79 (never reused here).
     public const byte StringDef = 1;
@@ -72,6 +72,10 @@ public static class RiftProtocol
     /// A full state, so a repeated or late one is harmless.</summary>
     public const byte ShrineState = 34;
 
+    /// <summary>A totem (docs/design/skills.md -> "Totems"): u16 id, u8 Totem.Change, pos, f32 seconds it has stood,
+    /// f32 seconds it lasts, u8 life left (255 = all). A full state, so a repeated or late one is harmless.</summary>
+    public const byte TotemState = 36;
+
     // party round kinds
     public const byte RoundNone = 0;
     public const byte RoundStart = 1;
@@ -100,6 +104,10 @@ public static class RiftProtocol
     public const byte PlayerWarded = 2;
     public const byte PlayerInvulnerable = 4;
 
-    // snapshot enemy flags (bit 0: hit since the last snapshot; bits 1-3: ailment tint code)
+    /// <summary>A player's auras are a byte (Combat.AuraShow.Up), then, if Immolation is among them, its radius in steps of this many pixels.</summary>
+    public const float AuraRadiusStep = 4f;
+
+    // snapshot enemy flags (bit 0: hit since the last snapshot; bits 1-3: ailment tint code; bits 4-6: the curses on it)
     public const byte EnemyHurt = 1;
+    public const int EnemyCurses = 4;
 }
