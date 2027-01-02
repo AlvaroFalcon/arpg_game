@@ -17,6 +17,8 @@ public partial class MainMenu : Node2D
 	private VBoxContainer _menu = null!;
 	private CenterContainer _center = null!;
 	private float _t;
+	private static readonly Color Shade = Ink.Hex("0d0a0b", 0.35f);
+	private ColorRect _shade = null!;
 
 	// Kept to give focus back (by reference: the menu's children shift when a notice shows).
 	private Button _playButton = null!;
@@ -43,9 +45,9 @@ public partial class MainMenu : Node2D
 		var layer = new CanvasLayer { Layer = 5 };
 		AddChild(layer);
 		_menuRoot = UiTheme.FullRect(layer);
-		var shade = new ColorRect { Color = Ink.Hex("0d0a0b", 0.35f), MouseFilter = Control.MouseFilterEnum.Ignore };
-		_menuRoot.AddChild(shade);
-		shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		_shade = new ColorRect { Color = Shade, MouseFilter = Control.MouseFilterEnum.Ignore };
+		_menuRoot.AddChild(_shade);
+		_shade.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
 		_center = UiTheme.Center(_menuRoot);
 		_menu = UiTheme.VBox(_center, 6);
@@ -238,6 +240,11 @@ public partial class MainMenu : Node2D
 			if (any)
 			{
 				GetViewport().SetInputAsHandled();
+				if (Compiling)
+				{
+					return;
+				}
+
 				SkipTitle();
 			}
 
@@ -310,6 +317,37 @@ public partial class MainMenu : Node2D
 	/// <summary>The press-any-key screen is showing (tests).</summary>
 	public bool TitleShowing => _title is not null;
 
+	/// <summary>The title says "Compiling shaders" and nothing can be pressed yet (tools).</summary>
+	public bool Compiling { get; private set; }
+
+	/// <summary>Once per launch the title waits until the effects of the fights are ready, so that none of them stops the game the
+	/// first time it is seen (docs/design/menus.md -> "Title screen"). They are drawn in the scene behind, which is covered meanwhile.</summary>
+	private async void CompileShaders()
+	{
+		Compiling = true;
+		_shade.Color = Ink.Hex("0d0a0b");
+		string prompt = _pressAny!.Text;
+		_pressAny.Text = "Compiling shaders";
+		// In the room under the words, so that nothing moves when it goes.
+		ProgressBar bar = UiTheme.Bar(Ink.Bone.Base, 8f);
+		_pressAny.AddChild(bar);
+		bar.SetAnchorsPreset(Control.LayoutPreset.CenterBottom);
+		bar.OffsetLeft = -130f;
+		bar.OffsetRight = 130f;
+		bar.OffsetTop = 12f;
+		bar.OffsetBottom = 20f;
+		await View3D.FxWarmup.Run(GetTree(), done => bar.Value = done);
+		if (!IsInstanceValid(this) || _pressAny is null)
+		{
+			return;
+		}
+
+		bar.QueueFree();
+		_pressAny.Text = prompt;
+		Compiling = false;
+		CreateTween().TweenProperty(_shade, "color", Shade, 0.6f);
+	}
+
 	/// <summary>The title alone and a pulsing "Press any key to continue"; the menu waits
 	/// behind it. Skipped when there is something to say or do at once (a party notice,
 	/// the co-op command-line flags).</summary>
@@ -333,6 +371,10 @@ public partial class MainMenu : Node2D
 		_title.AddChild(_pressAny);
 		float used = _title.GetCombinedMinimumSize().Y;
 		_title.AddChild(new Control { CustomMinimumSize = new Vector2(0f, Mathf.Max(0f, menuHeight - used - 6f)) });
+		if (View3D.FxWarmup.Needed(this))
+		{
+			CompileShaders();
+		}
 	}
 
 	/// <summary>Leaves the title for the menu, Start selected.</summary>
@@ -422,7 +464,7 @@ public partial class MainMenu : Node2D
 		_t += (float)delta;
 		if (_pressAny is not null)
 		{
-			_pressAny.Modulate = new Color(1f, 1f, 1f, 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(_t * 2.6f)));
+			_pressAny.Modulate = Compiling ? Colors.White : new Color(1f, 1f, 1f, 0.45f + 0.55f * (0.5f + 0.5f * Mathf.Sin(_t * 2.6f)));
 		}
 
 		var arena = GetNode<Arena>("Arena");

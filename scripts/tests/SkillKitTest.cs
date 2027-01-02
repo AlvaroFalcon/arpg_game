@@ -194,6 +194,7 @@ public partial class SkillKitTest : Node2D
         await AuraPictures();
         await TravelPictures();
         await TotemPictures();
+        EffectsPrepared();
 
         // A pack that bursts at once: thirty bodies, 20 px apart, and a handful of marks.
         var fire = new HitProfile { Damage = 1f, Type = DamageType.Fire, Faction = Faction.Player };
@@ -307,6 +308,19 @@ public partial class SkillKitTest : Node2D
         blades?.QueueFree();
         ChildEnteredTree -= Seen;
         _player.GlobalPosition = left;
+    }
+
+    /// <summary>The first Meteor stopped the game for a moment while the graphics card got its shaders ready (the owner's report of
+    /// 2027-01-02). They are prepared on the title screen now, so every effect has to be on that list.</summary>
+    private void EffectsPrepared()
+    {
+        // These are on screen from the start: scenery, and whoever stands in it.
+        var scenery = new HashSet<string> { "figure", "floor_picture", "diorama_frame", "prop", "town_house", "voxel_liquid", "voxel_rock", "voxel_wall" };
+        View3D.FxWarmup.Keep();
+        List<string> shaders = DirAccess.GetFilesAt("res://resources/shaders").Where(f => f.EndsWith(".gdshader") && !scenery.Contains(f.GetBaseName())).Select(f => $"res://resources/shaders/{f}").ToList();
+        List<string> sheets = DirAccess.GetFilesAt("res://assets/sprites/effects").Where(f => f.EndsWith(".png")).Select(f => $"res://assets/sprites/effects/{f}").ToList();
+        List<string> missing = shaders.Concat(sheets).Where(p => !View3D.FxWarmup.Keeps(p)).ToList();
+        Check("EFFECTS-PREPARED", shaders.Count > 0 && sheets.Count > 0 && missing.Count == 0, $"{shaders.Count} shaders and {sheets.Count} sheets of effects; not prepared before the first cast: {(missing.Count == 0 ? "none" : string.Join(", ", missing.Select(m => m.GetFile())))}");
     }
 
     /// <summary>A totem comes out of the floor inside its ring, and sinks back into it when its time is up.</summary>

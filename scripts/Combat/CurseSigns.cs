@@ -17,7 +17,8 @@ public partial class CurseSigns : Node2D, View3D.IUpright
     private const int Width = 26, Height = 28;
     private const int Rises = 3, Turns = 8, Goes = 3; // frames of each sheet
     private const float Beat = 0.1f;
-    private static readonly string[] Sheets = { "curse_skull", "curse_shards", "curse_glass" }; // by CurseKind
+    /// <summary>Their pictures, by <see cref="CurseKind"/>.</summary>
+    public static readonly string[] Sheets = System.Array.ConvertAll(new[] { "curse_skull", "curse_shards", "curse_glass" }, s => $"res://assets/sprites/effects/{s}.png");
 
     private sealed class Sign
     {
@@ -82,7 +83,7 @@ public partial class CurseSigns : Node2D, View3D.IUpright
             }
             else
             {
-                _signs.Add(new Sign { Kind = (CurseKind)kind, Art = GD.Load<Texture2D>($"res://assets/sprites/effects/{Sheets[kind]}.png") });
+                _signs.Add(new Sign { Kind = (CurseKind)kind, Art = GD.Load<Texture2D>(Sheets[kind]) });
             }
         }
 

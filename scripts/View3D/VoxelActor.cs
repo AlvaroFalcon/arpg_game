@@ -74,16 +74,7 @@ public partial class VoxelActor : Node3D
         AddChild(_mesh);
         if (Flat || ForceFlat)
         {
-            _paper = new Sprite3D
-            {
-                TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
-                Shaded = true,
-                AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
-                PixelSize = 1f / 16f,
-                DoubleSided = true,
-                Layers = VoxelStage.FigureLayer,
-            };
+            _paper = NewPaper();
             AddChild(_paper);
             _mesh.Visible = false;
             Sprite.SetMeta(FlatMeta, true);
@@ -103,6 +94,19 @@ public partial class VoxelActor : Node3D
         Sprite.AnimationChanged += MarkAnimDirty;
         Sprite.FrameChanged += MarkMeshDirty;
     }
+
+    /// <summary>The sheet a flat figure is drawn on. What flies, and who lies on the floor, wears the engine's own material
+    /// for it (<see cref="FxWarmup"/> draws one first).</summary>
+    public static Sprite3D NewPaper() => new()
+    {
+        TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+        Shaded = true,
+        AlphaCut = SpriteBase3D.AlphaCutMode.Discard,
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.On,
+        PixelSize = 1f / 16f,
+        DoubleSided = true,
+        Layers = VoxelStage.FigureLayer,
+    };
 
     public override void _ExitTree()
     {

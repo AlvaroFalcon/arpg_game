@@ -472,6 +472,56 @@ Clients: 17–18 ms frames, 0.8 ms replica update. Far sleeping packs are left o
 
 **ENet's throttle and the unreliable channels (the phase-A open question).** Snapshots (host → client, ≤ 1100 B chunks at 20 Hz): 98.4–100 % of ticks delivered on loopback, in both modes. Inputs (client → host, ~20 B at 60 Hz): 3–10 % lost to sequence gaps. Not fixed: an input carries the whole state (direction, aim, held buttons) and one-shot presses travel as counters, so a lost input only delays the next by one frame; the host stops a player only after 300 ms without input. Presence in the hideout stays reliable (phase A), where losing two thirds was visible.
 
+## The first cast (2027-01-02)
+
+Owner report: *"Al entrar al juego al usar la primera skill si que se ha trabado un poco, en mi caso ha sido el meteorito, una
+caida de frames"* (the first skill after entering the game makes it stutter).
+
+**Scenario:** `RunCapture --only=firstcast --skills=meteor,kill,throwing_knives` goes through the title screen and the
+town to the playground, casts each skill and prints the frames that follow: the usual one, the worst one and how much the slow ones add up
+to. `kill` is a monster's death, `--once` leaves out the second and third cast, `--cold` leaves out the fix. The state of the shader cache
+matters as much as the code, so give it an empty `XDG_DATA_HOME` (and `MESA_SHADER_CACHE_DIR` on this machine) for
+the first launch after an install, and the same folder again for every later one.
+
+**Cause:** the graphics card cannot draw with a shader until it has been translated (GLSL to SPIR-V) and built into a pipeline by the
+driver. Godot 4.1 does both on the main thread the moment something is first drawn. Each effect loaded its shader when it was cast,
+so its first cast paid for it. Translating `floor_mark` and `piece`, the two that Meteor uses, took about 175 ms here; the
+rest was the driver. Both keep a cache on disk, so the worst one is the first launch after an install or an update. What it was not: the pictures
+(under 1 ms each) and the C# compiler (17 ms at most). The crumbling of the first dead monster did the same since long before the
+effects were redrawn.
+
+**Fix:** the title screen says "Compiling shaders", with a bar, and nobody can go on until it is done (the owner's choice, as in most
+games today). Behind it `FxWarmup` (`scripts/View3D/FxWarmup.cs`) draws one thing with each of those shaders, one a frame, in the title's
+own 3D scene, and keeps the shaders in memory from then on: Godot throws the pipeline away with the last reference to its shader. If the
+title is skipped (`--coop-host`, `--coop-join`, `--skip-title`) the first loading screen does it.
+
+Empty cache, software renderer, one run each (only good to compare one with the other; the usual frame is about 245 ms here):
+
+| First time | Worst frame before | Worst frame now | Time lost before | Time lost now |
+|---|---|---|---|---|
+| Meteor | 1732 ms | 266 ms | 2421 ms | 0 |
+| A monster dies | 1429 ms | 275 ms | 1059 ms | 0 |
+| Throwing Knives | 1596 ms | 260 ms | 1230 ms | 0 |
+
+The other 26 skills were cast once each with the same things drawn behind the first loading screen, where this was first done: none has a
+slow first frame. The second launch is clean too (Meteor: 414 ms before).
+
+**What the player loses:** a wait on the title screen, once per launch: 16 s with an empty cache and 2.5 s later on this machine, which has no
+graphics card. About half of the first is the title's own scene, which took as long before, with the engine's logo on the screen and
+nothing to say why; the bar stands still meanwhile, because it is a single picture. `HdView` lets two pictures go by before it, so that
+the words are there first.
+
+**Kept from breaking:** `EFFECTS-PREPARED` in `SkillKitTest` fails when a shader of `resources/shaders/` or a sheet of
+`assets/sprites/effects/` is not on the list. It was seen failing with `prop_tint` left out. It cannot know about the engine's own materials: the knives
+were one (a flat sprite lying in the air), and only the measurement found it. Run it after adding something that is drawn in a new way.
+
+**Rejected:**
+- **Only loading the shaders early**: it saves the translation and leaves the driver's part, which is most of it.
+- **Doing it behind the first loading screen**: it works as well, but the screen stood still for seconds without a word.
+- **The shaders of the scenery** (walls, houses, water) in the same step: they need the real models, and each place already prepares its own
+  behind its loading screen.
+- **Simpler shaders**: they are fast once they are ready.
+
 ## Frame budget pass (2026-10-24): the 2D checklist
 
 The owner's checklist (atlases, tilemaps, overdraw, culling, pooling, texture compression, profile first, simple

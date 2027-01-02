@@ -203,7 +203,7 @@ arpg_game/
 │   ├── UI/                     UiTheme, HUDs (Run/Reality/Hideout), panels (Inventory, Stash, Skills, PassiveTree,
 │   │                           Merchant, Artificer, Mirror, Quest*), MainMenu, CharacterSelect, CoopPanel,
 │   │                           PauseMenu, PartyOverlay, RiftProposalPopup, Settings, LoadingScreen, tooltips
-│   ├── View3D/                 HdView, VoxelStage, Diorama, DioramaOverlay, VoxelActor, VoxelLibrary, CaveWalls, TownHouses, VoxelDebris
+│   ├── View3D/                 HdView, VoxelStage, Diorama, DioramaOverlay, VoxelActor, VoxelLibrary, CaveWalls, TownHouses, VoxelDebris, FxPieces, FxWarmup
 │   ├── Core/                   Profile (+Validate, Quests), GameSettings, GameEvents, Scenes, Sfx, CameraShake
 │   ├── tests/                  one C# driver per test scene (+ CoopTestDriver for multi-process tests)
 │   ├── tools/                  RunCapture*, AutoplayBot*, CoopBench, RiftBench, ExplosionBench, captures, seeders

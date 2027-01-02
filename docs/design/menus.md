@@ -837,8 +837,11 @@ background of the title stays the drifting arena for now (a proper one comes lat
 
 ### Title screen
 
-`UI/MainMenu.cs` + `UI/BrushMenuOption.cs`. Two steps:
+`UI/MainMenu.cs` + `UI/BrushMenuOption.cs`. A wait and two steps:
 
+0. **Compiling shaders** (2027-01-02), with a bar, where the next prompt will be, over plain ink. Once per launch; keys and clicks do
+   nothing until it ends, and then the scene behind is uncovered. It gets the effects of the fights ready so that the first
+   Meteor does not stop the game (`FxWarmup`, `docs/design/performance.md` -> "The first cast").
 1. **Press any key to continue** under the title, pulsing gently. Any key, mouse button
    or gamepad button goes on. Skipped when the menu has something to say at once (the
    "party ended" notice) or is opened by the co-op flags (`--coop-host`, `--coop-join`)
