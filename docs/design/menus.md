@@ -698,7 +698,8 @@ a title ("The Mirror opens" / "A new reality takes shape…"), a walking ring of
 shown *before* the scene change starts so the frozen frame of a heavy load — a
 reality generating its cavern and building the voxel world — is never seen. It
 lives on the tree root, waits for the new scene to run a few frames, holds at least
-0.45 s so it never flickers, and fades out in 0.35 s. The main menu and the sandbox
+0.45 s so it never flickers, and fades out in 0.35 s. The first one of each launch also prepares the
+effects of the fights (`FxWarmup`, `docs/design/performance.md` -> "The first cast"). The main menu and the sandbox
 load directly.
 
 ## Damage numbers **[IMPLEMENTED 2026-10-24, look of 2026-12-30]**

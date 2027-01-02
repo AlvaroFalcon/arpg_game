@@ -58,6 +58,7 @@ public partial class LoadingScreen : CanvasLayer
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         }
 
+        await View3D.FxWarmup.Run(tree);
         float waited = (Time.GetTicksMsec() - started) / 1000f;
         if (waited < MinimumSeconds)
         {

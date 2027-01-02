@@ -1,5 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using Godot;
 
 namespace ArpgGame.View3D;
@@ -20,6 +22,8 @@ public partial class FxPieces : Node3D
 
         /// <summary>How long it lasts at the least: what comes in and goes out, without holding.</summary>
         public float Least => (In + Out) * Beat;
+
+        public string PathOf(int variant) => $"res://assets/sprites/effects/{Sheet}{(Variants > 1 ? $"_{variant}" : "")}.png";
     }
 
     public static readonly Kind Ice = new("ice", 3, new(28, 40), 7, 3, 1, 4, 0.045f, 0.35f);
@@ -50,6 +54,10 @@ public partial class FxPieces : Node3D
     public static readonly Kind Mote = new("mote", 1, new(10, 10), 5, 5, 0, 0, 0.075f, 1f);
     public static readonly Kind Beam = new("beam", 1, new(24, 52), 4, 5, 0, 0, 0.055f, 1f);
     public static readonly Kind Splinter = new("splinter", 4, new(18, 18), 9, 0, 4, 0, 0.06f);
+
+    /// <summary>The pictures of all of them.</summary>
+    public static IEnumerable<string> Sheets => typeof(FxPieces).GetFields(BindingFlags.Public | BindingFlags.Static).Select(f => f.GetValue(null)).OfType<Kind>()
+        .SelectMany(k => Enumerable.Range(0, k.Variants).Select(k.PathOf));
 
     /// <summary>Pieces of one sheet at a time: past it the new ones are left out.</summary>
     private const int Most = 256;
@@ -122,7 +130,7 @@ public partial class FxPieces : Node3D
             return known;
         }
 
-        var art = GD.Load<Texture2D>($"res://assets/sprites/effects/{kind.Sheet}{(kind.Variants > 1 ? $"_{variant}" : "")}.png");
+        var art = GD.Load<Texture2D>(kind.PathOf(variant));
         var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://resources/shaders/piece.gdshader") };
         material.SetShaderParameter("art", art);
         material.SetShaderParameter("frames", (float)kind.Frames);
