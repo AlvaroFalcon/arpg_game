@@ -1084,4 +1084,8 @@ The owner played the redrawn skills and the game stuttered on the first one, a M
 
 A small bench casts each skill and looks at the frames that follow, starting from an empty cache as after an install. The first Meteor lost more than two seconds on the software renderer here, and the second nothing. So did the first monster to die, and that one had been there for months.
 
-Now one thing of each kind is drawn behind the first loading screen and nobody sees it. I thought the list was complete until the bench cast every skill: Throwing Knives still stuttered, because a knife in the air wears a material of the engine that nothing else had used yet. Reading the code had not told me that.
+Now one thing of each kind is drawn before anybody plays and nobody sees it. It went behind the first loading screen at first, which stood still for seconds without a word. The owner asked for what other games do: the title says "Compiling shaders", with a bar, and waits. I had written that the title could not do it because it has no 3D scene. It has one, the creatures walking behind the name, and I had not looked.
+
+![Compiling shaders](screenshots/title-compiling-shaders.png)
+
+I thought the list was complete until the bench cast every skill: Throwing Knives still stuttered, because a knife in the air wears a material of the engine that nothing else had used yet. Reading the code had not told me that.

@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -8,7 +9,7 @@ using ArpgGame.Combat;
 namespace ArpgGame.View3D;
 
 /// <summary>
-/// Draws what fights draw once, behind the first loading screen (docs/design/performance.md -> "The first cast"). The graphics
+/// "Compiling shaders" on the title screen: draws once what fights draw (docs/design/performance.md -> "The first cast"). The graphics
 /// card needs a shader translated and a pipeline made before it can draw with it for the first time, and that stops the game:
 /// without this it happened in the middle of the first Meteor, and again with the first monster that died. What is prepared
 /// stays prepared only while its shader is in memory, so they are kept for as long as the game runs.
@@ -40,32 +41,50 @@ public static class FxWarmup
         }
     }
 
-    /// <summary>Once in the life of the game; nothing without a 3D view (tests). Whoever calls it has the screen covered.</summary>
-    public static async Task Run(SceneTree tree)
+    /// <summary>Still to be done. Never without a 3D view (tests).</summary>
+    public static bool Needed(Node context) => !Off && !_drawn && HdView.Enabled(context);
+
+    /// <summary>Once in the life of the game. Whoever calls it has the screen covered and nobody playing, and keeps it so until this
+    /// ends: the title screen, or the first loading screen when the game was started past the title. One thing a frame, so that
+    /// <paramref name="progress"/> (0 to 1) can be seen going up.</summary>
+    public static async Task Run(SceneTree tree, Action<float>? progress = null)
     {
-        if (Off || _drawn || tree.CurrentScene is not { } scene || VoxelStage.Of(scene) is not { } stage)
+        for (int i = 0; i < 60 && Needed(tree.Root) && (tree.CurrentScene is null || VoxelStage.Of(tree.Root) is null); i++)
+        {
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); // HdView gives the scene its stage a moment later
+        }
+
+        if (!Needed(tree.Root) || tree.CurrentScene is not { } scene || VoxelStage.Of(scene) is not { } stage)
         {
             return;
         }
 
         _drawn = true;
         ulong started = Time.GetTicksMsec();
-        Keep();
         Vector2 middle = Diorama.LensOf(scene.GetViewport()).Center;
-        Node3D things = Things(middle);
-        stage.World.AddChild(things);
-        FloorMark mark = FloorMark.Spawn(scene, FloorMark.Look.Frost, middle, 40f, 10f);
-        for (int i = 0; i < 2; i++) // the one they come in on is drawn; the second is for what waits a frame
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        var things = new List<Node>();
+        for (int i = 0; i < Things.Length && GodotObject.IsInstanceValid(stage); i++)
         {
+            if (Things[i](scene, middle) is { } thing)
+            {
+                things.Add(thing);
+                if (thing.GetParent() is null)
+                {
+                    stage.World.AddChild(thing);
+                }
+            }
+
+            progress?.Invoke((i + 1f) / Things.Length); // seen in the picture that this one is first drawn in
             await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         }
 
-        foreach (Node made in new Node[] { things, mark })
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame); // for what waits a frame before it is drawn
+        Keep();
+        _drawn = GodotObject.IsInstanceValid(stage); // the scene was left half way: again in the next one
+        foreach (Node thing in things.Where(GodotObject.IsInstanceValid))
         {
-            if (GodotObject.IsInstanceValid(made))
-            {
-                made.QueueFree();
-            }
+            thing.QueueFree();
         }
 
         if (OS.IsDebugBuild())
@@ -75,58 +94,58 @@ public static class FxWarmup
     }
 
     /// <summary>One thing drawn with each shader, on the same kind of body and with the same shadow as in a fight.</summary>
-    private static Node3D Things(Vector2 middle)
+    private static readonly Func<Node, Vector2, Node?>[] Things =
     {
-        Vector3 at = VoxelStage.Ground(middle, 0.5f);
-        var all = new Node3D { Name = "Warmup" };
-
-        var pieces = new FxPieces();
-        pieces.Add(FxPieces.Stone, middle, life: 10f); // casts a shadow
-        pieces.Add(FxPieces.Fire, middle, life: 10f); // shines, and casts none
-        all.AddChild(pieces);
-
-        foreach (string stroke in new[] { "swing", "orbit" })
-        {
-            all.AddChild(new MeshInstance3D
-            {
-                Mesh = new PlaneMesh { Size = Vector2.One },
-                MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>(PathOf(stroke)) },
-                Position = at,
-                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            });
-        }
-
-        all.AddChild(new Sprite3D
+        (scene, middle) => FloorMark.Spawn(scene, FloorMark.Look.Frost, middle, 40f, 10f),
+        (_, middle) => Piece(FxPieces.Stone, middle), // casts a shadow
+        (_, middle) => Piece(FxPieces.Fire, middle), // shines, and casts none
+        (_, middle) => Stroke("swing", middle),
+        (_, middle) => Stroke("orbit", middle),
+        (_, middle) => new Sprite3D
         {
             Texture = GD.Load<Texture2D>(FxPieces.Sheets.First()),
-            MaterialOverride = new ShaderMaterial { Shader = GD.Load<Shader>(PathOf("ghost")) },
-            Position = at,
+            MaterialOverride = With("ghost"),
+            Position = Above(middle),
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-        });
-
-        // A knife in the air (the shape a roll leaves behind has the same kind of sheet and its own shader, above).
-        Sprite3D paper = VoxelActor.NewPaper();
-        paper.Texture = GD.Load<Texture2D>(FxPieces.Sheets.First());
-        paper.Position = at;
-        all.AddChild(paper);
-
-        // What a monster leaves when it dies.
-        var pixel = new[] { (Vector3.Up, Colors.Gray) };
-        VoxelDebris.BurstShapes(all, new() { (pixel, Vector3.Zero, at, 1f, 4) }, 0.1f, 10f, 0.1f);
-
-        // What flies, and a totem that has been hit.
-        foreach ((string model, Material? over) in new (string, Material?)[]
+        },
+        (_, middle) =>
         {
-            ("projectiles/fireball", null),
-            ("props/totem", new ShaderMaterial { Shader = GD.Load<Shader>(PathOf("prop_tint")) }),
-        })
+            Sprite3D paper = VoxelActor.NewPaper(); // a knife in the air
+            paper.Texture = GD.Load<Texture2D>(FxPieces.Sheets.First());
+            paper.Position = Above(middle);
+            return paper;
+        },
+        (_, middle) =>
         {
-            if (VoxelLibrary.Load($"res://assets/voxels/{model}.glb")?.Values.FirstOrDefault() is { } mesh)
-            {
-                all.AddChild(new MeshInstance3D { Mesh = mesh, MaterialOverlay = over, Position = at });
-            }
-        }
+            var crumbs = new Node3D(); // what a monster leaves when it dies
+            VoxelDebris.BurstShapes(crumbs, new() { (new[] { (Vector3.Up, Colors.Gray) }, Vector3.Zero, Above(middle), 1f, 4) }, 0.1f, 10f, 0.1f);
+            return crumbs;
+        },
+        (_, middle) => Model("projectiles/fireball", null, middle),
+        (_, middle) => Model("props/totem", With("prop_tint"), middle), // a totem that has been hit
+    };
 
-        return all;
+    private static Vector3 Above(Vector2 middle) => VoxelStage.Ground(middle, 0.5f);
+
+    private static ShaderMaterial With(string shader) => new() { Shader = GD.Load<Shader>(PathOf(shader)) };
+
+    private static Node Piece(FxPieces.Kind kind, Vector2 middle)
+    {
+        var pieces = new FxPieces();
+        pieces.Add(kind, middle, life: 10f);
+        return pieces;
     }
+
+    private static Node Stroke(string shader, Vector2 middle) => new MeshInstance3D
+    {
+        Mesh = new PlaneMesh { Size = Vector2.One },
+        MaterialOverride = With(shader),
+        Position = Above(middle),
+        CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+    };
+
+    private static Node? Model(string model, Material? over, Vector2 middle) =>
+        VoxelLibrary.Load($"res://assets/voxels/{model}.glb")?.Values.FirstOrDefault() is { } mesh
+            ? new MeshInstance3D { Mesh = mesh, MaterialOverlay = over, Position = Above(middle) }
+            : null;
 }

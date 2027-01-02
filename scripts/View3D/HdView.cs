@@ -42,6 +42,11 @@ public partial class HdView : Node
     public override void _Process(double delta)
     {
         _clock += (float)delta;
+        if (Engine.GetProcessFrames() < 2)
+        {
+            return; // a stage's first picture takes long to come: the title says "Compiling shaders" before it
+        }
+
         Node? scene = GetTree().CurrentScene;
         if (scene != _scene)
         {

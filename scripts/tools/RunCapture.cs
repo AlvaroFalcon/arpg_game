@@ -56,6 +56,8 @@ public partial class RunCapture : Node
         Node root = GetTree().Root;
         GetParent().RemoveChild(this);
         root.AddChild(this);
+        // Pictures do not need it, and the title would be covered meanwhile.
+        View3D.FxWarmup.Off = _only != "firstcast" || OS.GetCmdlineUserArgs().Contains("--cold");
         _ = _only is "endgame" or "panels" ? EndgameScript() : _only == "look" ? LookScript() : _only == "diorama" ? DioramaScript() : _only == "monsters" ? MonstersScript() : _only == "voxel" ? VoxelScript() : _only == "tutorial" ? TutorialScript() : _only == "facing" ? FacingScript() : _only == "hud" ? HudScript() : _only == "crafting" ? CraftingScript() : _only == "town" ? TownScript() : _only == "townmap" ? TownMapScript() : _only == "update" ? UpdateScript() : _only == "layouts" ? LayoutsScript() : _only == "caves" ? CavesScript() : _only == "settings" ? SettingsScript() : _only == "coop" ? CoopScript() : _only == "menus" ? MenusScript() : _only == "rift" ? RiftScript() : _only == "riftloop" ? RiftLoopScript() : _only == "quests" ? QuestsScript() : _only == "damage" ? DamageScript() : _only == "ui" ? UiScript() : _only == "rework" ? ReworkScript() : _only == "playground" ? PlaygroundScript() : _only == "skills" ? SkillsScript() : _only == "firstcast" ? FirstCastScript() : _only == "bossarrow" ? BossArrowScript() : Script();
     }
 

@@ -14,7 +14,7 @@ using ArpgGame.World;
 namespace ArpgGame.Tools;
 
 /// <summary>`--only=firstcast [--skills=meteor,blink,kill] [--class=arcanist] [--once]`: how long the frames of a skill's first cast take, next to its
-/// second and to one after the garbage collector has run ("kill": the same for a monster's death; --once: only the first; --cold: without FxWarmup) (docs/design/performance.md -> "The first cast"). In real time: run it
+/// second and to one after the garbage collector has run ("kill": the same for a monster's death; --once: only the first; --cold: without FxWarmup; --straight: past the title screen, as with the co-op flags) (docs/design/performance.md -> "The first cast"). In real time: run it
 /// without `--fixed-fps`, and with an empty XDG_DATA_HOME to measure the first run ever. No pictures.</summary>
 public partial class RunCapture
 {
@@ -22,7 +22,6 @@ public partial class RunCapture
     {
         string[] args = OS.GetCmdlineUserArgs();
         string? Arg(string name) => args.FirstOrDefault(a => a.StartsWith($"--{name}="))?[(name.Length + 3)..];
-        View3D.FxWarmup.Off = args.Contains("--cold");
         SetupDemoProfile();
         Profile profile = Profile.Get(this)!;
         Characters.CharacterData who = profile.CreateCharacter("Kaela", Arg("class") ?? "arcanist");
@@ -30,6 +29,22 @@ public partial class RunCapture
         who.TutorialDone = true;
         profile.Select(profile.Characters.IndexOf(who));
         profile.Hideout.GuideSeen = true;
+        if (!args.Contains("--straight"))
+        {
+            GetTree().ChangeSceneToFile(ArpgGame.Core.Scenes.MainMenu); // "Compiling shaders", then the town
+            for (int i = 0; i < 400 && GetTree().CurrentScene is not UI.MainMenu { Compiling: false }; i++)
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                if (i == 8)
+                {
+                    await Snap("compiling.png");
+                }
+            }
+
+            await Wait(0.8f);
+            await Snap("title.png");
+        }
+
         ArpgGame.Core.Scenes.Go(this, ArpgGame.Core.Scenes.Hideout); // through the loading screen, as in play
         for (int i = 0; i < 400 && GetTree().CurrentScene is not Hideout; i++)
         {

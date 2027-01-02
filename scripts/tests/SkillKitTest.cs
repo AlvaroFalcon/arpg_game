@@ -311,7 +311,7 @@ public partial class SkillKitTest : Node2D
     }
 
     /// <summary>The first Meteor stopped the game for a moment while the graphics card got its shaders ready (the owner's report of
-    /// 2027-01-02). They are prepared behind the loading screen now, so every effect has to be on that list.</summary>
+    /// 2027-01-02). They are prepared on the title screen now, so every effect has to be on that list.</summary>
     private void EffectsPrepared()
     {
         // These are on screen from the start: scenery, and whoever stands in it.
